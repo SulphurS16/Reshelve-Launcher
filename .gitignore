@@ -1,0 +1,10 @@
+# Build output and everything made while working: never in Git (it can be made again).
+/target/
+# The project's own working folder: CARGO_HOME, test runs and their screenshots, downloaded
+# releases, the release signing key (local/keys: never in Git), scratch files.
+/local/
+*.part
+.vs/
+.idea/
+__pycache__/
+*.pyc

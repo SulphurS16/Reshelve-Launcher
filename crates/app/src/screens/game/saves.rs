@@ -1,0 +1,64 @@
+//! The saves: a backup by hand, every backup there is, the launcher's and the port's own, and saves
+//! from elsewhere.
+
+use egui::{Align, Align2, Layout, Rect, Sense, Stroke, Ui, UiBuilder, pos2, vec2};
+use launcher_core::catalog::Port;
+use launcher_core::text::tr;
+
+use crate::app::{App, Ask, Status};
+use crate::icons;
+use crate::say;
+use crate::theme::{icon, medium, p, regular};
+use crate::widgets::{Button, Kind, words};
+
+const ROW: f32 = 64.0;
+
+pub fn show(app: &mut App, ui: &mut Ui, port: &Port, status: &Status) {
+    let c = p();
+    let Some(known) = app.state.known.get(&port.id).cloned() else { return };
+    let (Some(s), Some(at)) = (&port.saves, &known.at) else { return };
+    let running = *status == Status::Running;
+    ui.horizontal(|ui| {
+        ui.set_min_height(38.0);
+        ui.spacing_mut().item_spacing.x = 10.0;
+        if Button::new(&tr("back-up-now"), Kind::Plain).icon(icons::SAVE).enabled(known.saves).show(ui).clicked() {
+            app.engine.back_up(&port.id);
+        }
+        if s.import.is_some()
+            && Button::new(&tr("import-saves"), Kind::Plain).icon(icons::IMPORT).enabled(!running).show(ui).clicked()
+            && let Some(folder) = crate::dialogs::folder(&app.places.downloads)
+        {
+            app.engine.import(&port.id, &folder);
+        }
+        let folder = launcher_core::saves::folder(s, at);
+        if Button::new(&tr("open-folder"), Kind::Plain).icon(icons::FOLDER_OPEN).enabled(folder.is_dir()).show(ui).clicked() {
+            crate::open_folder(&folder);
+        }
+    });
+    ui.add_space(28.0);
+    words(ui, &tr("backups"), medium(15.0), c.dim);
+    ui.add_space(8.0);
+    if known.backups.is_empty() {
+        return super::nothing(ui, &tr("no-backups"));
+    }
+    let width = ui.available_width().min(960.0);
+    let (all, _) = ui.allocate_exact_size(vec2(width, known.backups.len() as f32 * ROW), Sense::hover());
+    for (i, b) in known.backups.iter().enumerate() {
+        let at = Rect::from_min_size(all.min + vec2(0.0, i as f32 * ROW), vec2(width, ROW));
+        if !ui.is_rect_visible(at) {
+            continue;
+        }
+        let (when, why) = (say::moment(b.at), say::why(b.why));
+        let r = ui.interact(at, ui.scope_id().with(("backup", b.at, i)), Sense::hover());
+        r.widget_info(|| egui::WidgetInfo::labeled(egui::accesskit::Role::Label, true, format!("{when}, {why}")));
+        ui.painter().text(pos2(at.left() + 12.0, at.center().y), Align2::CENTER_CENTER, icons::SAVE, icon(20.0), c.dim);
+        ui.painter().text(pos2(at.left() + 38.0, at.center().y - 10.0), Align2::LEFT_CENTER, &when, medium(16.0), c.text);
+        ui.painter().text(pos2(at.left() + 38.0, at.center().y + 11.0), Align2::LEFT_CENTER, format!("{why} \u{b7} {}", say::size(b.bytes)), regular(14.0), c.dim);
+        ui.painter().hline(at.x_range(), at.bottom() - 0.5, Stroke::new(1.0, c.line.gamma_multiply(0.7)));
+        ui.new_child(UiBuilder::new().max_rect(at).layout(Layout::right_to_left(Align::Center)).id_salt(("restore", b.at, i))).scope(|ui| {
+            if Button::new(&tr("restore"), Kind::Plain).enabled(!running).show(ui).clicked() {
+                app.ask = Some(Ask::Restore { id: port.id.clone(), backup: b.clone() });
+            }
+        });
+    }
+}

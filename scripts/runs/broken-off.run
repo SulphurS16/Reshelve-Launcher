@@ -7,7 +7,7 @@ wait "Test Game, Not installed"
 click "Install"
 wait "Install Test Game"
 click "Install"
-wait "Open folder" 60
+wait "Play" 60
 expect "Testport 1.0.0"
 file "home/Games/Testport/parts/a.bin"
 shot installed

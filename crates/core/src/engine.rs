@@ -3,21 +3,29 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::process::{Child, Command, Stdio};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+use std::sync::mpsc::{Sender, channel};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use launcher_platform::Places;
 
+use crate::achievements::{self, Achievements};
 use crate::catalog::Port;
 use crate::files::{read_own, size_of, write_own};
+use crate::game_files::{self, Own};
 use crate::github::{self, Memory, Remote};
-use crate::install::{self, Job, Stage};
+use crate::install::{self, Job, Stage, Where};
 use crate::library::{Installed, Library, Origin};
 use crate::net::Net;
+use crate::pc_settings::{self, Values};
+use crate::saves::{self, Backup, Why};
+use crate::shots::{self, Shot};
 use crate::swap::Swap;
-use crate::trouble::Trouble;
-use crate::{download, find, package};
+use crate::times::Times;
+use crate::trouble::{Trouble, disk};
+use crate::{download, find, package, text};
 
 /// GitHub is asked at most once an hour, and while the launcher stays open every four.
 const FRESH: i64 = 3600;
@@ -30,6 +38,30 @@ pub struct Working {
     /// Bytes a second, once it is known.
     pub speed: f32,
     cancel: Arc<AtomicBool>,
+}
+
+/// What the launcher knows of an installed game's own things, read from its files.
+#[derive(Clone, Debug, Default)]
+pub struct Known {
+    pub at: Option<Where>,
+    /// The player's own copy of the game.
+    pub own: Own,
+    pub settings: Values,
+    pub achievements: Option<Achievements>,
+    /// Whether there are saves.
+    pub saves: bool,
+    pub backups: Vec<Backup>,
+    pub shots: Vec<Shot>,
+}
+
+/// Something that went well and is worth a word.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Done {
+    BackedUp,
+    Restored,
+    SettingsReset,
+    /// The port takes the saves in when it starts next.
+    ImportWaits,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -45,6 +77,12 @@ pub struct State {
     pub parts: BTreeMap<String, u64>,
     /// Looking for ports the player has already.
     pub looking: bool,
+    /// Games running now, and since when. A game the player started elsewhere has no time.
+    pub running: BTreeMap<String, Option<i64>>,
+    pub times: Times,
+    pub known: BTreeMap<String, Arc<Known>>,
+    /// The last thing that went well, with a number that grows.
+    pub done: Option<(u64, Done)>,
 }
 
 impl State {
@@ -68,7 +106,15 @@ struct Shared {
     asking: Mutex<()>,
     state: Mutex<Arc<State>>,
     wake: Box<dyn Fn() + Send + Sync>,
+    /// The small things on the disk are done one after the other, in the order they were asked for.
+    work: Mutex<Sender<Work>>,
+    /// How many of those are still to come.
+    waiting: AtomicUsize,
+    /// More arguments for a game, in the launcher's own test runs.
+    test_args: Vec<String>,
 }
+
+type Work = Box<dyn FnOnce(&Engine) + Send>;
 
 #[derive(Clone)]
 pub struct Engine(Arc<Shared>);
@@ -79,7 +125,7 @@ fn memory_path(places: &Places) -> PathBuf {
 
 impl Engine {
     /// Starts it all: puts right what broke off last time, shows what is known, then looks further.
-    pub fn start(places: Places, ports: Vec<Port>, net: Net, library_folder: PathBuf, wake: impl Fn() + Send + Sync + 'static) -> Engine {
+    pub fn start(places: Places, ports: Vec<Port>, net: Net, library_folder: PathBuf, test_args: Vec<String>, wake: impl Fn() + Send + Sync + 'static) -> Engine {
         let mut library = Library::load(&places);
         for (id, folder) in std::mem::take(&mut library.unfinished) {
             log::warn!("{id} was not finished last time");
@@ -94,9 +140,32 @@ impl Engine {
                 log::info!("{id} is as it was");
             }
         }
-        let engine = Engine(Arc::new(Shared { places, ports, net, asking: Mutex::new(()), state: Mutex::new(Arc::new(State { library, ..State::default() })), wake: Box::new(wake) }));
+        let times = Times::load(&places);
+        let (work, to_do) = channel::<Work>();
+        let engine = Engine(Arc::new(Shared {
+            places,
+            ports,
+            net,
+            asking: Mutex::new(()),
+            state: Mutex::new(Arc::new(State { library, times, ..State::default() })),
+            wake: Box::new(wake),
+            work: Mutex::new(work),
+            waiting: AtomicUsize::new(0),
+            test_args,
+        }));
+        let e = engine.clone();
+        std::thread::spawn(move || {
+            for job in to_do {
+                job(&e);
+                e.0.waiting.fetch_sub(1, Ordering::SeqCst);
+            }
+        });
         engine.refresh();
         engine.save();
+        engine.take_up();
+        for id in engine.state().library.ports.keys() {
+            engine.look_into(id);
+        }
         engine.remember(&read_own(&memory_path(&engine.0.places)));
         let e = engine.clone();
         std::thread::spawn(move || {
@@ -157,6 +226,7 @@ impl Engine {
         let parts = self.0.ports.iter().filter_map(|p| Some((p.id.clone(), self.part(&p.id, &state)?))).collect();
         let changed = library != state.library;
         self.change(|s| {
+            s.known.retain(|id, _| library.ports.contains_key(id));
             s.library = library;
             s.sizes = sizes;
             s.parts = parts;
@@ -190,6 +260,10 @@ impl Engine {
         });
         self.refresh();
         self.save();
+        for p in missing.iter().filter(|p| self.state().installed(&p.id).is_some()) {
+            self.look_into(&p.id);
+        }
+        self.find_running();
     }
 
     /// Adds a port from a folder the player points at.
@@ -203,6 +277,7 @@ impl Engine {
         });
         self.refresh();
         self.save();
+        self.look_into(id);
         Ok(())
     }
 
@@ -319,6 +394,7 @@ impl Engine {
             });
             e.refresh();
             e.save();
+            e.look_into(&port.id);
         });
     }
 
@@ -353,7 +429,10 @@ impl Engine {
             e.change(|s| {
                 s.jobs.remove(&port.id);
                 match done {
-                    Ok(()) => _ = s.library.ports.remove(&port.id),
+                    Ok(()) => {
+                        s.library.ports.remove(&port.id);
+                        s.known.remove(&port.id);
+                    }
                     Err(t) => {
                         log::error!("{} could not be removed: {t}", port.port);
                         s.troubles.insert(port.id.clone(), t);
@@ -363,6 +442,308 @@ impl Engine {
             e.refresh();
             e.save();
         });
+    }
+
+    /// Does something on the disk beside the window, after what was asked for before.
+    fn later(&self, what: impl FnOnce(&Engine) + Send + 'static) {
+        self.0.waiting.fetch_add(1, Ordering::SeqCst);
+        if self.0.work.lock().unwrap().send(Box::new(what)).is_err() {
+            self.0.waiting.fetch_sub(1, Ordering::SeqCst);
+        }
+    }
+
+    fn at(&self, port: &Port, i: &Installed) -> Option<Where> {
+        Some(install::places_of(port.keeps()?, &self.0.places, &i.folder))
+    }
+
+    /// The port, where it is, and where it keeps its things.
+    fn there(&self, id: &str) -> Option<(Port, Installed, Where)> {
+        let (port, i) = (self.port(id)?.clone(), self.state().installed(id)?.clone());
+        let at = self.at(&port, &i)?;
+        Some((port, i, at))
+    }
+
+    fn learn(&self, id: &str, what: impl FnOnce(&mut Known)) {
+        self.change(|s| what(Arc::make_mut(s.known.entry(id.to_owned()).or_default())));
+    }
+
+    /// Reads what an installed game's page shows out of the game's files again.
+    pub fn look_into(&self, id: &str) {
+        let name = id.to_owned();
+        self.later(move |e| {
+            let Some((port, i, at)) = e.there(&name) else { return };
+            let own = game_files::now(port.game_files.as_ref(), &at.player);
+            let settings = pc_settings::read(&port, &at.player);
+            let backups = saves::list(&port, &e.0.places, &at);
+            let any = port.saves.as_ref().is_some_and(|s| saves::any(s, &at));
+            e.learn(&name, |k| (k.at, k.own, k.settings, k.backups, k.saves) = (Some(at.clone()), own.clone(), settings, backups, any));
+            let all = port.achievements.as_ref().and_then(|a| achievements::read(a, &at.player, &own, text::language()));
+            e.learn(&name, |k| k.achievements = all);
+            // The player's pictures can be many and on a slow drive, so nothing waits for them.
+            let e = e.clone();
+            std::thread::spawn(move || {
+                let sessions = e.state().times.sessions(&name).to_vec();
+                let found = shots::find(&port, &i.folder, &e.0.places, &sessions);
+                e.learn(&name, |k| k.shots = found);
+            });
+        });
+    }
+
+    fn well(&self, what: Done) {
+        self.change(|s| s.done = Some((s.done.map_or(0, |(n, _)| n) + 1, what)));
+    }
+
+    /// Says what went wrong with something a player asked for.
+    fn badly(&self, id: &str, what: &str, e: &std::io::Error) {
+        self.fail(id, disk(what, e));
+    }
+
+    /// Whether the game's own files may be changed now. The game writes them while it runs.
+    fn closed(&self, id: &str) -> bool {
+        let closed = !self.state().running.contains_key(id);
+        if !closed {
+            self.fail(id, Trouble::Running);
+        }
+        closed
+    }
+
+    /// Takes a folder as the player's own copy of the game, once it has passed the port's own rules.
+    pub fn choose_game(&self, id: &str, chosen: &Path) {
+        let (name, chosen) = (id.to_owned(), chosen.to_path_buf());
+        self.dismiss(id);
+        self.later(move |e| {
+            let Some((port, _, at)) = e.there(&name) else { return };
+            let Some(g) = &port.game_files else { return };
+            match game_files::check(g, &chosen) {
+                Ok(copy) => match game_files::choose(g, &at.player, &copy) {
+                    Ok(()) => e.look_into(&name),
+                    Err(x) => e.badly(&name, "the game folder can't be written down", &x),
+                },
+                Err(w) => e.fail(&name, Trouble::Copy(w)),
+            }
+        });
+    }
+
+    /// Changes one of the game's settings in its own file. The page shows it at once.
+    pub fn set(&self, id: &str, row: &str, value: &str) {
+        if !self.closed(id) {
+            return;
+        }
+        let (name, row, value) = (id.to_owned(), row.to_owned(), value.to_owned());
+        self.learn(id, |k| _ = k.settings.insert(row.clone(), value.clone()));
+        self.later(move |e| {
+            let Some((port, _, at)) = e.there(&name) else { return };
+            log::info!("{} {row} is {value} now", port.port);
+            if let Err(x) = pc_settings::write(&port, &at.player, &row, &value) {
+                e.badly(&name, "the setting can't be written", &x);
+            }
+            // Presets and what they set go together, so all of them are read again. A change the
+            // player made meanwhile comes after this one and stays.
+            if e.0.waiting.load(Ordering::SeqCst) == 1 {
+                let now = pc_settings::read(&port, &at.player);
+                e.learn(&name, |k| k.settings = now);
+            }
+        });
+    }
+
+    pub fn reset_settings(&self, id: &str) {
+        if !self.closed(id) {
+            return;
+        }
+        let name = id.to_owned();
+        self.later(move |e| {
+            let Some((port, _, at)) = e.there(&name) else { return };
+            match pc_settings::reset(&port, &at.player) {
+                Ok(_) => e.well(Done::SettingsReset),
+                Err(x) => e.badly(&name, "the settings can't be reset", &x),
+            }
+            e.look_into(&name);
+        });
+    }
+
+    pub fn back_up(&self, id: &str) {
+        let name = id.to_owned();
+        self.later(move |e| {
+            let Some((port, _, at)) = e.there(&name) else { return };
+            match saves::back_up(&port, &e.0.places, &at, Why::ByHand) {
+                Ok(Some(_)) => e.well(Done::BackedUp),
+                Ok(None) => e.fail(&name, Trouble::NoSaves),
+                Err(x) => e.badly(&name, "the saves can't be backed up", &x),
+            }
+            e.look_into(&name);
+        });
+    }
+
+    pub fn restore(&self, id: &str, backup: &Backup) {
+        if !self.closed(id) {
+            return;
+        }
+        let (name, backup) = (id.to_owned(), backup.clone());
+        self.later(move |e| {
+            let Some((port, _, at)) = e.there(&name) else { return };
+            match saves::restore(&port, &e.0.places, &at, &backup) {
+                Ok(()) => e.well(Done::Restored),
+                Err(x) => e.badly(&name, "the backup can't be restored", &x),
+            }
+            e.look_into(&name);
+        });
+    }
+
+    /// Hands saves from elsewhere to the port, the port's own way.
+    pub fn import(&self, id: &str, chosen: &Path) {
+        if !self.closed(id) {
+            return;
+        }
+        let (name, chosen) = (id.to_owned(), chosen.to_path_buf());
+        self.dismiss(id);
+        self.later(move |e| {
+            let Some((port, _, at)) = e.there(&name) else { return };
+            match saves::import(&port, &e.0.places, &at, &chosen) {
+                Ok(0) => e.fail(&name, Trouble::NoSavesThere),
+                Ok(_) => e.well(Done::ImportWaits),
+                Err(x) => e.badly(&name, "the saves can't be taken in", &x),
+            }
+            e.look_into(&name);
+        });
+    }
+
+    /// Starts the game, `safe` for once without the player's settings.
+    pub fn play(&self, id: &str, safe: bool) {
+        let Some((port, i, _)) = self.there(id) else { return };
+        let (Some(release), state) = (port.here(), self.state()) else { return };
+        if state.running.contains_key(id) || state.jobs.contains_key(id) || !state.known.get(id).is_some_and(|k| k.own.ready()) {
+            return;
+        }
+        self.dismiss(id);
+        let start = port.starts().cloned().unwrap_or_default();
+        let mut c = Command::new(i.folder.join(&release.program));
+        c.current_dir(&i.folder).args(&start.args).args(start.safe_mode.iter().filter(|_| safe)).args(&self.0.test_args);
+        c.stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
+        if self.0.places.test_root.is_some() {
+            // Its folders are in the test folder too, and it stays quiet.
+            c.envs(self.0.places.for_started_programs()).envs(&start.quiet);
+        }
+        match c.spawn() {
+            Ok(child) => {
+                log::info!("{} {} runs{}", port.port, i.version, if safe { " in safe mode" } else { "" });
+                let began = crate::now();
+                self.change(|s| {
+                    s.running.insert(id.to_owned(), Some(began));
+                    s.times.going(id, began, began);
+                });
+                self.state().times.save(&self.0.places);
+                let (e, id) = (self.clone(), id.to_owned());
+                std::thread::spawn(move || e.watch(&id, began, child));
+            }
+            Err(x) => {
+                log::error!("{} can't be started: {x}", port.port);
+                self.fail(id, Trouble::CannotStart);
+            }
+        }
+    }
+
+    /// Stays with a game until it ends, and writes the time down once a minute on the way.
+    fn watch(&self, id: &str, began: i64, mut child: Child) {
+        let mut written = Instant::now();
+        let ended = loop {
+            match child.try_wait() {
+                Ok(None) => {}
+                Ok(Some(s)) => break s.code().map(|c| c as u32),
+                Err(x) => {
+                    log::warn!("the game can't be watched: {x}");
+                    break None;
+                }
+            }
+            if written.elapsed() > Duration::from_secs(60) {
+                written = Instant::now();
+                self.change(|s| s.times.going(id, began, crate::now()));
+                self.state().times.save(&self.0.places);
+            }
+            std::thread::sleep(Duration::from_millis(200));
+        };
+        log::info!("the game ended with {ended:?}");
+        self.over(id, began, crate::now(), ended.filter(|c| *c != 0));
+    }
+
+    fn over(&self, id: &str, began: i64, at: i64, wrong: Option<u32>) {
+        self.change(|s| {
+            s.running.remove(id);
+            s.times.going(id, began, at);
+            s.times.ended(id);
+            if let Some(code) = wrong {
+                s.troubles.insert(id.to_owned(), Trouble::Ended(code));
+            }
+        });
+        self.state().times.save(&self.0.places);
+        // It may have changed its settings, saves and achievements.
+        self.look_into(id);
+    }
+
+    /// Sessions that were going on when the launcher was closed. A game that still runs is watched
+    /// again, one that doesn't counts for as long as it was last seen.
+    fn take_up(&self) {
+        let left = self.state().times.running.clone();
+        for (id, session) in left {
+            if self.started_elsewhere(&id) {
+                self.change(|s| _ = s.running.insert(id.clone(), Some(session.start)));
+                self.wait_for(&id);
+            } else {
+                self.change(|s| s.times.ended(&id));
+                self.state().times.save(&self.0.places);
+            }
+        }
+    }
+
+    /// Whether the game's program runs, whoever started it.
+    fn started_elsewhere(&self, id: &str) -> bool {
+        let Some((port, i, _)) = self.there(id) else { return false };
+        let Some(release) = port.here() else { return false };
+        let program = launcher_platform::plain(&i.folder.join(&release.program));
+        launcher_platform::processes_in(&i.folder).iter().any(|p| launcher_platform::plain(&p.program) == program)
+    }
+
+    /// Looks whether a game runs that the launcher didn't start, for when the player comes back to it.
+    pub fn find_running(&self) {
+        self.later(|e| {
+            let state = e.state();
+            for id in state.library.ports.keys().filter(|id| !state.running.contains_key(*id)) {
+                if e.started_elsewhere(id) {
+                    log::info!("{id} runs, started elsewhere");
+                    e.change(|s| _ = s.running.insert(id.clone(), None));
+                    e.wait_for(id);
+                }
+            }
+        });
+    }
+
+    /// Waits until a game ends that isn't the launcher's own child.
+    fn wait_for(&self, id: &str) {
+        let (e, id) = (self.clone(), id.to_owned());
+        std::thread::spawn(move || {
+            while e.started_elsewhere(&id) {
+                std::thread::sleep(Duration::from_secs(2));
+                if let Some(Some(began)) = e.state().running.get(&id).copied() {
+                    e.change(|s| s.times.going(&id, began, crate::now()));
+                }
+            }
+            match e.state().running.get(&id).copied().flatten() {
+                Some(began) => e.over(&id, began, crate::now(), None),
+                None => {
+                    e.change(|s| _ = s.running.remove(&id));
+                    e.look_into(&id);
+                }
+            }
+        });
+    }
+
+    /// Asks the running games to close, as their windows' close buttons do (test runs).
+    pub fn ask_to_close(&self) {
+        let state = self.state();
+        for i in state.running.keys().filter_map(|id| state.installed(id)) {
+            for p in launcher_platform::processes_in(&i.folder) {
+                launcher_platform::ask_to_close(p.id);
+            }
+        }
     }
 
     /// Whether the launcher may close now without breaking something off that can't be taken up again.
@@ -376,8 +757,20 @@ impl Engine {
             j.cancel.store(true, Ordering::Relaxed);
         }
         let start = Instant::now();
-        while !self.state().jobs.is_empty() && start.elapsed() < Duration::from_secs(20) {
+        while (!self.state().jobs.is_empty() || self.0.waiting.load(Ordering::SeqCst) > 0) && start.elapsed() < Duration::from_secs(20) {
             std::thread::sleep(Duration::from_millis(20));
+        }
+        // A game that goes on without the launcher is counted up to now, and taken up again next time.
+        let state = self.state();
+        if state.running.values().any(Option::is_some) {
+            self.change(|s| {
+                for (id, began) in s.running.clone() {
+                    if let Some(b) = began {
+                        s.times.going(&id, b, crate::now());
+                    }
+                }
+            });
+            self.state().times.save(&self.0.places);
         }
     }
 }

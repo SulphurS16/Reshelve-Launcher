@@ -1,14 +1,13 @@
 //! The first screen: every port as a card, installed or not.
 
 use egui::accesskit::Role;
-use egui::epaint::RectShape;
 use egui::{Align2, Color32, CornerRadius, Rect, Sense, Stroke, StrokeKind, Ui, WidgetInfo, pos2, vec2};
 use launcher_core::catalog::Port;
 use launcher_core::install::Stage;
 use launcher_core::text::tr;
 
 use crate::app::{App, Screen, Status, part, status_words};
-use crate::art;
+use crate::art::Use;
 use crate::icons;
 use crate::say;
 use crate::theme::{CARD_RADIUS, EDGE, bold, medium, mix, p, regular};
@@ -67,16 +66,14 @@ fn card(app: &mut App, ui: &mut Ui, port: &Port, rect: Rect) {
     let picture = Rect::from_min_max(rect.min, pos2(rect.right(), rect.bottom() - FOOT));
     let foot = Rect::from_min_max(pos2(rect.left(), picture.bottom()), rect.max);
     let (top, bottom) = (CornerRadius { nw: CARD_RADIUS, ne: CARD_RADIUS, sw: 0, se: 0 }, CornerRadius { nw: 0, ne: 0, sw: CARD_RADIUS, se: CARD_RADIUS });
-    let ground = app.art.ground(ui.ctx(), port);
-    let uv = art::cover(ground.resolution_vec2(), picture.size()).scale_from_center(1.0 - 0.05 * t);
-    painter.add(RectShape::filled(picture, top, Color32::WHITE).with_texture(ground.id(), uv));
-    let inner = picture.shrink2(vec2(picture.width() * 0.1, picture.height() * 0.14));
-    match app.art.logo(ui.ctx(), port) {
-        Some(logo) => {
-            let at = art::fit(logo.resolution_vec2(), inner).scale_from_center(1.0 + 0.03 * t);
-            painter.image(logo.id(), at, Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)), Color32::WHITE);
-        }
-        None => title_card(ui, port, inner),
+    let shown = port.art.card.as_ref().or(port.art.picture.as_ref());
+    app.art.port(&painter, port, shown, Use::Small, picture, top, 1.0 + 0.05 * t);
+    if shown.is_none() {
+        title_card(ui, port, picture.shrink2(vec2(picture.width() * 0.1, picture.height() * 0.14)));
+    }
+    if response.hovered() || response.has_focus() {
+        // Its page is likely next, so its picture is fetched already.
+        app.art.expect(ui.ctx(), port, super::game::picture(ui.ctx().content_rect().size(), &status));
     }
     painter.rect_filled(foot, bottom, mix(c.raised, c.raised_hover, t * 0.6));
     painter.rect_stroke(rect, CARD_RADIUS, Stroke::new(1.0, mix(c.line, c.dim, t * 0.5)), StrokeKind::Inside);
@@ -89,7 +86,7 @@ fn card(app: &mut App, ui: &mut Ui, port: &Port, rect: Rect) {
         _ => "stop",
     });
     let button = match status {
-        Status::Ready => Some(Button::new(&word, Kind::Main).icon(icons::PLAY).enabled(crate::PLAY_WORKS)),
+        Status::Ready => Some(Button::new(&word, Kind::Main).icon(icons::PLAY)),
         Status::NotInstalled => Some(Button::new(&word, Kind::Plain).icon(icons::DOWNLOAD)),
         Status::Working(Stage::Downloading(..)) => Some(Button::new(&word, Kind::Plain)),
         _ => None,
@@ -101,7 +98,7 @@ fn card(app: &mut App, ui: &mut Ui, port: &Port, rect: Rect) {
     clip.galley(pos2(left, line - 3.0 - game.size().y), game, c.text);
     let colour = match (&trouble, &status) {
         (Some(_), _) => c.bad,
-        (_, Status::Ready) => c.good,
+        (_, Status::Ready | Status::Running) => c.good,
         (_, Status::Working(_)) => c.accent,
         _ => c.dim,
     };
@@ -116,6 +113,9 @@ fn card(app: &mut App, ui: &mut Ui, port: &Port, rect: Rect) {
         if button.show_at(ui, at, response.id.with("action")).clicked() {
             match status {
                 Status::Working(_) => app.engine.cancel(&port.id),
+                Status::Ready if app.state.known.get(&port.id).is_some_and(|k| k.own.ready()) => app.engine.play(&port.id, false),
+                // It has to be told where the player's copy is first, and its page asks for that.
+                Status::Ready => app.go(Screen::Game(port.id.clone())),
                 Status::NotInstalled => {
                     app.go(Screen::Game(port.id.clone()));
                     app.ask_install(port);

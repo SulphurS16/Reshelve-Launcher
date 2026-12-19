@@ -11,7 +11,7 @@ use serde::Deserialize;
 use crate::branding::PORTS;
 
 #[derive(Clone, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
+#[serde(deny_unknown_fields, rename_all = "kebab-case")]
 pub struct Port {
     /// The name of its folder in the catalog, and its name in the launcher's own files.
     #[serde(skip)]
@@ -20,6 +20,9 @@ pub struct Port {
     pub game: String,
     /// The port's own name.
     pub port: String,
+    /// Other names its game goes by, as programs that take screenshots write them.
+    #[serde(default)]
+    pub also_called: Vec<String>,
     /// `owner/name` on GitHub. None until it is settled, and the port shows as coming.
     pub repository: Option<String>,
     pub discord: Option<String>,
@@ -30,6 +33,14 @@ pub struct Port {
     /// Where it keeps its things on the player's PC, by system.
     #[serde(default)]
     pub places: BTreeMap<String, Keeps>,
+    /// How its game is started, by system.
+    #[serde(default)]
+    pub start: BTreeMap<String, Start>,
+    /// The player's own copy of the game. Without it the port needs none, or finds it by itself.
+    pub game_files: Option<GameFiles>,
+    pub settings: Option<Settings>,
+    pub achievements: Option<Achievements>,
+    pub saves: Option<Saves>,
     /// The files beside its entry.
     #[serde(skip)]
     files: Arc<BTreeMap<String, Cow<'static, [u8]>>>,
@@ -38,11 +49,30 @@ pub struct Port {
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Art {
-    /// The port's logo on a clear ground, a file beside the entry.
+    /// A real screenshot of the port, for the top of its page.
+    pub picture: Option<Picture>,
+    /// Another one for its card. Without it the card shows the page's.
+    pub card: Option<Picture>,
+    /// The port's logo on a clear ground, for a port without a picture.
     pub logo: Option<String>,
     /// The card's two ground colours, top and bottom, and the light in its middle.
     pub ground: [Colour; 2],
     pub glow: Colour,
+}
+
+/// A picture beside the entry.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Picture {
+    pub file: String,
+    /// The point that stays in sight when the picture is cut to fit: from the left and from the top,
+    /// 0 to 1.
+    #[serde(default = "middle")]
+    pub focus: [f32; 2],
+}
+
+fn middle() -> [f32; 2] {
+    [0.5, 0.5]
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -78,6 +108,8 @@ pub struct Keeps {
     pub player: String,
     /// What can be made again: caches, logs.
     pub cache: String,
+    /// Its logs, in the cache folder. Each session has a folder there named by its time.
+    pub logs: Option<String>,
     pub portable: Option<Portable>,
     pub cache_moved: Option<CacheMoved>,
     /// What an uninstall removes of the player folder, by name.
@@ -110,6 +142,165 @@ pub struct CacheMoved {
     pub folder: String,
 }
 
+/// How the game is started: the release's program, from its own folder.
+#[derive(Clone, Debug, Default, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "kebab-case")]
+pub struct Start {
+    #[serde(default)]
+    pub args: Vec<String>,
+    /// The argument for one start that leaves the player's settings aside.
+    pub safe_mode: Option<String>,
+    /// Set only in the launcher's own test runs: no sound, behind every other window.
+    #[serde(default)]
+    pub quiet: BTreeMap<String, String>,
+    /// What is said when the game ends with one of these codes, by the text's name.
+    #[serde(default)]
+    pub ends: BTreeMap<String, String>,
+}
+
+/// The player's own copy of the game: how the port is told where it is, and what it has to hold.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "kebab-case")]
+pub struct GameFiles {
+    pub kind: GameKind,
+    /// The file in the player folder whose first line says where the copy is.
+    pub record: String,
+    /// The releases the port takes, and their one version.
+    pub ids: Vec<String>,
+    pub version: String,
+    /// Programs that have to be there unlocked, together in the copy's folder or in `decrypted`.
+    pub programs: Vec<String>,
+    pub folders: Vec<String>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum GameKind {
+    /// `sce_sys/param.json` says what it is.
+    Ps5,
+}
+
+/// Where the port writes what is unlocked. Names and pictures come from the player's own copy.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "kebab-case")]
+pub struct Achievements {
+    pub kind: GameKind,
+    /// The port's record, in the player folder.
+    pub file: String,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "kebab-case")]
+pub struct Saves {
+    /// The save folder's name in the player folder, unless the port moved it.
+    pub folder: String,
+    /// What else goes into a backup, from the player folder.
+    #[serde(default)]
+    pub also: Vec<String>,
+    /// The backups the port makes itself.
+    pub own_backups: Option<OwnBackups>,
+    pub import: Option<Import>,
+}
+
+/// Where a port's own backups are, beside its save folder, and which save each one is of. Words in
+/// braces stand for a folder of any name, `{stamp}` for the time it was made.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "kebab-case")]
+pub struct OwnBackups {
+    pub at: String,
+    pub of: String,
+}
+
+/// The port takes in saves from elsewhere by itself: from a folder in the player folder, at its
+/// next start, when a setting asks for it.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "kebab-case")]
+pub struct Import {
+    pub folder: String,
+    pub key: String,
+    pub value: String,
+    /// The names of the folders that are saves, and the file each of them holds.
+    pub saves: Vec<String>,
+    pub holds: String,
+}
+
+/// The port's PC settings, in the files the game itself uses.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "kebab-case")]
+pub struct Settings {
+    /// The file they are in, in the player folder, unless a row names another one.
+    pub file: String,
+    /// The files that Reset puts aside.
+    pub reset: Vec<String>,
+    pub groups: Vec<Group>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Group {
+    pub name: String,
+    pub rows: Vec<Row>,
+}
+
+/// One setting. Names and choices in small letters are names in the language files, anything else
+/// is shown as it is.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "kebab-case")]
+pub struct Row {
+    pub name: String,
+    #[serde(default)]
+    pub kind: Kind,
+    pub file: Option<String>,
+    /// Its name in the file. Without one the file's first line is the value.
+    pub key: Option<String>,
+    #[serde(default)]
+    pub choices: Vec<String>,
+    /// How the file writes the choices, where that isn't 0, 1, 2 and so on.
+    #[serde(default)]
+    pub values: Vec<String>,
+    /// What the file holds for it when nothing was ever changed.
+    #[serde(default = "zero")]
+    pub default: String,
+    /// The least and the most of a number, and its step.
+    pub range: Option<[f64; 3]>,
+    /// A choice that is only there with a file in the port's folder.
+    #[serde(default)]
+    pub needs: BTreeMap<String, String>,
+    /// The whole row, the same way.
+    pub only_with: Option<String>,
+    /// For a preset: what each choice sets.
+    #[serde(default)]
+    pub sets: BTreeMap<String, BTreeMap<String, String>>,
+}
+
+fn zero() -> String {
+    "0".into()
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Kind {
+    #[default]
+    Choice,
+    Switch,
+    Number,
+    /// The choices come from the PC. Nothing in the file is the main monitor, the desktop's own
+    /// resolution, the system's own sound device.
+    Monitor,
+    Resolution,
+    RefreshRate,
+    SoundDevice,
+    /// Sets several others at once.
+    Preset,
+}
+
+impl Row {
+    /// How the file writes a choice.
+    pub fn value(&self, choice: usize) -> String {
+        self.values.get(choice).cloned().unwrap_or_else(|| choice.to_string())
+    }
+}
+
 /// A colour written `#rrggbb`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Colour(pub [u8; 3]);
@@ -133,6 +324,10 @@ impl Port {
 
     pub fn keeps(&self) -> Option<&Keeps> {
         self.places.get(launcher_platform::SYSTEM)
+    }
+
+    pub fn starts(&self) -> Option<&Start> {
+        self.start.get(launcher_platform::SYSTEM)
     }
 
     /// A file from its folder in the catalog.
@@ -193,9 +388,36 @@ mod tests {
             toml::from_str::<Port>(text).unwrap_or_else(|e| panic!("{id}: {e}"));
             let p = load().into_iter().find(|p| p.id == *id).unwrap();
             assert!(!p.game.is_empty() && !p.port.is_empty(), "{id}");
-            if let Some(logo) = &p.art.logo {
-                assert!(p.art_file(logo).is_some(), "{id} has no {logo}");
+            for file in p.art.logo.iter().chain(p.art.picture.iter().chain(&p.art.card).map(|p| &p.file)) {
+                assert!(p.art_file(file).is_some(), "{id} has no {file}");
             }
+            let mut words: Vec<String> = p.start.values().flat_map(|s| s.ends.values().cloned()).collect();
+            let mut keys = Vec::new();
+            for g in p.settings.iter().flat_map(|s| &s.groups) {
+                words.push(format!("pc-group-{}", g.name));
+                for r in &g.rows {
+                    words.push(format!("pc-{}", r.name));
+                    words.extend(r.choices.iter().filter(|c| crate::pc_settings::is_text(c)).map(|c| format!("pc-choice-{c}")));
+                    assert!(r.values.is_empty() || r.values.len() == r.choices.len(), "{id}: {}", r.name);
+                    assert_eq!(matches!(r.kind, Kind::Choice | Kind::Preset), !r.choices.is_empty(), "{id}: {}", r.name);
+                    assert_eq!(r.kind == Kind::Number, r.range.is_some(), "{id}: {}", r.name);
+                    if r.kind == Kind::Choice {
+                        assert!((0..r.choices.len()).any(|i| r.value(i) == r.default), "{id}: {} has no choice for its default", r.name);
+                    }
+                    assert!(r.needs.keys().all(|c| r.choices.contains(c)), "{id}: {}", r.name);
+                    keys.extend(r.key.clone().map(|k| (r.file.clone(), k)));
+                    for set in r.sets.values().flatten() {
+                        assert!(p.settings.iter().flat_map(|s| &s.groups).flat_map(|g| &g.rows).any(|r| r.key.as_ref() == Some(set.0)), "{id}: {} sets {}", r.name, set.0);
+                    }
+                }
+            }
+            for w in &words {
+                assert!(crate::text::has(w), "{id}: there is no text named {w}");
+            }
+            let all = keys.len();
+            keys.sort();
+            keys.dedup();
+            assert_eq!(all, keys.len(), "{id} has a setting twice");
             if let Some(r) = &p.repository {
                 assert_eq!(r.split('/').count(), 2, "{id}: {r}");
             }

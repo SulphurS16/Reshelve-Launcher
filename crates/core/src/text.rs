@@ -10,6 +10,7 @@ use unic_langid::LanguageIdentifier;
 use crate::branding::LANGUAGES;
 
 struct Texts {
+    code: &'static str,
     chosen: FluentBundle<FluentResource>,
     english: FluentBundle<FluentResource>,
 }
@@ -54,7 +55,17 @@ pub fn choose(code: Option<&str>) {
     let wanted = code.map(str::to_owned).or_else(sys_locale::get_locale).unwrap_or_else(|| "en".into());
     let code = nearest(&wanted);
     log::info!("language {code}");
-    *TEXTS.write().unwrap() = Some(Texts { chosen: bundle(code), english: bundle("en") });
+    *TEXTS.write().unwrap() = Some(Texts { code, chosen: bundle(code), english: bundle("en") });
+}
+
+/// The language in use, such as `en`.
+pub fn language() -> &'static str {
+    TEXTS.read().unwrap().as_ref().map_or("en", |t| t.code)
+}
+
+/// Whether there is a text with this name.
+pub fn has(key: &str) -> bool {
+    bundle("en").has_message(key)
 }
 
 /// A text by its name in the language files.

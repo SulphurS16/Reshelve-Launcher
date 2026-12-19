@@ -1,0 +1,31 @@
+# Folders that aren't the game, or not all of it, are said to be wrong, and nothing is written down.
+#! release Regaliant-0.2.3.zip home/Games/Regaliant
+#! write downloads/other/sce_sys/param.json | { "titleId": "PPSA05555", "contentVersion": "01.000.000" }
+#! write downloads/older/PPSA01341-app0/sce_sys/param.json | { "titleId": "PPSA01341", "contentVersion": "01.002.000" }
+#! write downloads/half/sce_sys/param.json | { "titleId": "PPSA01342", "contentVersion": "01.007.000" }
+#! write downloads/locked/sce_sys/param.json | { "titleId": "PPSA01341", "contentVersion": "01.007.000" }
+#! write downloads/locked/eboot.bin | garbled
+#! write downloads/empty/notes.txt | x
+size 1200 780
+wait "Demon's Souls, Ready" 20
+click "Play"
+wait "Choose game folder"
+answer "downloads/empty"
+click "Choose game folder"
+wait "Demon's Souls isn't in that folder"
+shot wrong
+answer "downloads/other"
+click "Choose game folder"
+wait "That folder holds another game"
+answer "downloads/older"
+click "Choose game folder"
+wait "That is another version of the game"
+answer "downloads/half"
+click "Choose game folder"
+wait "Some of the game's files are missing"
+answer "downloads/locked"
+click "Choose game folder"
+wait "The game's files are still encrypted"
+no-file "roaming/Regaliant/game.txt"
+click "Close"
+gone "The game's files are still encrypted"

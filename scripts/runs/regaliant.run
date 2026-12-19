@@ -10,7 +10,7 @@ click "Install"
 wait "Downloading*" 30
 wait "*a second" 30
 shot downloading
-wait "Play" 600
+wait "Choose game folder" 600
 shot installed
 file "home/Games/Regaliant/regaliant.exe"
 file "home/Games/Regaliant/README.txt" "Regaliant "

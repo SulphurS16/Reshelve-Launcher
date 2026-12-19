@@ -1,0 +1,46 @@
+# The saves of the real Regaliant, backed up, changed, and put back. Then one of the game's own
+# backups, and saves from elsewhere handed over for the game to take in. Wants local/samples.
+#! release Regaliant-0.2.3.zip home/Games/Regaliant
+#! sample regaliant | roaming/Regaliant
+#! sample regaliant/saves | downloads/stick/PS5/saves
+#! write roaming/Regaliant/game.txt | {first regaliant-game.txt}
+#! write downloads/empty/notes.txt | nothing here
+size 1200 780
+wait "Demon's Souls, Ready" 20
+click "Demon's Souls, Ready"
+click "Saves"
+wait "Back up now"
+expect "16 December *, By the game"
+click "Back up now"
+wait "Saves backed up"
+wait "Today *, By you"
+# Played on since.
+append "roaming/Regaliant/saves/1/PPSA01341/SAVEDATA0PlayerProfile0/USR-DATA" "played on"
+append "roaming/Regaliant/saves/1/PPSA01341/SAVEDATA0PlayerProfile0/more" "x"
+click "Restore"
+wait "Restore this backup"
+shot ask
+click "Restore"
+wait "Backup restored"
+no-file "roaming/Regaliant/saves/1/PPSA01341/SAVEDATA0PlayerProfile0/more"
+wait "Today *, Before a restore"
+shot restored
+click "Restore" 4
+wait "Restore this backup"
+expect "By the game"
+click "Restore"
+wait "Backup restored"
+file "roaming/Regaliant/saves/1/PPSA01341/SAVEDATA0PlayerProfile0/USR-DATA"
+no-file "roaming/Regaliant/saves.launcher-old"
+# From elsewhere.
+answer "downloads/empty"
+click "Import saves"
+wait "There are no saves in that folder"
+shot none
+answer "downloads/stick"
+click "Import saves"
+wait "The game takes them in when you play"
+gone "There are no saves in that folder"
+file "roaming/Regaliant/PS5 Saves/SAVEDATA0PlayerProfile0/USR-DATA"
+file "roaming/Regaliant/pcsettings.txt" "Setting_PC_ImportSaves = 1"
+shot imported

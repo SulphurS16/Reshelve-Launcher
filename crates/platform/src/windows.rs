@@ -4,24 +4,32 @@ use std::ffi::{OsStr, OsString};
 use std::os::windows::ffi::{OsStrExt, OsStringExt};
 use std::path::{Path, PathBuf};
 
-use windows_sys::Win32::Foundation::{CloseHandle, HWND, INVALID_HANDLE_VALUE, MAX_PATH};
+use windows_sys::Win32::Devices::Display::{
+    DISPLAYCONFIG_DEVICE_INFO_GET_SOURCE_NAME, DISPLAYCONFIG_DEVICE_INFO_GET_TARGET_NAME, DISPLAYCONFIG_MODE_INFO, DISPLAYCONFIG_PATH_INFO, DISPLAYCONFIG_SOURCE_DEVICE_NAME,
+    DISPLAYCONFIG_TARGET_DEVICE_NAME, DisplayConfigGetDeviceInfo, GetDisplayConfigBufferSizes, QDC_ONLY_ACTIVE_PATHS, QueryDisplayConfig,
+};
+use windows_sys::Win32::Foundation::{CloseHandle, HWND, INVALID_HANDLE_VALUE, LPARAM, MAX_PATH, RECT};
 use windows_sys::Win32::Graphics::Dwm::{DWMWA_CAPTION_COLOR, DWMWA_TEXT_COLOR, DwmSetWindowAttribute};
+use windows_sys::Win32::Graphics::Gdi::{DEVMODEW, DM_INTERLACED, EnumDisplayMonitors, EnumDisplaySettingsExW, GetMonitorInfoW, HDC, HMONITOR, MONITORINFOEXW};
 use windows_sys::Win32::Storage::FileSystem::{FILE_ATTRIBUTE_HIDDEN, GetDiskFreeSpaceExW, GetDriveTypeW, GetLogicalDrives, GetVolumePathNameW, SetFileAttributesW};
 use windows_sys::Win32::System::Com::CoTaskMemFree;
 use windows_sys::Win32::System::Diagnostics::ToolHelp::{CreateToolhelp32Snapshot, PROCESSENTRY32W, Process32FirstW, Process32NextW, TH32CS_SNAPPROCESS};
-use windows_sys::Win32::System::Registry::{HKEY, HKEY_CURRENT_USER, KEY_READ, RegCloseKey, RegEnumValueW, RegOpenKeyExW};
+use windows_sys::Win32::System::Registry::{
+    HKEY, HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE, KEY_READ, RRF_RT_REG_DWORD, RRF_RT_REG_SZ, RegCloseKey, RegEnumKeyExW, RegEnumValueW, RegGetValueW, RegOpenKeyExW,
+};
 use windows_sys::Win32::System::SystemInformation::{ComputerNamePhysicalDnsHostname, GetComputerNameExW};
 use windows_sys::Win32::System::Threading::{OpenProcess, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION, QueryFullProcessImageNameW};
 use windows_sys::Win32::UI::Shell::{
-    FOLDERID_Desktop, FOLDERID_Documents, FOLDERID_Downloads, FOLDERID_LocalAppData, FOLDERID_Profile, FOLDERID_Programs, FOLDERID_RoamingAppData, FOLDERID_SavedGames,
-    KF_FLAG_DONT_VERIFY, SHGetKnownFolderPath, ShellExecuteW,
+    FOLDERID_Desktop, FOLDERID_Documents, FOLDERID_Downloads, FOLDERID_LocalAppData, FOLDERID_Pictures, FOLDERID_Profile, FOLDERID_Programs, FOLDERID_RoamingAppData,
+    FOLDERID_SavedGames, FOLDERID_Videos, KF_FLAG_DONT_VERIFY, SHGetKnownFolderPath, ShellExecuteW,
 };
 use windows_sys::Win32::UI::WindowsAndMessaging::{
-    HWND_BOTTOM, MB_ICONERROR, MB_OK, MessageBoxW, SW_SHOWNORMAL, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SetWindowPos,
+    EnumWindows, GetWindowThreadProcessId, HWND_BOTTOM, IsWindowVisible, MB_ICONERROR, MB_OK, MONITORINFOF_PRIMARY, MessageBoxW, PostMessageW, SW_SHOWMINNOACTIVE,
+    SW_SHOWNOACTIVATE, SW_SHOWNORMAL, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SetWindowPos, ShowWindowAsync, WM_CLOSE,
 };
-use windows_sys::core::GUID;
+use windows_sys::core::{BOOL, GUID};
 
-use crate::Process;
+use crate::{Monitor, Process};
 
 /// A removable or fixed drive, as `GetDriveTypeW` answers.
 const DRIVE_FIXED: u32 = 3;
@@ -43,6 +51,8 @@ pub struct KnownFolders {
     pub downloads: PathBuf,
     pub desktop: PathBuf,
     pub start_menu: PathBuf,
+    pub pictures: PathBuf,
+    pub videos: PathBuf,
 }
 
 fn known(id: &GUID, or: impl FnOnce() -> PathBuf) -> PathBuf {
@@ -69,6 +79,8 @@ pub fn known_folders() -> KnownFolders {
         saved_games: known(&FOLDERID_SavedGames, || home.join("Saved Games")),
         downloads: known(&FOLDERID_Downloads, || home.join("Downloads")),
         desktop: known(&FOLDERID_Desktop, || home.join("Desktop")),
+        pictures: known(&FOLDERID_Pictures, || home.join("Pictures")),
+        videos: known(&FOLDERID_Videos, || home.join("Videos")),
         start_menu: known(&FOLDERID_Programs, || home.join(r"AppData\Roaming\Microsoft\Windows\Start Menu\Programs")),
         home,
     }
@@ -211,6 +223,143 @@ pub fn started_programs() -> Vec<PathBuf> {
     found
 }
 
+/// The monitors there are now, the main one first, each with what it can show.
+pub fn monitors() -> Vec<Monitor> {
+    unsafe extern "system" fn one(m: HMONITOR, _: HDC, _: *mut RECT, list: LPARAM) -> BOOL {
+        let mut i: MONITORINFOEXW = unsafe { std::mem::zeroed() };
+        i.monitorInfo.cbSize = size_of::<MONITORINFOEXW>() as u32;
+        if unsafe { GetMonitorInfoW(m, (&raw mut i).cast()) } != 0 {
+            let id = from_wide(&i.szDevice).to_string_lossy().into_owned();
+            let main = i.monitorInfo.dwFlags & MONITORINFOF_PRIMARY != 0;
+            unsafe { &mut *(list as *mut Vec<(Monitor, i32)>) }.push((Monitor { name: id.clone(), modes: modes(&id), id, main }, i.monitorInfo.rcMonitor.left));
+        }
+        1
+    }
+    let mut list: Vec<(Monitor, i32)> = Vec::new();
+    unsafe { EnumDisplayMonitors(std::ptr::null_mut(), std::ptr::null(), Some(one), &raw mut list as LPARAM) };
+    list.sort_by_key(|(m, left)| (!m.main, *left));
+    let names = monitor_names();
+    let named = |m: Monitor| match names.iter().find(|(id, n)| *id == m.id && !n.is_empty()) {
+        Some((_, n)) => Monitor { name: n.clone(), ..m },
+        None => m,
+    };
+    list.into_iter().map(|(m, _)| named(m)).collect()
+}
+
+fn modes(id: &str) -> Vec<(u32, u32, u32)> {
+    let id = wide(id);
+    let mut all = Vec::new();
+    for i in 0..4096 {
+        let mut m: DEVMODEW = unsafe { std::mem::zeroed() };
+        m.dmSize = size_of::<DEVMODEW>() as u16;
+        if unsafe { EnumDisplaySettingsExW(id.as_ptr(), i, &mut m, 0) } == 0 {
+            break;
+        }
+        let interlaced = unsafe { m.Anonymous2.dmDisplayFlags } & DM_INTERLACED != 0;
+        if m.dmBitsPerPel == 32 && !interlaced && m.dmPelsWidth >= 640 && m.dmPelsHeight >= 480 && m.dmDisplayFrequency > 1 {
+            all.push((m.dmPelsWidth, m.dmPelsHeight, m.dmDisplayFrequency));
+        }
+    }
+    all.sort_by_key(|(w, h, hz)| std::cmp::Reverse((w * h, *w, *hz)));
+    all.dedup();
+    all
+}
+
+/// The names the monitors give themselves, by the system's name for them.
+fn monitor_names() -> Vec<(String, String)> {
+    let mut names = Vec::new();
+    unsafe {
+        let (mut paths, mut modes) = (0u32, 0u32);
+        if GetDisplayConfigBufferSizes(QDC_ONLY_ACTIVE_PATHS, &mut paths, &mut modes) != 0 {
+            return names;
+        }
+        let mut path: Vec<DISPLAYCONFIG_PATH_INFO> = vec![std::mem::zeroed(); paths as usize];
+        let mut mode: Vec<DISPLAYCONFIG_MODE_INFO> = vec![std::mem::zeroed(); modes as usize];
+        if QueryDisplayConfig(QDC_ONLY_ACTIVE_PATHS, &mut paths, path.as_mut_ptr(), &mut modes, mode.as_mut_ptr(), std::ptr::null_mut()) != 0 {
+            return names;
+        }
+        for p in path.iter().take(paths as usize) {
+            let mut from: DISPLAYCONFIG_SOURCE_DEVICE_NAME = std::mem::zeroed();
+            from.header.r#type = DISPLAYCONFIG_DEVICE_INFO_GET_SOURCE_NAME;
+            from.header.size = size_of::<DISPLAYCONFIG_SOURCE_DEVICE_NAME>() as u32;
+            (from.header.adapterId, from.header.id) = (p.sourceInfo.adapterId, p.sourceInfo.id);
+            let mut to: DISPLAYCONFIG_TARGET_DEVICE_NAME = std::mem::zeroed();
+            to.header.r#type = DISPLAYCONFIG_DEVICE_INFO_GET_TARGET_NAME;
+            to.header.size = size_of::<DISPLAYCONFIG_TARGET_DEVICE_NAME>() as u32;
+            (to.header.adapterId, to.header.id) = (p.targetInfo.adapterId, p.targetInfo.id);
+            if DisplayConfigGetDeviceInfo(&mut from.header) == 0 && DisplayConfigGetDeviceInfo(&mut to.header) == 0 {
+                let text = |t: &[u16]| from_wide(t).to_string_lossy().trim().to_owned();
+                names.push((text(&from.viewGdiDeviceName), text(&to.monitorFriendlyDeviceName)));
+            }
+        }
+    }
+    names
+}
+
+/// The sound devices that are there now, by the name Windows' sound system gives them and the name
+/// a player knows them by.
+pub fn sound_devices() -> Vec<(String, String)> {
+    const ALL: &str = r"SOFTWARE\Microsoft\Windows\CurrentVersion\MMDevices\Audio\Render";
+    /// The state of a device that can be used now.
+    const THERE: u32 = 1;
+    let mut found = Vec::new();
+    unsafe {
+        let mut key: HKEY = std::ptr::null_mut();
+        if RegOpenKeyExW(HKEY_LOCAL_MACHINE, wide(ALL).as_ptr(), 0, KEY_READ, &mut key) != 0 {
+            return found;
+        }
+        for i in 0.. {
+            let mut name = [0u16; 128];
+            let mut n = name.len() as u32;
+            if RegEnumKeyExW(key, i, name.as_mut_ptr(), &mut n, std::ptr::null(), std::ptr::null_mut(), std::ptr::null_mut(), std::ptr::null_mut()) != 0 {
+                break;
+            }
+            let id = String::from_utf16_lossy(&name[..n as usize]);
+            let mut state = 0u32;
+            let mut size = 4u32;
+            let got = RegGetValueW(key, wide(&id).as_ptr(), wide("DeviceState").as_ptr(), RRF_RT_REG_DWORD, std::ptr::null_mut(), (&raw mut state).cast(), &mut size);
+            if got != 0 || state != THERE {
+                continue;
+            }
+            // What it is, such as Speakers, and whose it is, such as the sound card.
+            let of = wide(format!(r"{id}\Properties"));
+            let what = registry_text(key, &of, "{a45c254e-df1c-4efd-8020-67d146a850e0},2");
+            let whose = registry_text(key, &of, "{b3f8fa53-0004-438e-9003-51a46e139bfc},6");
+            let name = match (what, whose) {
+                (Some(a), Some(b)) => format!("{a} ({b})"),
+                (Some(a), None) | (None, Some(a)) => a,
+                (None, None) => continue,
+            };
+            found.push((format!("{{0.0.0.00000000}}.{id}"), name));
+        }
+        RegCloseKey(key);
+    }
+    found.sort_by(|a, b| a.1.cmp(&b.1));
+    found
+}
+
+unsafe fn registry_text(key: HKEY, of: &[u16], name: &str) -> Option<String> {
+    let mut text = [0u16; 512];
+    let mut size = size_of_val(&text) as u32;
+    let got = unsafe { RegGetValueW(key, of.as_ptr(), wide(name).as_ptr(), RRF_RT_REG_SZ, std::ptr::null_mut(), text.as_mut_ptr().cast(), &mut size) };
+    (got == 0).then(|| from_wide(&text).to_string_lossy().trim().to_owned()).filter(|t| !t.is_empty())
+}
+
+/// Asks a program to close, as its window's close button does (test runs).
+pub fn ask_to_close(id: u32) {
+    unsafe extern "system" fn one(w: HWND, wanted: LPARAM) -> BOOL {
+        let mut id = 0u32;
+        unsafe {
+            GetWindowThreadProcessId(w, &mut id);
+            if id as LPARAM == wanted && IsWindowVisible(w) != 0 {
+                PostMessageW(w, WM_CLOSE, 0, 0);
+            }
+        }
+        1
+    }
+    unsafe { EnumWindows(Some(one), id as LPARAM) };
+}
+
 /// For a failure before the launcher has a window to say it in.
 pub fn message_box(title: &str, text: &str) {
     unsafe { MessageBoxW(std::ptr::null_mut(), wide(text).as_ptr(), wide(title).as_ptr(), MB_OK | MB_ICONERROR) };
@@ -230,6 +379,11 @@ impl Window {
             let colour = u32::from_le_bytes([r, g, b, 0]);
             unsafe { DwmSetWindowAttribute(self.0, what as u32, (&raw const colour).cast(), 4) };
         }
+    }
+
+    /// Minimizes the window or brings it back, without taking the focus from anybody (test runs).
+    pub fn show_quietly(&self, there: bool) {
+        unsafe { ShowWindowAsync(self.0, if there { SW_SHOWNOACTIVATE } else { SW_SHOWMINNOACTIVE }) };
     }
 
     /// Behind every other window, without taking the focus (test runs).
@@ -253,5 +407,8 @@ mod tests {
         assert!(processes().iter().any(|p| p.id == std::process::id() && crate::plain(&p.program) == crate::plain(&me)));
         assert!(crate::processes_in(me.parent().unwrap()).iter().any(|p| p.id == std::process::id()));
         assert!(open_url("file:///C:/Windows/System32/calc.exe").is_err());
+        let m = monitors();
+        assert!(m.is_empty() || (m[0].main && m.iter().filter(|m| m.main).count() == 1 && m.iter().all(|m| !m.modes.is_empty() && !m.name.is_empty())), "{m:?}");
+        assert!(sound_devices().iter().all(|(id, name)| id.starts_with("{0.0.0.00000000}.{") && !name.is_empty()));
     }
 }

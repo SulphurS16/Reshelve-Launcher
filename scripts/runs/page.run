@@ -1,0 +1,58 @@
+# The page of the real Regaliant, with the player's copy of the game, saves, achievements, play time
+# and screenshots, in both looks. Wants local/samples (docs/building.md).
+#! release Regaliant-0.2.3.zip home/Games/Regaliant
+#! sample regaliant | roaming/Regaliant
+#! sample screenshots | videos/NVIDIA/Regaliant
+#! write roaming/Launcher/play-time.toml | games.regaliant = [{ start = {ago 400000}, seconds = 12600 }, { start = {ago 180000}, seconds = 21600 }, { start = {ago 20000}, seconds = 9300 }]
+size 1200 780
+wait "Demon's Souls, Ready" 20
+shot library
+click "Demon's Souls, Ready"
+wait "Regaliant 0.2.3"
+wait "Choose game folder"
+wait "New in 0.2.3" 20
+shot no-game-folder
+answer "{first regaliant-game.txt}"
+click "Choose game folder"
+wait "Play" 10
+wait "Achievements, 17 of 37"
+expect "Play time, 12 h, Last played today"
+shot overview
+click "New in 0.2.3"
+wait "Close"
+shot new-in
+click "Close"
+click "Play time, 12 h*"
+wait "Close"
+shot sessions
+key Escape
+gone "Close"
+click "Your screenshots*"
+wait "Next"
+shot look
+key ArrowRight
+wait "Previous"
+shot look-next
+key Escape
+gone "Previous"
+click "More"
+wait "Uninstall"
+expect "Logs"
+shot more
+key Escape
+click "Settings"
+wait "Window mode"
+shot settings
+scroll -700
+shot settings-down
+click "Achievements"
+wait "17 of 37"
+shot achievements
+scroll -900
+shot achievements-down
+click "Saves"
+wait "Back up now"
+shot saves
+click "Back up now"
+wait "*, By you"
+shot saves-backed-up

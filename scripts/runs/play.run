@@ -1,0 +1,51 @@
+# Playing the stand-in for a port. It runs, its time is counted, what it changed shows, and when it
+# stops with an error that is said. The launcher is minimized meanwhile, as it is set at first.
+#! github 1.0.0
+#! unzipped 1.0.0 home/Games/Testport
+#! write home/Games/Testport/stay.txt | 2
+#! write home/Games/Testport/does.txt | settings.txt | window = 2 // bloom = 0 // new = 5
+size 1200 780
+wait "Test Game, Ready" 20
+click "Play"
+# Nothing is drawn while it is minimized, so the script goes on once it is back.
+file "local/Launcher/launcher.log" "back from" 12
+wait "Test Game, Ready"
+shot back-again
+file "roaming/Testport/started.txt" "with [] quiet yes"
+click "Settings"
+click "Stay open"
+chosen "Stay open"
+click "Back"
+click "Test Game, Ready"
+wait "Play time, Under a minute, Last played today"
+click "Settings"
+wait "Window mode"
+expect "Fullscreen"
+shot changed-by-the-game
+click "Play"
+wait "Running"
+wait "Close the game to change these"
+shot running
+gone "Running" 12
+gone "Close the game to change these"
+# An error, said in the player's words, with the way to the logs.
+append "home/Games/Testport/end.txt" "7"
+append "local/Testport/logs/20261219-100000/port.log" "x"
+click "Play"
+wait "The PC ran out of memory" 12
+shot stopped
+click "Open logs"
+file "local/Launcher/launcher.log" "open "
+file "local/Launcher/launcher.log" "20261219-100000"
+click "Close"
+gone "The PC ran out of memory"
+click "More"
+click "Play in safe mode"
+wait "Running"
+wait "The PC ran out of memory" 12
+file "roaming/Testport/started.txt" "with [--safe] quiet yes"
+click "Overview"
+click "Play time, *"
+wait "Close"
+shot four-sessions
+key Escape

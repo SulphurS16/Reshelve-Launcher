@@ -17,12 +17,16 @@
 //! expect "Light"           there right now
 //! never "Error"            not there right now
 //! chosen "Light"           there, and on or chosen
-//! shot library             a picture, shots/NN-library.png
+//! shot library             a picture, shots/NN-library.png, once everything has come to rest
+//! glance fading            a picture right now
 //! sleep 500                milliseconds
 //! idle 3000                as long without touching anything, and nothing may be drawn meanwhile
 //! answer "home/Games"      what the folder window answers the next time, in the test folder
-//! file "home/a.txt" "x"    the file is there (and holds x), in the test folder
+//! file "home/a.txt" "x"    the file is there (and holds x), in the test folder. A folder called *
+//!                          is the last one by name, such as a game's newest log. 2 seconds, or more
 //! no-file "home/a.txt"     nothing is there
+//! append "home/a.txt" "x"  adds a line to a file
+//! close-game               asks the running games to close, as their windows' close buttons do
 //! tell "release 1.1"       something for the stand-in for GitHub to do
 //! ```
 
@@ -38,6 +42,8 @@ use egui::{Context, Event, FullOutput, Key, Modifiers, MouseWheelSource, MouseWh
 
 /// How the run ended, for the program's exit code.
 pub static RESULT: AtomicI32 = AtomicI32::new(0);
+/// Set when a script wants the running games closed.
+pub static CLOSE_GAME: AtomicBool = AtomicBool::new(false);
 
 struct Step {
     line: usize,
@@ -145,20 +151,10 @@ impl Driver {
         }
     }
 
-    /// The nth thing with a name. `*` at either end stands for anything.
+    /// The nth thing with a name. `*` stands for anything.
     fn find(&self, name: &str, n: usize) -> Option<&Named> {
-        let (start, end) = (name.starts_with('*'), name.ends_with('*') && name.len() > 1);
-        let what = name.trim_matches('*');
-        let fits = |t: &str| {
-            // Paths are written with / in a script, on every system.
-            let t = t.replace('\\', "/");
-            match (start, end) {
-                (false, false) => t == what,
-                (true, false) => t.ends_with(what),
-                (false, true) => t.starts_with(what),
-                (true, true) => t.contains(what),
-            }
-        };
+        // Paths are written with / in a script, on every system.
+        let fits = |t: &str| fits(name, &t.replace('\\', "/"));
         let mut all: Vec<&Named> = self.named.iter().filter(|x| fits(&x.name) || (!x.value.is_empty() && fits(&x.value))).collect();
         // What is open over the page comes first, then a button before the words of the same name,
         // then from top to bottom and left to right.
@@ -322,23 +318,32 @@ impl Driver {
                 None => self.fail(ctx, "it isn't there"),
             },
             "shot" => {
-                // Long enough for every soft movement on the screen to come to rest.
-                if waited > Duration::from_millis(350) {
+                // Long enough for every soft movement on the screen to come to rest, and for the
+                // pictures that are still on their way.
+                if crate::art::LOADING.load(Ordering::SeqCst) > 0 {
+                    self.since = Instant::now();
+                } else if waited > Duration::from_millis(400) {
                     let name = word(1).to_owned();
                     self.next();
                     self.take_shot(ctx, &name);
                 }
+            }
+            "glance" => {
+                let name = word(1).to_owned();
+                self.next();
+                self.settle = 0;
+                self.take_shot(ctx, &name);
             }
             "answer" => {
                 *crate::dialogs::READY.lock().unwrap() = Some(self.places.join(word(1)).components().collect());
                 self.next();
             }
             "file" => {
-                let path = self.places.join(word(1));
+                let path = newest(&self.places, word(1));
                 let there = if word(2).is_empty() { path.exists() } else { std::fs::read(&path).is_ok_and(|b| String::from_utf8_lossy(&b).contains(word(2))) };
                 if there {
                     self.next();
-                } else if waited > Duration::from_secs(2) {
+                } else if waited > Duration::from_secs_f32(number(3).unwrap_or(2.0)) {
                     self.fail(ctx, if path.exists() { "it doesn't hold that" } else { "it isn't there" });
                 }
             }
@@ -348,6 +353,19 @@ impl Driver {
                 } else if waited > Duration::from_secs(2) {
                     self.fail(ctx, "it is there");
                 }
+            }
+            "append" => {
+                let path = self.places.join(word(1));
+                _ = path.parent().map(std::fs::create_dir_all);
+                let done = std::fs::OpenOptions::new().create(true).append(true).open(path).and_then(|mut f| writeln!(f, "{}", word(2)));
+                match done {
+                    Ok(()) => self.next(),
+                    Err(e) => self.fail(ctx, &e.to_string()),
+                }
+            }
+            "close-game" => {
+                CLOSE_GAME.store(true, Ordering::Relaxed);
+                self.next();
             }
             "tell" => match tell(word(1)) {
                 Ok(()) => self.next(),
@@ -374,6 +392,27 @@ impl Driver {
             }
         }
     }
+}
+
+/// Whether a text is what a name says, where each `*` in the name stands for anything.
+fn fits(name: &str, text: &str) -> bool {
+    let Some((first, rest)) = name.split_once('*') else { return name == text };
+    let Some(mut left) = text.strip_prefix(first) else { return false };
+    let mut parts: Vec<&str> = rest.split('*').collect();
+    let last = parts.pop().unwrap_or("");
+    for p in parts {
+        let Some(at) = left.find(p) else { return false };
+        left = &left[at + p.len()..];
+    }
+    left.ends_with(last)
+}
+
+/// A path in which a folder called `*` is the last one by name that is there.
+fn newest(root: &Path, path: &str) -> PathBuf {
+    path.split('/').fold(root.to_path_buf(), |at, part| {
+        let last = || std::fs::read_dir(&at).ok()?.flatten().filter(|e| e.path().is_dir()).map(|e| e.path()).max();
+        if part == "*" { last().unwrap_or_else(|| at.join(part)) } else { at.join(part) }
+    })
 }
 
 /// Asks the stand-in for GitHub to change something.
@@ -428,10 +467,8 @@ impl egui::Plugin for DriverPlugin {
         if let Some(r) = input.screen_rect {
             d.screen = r;
         }
-        if d.settle == 0 || !d.queue.is_empty() {
-            if let Some(events) = d.queue.pop_front() {
-                input.events.extend(events);
-            }
+        if let Some(events) = d.queue.pop_front() {
+            input.events.extend(events);
         }
     }
 
@@ -456,7 +493,14 @@ pub struct DriverPlugin(pub Mutex<Driver>);
 
 #[cfg(test)]
 mod tests {
-    use super::split;
+    use super::{fits, split};
+
+    #[test]
+    fn a_star_stands_for_anything() {
+        for (name, text, yes) in [("a", "a", true), ("a", "ab", false), ("a*", "abc", true), ("*c", "abc", true), ("*b*", "abc", true), ("a*c", "abc", true), ("a*b*c", "axbxc", true), ("a*c", "abd", false), ("*", "", true), ("ab*bc", "abc", false)] {
+            assert_eq!(fits(name, text), yes, "{name} {text}");
+        }
+    }
 
     #[test]
     fn lines_are_split_into_words() {

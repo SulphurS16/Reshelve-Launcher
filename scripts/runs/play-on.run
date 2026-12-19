@@ -1,0 +1,20 @@
+# The launcher goes while a game runs. The next one knows that it still runs, and counts all of it.
+#! github 1.0.0
+#! unzipped 1.0.0 home/Games/Testport
+#! write home/Games/Testport/stay.txt | 9
+#! write roaming/Launcher/settings.toml | while-playing = "stay-open"
+size 1200 780
+wait "Test Game, Ready" 20
+click "Play"
+wait "Test Game, Running"
+file "roaming/Launcher/play-time.toml" "running.testport"
+restart
+size 1200 780
+wait "Test Game, Running" 5
+shot still-running
+click "Test Game, Running"
+wait "Running"
+gone "Running" 20
+wait "Play time, Under a minute, Last played today"
+file "roaming/Launcher/play-time.toml" "seconds = "
+shot over

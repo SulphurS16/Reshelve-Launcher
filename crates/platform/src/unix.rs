@@ -4,7 +4,7 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use crate::Process;
+use crate::{Monitor, Process};
 
 pub struct KnownFolders {
     pub home: PathBuf,
@@ -15,6 +15,8 @@ pub struct KnownFolders {
     pub downloads: PathBuf,
     pub desktop: PathBuf,
     pub start_menu: PathBuf,
+    pub pictures: PathBuf,
+    pub videos: PathBuf,
 }
 
 fn from_env(name: &str, or: impl FnOnce() -> PathBuf) -> PathBuf {
@@ -32,6 +34,8 @@ pub fn known_folders() -> KnownFolders {
         saved_games: from_env("XDG_DATA_HOME", || home.join(".local/share")),
         downloads: from_env("XDG_DOWNLOAD_DIR", || home.join("Downloads")),
         desktop: from_env("XDG_DESKTOP_DIR", || home.join("Desktop")),
+        pictures: from_env("XDG_PICTURES_DIR", || home.join("Pictures")),
+        videos: from_env("XDG_VIDEOS_DIR", || home.join(if mac { "Movies" } else { "Videos" })),
         start_menu: if mac { home.join("Applications") } else { from_env("XDG_DATA_HOME", || home.join(".local/share")).join("applications") },
         home,
     }
@@ -86,6 +90,21 @@ pub fn processes() -> Vec<Process> {
         .collect()
 }
 
+/// Filled in with these systems' builds: until then a game's own choice of monitor stays as it is.
+pub fn monitors() -> Vec<Monitor> {
+    Vec::new()
+}
+
+/// The same for sound devices.
+pub fn sound_devices() -> Vec<(String, String)> {
+    Vec::new()
+}
+
+/// Asks a program to close, as its window's close button does (test runs).
+pub fn ask_to_close(id: u32) {
+    _ = Command::new("kill").arg(id.to_string()).status();
+}
+
 /// Programs the player has started before. Nothing to ask on these systems.
 pub fn started_programs() -> Vec<PathBuf> {
     Vec::new()
@@ -104,4 +123,5 @@ impl Window {
     }
     pub fn colour_title_bar(&self, _ground: [u8; 3], _text: [u8; 3]) {}
     pub fn send_to_back(&self) {}
+    pub fn show_quietly(&self, _there: bool) {}
 }

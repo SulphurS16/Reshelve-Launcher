@@ -2,18 +2,23 @@
 
 use std::path::PathBuf;
 use std::sync::Arc;
+use std::sync::mpsc::{Receiver, channel};
+use std::time::{Duration, Instant};
 
-use egui::{Key, PointerButton, Ui};
+use egui::epaint::ClippedShape;
+use egui::{Context, Key, PointerButton, Ui, ViewportCommand};
 use launcher_core::catalog::Port;
 use launcher_core::engine::{Engine, State};
 use launcher_core::install::Stage;
 use launcher_core::net::Net;
-use launcher_core::platform::{Places, Window};
-use launcher_core::settings::{Settings, WindowSize};
+use launcher_core::platform::{self, Monitor, Places, Window};
+use launcher_core::saves::Backup;
+use launcher_core::settings::{Settings, WhilePlaying, WindowSize};
 use launcher_core::text::{self, tr, tr_with};
 
-use crate::art::Art;
-use crate::{screens, theme, widgets};
+use crate::art::{Art, smooth};
+use crate::screens::game::Tab;
+use crate::{say, screens, theme, widgets};
 
 #[derive(Clone, PartialEq, Debug)]
 pub enum Screen {
@@ -28,6 +33,7 @@ pub enum Status {
     Coming,
     NotInstalled,
     Ready,
+    Running,
     Working(Stage),
 }
 
@@ -36,6 +42,73 @@ pub enum Status {
 pub enum Ask {
     Install { id: String, folder: PathBuf },
     Uninstall { id: String, with_saves: bool },
+    Restore { id: String, backup: Backup },
+    Reset { id: String },
+    /// Everything that is new in a version.
+    News { id: String },
+    /// Each time the game was played.
+    Sessions { id: String },
+    /// One of the player's screenshots, as large as the window.
+    Look { id: String, at: usize },
+}
+
+/// Something new that comes up softly.
+#[derive(Clone, Copy, Default)]
+pub struct Fade {
+    since: Option<f64>,
+    long: f64,
+}
+
+impl Fade {
+    fn start(&mut self, ctx: &Context, long: f64) {
+        (self.since, self.long) = (Some(ctx.input(|i| i.time)), long);
+    }
+
+    /// How much of it is there, from 0 to 1.
+    pub fn at(&self, ctx: &Context) -> f32 {
+        let Some(since) = self.since else { return 1.0 };
+        let t = ((ctx.input(|i| i.time) - since) / self.long) as f32;
+        if t < 1.0 {
+            ctx.request_repaint();
+        }
+        smooth(0.0, 1.0, t)
+    }
+}
+
+/// How long a page takes to come up over the one before it, and a part of a page.
+const PAGE: f64 = 0.28;
+const PART: f64 = 0.16;
+
+type Sounds = Vec<(String, String)>;
+
+/// The PC's monitors and sound devices, looked up beside the window when a page shows them.
+#[derive(Default)]
+pub struct Devices {
+    pub monitors: Vec<Monitor>,
+    /// Each by the system's name for it and the name a player knows.
+    pub sounds: Sounds,
+    coming: Option<Receiver<(Vec<Monitor>, Sounds)>>,
+    asked: Option<Instant>,
+}
+
+impl Devices {
+    pub fn look(&mut self, ctx: &Context) {
+        if let Some(found) = self.coming.as_ref().and_then(|c| c.try_recv().ok()) {
+            (self.monitors, self.sounds) = found;
+            self.coming = None;
+        }
+        // One may be plugged in meanwhile, so now and then they are looked up again.
+        if self.coming.is_none() && self.asked.is_none_or(|a| a.elapsed() > Duration::from_secs(20)) {
+            self.asked = Some(Instant::now());
+            let (give, coming) = channel();
+            self.coming = Some(coming);
+            let ctx = ctx.clone();
+            std::thread::spawn(move || {
+                _ = give.send((platform::monitors(), platform::sound_devices()));
+                ctx.request_repaint();
+            });
+        }
+    }
 }
 
 pub struct App {
@@ -46,7 +119,25 @@ pub struct App {
     pub state: Arc<State>,
     pub ask: Option<Ask>,
     pub art: Art,
+    pub devices: Devices,
     pub screen: Screen,
+    /// The part of a game's page that is open.
+    pub tab: Tab,
+    pub tab_fade: Fade,
+    /// Where the page is to be scrolled to next.
+    pub scroll_to: Option<f32>,
+    /// How far it is scrolled, and how far it has to be for its parts' names to stay at the top.
+    pub scrolled: (f32, f32),
+    /// The page coming up, and what was on the screen before it.
+    fade: Fade,
+    left: Vec<ClippedShape>,
+    leaving: bool,
+    /// A short word that something went well, and since when.
+    notice: Option<(String, f64)>,
+    said: u64,
+    /// Whether a game runs that was started here, and whether the window was in front.
+    playing: bool,
+    in_front: bool,
     /// Where Back goes.
     before: Vec<Screen>,
     /// The control the arrow keys and a controller start from.
@@ -57,14 +148,38 @@ pub struct App {
 }
 
 impl App {
-    pub fn new(cc: &eframe::CreationContext, places: Places, settings: Settings, ports: Vec<Port>, net: Net, behind: bool) -> App {
+    pub fn new(cc: &eframe::CreationContext, places: Places, settings: Settings, ports: Vec<Port>, net: Net, test_args: Vec<String>, behind: bool) -> App {
         theme::install_fonts(&cc.egui_ctx);
         text::choose(settings.language.as_deref());
         let window = raw_window(cc);
         let wake = cc.egui_ctx.clone();
-        let engine = Engine::start(places.clone(), ports, net, settings.library(&places), move || wake.request_repaint());
+        let engine = Engine::start(places.clone(), ports, net, settings.library(&places), test_args, move || wake.request_repaint());
         let state = engine.state();
-        let mut app = App { engine, state, ask: None, art: Art::default(), screen: Screen::Library, before: Vec::new(), first: None, window, behind, places, settings };
+        let mut app = App {
+            engine,
+            state,
+            ask: None,
+            art: Art::new(&cc.egui_ctx),
+            devices: Devices::default(),
+            screen: Screen::Library,
+            tab: Tab::Overview,
+            tab_fade: Fade::default(),
+            scroll_to: None,
+            scrolled: (0.0, 0.0),
+            fade: Fade::default(),
+            left: Vec::new(),
+            leaving: false,
+            notice: None,
+            said: 0,
+            playing: false,
+            in_front: false,
+            before: Vec::new(),
+            first: None,
+            window,
+            behind,
+            places,
+            settings,
+        };
         app.apply_look(&cc.egui_ctx);
         app
     }
@@ -84,6 +199,8 @@ impl App {
     pub fn status(&self, port: &Port) -> Status {
         if let Some(j) = self.state.jobs.get(&port.id) {
             Status::Working(j.stage)
+        } else if self.state.running.contains_key(&port.id) {
+            Status::Running
         } else if self.state.installed(&port.id).is_some() {
             Status::Ready
         } else if port.here().is_some() {
@@ -101,15 +218,77 @@ impl App {
 
     pub fn go(&mut self, to: Screen) {
         log::debug!("to {to:?}");
+        if let Screen::Game(id) = &to {
+            (self.tab, self.scroll_to) = (Tab::Overview, Some(0.0));
+            self.engine.look_into(id);
+        }
         self.before.push(std::mem::replace(&mut self.screen, to));
-        self.first = None;
+        (self.first, self.leaving) = (None, true);
     }
 
     pub fn back(&mut self) {
         if let Some(s) = self.before.pop() {
             log::debug!("back to {s:?}");
             self.screen = s;
-            self.first = None;
+            (self.first, self.leaving) = (None, true);
+        }
+    }
+
+    pub fn open_tab(&mut self, tab: Tab, ctx: &Context) {
+        log::debug!("part {tab:?}");
+        self.tab = tab;
+        self.tab_fade.start(ctx, PART);
+        // A part begins at its top, with the parts' names where they are now.
+        let (now, stays) = self.scrolled;
+        if now > stays {
+            self.scroll_to = Some(stays + 1.0);
+        }
+    }
+
+    /// What has happened beside the window since the last frame.
+    fn news(&mut self, ctx: &Context) {
+        if let Some((n, done)) = self.state.done.filter(|(n, _)| *n > self.said) {
+            self.said = n;
+            self.notice = Some((say::done(done), ctx.input(|i| i.time)));
+        }
+        let front = ctx.input(|i| i.focused);
+        if front && !self.in_front {
+            // The player may have been in the game, or changed something elsewhere.
+            self.engine.find_running();
+            if let Screen::Game(id) = &self.screen {
+                self.engine.look_into(id);
+            }
+        }
+        self.in_front = front;
+        let playing = self.state.running.values().any(Option::is_some);
+        if playing != self.playing {
+            self.playing = playing;
+            self.out_of_the_way(ctx, playing);
+        }
+    }
+
+    /// Makes room for a game that was started here, and comes back when it is over.
+    fn out_of_the_way(&self, ctx: &Context, playing: bool) {
+        let how = self.settings.while_playing;
+        log::info!("{} while a game runs: {how:?}", if playing { "what the launcher does" } else { "back from what it did" });
+        if how == WhilePlaying::StayOpen {
+            return;
+        }
+        if self.behind {
+            // Without ever coming in front of the owner's windows.
+            if let Some(w) = self.window.as_ref() {
+                w.show_quietly(!playing);
+            }
+            return;
+        }
+        match (how, playing) {
+            (WhilePlaying::Hide, true) => ctx.send_viewport_cmd(ViewportCommand::Visible(false)),
+            (_, true) => ctx.send_viewport_cmd(ViewportCommand::Minimized(true)),
+            (_, false) => {
+                ctx.send_viewport_cmd(ViewportCommand::Visible(true));
+                ctx.send_viewport_cmd(ViewportCommand::Minimized(false));
+                ctx.send_viewport_cmd(ViewportCommand::Focus);
+            }
         }
     }
 
@@ -170,23 +349,59 @@ fn raw_window(_: &eframe::CreationContext) -> Option<Window> {
 }
 
 impl eframe::App for App {
+    /// Before every frame, and also while the window is minimized or hidden and nothing is drawn. That
+    /// is how it comes back when a game ends.
+    fn logic(&mut self, ctx: &Context, _: &mut eframe::Frame) {
+        self.state = self.engine.state();
+        self.news(ctx);
+    }
+
     fn ui(&mut self, ui: &mut Ui, _: &mut eframe::Frame) {
         let ctx = ui.ctx().clone();
         if self.behind && let Some(w) = &self.window {
             w.send_to_back();
         }
-        self.state = self.engine.state();
+        self.art.take_in(&ctx);
         self.keys(&ctx);
         self.remember_window(&ctx);
+        #[cfg(feature = "driver")]
+        if crate::driver::CLOSE_GAME.swap(false, std::sync::atomic::Ordering::Relaxed) {
+            self.engine.ask_to_close();
+        }
         egui::CentralPanel::default().frame(egui::Frame::new().fill(theme::p().ground)).show(ui, |ui| {
             ui.spacing_mut().item_spacing.y = 0.0;
+            let seen = self.fade.at(&ctx);
+            if seen < 1.0 {
+                // The new page comes up over the one before it.
+                let layer = ui.layer_id();
+                ctx.graphics_mut(|g| {
+                    let list = g.entry(layer);
+                    for s in &self.left {
+                        list.add(s.clip_rect, s.shape.clone());
+                    }
+                });
+                ui.painter().rect_filled(ui.max_rect(), 0, theme::p().ground.gamma_multiply(seen));
+                ui.multiply_opacity(seen);
+            } else {
+                self.left.clear();
+            }
             match self.screen.clone() {
                 Screen::Library => screens::library::show(self, ui),
                 Screen::Game(id) => screens::game::show(self, ui, &id),
                 Screen::Settings => screens::settings::show(self, ui),
             }
+            if std::mem::take(&mut self.leaving) {
+                self.left = ctx.graphics(|g| g.get(ui.layer_id()).map(|l| l.all_entries().cloned().collect())).unwrap_or_default();
+                self.fade.start(&ctx, PAGE);
+                ctx.request_repaint();
+            }
         });
         screens::ask::show(self, &ctx);
+        if let Some((text, since)) = &self.notice
+            && !widgets::notice(&ctx, text, *since)
+        {
+            self.notice = None;
+        }
     }
 
     fn clear_color(&self, _: &egui::Visuals) -> [f32; 4] {
@@ -208,6 +423,7 @@ pub fn status_words(s: &Status) -> String {
         Status::Coming => "coming",
         Status::NotInstalled => "not-installed",
         Status::Ready => "ready",
+        Status::Running => "running",
         Status::Working(Stage::Downloading(done, all)) => {
             let percent = (*done as f64 / (*all).max(1) as f64 * 100.0).floor();
             return tr_with("downloading", &[("percent", &format!("{percent}"))]);

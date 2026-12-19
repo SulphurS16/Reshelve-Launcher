@@ -1,0 +1,404 @@
+//! A game's page. On top a real picture of it with its name and its buttons, below that its four
+//! parts. The picture goes over into the page in the dark look and ends in a clear edge in the light
+//! one, where it would turn grey on the way.
+
+mod achievements;
+mod overview;
+mod saves;
+mod settings;
+
+use egui::{Align, Color32, Layout, Rect, Sense, Stroke, Ui, UiBuilder, pos2, vec2};
+use launcher_core::catalog::Port;
+use launcher_core::install::{Stage, last_log};
+use launcher_core::text::{tr, tr_with};
+use launcher_core::trouble::Trouble;
+
+use crate::app::{App, Ask, Status, part, status_words};
+use crate::art::{Use, shade, smooth};
+use crate::icons;
+use crate::say;
+use crate::theme::{EDGE, bold, icon_full, medium, p, regular};
+use crate::widgets::{Button, Kind, icon_button, icon_button_on_picture, menu, menu_item, progress, tab, words};
+
+/// The parts of a page.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Tab {
+    #[default]
+    Overview,
+    Settings,
+    Achievements,
+    Saves,
+}
+
+impl Tab {
+    fn name(self) -> String {
+        tr(match self {
+            Tab::Overview => "overview",
+            Tab::Settings => "settings",
+            Tab::Achievements => "achievements",
+            Tab::Saves => "saves",
+        })
+    }
+
+    /// The parts a port has something for.
+    fn all(port: &Port) -> Vec<Tab> {
+        let more = [(port.settings.is_some(), Tab::Settings), (port.achievements.is_some(), Tab::Achievements), (port.saves.is_some(), Tab::Saves)];
+        std::iter::once(Tab::Overview).chain(more.into_iter().filter(|(has, _)| *has).map(|(_, t)| t)).collect()
+    }
+}
+
+/// The line with the parts' names, in its place and when it stays at the top of the window.
+const BAR: f32 = 50.0;
+const STUCK: f32 = 60.0;
+/// How far the picture goes on under what is below it, in the dark look.
+const SPILL: f32 = 70.0;
+/// No wider than this, however wide the window is.
+const WIDEST: f32 = 1560.0;
+
+/// How high the top of a page is, with the line of the parts' names.
+fn head(window: f32, status: &Status) -> f32 {
+    match status {
+        // There is nothing else to show yet, so the picture has it all.
+        Status::Coming => window,
+        Status::Ready | Status::Running => (window * 0.49).clamp(290.0, 640.0).round(),
+        _ => (window * 0.62).clamp(300.0, 760.0).round(),
+    }
+}
+
+/// The size its picture will have in a window of this size, near enough to fetch it ahead.
+pub fn picture(window: egui::Vec2, status: &Status) -> egui::Vec2 {
+    vec2(window.x, head(window.y, status) + if p().dark && *status != Status::Coming { SPILL } else { 0.0 })
+}
+
+pub fn show(app: &mut App, ui: &mut Ui, id: &str) {
+    let Some(port) = app.engine.port(id).cloned() else { return app.back() };
+    let status = app.status(&port);
+    let there = matches!(status, Status::Ready | Status::Running);
+    let window = ui.max_rect();
+    let edge = ((window.width() - WIDEST) / 2.0).max(EDGE);
+    let tabs = if there { Tab::all(&port) } else { Vec::new() };
+    if !tabs.contains(&app.tab) {
+        app.tab = Tab::Overview;
+    }
+    let bar = if tabs.len() > 1 { BAR } else { 0.0 };
+    let head = head(window.height(), &status);
+
+    let mut area = egui::ScrollArea::vertical().id_salt(("page", id)).auto_shrink(false);
+    if let Some(y) = app.scroll_to.take() {
+        area = area.vertical_scroll_offset(y);
+    }
+    let shown = area.show(ui, |ui| {
+        let (top, _) = ui.allocate_exact_size(vec2(window.width(), head), Sense::hover());
+        let clip = ui.clip_rect();
+        let place = Rect::from_min_max(pos2(top.left(), top.bottom() - bar), top.max);
+        // Scrolled past its place, the line with the parts stays at the top of the window.
+        let stuck = bar > 0.0 && place.top() < clip.top();
+        // These are placed freely, and the page goes on below them as if they weren't there.
+        let mut free = ui.new_child(UiBuilder::new().max_rect(clip.union(top)).id_salt("top"));
+        let below = if stuck {
+            let at = Rect::from_min_size(clip.min, vec2(clip.width(), STUCK));
+            ui.painter().rect_filled(at, 0, p().ground);
+            parts(app, &mut free, &port, &status, &tabs, at, edge, true);
+            at.bottom()
+        } else {
+            if top.bottom() > clip.top() {
+                header(app, &mut free, &port, &status, top, bar, edge);
+            }
+            if bar > 0.0 {
+                parts(app, &mut free, &port, &status, &tabs, place, edge, false);
+            }
+            clip.top()
+        };
+        if status == Status::Coming {
+            return;
+        }
+        ui.add_space(24.0);
+        ui.horizontal(|ui| {
+            ui.add_space(edge);
+            ui.vertical(|ui| {
+                ui.set_width(window.width() - 2.0 * edge);
+                // What is scrolled under the line can't be seen or pressed.
+                ui.set_clip_rect(clip.with_min_y(below));
+                let seen = app.tab_fade.at(ui.ctx());
+                ui.multiply_opacity(seen);
+                if let Status::Working(stage) = &status {
+                    working(app, ui, &port, stage);
+                }
+                if let Some(t) = app.state.troubles.get(&port.id).cloned() {
+                    trouble(app, ui, &port, &t);
+                }
+                match app.tab {
+                    Tab::Overview => overview::show(app, ui, &port, there),
+                    Tab::Settings => settings::show(app, ui, &port, &status),
+                    Tab::Achievements => achievements::show(app, ui, &port),
+                    Tab::Saves => saves::show(app, ui, &port, &status),
+                }
+                ui.add_space(24.0);
+            });
+        });
+    });
+    app.scrolled = (shown.state.clamped_offset().y, head - bar);
+}
+
+/// The names of the parts. Stuck to the top of the window it also has the way back and Play.
+#[expect(clippy::too_many_arguments)]
+fn parts(app: &mut App, ui: &mut Ui, port: &Port, status: &Status, tabs: &[Tab], at: Rect, edge: f32, stuck: bool) {
+    let c = p();
+    let mut x = at.left() + edge;
+    if stuck {
+        ui.scope_builder(UiBuilder::new().max_rect(Rect::from_min_size(pos2(x - 12.0, at.top() + 9.0), vec2(42.0, 42.0))), |ui| {
+            if icon_button(ui, icons::ARROW_LEFT, &tr("back")).clicked() {
+                app.back();
+            }
+        });
+        x += 50.0;
+        let play = Rect::from_min_max(pos2(at.right() - edge - 400.0, at.top()), pos2(at.right() - edge, at.bottom()));
+        ui.scope_builder(UiBuilder::new().max_rect(play).layout(Layout::right_to_left(Align::Center)), |ui| main_button(app, ui, port, status, false));
+    }
+    for t in tabs {
+        let name = t.name();
+        let wide = ui.painter().layout_no_wrap(name.clone(), medium(16.0), c.text).size().x;
+        let place = Rect::from_min_size(pos2(x, at.top()), vec2(wide, at.height()));
+        x += wide + 32.0;
+        if tab(ui, place, &name, *t == app.tab).clicked() && *t != app.tab {
+            app.open_tab(*t, ui.ctx());
+        }
+    }
+    let line = if stuck { at.x_range() } else { (at.left() + edge..=at.right() - edge).into() };
+    // Under the mark of the open part, which is drawn over it.
+    ui.painter().hline(line, at.bottom() - 0.5, Stroke::new(1.0, c.line));
+}
+
+fn header(app: &mut App, ui: &mut Ui, port: &Port, status: &Status, rect: Rect, bar: f32, edge: f32) {
+    let c = p();
+    let coming = *status == Status::Coming;
+    let painter = ui.painter().clone();
+    let picture = match (c.dark, coming) {
+        (_, true) => rect,
+        (true, _) => rect.with_max_y(rect.bottom() + SPILL),
+        (false, _) => rect.with_max_y(rect.bottom() - bar),
+    };
+    app.art.port(&painter, port, port.art.picture.as_ref(), Use::Page, picture, 0, 1.0);
+    // Darker where the words are, and into the page's own ground where the picture ends.
+    let night = if c.dark { c.ground } else { Color32::from_rgb(9, 11, 15) };
+    let (from, most) = if c.dark && !coming { (0.40, 1.0) } else { (0.45, 0.78) };
+    shade(&painter, picture, night, |u, v| {
+        let down = most * smooth(from, 0.98, v);
+        let left = 0.74 * (1.0 - smooth(0.05, 0.72, u)) * smooth(0.08, 0.62, v);
+        1.0 - (1.0 - down) * (1.0 - left)
+    });
+
+    let back = Rect::from_min_size(rect.min + vec2(24.0, 18.0), vec2(42.0, 42.0));
+    ui.scope_builder(UiBuilder::new().max_rect(back), |ui| {
+        if icon_button_on_picture(ui, icons::ARROW_LEFT, &tr("back")).clicked() {
+            app.back();
+        }
+    });
+
+    // From the bottom up, so a higher window shows more of the picture.
+    let (left, right) = (rect.left() + edge, rect.right() - edge);
+    let mut y = rect.bottom() - bar - if bar > 0.0 { 20.0 } else { 34.0 };
+    let line = |y: &mut f32, height: f32, gap: f32| {
+        let at = Rect::from_min_max(pos2(left, *y - height), pos2(right, *y));
+        *y -= height + gap;
+        at
+    };
+    let buttons = (!coming).then(|| line(&mut y, 50.0, 20.0));
+    let about = line(&mut y, 22.0, 3.0);
+    let size = if rect.width() > 900.0 { 42.0 } else { 34.0 };
+    let name = line(&mut y, size * 1.2, 0.0);
+    ui.scope_builder(UiBuilder::new().max_rect(name), |ui| words(ui, &port.game, bold(size), Color32::from_rgb(244, 245, 248)));
+    let said = match app.state.installed(&port.id) {
+        Some(i) => format!("{} {}", port.port, i.version),
+        None => match app.state.remotes.get(&port.id).filter(|_| *status == Status::NotInstalled) {
+            Some(r) => format!("{} {}", port.port, r.version),
+            None => format!("{} \u{b7} {}", port.port, status_words(status)),
+        },
+    };
+    ui.scope_builder(UiBuilder::new().max_rect(about), |ui| words(ui, &said, regular(16.0), Color32::from_rgb(200, 205, 214)));
+    if let Some(at) = buttons {
+        ui.scope_builder(UiBuilder::new().max_rect(at).layout(Layout::left_to_right(Align::Center)), |ui| {
+            ui.spacing_mut().item_spacing.x = 10.0;
+            main_button(app, ui, port, status, true);
+            links(ui, port);
+            if app.state.installed(&port.id).is_some() {
+                more(app, ui, port, status);
+            }
+        });
+    }
+}
+
+/// The one thing a player most likely wants. Big on the picture, small in the line at the top.
+fn main_button(app: &mut App, ui: &mut Ui, port: &Port, status: &Status, big: bool) {
+    let button = |label: &str, kind: Kind, icon: &str, ui: &mut Ui| {
+        let b = Button::new(label, kind);
+        let b = if icon.is_empty() { b } else { b.icon(icon) };
+        (if big { b.big() } else { b }).show(ui)
+    };
+    let ready = app.state.known.get(&port.id).is_none_or(|k| k.own.ready());
+    let main = match status {
+        Status::Ready if ready => {
+            let play = button(&tr("play"), Kind::Main, icons::PLAY, ui);
+            if play.clicked() {
+                app.engine.play(&port.id, false);
+            }
+            play
+        }
+        Status::Ready => {
+            let choose = button(&tr("choose-game-folder"), Kind::Main, icons::FOLDER_OPEN, ui);
+            if choose.clicked() {
+                choose_game(app, port);
+            }
+            choose
+        }
+        Status::Running => {
+            // Something to look at, not to press.
+            let words = tr("running");
+            let b = Button { big, ..Button::new(&words, if big { Kind::Glass } else { Kind::Plain }) };
+            let (at, r) = ui.allocate_exact_size(b.size(ui) + vec2(16.0, 0.0), Sense::hover());
+            let c = p();
+            let (ground, text) = if big { (Color32::from_black_alpha(130), Color32::WHITE) } else { (c.raised, c.text) };
+            ui.painter().rect_filled(at, crate::theme::BUTTON_RADIUS, ground);
+            let font = if big { bold(17.0) } else { medium(15.0) };
+            let galley = ui.painter().layout_no_wrap(words.clone(), font, text);
+            let x = at.center().x - (galley.size().x - 18.0) / 2.0;
+            ui.painter().circle_filled(pos2(x - 14.0, at.center().y), 4.5, Color32::from_rgb(98, 205, 143));
+            ui.painter().galley(pos2(x, at.center().y - galley.size().y / 2.0), galley, text);
+            r.widget_info(|| egui::WidgetInfo::labeled(egui::accesskit::Role::Label, true, &words));
+            return;
+        }
+        Status::NotInstalled => {
+            let word = if app.state.parts.contains_key(&port.id) { "resume" } else { "install" };
+            let install = button(&tr(word), Kind::Main, icons::DOWNLOAD, ui);
+            if install.clicked() {
+                app.ask_install(port);
+            }
+            if Button::new(&tr("locate"), Kind::Glass).icon(icons::FOLDER_OPEN).big().show(ui).clicked()
+                && let Some(folder) = crate::dialogs::folder(&app.settings.library(&app.places))
+                && let Err(t) = app.engine.locate(&port.id, &folder)
+            {
+                app.engine.fail(&port.id, t);
+            }
+            install
+        }
+        Status::Working(Stage::Downloading(..) | Stage::Starting | Stage::Checking) => {
+            let stop = button(&tr("stop"), Kind::Glass, "", ui);
+            if stop.clicked() {
+                app.engine.cancel(&port.id);
+            }
+            stop
+        }
+        Status::Working(_) | Status::Coming => return,
+    };
+    if big {
+        app.first.get_or_insert(main.id);
+    }
+}
+
+pub fn choose_game(app: &App, port: &Port) {
+    let from = match app.state.known.get(&port.id).map(|k| &k.own) {
+        Some(launcher_core::game_files::Own::Here(p) | launcher_core::game_files::Own::Gone(p)) => p.clone(),
+        _ => app.places.home.clone(),
+    };
+    if let Some(folder) = crate::dialogs::folder(&from) {
+        app.engine.choose_game(&port.id, &folder);
+    }
+}
+
+/// GitHub, Discord, and a place to report a bug.
+fn links(ui: &mut Ui, port: &Port) {
+    let pages = [
+        (port.github_page(), "GitHub".to_owned(), icons::GITHUB),
+        (port.discord.clone(), tr("discord"), icons::DISCORD),
+        (port.new_issue_page(), tr("report-a-bug"), icons::BUG),
+    ];
+    for (page, name, icon) in pages {
+        if let Some(page) = page
+            && Button::new(&name, Kind::Glass).only_icon(icon).big().show(ui).clicked()
+        {
+            crate::open(&page);
+        }
+    }
+}
+
+/// What a player needs now and then.
+fn more(app: &mut App, ui: &mut Ui, port: &Port, status: &Status) {
+    let button = Button::new(&tr("more"), Kind::Glass).only_icon(icons::DOTS).big().show(ui);
+    menu(ui, &button, 280.0, |ui, start| {
+        ui.spacing_mut().item_spacing.y = 2.0;
+        let c = p();
+        let Some(i) = app.state.installed(&port.id).cloned() else { return };
+        let known = app.state.known.get(&port.id).cloned().unwrap_or_default();
+        let size = app.state.sizes.get(&port.id).map(|s| say::size(*s)).unwrap_or_default();
+        if menu_item(ui, icons::FOLDER_OPEN, &tr("open-folder"), &size, c.text, start) {
+            crate::open_folder(&i.folder);
+        }
+        if port.game_files.is_some() && menu_item(ui, icons::DISC, &tr("game-folder"), "", c.text, false) {
+            choose_game(app, port);
+        }
+        if let Some(logs) = known.at.as_ref().and_then(|a| a.logs.as_ref())
+            && menu_item(ui, icons::LOGS, &tr("logs"), "", c.text, false)
+        {
+            open_logs(logs);
+        }
+        if *status == Status::Ready && known.own.ready() && port.starts().is_some_and(|s| s.safe_mode.is_some()) && menu_item(ui, icons::SHIELD, &tr("safe-mode"), "", c.text, false) {
+            app.engine.play(&port.id, true);
+        }
+        ui.add_space(5.0);
+        ui.painter().hline(ui.max_rect().x_range(), ui.cursor().top(), Stroke::new(1.0, c.line));
+        ui.add_space(6.0);
+        if menu_item(ui, icons::TRASH, &tr("uninstall"), "", c.bad, false) {
+            app.ask = Some(Ask::Uninstall { id: port.id.clone(), with_saves: false });
+        }
+    });
+}
+
+/// The logs, or the nearest folder there is when the game never wrote any.
+pub fn open_logs(logs: &std::path::Path) {
+    if let Some(f) = logs.ancestors().find(|f| f.is_dir()) {
+        crate::open_folder(f);
+    }
+}
+
+fn working(app: &App, ui: &mut Ui, port: &Port, stage: &Stage) {
+    let c = p();
+    let (line, _) = ui.allocate_exact_size(vec2(ui.available_width().min(760.0), 8.0), Sense::hover());
+    progress(ui, line, part(stage));
+    ui.add_space(12.0);
+    ui.horizontal(|ui| {
+        words(ui, &status_words(&Status::Working(*stage)), medium(15.0), c.text);
+        if let Stage::Downloading(done, all) = stage {
+            let mut more = tr_with("downloaded", &[("done", &say::size(*done)), ("total", &say::size(*all))]);
+            let speed = app.state.jobs.get(&port.id).map_or(0.0, |j| j.speed);
+            if speed > 0.0 {
+                more = format!("{more} \u{b7} {}", tr_with("a-second", &[("size", &say::size(speed as u64))]));
+            }
+            words(ui, &more, regular(15.0), c.dim);
+        }
+    });
+    ui.add_space(26.0);
+}
+
+fn trouble(app: &mut App, ui: &mut Ui, port: &Port, t: &Trouble) {
+    let c = p();
+    ui.horizontal(|ui| {
+        ui.set_min_height(38.0);
+        words(ui, icons::WARNING, icon_full(20.0), c.bad);
+        words(ui, &say::trouble(t, port), medium(16.0), c.text);
+        if matches!(t, Trouble::Ended(_) | Trouble::CannotStart)
+            && let Some(logs) = app.state.known.get(&port.id).and_then(|k| k.at.as_ref()?.logs.clone())
+            && Button::new(&tr("open-logs"), Kind::Plain).icon(icons::LOGS).show(ui).clicked()
+        {
+            open_logs(&last_log(&logs));
+        }
+        if Button::new(&tr("close"), Kind::Quiet).show(ui).clicked() {
+            app.engine.dismiss(&port.id);
+        }
+    });
+    ui.add_space(20.0);
+}
+
+/// Words on the page while there is nothing better to show.
+fn nothing(ui: &mut Ui, text: &str) {
+    words(ui, text, regular(15.0), p().dim);
+}

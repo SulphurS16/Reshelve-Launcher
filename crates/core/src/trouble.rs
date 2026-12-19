@@ -20,6 +20,16 @@ pub enum Trouble {
     Running,
     /// The folder doesn't hold the port.
     NotThere,
+    /// The folder doesn't hold a copy of the game the port can use.
+    Copy(crate::game_files::Wrong),
+    /// The game's program didn't start at all.
+    CannotStart,
+    /// The game stopped by itself with this code.
+    Ended(u32),
+    /// There is nothing to back up.
+    NoSaves,
+    /// The folder holds no saves of the game.
+    NoSavesThere,
     Cancelled,
 }
 

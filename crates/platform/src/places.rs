@@ -6,7 +6,7 @@ use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 
 /// Names of the folders inside a test folder, in the order of the fields below.
-pub const STAMP_NAMES: [&str; 8] = ["home", "roaming", "local", "documents", "saved-games", "downloads", "desktop", "start-menu"];
+pub const STAMP_NAMES: [&str; 10] = ["home", "roaming", "local", "documents", "saved-games", "downloads", "desktop", "start-menu", "pictures", "videos"];
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Places {
@@ -26,6 +26,9 @@ pub struct Places {
     pub downloads: PathBuf,
     pub desktop: PathBuf,
     pub start_menu: PathBuf,
+    /// Where screenshots usually land.
+    pub pictures: PathBuf,
+    pub videos: PathBuf,
     /// The top folders of the drives searched for ports installed by hand.
     pub drives: Vec<PathBuf>,
 }
@@ -46,6 +49,8 @@ impl Places {
             downloads: k.downloads,
             desktop: k.desktop,
             start_menu: k.start_menu,
+            pictures: k.pictures,
+            videos: k.videos,
             drives: crate::drives(),
         }
     }
@@ -58,7 +63,7 @@ impl Places {
 
     /// A test run: every folder inside `root`.
     pub fn test(id: &str, root: &Path) -> Places {
-        let [home, roaming, local, documents, saved_games, downloads, desktop, start_menu] = STAMP_NAMES.map(|n| root.join(n));
+        let [home, roaming, local, documents, saved_games, downloads, desktop, start_menu, pictures, videos] = STAMP_NAMES.map(|n| root.join(n));
         Places {
             test_root: Some(root.to_path_buf()),
             own_config: roaming.join(id),
@@ -72,13 +77,15 @@ impl Places {
             downloads,
             desktop,
             start_menu,
+            pictures,
+            videos,
         }
     }
 
     /// Makes the folders a test run expects to find. The real ones exist already.
     pub fn prepare_test(&self) -> std::io::Result<()> {
         if self.test_root.is_some() {
-            for p in [&self.home, &self.roaming, &self.local, &self.documents, &self.saved_games, &self.downloads, &self.desktop, &self.start_menu] {
+            for p in [&self.home, &self.roaming, &self.local, &self.documents, &self.saved_games, &self.downloads, &self.desktop, &self.start_menu, &self.pictures, &self.videos] {
                 std::fs::create_dir_all(p)?;
             }
             for d in &self.drives {
@@ -118,8 +125,8 @@ mod tests {
     fn a_test_run_never_points_outside_its_folder() {
         let root = Path::new("C:/runs/one");
         let p = Places::test("Launcher", root);
-        let Places { test_root: _, own_config, own_cache, home, roaming, local, documents, saved_games, downloads, desktop, start_menu, drives } = &p;
-        for path in [own_config, own_cache, home, roaming, local, documents, saved_games, downloads, desktop, start_menu].into_iter().chain(drives) {
+        let Places { test_root: _, own_config, own_cache, home, roaming, local, documents, saved_games, downloads, desktop, start_menu, pictures, videos, drives } = &p;
+        for path in [own_config, own_cache, home, roaming, local, documents, saved_games, downloads, desktop, start_menu, pictures, videos].into_iter().chain(drives) {
             assert!(path.starts_with(root), "{}", path.display());
         }
         assert!(p.default_library().starts_with(root));

@@ -9,8 +9,9 @@ wait "Demon's Souls, Ready" 20
 shot library
 click "Demon's Souls, Ready"
 wait "Regaliant 0.2.3"
-expect "*downloads/Regaliant-0.2.3"
+wait "Choose game folder"
 shot page
+click "More"
 click "Uninstall"
 wait "Uninstall Regaliant"
 shot ask

@@ -1,47 +1,224 @@
-//! Pictures: the ground of a port's card in its own colours, its logo, and how they are kept.
+//! Pictures: the ports' screenshots, the player's own, and the small ones of the achievements. They
+//! are read and made smaller beside the window, at the size they are shown in, and each one fades in
+//! when it is there. A port without a picture has a ground in its own colours instead.
 
 use std::collections::HashMap;
+use std::path::PathBuf;
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::mpsc::{Receiver, Sender, channel};
+use std::sync::{Arc, Mutex};
 
-use egui::{Color32, ColorImage, Rect, TextureHandle, TextureOptions, Vec2, pos2};
-use launcher_core::catalog::{Colour, Port};
+use egui::epaint::{Mesh, RectShape, Vertex, WHITE_UV};
+use egui::{Color32, ColorImage, Context, CornerRadius, Painter, Rect, Shape, TextureHandle, TextureOptions, Vec2, pos2, vec2};
+use launcher_core::achievements::Piece;
+use launcher_core::catalog::{Colour, Picture, Port};
 
-/// The size a card's ground is drawn at. It is soft, so it stretches without harm.
+/// The size a ground is drawn at. It is soft, so it stretches without harm.
 const GROUND: [usize; 2] = [640, 360];
+/// How long a picture takes to show once it is there.
+const FADE: f64 = 0.22;
+/// Pictures not shown for so many frames are let go.
+const FORGET: u64 = 2000;
+
+/// How many pictures are on their way. A scripted run waits for them before it looks.
+pub static LOADING: AtomicUsize = AtomicUsize::new(0);
+
+/// Where a picture comes from.
+#[derive(Clone, PartialEq, Eq, Hash, Debug)]
+pub enum Source {
+    /// A file beside a port's entry in the catalog, by the port and the file's name.
+    Entry(String, String),
+    File(PathBuf),
+    /// Out of the player's own copy of a game.
+    Piece(Piece),
+}
+
+/// What a picture is shown as. One picture can be several of these at once, each in its own size.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum Use {
+    /// The top of a page, filled, with what doesn't fit cut off.
+    Page,
+    /// A card, one of a row, an icon. Filled too.
+    Small,
+    /// All of it, as large as fits.
+    Whole,
+}
+
+type Key = (Source, Use);
+
+struct Job {
+    key: Key,
+    bytes: Option<Arc<[u8]>>,
+    space: [u32; 2],
+}
+
+struct Ready {
+    key: Key,
+    space: [u32; 2],
+    picture: Option<ColorImage>,
+}
 
 #[derive(Default)]
+struct Kept {
+    texture: Option<TextureHandle>,
+    /// When it first came.
+    since: f64,
+    /// The space it was made for, and whether another one is on its way.
+    space: [u32; 2],
+    coming: bool,
+    broken: bool,
+    used: u64,
+}
+
 pub struct Art {
-    kept: HashMap<String, Option<TextureHandle>>,
+    kept: HashMap<Key, Kept>,
+    grounds: HashMap<String, TextureHandle>,
+    ask: Sender<Job>,
+    ready: Receiver<Ready>,
+    frame: u64,
 }
 
 impl Art {
-    /// The ground: the port's two colours from top to bottom, and its light in the middle.
-    pub fn ground(&mut self, ctx: &egui::Context, port: &Port) -> TextureHandle {
-        let key = format!("{}/ground", port.id);
-        let made = self.kept.entry(key.clone()).or_insert_with(|| Some(ctx.load_texture(key, draw_ground(port), TextureOptions::LINEAR)));
-        made.clone().expect("a ground is always drawn")
+    pub fn new(ctx: &Context) -> Art {
+        let (ask, jobs) = channel::<Job>();
+        let (give, ready) = channel();
+        let jobs = Arc::new(Mutex::new(jobs));
+        for _ in 0..3 {
+            let (jobs, give, ctx) = (jobs.clone(), give.clone(), ctx.clone());
+            std::thread::spawn(move || {
+                loop {
+                    let Ok(job) = jobs.lock().unwrap().recv() else { return };
+                    let picture = make(&job).inspect_err(|e| log::warn!("a picture can't be shown: {e}")).ok();
+                    if give.send(Ready { key: job.key, space: job.space, picture }).is_err() {
+                        return;
+                    }
+                    ctx.request_repaint();
+                }
+            });
+        }
+        Art { kept: HashMap::new(), grounds: HashMap::new(), ask, ready, frame: 0 }
     }
 
-    pub fn logo(&mut self, ctx: &egui::Context, port: &Port) -> Option<TextureHandle> {
-        let name = port.art.logo.as_ref()?;
-        let key = format!("{}/{name}", port.id);
-        self.kept
-            .entry(key.clone())
-            .or_insert_with(|| {
-                let picture = read(port.art_file(name)?).inspect_err(|e| log::warn!("{key} can't be shown: {e}")).ok()?;
-                Some(ctx.load_texture(key, picture, TextureOptions::LINEAR.with_mipmap_mode(Some(egui::TextureFilter::Linear))))
-            })
-            .clone()
+    /// Takes in what has become ready. Once a frame, before anything is drawn.
+    pub fn take_in(&mut self, ctx: &Context) {
+        self.frame += 1;
+        let now = ctx.input(|i| i.time);
+        while let Ok(r) = self.ready.try_recv() {
+            LOADING.fetch_sub(1, Ordering::SeqCst);
+            let Some(k) = self.kept.get_mut(&r.key) else { continue };
+            (k.coming, k.space) = (false, r.space);
+            match r.picture {
+                Some(p) => {
+                    if k.texture.is_none() {
+                        k.since = now;
+                    }
+                    k.texture = Some(ctx.load_texture(format!("{:?}", r.key), p, TextureOptions::LINEAR));
+                }
+                None => k.broken = true,
+            }
+        }
+        if self.frame.is_multiple_of(256) {
+            self.kept.retain(|_, k| k.coming || k.used + FORGET > self.frame);
+        }
+    }
+
+    /// The picture for a space of this size, and how far it has faded in. While one for another size
+    /// is there, that one is shown until the right one comes.
+    pub fn get(&mut self, ctx: &Context, source: &Source, port: Option<&Port>, space: Vec2, as_: Use) -> Option<(TextureHandle, f32)> {
+        let scale = ctx.pixels_per_point();
+        // In steps, so a window being resized doesn't ask for a new one at every pixel.
+        let step = |v: f32| ((v * scale / 48.0).ceil().max(1.0) * 48.0) as u32;
+        let space = [step(space.x), step(space.y)];
+        let key = (source.clone(), as_);
+        let k = self.kept.entry(key.clone()).or_default();
+        k.used = self.frame;
+        if k.space != space && !k.coming && !k.broken {
+            let bytes = match (source, port) {
+                (Source::Entry(_, file), Some(p)) => p.art_file(file).map(Arc::from),
+                _ => None,
+            };
+            k.coming = true;
+            LOADING.fetch_add(1, Ordering::SeqCst);
+            _ = self.ask.send(Job { key, bytes, space });
+        }
+        let t = k.texture.clone()?;
+        let part = ((ctx.input(|i| i.time) - k.since) / FADE).clamp(0.0, 1.0) as f32;
+        if part < 1.0 {
+            ctx.request_repaint();
+        }
+        Some((t, part * part * (3.0 - 2.0 * part)))
+    }
+
+    /// Whether a small picture can't be read.
+    pub fn broken(&self, source: &Source) -> bool {
+        self.kept.get(&(source.clone(), Use::Small)).is_some_and(|k| k.broken)
+    }
+
+    /// A small picture over its place, with round corners. `zoom` above 1 goes closer to its middle.
+    pub fn small(&mut self, painter: &Painter, source: &Source, rect: Rect, corners: impl Into<CornerRadius>, zoom: f32, light: f32) {
+        if let Some((t, seen)) = self.get(painter.ctx(), source, None, rect.size(), Use::Small) {
+            let uv = cover(t.resolution_vec2(), rect.size(), [0.5, 0.5]).scale_from_center(1.0 / zoom);
+            painter.add(RectShape::filled(rect, corners, Color32::WHITE.gamma_multiply(seen * light)).with_texture(t.id(), uv));
+        }
+    }
+
+    /// A port's picture, or its ground where it has none.
+    #[expect(clippy::too_many_arguments)]
+    pub fn port(&mut self, painter: &Painter, port: &Port, picture: Option<&Picture>, as_: Use, rect: Rect, corners: impl Into<CornerRadius>, zoom: f32) {
+        let corners = corners.into();
+        match picture {
+            Some(p) => {
+                // Something dark of the port's own until the picture is there.
+                let [r, g, b] = port.art.ground[1].0;
+                painter.rect_filled(rect, corners, Color32::from_rgb(r, g, b));
+                if let Some((t, seen)) = self.get(painter.ctx(), &Source::Entry(port.id.clone(), p.file.clone()), Some(port), rect.size(), as_) {
+                    let uv = cover(t.resolution_vec2(), rect.size(), p.focus).scale_from_center(1.0 / zoom);
+                    painter.add(RectShape::filled(rect, corners, Color32::WHITE.gamma_multiply(seen)).with_texture(t.id(), uv));
+                }
+            }
+            None => {
+                let ground = self.grounds.entry(port.id.clone()).or_insert_with(|| painter.ctx().load_texture(format!("{}/ground", port.id), draw_ground(port), TextureOptions::LINEAR)).clone();
+                let uv = cover(ground.resolution_vec2(), rect.size(), [0.5, 0.5]).scale_from_center(1.0 / zoom);
+                painter.add(RectShape::filled(rect, corners, Color32::WHITE).with_texture(ground.id(), uv));
+            }
+        }
+    }
+
+    /// Fetches a port's big picture ahead, when the player points at its card.
+    pub fn expect(&mut self, ctx: &Context, port: &Port, space: Vec2) {
+        if let Some(p) = &port.art.picture {
+            _ = self.get(ctx, &Source::Entry(port.id.clone(), p.file.clone()), Some(port), space, Use::Page);
+        }
     }
 }
 
-/// Reads a picture. The size is checked before it is unpacked, so a bad file can't fill the memory.
-pub fn read(bytes: &[u8]) -> Result<ColorImage, image::ImageError> {
-    let mut r = image::ImageReader::new(std::io::Cursor::new(bytes)).with_guessed_format()?;
+/// Reads a picture and brings it to the size it is shown in.
+fn make(job: &Job) -> Result<ColorImage, String> {
+    let bytes: Arc<[u8]> = match (&job.key.0, &job.bytes) {
+        (_, Some(b)) => b.clone(),
+        (Source::File(p), _) => std::fs::read(p).map_err(|e| e.to_string())?.into(),
+        (Source::Piece(p), _) => p.read().map_err(|e| e.to_string())?.into(),
+        (Source::Entry(port, file), _) => return Err(format!("{port} has no {file}")),
+    };
+    let mut r = image::ImageReader::new(std::io::Cursor::new(&bytes)).with_guessed_format().map_err(|e| e.to_string())?;
+    // The size is checked before it is unpacked, so a bad file can't fill the memory.
     let mut limits = image::Limits::default();
-    (limits.max_image_width, limits.max_image_height, limits.max_alloc) = (Some(8192), Some(8192), Some(256 << 20));
+    (limits.max_image_width, limits.max_image_height, limits.max_alloc) = (Some(16384), Some(16384), Some(512 << 20));
     r.limits(limits);
-    let i = r.decode()?.into_rgba8();
-    Ok(ColorImage::from_rgba_unmultiplied([i.width() as usize, i.height() as usize], i.as_raw()))
+    let mut i = r.decode().map_err(|e| e.to_string())?;
+    let (x, y) = (f64::from(job.space[0]) / f64::from(i.width()), f64::from(job.space[1]) / f64::from(i.height()));
+    let scale = if job.key.1 == Use::Whole { x.min(y) } else { x.max(y) };
+    if scale < 0.98 {
+        let to = |v: u32| ((f64::from(v) * scale).round() as u32).max(1);
+        let (w, h) = (to(i.width()), to(i.height()));
+        // Most of a long way down goes quickly, the rest with care.
+        if scale < 0.3 {
+            i = i.thumbnail_exact(w * 2, h * 2);
+        }
+        i = i.resize_exact(w, h, image::imageops::FilterType::CatmullRom);
+    }
+    let size = [i.width() as usize, i.height() as usize];
+    Ok(if i.color().has_alpha() { ColorImage::from_rgba_unmultiplied(size, i.into_rgba8().as_raw()) } else { ColorImage::from_rgb(size, i.into_rgb8().as_raw()) })
 }
 
 fn draw_ground(port: &Port) -> ColorImage {
@@ -73,15 +250,62 @@ fn draw_ground(port: &Port) -> ColorImage {
     ColorImage::new([w, h], pixels)
 }
 
-/// The part of a picture that fills a space without being stretched.
-pub fn cover(picture: Vec2, space: Vec2) -> Rect {
+/// The part of a picture that fills a space without being stretched, as near to a point of it as
+/// the picture's edges allow.
+pub fn cover(picture: Vec2, space: Vec2, focus: [f32; 2]) -> Rect {
     let (a, b) = (picture.x / picture.y, space.x / space.y);
     let (w, h) = if a > b { (b / a, 1.0) } else { (1.0, a / b) };
-    Rect::from_center_size(pos2(0.5, 0.5), Vec2::new(w, h))
+    let start = |focus: f32, long: f32| (focus - long / 2.0).clamp(0.0, 1.0 - long);
+    Rect::from_min_size(pos2(start(focus[0], w), start(focus[1], h)), vec2(w, h))
 }
 
-/// The largest place for a picture inside a space, in its middle.
-pub fn fit(picture: Vec2, space: Rect) -> Rect {
-    let k = (space.width() / picture.x).min(space.height() / picture.y);
+/// The largest place for a picture inside a space, in its middle, never larger than it is.
+pub fn fit(picture: Vec2, space: Rect, scale: f32) -> Rect {
+    let k = (space.width() / picture.x).min(space.height() / picture.y).min(1.0 / scale);
     Rect::from_center_size(space.center(), picture * k)
+}
+
+/// A colour laid over a place, as strong as `how` says for each point of it (both from 0 to 1, from
+/// the top left). Soft enough that no edge shows.
+pub fn shade(painter: &Painter, rect: Rect, colour: Color32, how: impl Fn(f32, f32) -> f32) {
+    const ACROSS: u32 = 24;
+    const DOWN: u32 = 24;
+    let mut m = Mesh::default();
+    for y in 0..=DOWN {
+        for x in 0..=ACROSS {
+            let (u, v) = (x as f32 / ACROSS as f32, y as f32 / DOWN as f32);
+            m.vertices.push(Vertex { pos: rect.lerp_inside(vec2(u, v)), uv: WHITE_UV, color: colour.gamma_multiply(how(u, v).clamp(0.0, 1.0)) });
+        }
+    }
+    let wide = ACROSS + 1;
+    for y in 0..DOWN {
+        for x in 0..ACROSS {
+            let i = y * wide + x;
+            m.indices.extend([i, i + 1, i + wide, i + 1, i + wide + 1, i + wide]);
+        }
+    }
+    painter.add(Shape::mesh(m));
+}
+
+/// From 0 at `from` to 1 at `to`, starting and ending softly.
+pub fn smooth(from: f32, to: f32, at: f32) -> f32 {
+    let t = ((at - from) / (to - from)).clamp(0.0, 1.0);
+    t * t * (3.0 - 2.0 * t)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_picture_is_cut_around_its_focus() {
+        let near = |a: Rect, b: [f32; 4]| [a.left(), a.top(), a.right(), a.bottom()].iter().zip(b).all(|(x, y)| (x - y).abs() < 1e-4);
+        // A wide space shows a strip of a picture, and never beyond its edge.
+        assert!(near(cover(vec2(1600.0, 900.0), vec2(1600.0, 450.0), [0.5, 0.5]), [0.0, 0.25, 1.0, 0.75]));
+        assert!(near(cover(vec2(1600.0, 900.0), vec2(1600.0, 450.0), [0.5, 0.1]), [0.0, 0.0, 1.0, 0.5]));
+        assert!(near(cover(vec2(1600.0, 900.0), vec2(900.0, 900.0), [1.0, 0.5]), [0.4375, 0.0, 1.0, 1.0]));
+        let space = Rect::from_min_size(pos2(0.0, 0.0), vec2(1000.0, 1000.0));
+        assert_eq!(fit(vec2(2000.0, 1000.0), space, 1.0).size(), vec2(1000.0, 500.0));
+        assert_eq!(fit(vec2(100.0, 50.0), space, 2.0).size(), vec2(50.0, 25.0));
+    }
 }

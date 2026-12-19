@@ -158,7 +158,7 @@ impl Swap {
 }
 
 /// Moves a file, patient with a virus scanner that looks at a new program for a moment.
-fn rename(from: &Path, to: &Path) -> std::io::Result<()> {
+pub fn rename(from: &Path, to: &Path) -> std::io::Result<()> {
     if let Some(p) = to.parent() {
         std::fs::create_dir_all(p)?;
     }

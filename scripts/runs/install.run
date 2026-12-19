@@ -30,9 +30,9 @@ answer "drive/My Games"
 click "Change"
 wait "*My Games/Testport"
 click "Install"
-wait "Open folder" 30
-expect "Play"
+wait "Play" 30
 expect "Testport 1.0.0"
+expect "Overview"
 shot installed
 file "drive/My Games/Testport/testport.exe"
 file "drive/My Games/Testport/README.txt" "Testport 1.0.0"
@@ -45,11 +45,13 @@ click "Back"
 wait "Test Game, Ready"
 shot library-ready
 click "Test Game, Ready"
+click "More"
 click "Uninstall"
 wait "Uninstall Testport"
 shot ask-uninstall
 click "Cancel"
 gone "Uninstall Testport"
+click "More"
 click "Uninstall"
 wait "Uninstall Testport"
 click "Uninstall"

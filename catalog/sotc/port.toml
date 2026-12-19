@@ -4,6 +4,10 @@
 game = "Shadow of the Colossus"
 port = "SOTC-Port"
 
+# Real screenshots of the port, from its own runs. It has them before its release because the owner
+# said so. Any other port that isn't out yet gets none.
 [art]
+picture = { file = "page.jpg", focus = [0.4, 0.3] }
+card = { file = "card.jpg", focus = [0.5, 0.45] }
 ground = ["#3a3a2a", "#0d0d09"]
 glow = "#c9b77a"

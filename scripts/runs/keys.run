@@ -1,13 +1,50 @@
 # The same places by keyboard alone, and the smallest window.
+#! github 1.0.0
+#! unzipped 1.0.0 home/Games/Testport
+#! write roaming/Launcher/play-time.toml | games.testport = [{ start = {ago 9000}, seconds = 4000 }]
 size 760 520
-wait "Library"
+wait "Test Game, Ready" 20
 shot small-library
 key ArrowDown
 shot first-chosen
-key ArrowRight
-shot next-chosen
 key Enter
-wait "Back"
-shot small-game
+wait "Overview"
+key ArrowDown
+shot play-chosen
+key ArrowDown
+shot part-chosen
+key ArrowRight
+key Enter
+wait "Window mode"
+key ArrowDown
+shot setting-chosen
+key Enter
+wait "Borderless"
+shot list-open
+key ArrowDown
+key Enter
+file "roaming/Testport/settings.txt" "window = 1"
+gone "Fullscreen"
+shot setting-changed
+# The list gave the keys back, so the next one down is the next setting.
+key ArrowDown
+key Space
+file "roaming/Testport/settings.txt" "bloom = 0"
+key ArrowUp
+key Enter
+wait "Fullscreen"
+key Escape
+gone "Fullscreen"
+expect "Window mode"
+key ArrowUp
+key ArrowUp
+key ArrowRight
+key ArrowRight
+key ArrowRight
+key Enter
+wait "Uninstall"
+shot menu-open
+key Escape
+gone "Uninstall"
 key Escape
 wait "Library"

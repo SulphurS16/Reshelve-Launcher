@@ -1,4 +1,4 @@
-# The first look: the library, a game's page, the settings, in both looks.
+# The first look: the library, a game's page before it is installed, the settings, in both looks.
 size 1200 780
 wait "Demon's Souls, Not installed"
 expect "Shadow of the Colossus, Coming"
@@ -6,10 +6,20 @@ shot library
 hover "Demon's Souls, Not installed"
 shot library-pointed-at
 click "Demon's Souls, Not installed"
+# The page comes up over the library, half way and then whole.
+glance fade-1
+glance fade-2
+glance fade-3
 wait "Report a bug"
 expect "GitHub"
 expect "Discord"
+wait "New in *" 20
+never "Overview"
+never "More"
 shot game
+click "New in *"
+wait "Close"
+click "Close"
 click "Back"
 click "Shadow of the Colossus, Coming"
 wait "Back"
@@ -30,4 +40,5 @@ wait "Library"
 shot library-light
 click "Demon's Souls, Not installed"
 wait "GitHub"
+wait "New in *" 20
 shot game-light

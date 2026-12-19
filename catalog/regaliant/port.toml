@@ -2,11 +2,14 @@
 
 game = "Demon's Souls"
 port = "Regaliant"
+also-called = ["Demon Souls"]
 repository = "SulphurS16/Regaliant"
 discord = "https://discord.gg/rSr5JhxxtZ"
 
-# The card and the top of its page, before the player's own copy gives its pictures.
+# Real screenshots of the port, the owner's own. The first is the top of its page.
 [art]
+picture = { file = "page.jpg", focus = [0.62, 0.22] }
+card = { file = "card.jpg", focus = [0.5, 0.4] }
 logo = "logo.png"
 ground = ["#101a33", "#05070d"]
 glow = "#3f7be0"
@@ -56,6 +59,7 @@ own = [
 [places.windows]
 player = "{roaming}/Regaliant"
 cache = "{local}/Regaliant"
+logs = "logs"
 portable = { file = "portable.txt", folder = "{folder}/user" }
 cache-moved = { file = "cache-folder.txt", key = "folder", folder = "{path}/Regaliant" }
 # What an uninstall removes of the player folder: the settings, and the saves only when asked.
@@ -84,3 +88,99 @@ caches = [
 ]
 # Never removed, wherever it lies, and neither is a folder that holds one. The player's game and add-ons.
 never = ["*.zar", "eboot.bin", "Add-ons"]
+
+[start.windows]
+safe-mode = "--safe-mode"
+# Only in the launcher's own test runs: no sound, behind every other window, never fullscreen.
+quiet = { DS_SILENT = "1", DS_WINDOW_BEHIND = "1", DS_WINDOW_STAY = "1" }
+# What is said when it ends with one of these codes. Any other one just stopped with an error.
+ends = { 3 = "ended-files", 5 = "ended-graphics", 7 = "ended-memory", 8 = "ended-processor", 9 = "ended-running", 11 = "ended-driver" }
+
+# The player's own copy of the game. The port opens its own launcher when this isn't set, so Play
+# waits for it.
+[game-files]
+kind = "ps5"
+record = "game.txt"
+ids = ["PPSA01341", "PPSA01342"]
+version = "01.007.000"
+programs = ["eboot.bin", "sce_module/libc.prx", "sce_module/libSceNpCppWebApi.prx"]
+folders = ["cp11demonssouls", "levels", "sound", "text", "textures", "ui", "movies", "characters"]
+
+[achievements]
+kind = "ps5"
+file = "achievements.txt"
+
+[saves]
+folder = "saves"
+also = ["achievements.txt", "pcsettings.txt", "display.txt", "controls.txt", "audio-device.txt"]
+own-backups = { at = "save-backups/{user}/{title}/{save}/{stamp}", of = "{user}/{title}/{save}" }
+import = { folder = "PS5 Saves", key = "Setting_PC_ImportSaves", value = "1", saves = ["SAVEDATA*", "sdimg_SAVEDATA*"], holds = "USR-DATA" }
+
+# Every PC setting it has, with the values its file holds.
+[settings]
+file = "pcsettings.txt"
+reset = ["pcsettings.txt", "display.txt", "controls.txt", "audio-device.txt"]
+
+[[settings.groups]]
+name = "display"
+rows = [
+    { name = "window-mode", key = "Setting_PC_WindowMode", choices = ["windowed", "borderless", "fullscreen"] },
+    { name = "monitor", kind = "monitor", file = "display.txt", key = "monitor", default = "" },
+    { name = "resolution", kind = "resolution", file = "display.txt", key = "resolution", default = "" },
+    { name = "refresh-rate", kind = "refresh-rate", file = "display.txt", key = "refresh" },
+    { name = "aspect-ratio", key = "Setting_PC_AspectRatio", choices = ["automatic", "16:9", "16:10", "21:9", "32:9"], default = "1" },
+    { name = "frame-rate-limit", key = "Setting_PC_FrameRateLimit", choices = ["30 FPS", "60 FPS", "uncapped"], default = "1" },
+    { name = "hdr", key = "Setting_PC_HdrOutput", choices = ["automatic", "off"] },
+]
+
+[[settings.groups]]
+name = "graphics"
+rows = [
+    { name = "quality-preset", kind = "preset", choices = ["custom", "low", "medium", "high", "ultra"], sets = { low = { Setting_PC_RenderScale = "3", Setting_PC_GeometryDetail = "1", Setting_PC_ShadowDistance = "3", Setting_PC_TextureFiltering = "0" }, medium = { Setting_PC_RenderScale = "5", Setting_PC_GeometryDetail = "2", Setting_PC_ShadowDistance = "2", Setting_PC_TextureFiltering = "0" }, high = { Setting_PC_RenderScale = "0", Setting_PC_GeometryDetail = "0", Setting_PC_ShadowDistance = "0", Setting_PC_TextureFiltering = "0" }, ultra = { Setting_PC_RenderScale = "6", Setting_PC_GeometryDetail = "5", Setting_PC_ShadowDistance = "0", Setting_PC_TextureFiltering = "2" } } },
+    { name = "render-scale", key = "Setting_PC_RenderScale", choices = ["visual-mode", "50%", "60%", "67%", "75%", "85%", "100%", "125%", "150%", "200%"] },
+    { name = "anti-aliasing", key = "Setting_PC_AntiAliasing", choices = ["TAA", "off", "DLSS", "FSR", "XeSS"], needs = { DLSS = "upscalers/nvngx_dlss.dll" } },
+    { name = "upscaling", key = "Setting_PC_UpscaleMode", choices = ["native", "quality", "balanced", "performance", "ultra-performance"], default = "1" },
+    { name = "dlss-model", key = "Setting_PC_DlssModel", choices = ["default", "J", "K", "L", "M"], only-with = "upscalers/nvngx_dlss.dll" },
+    { name = "frame-generation", key = "Setting_PC_FrameGeneration", choices = ["off", "2x", "3x", "4x"] },
+    { name = "geometry-detail", key = "Setting_PC_GeometryDetail", choices = ["visual-mode", "low", "standard", "high", "very-high", "ultra"] },
+    { name = "shadow-distance", key = "Setting_PC_ShadowDistance", choices = ["full", "60 m", "40 m", "25 m"] },
+    { name = "texture-filtering", key = "Setting_PC_TextureFiltering", choices = ["original", "8x", "16x"] },
+    { name = "texture-detail", key = "Setting_PC_TextureDetail", choices = ["automatic", "full", "reduced"] },
+    { name = "sharpening", key = "Setting_PC_Sharpness", choices = ["off", "25%", "50%", "75%", "100%"] },
+    { name = "motion-blur", key = "Setting_PC_MouseMotionBlur", choices = ["original", "reduced", "off"], default = "2" },
+    { name = "bloom", kind = "switch", key = "Setting_PC_Bloom", default = "1" },
+    { name = "vignette", kind = "switch", key = "Setting_PC_Vignette", default = "1" },
+]
+
+[[settings.groups]]
+name = "hud"
+rows = [
+    { name = "hud-size", key = "Setting_PC_UiSize", choices = ["100%", "90%", "80%", "70%"] },
+    { name = "hud-margin", key = "Setting_PC_HudMargin", choices = ["none", "5%", "10%", "15%", "20%"] },
+    { name = "hud-area", key = "Setting_PC_HudArea", choices = ["full-width", "16:9", "21:9"] },
+    { name = "performance-overlay", key = "Setting_PC_PerfOverlay", choices = ["off", "frame-rate", "full"] },
+]
+
+[[settings.groups]]
+name = "controls"
+rows = [
+    { name = "mouse-sensitivity", kind = "number", key = "Setting_PC_MouseSensitivity", range = [0.1, 3.0, 0.05], default = "1" },
+    { name = "invert-mouse", kind = "switch", key = "Setting_PC_InvertMouseY" },
+    { name = "button-prompts", key = "Setting_PC_ButtonPrompts", choices = ["automatic", "PlayStation", "Xbox", "keyboard"] },
+]
+
+[[settings.groups]]
+name = "sound"
+rows = [
+    { name = "sound-output", key = "Setting_PC_AudioOutput", choices = ["automatic", "headphones", "stereo-speakers", "5.1", "7.1", "Windows Sonic / Atmos"] },
+    { name = "sound-device", kind = "sound-device", file = "audio-device.txt", default = "" },
+    { name = "pad-speaker", kind = "switch", key = "Setting_PC_PadSpeaker" },
+]
+
+[[settings.groups]]
+name = "game"
+rows = [
+    { name = "skip-intro", kind = "switch", key = "Setting_PC_SkipIntro" },
+    { name = "language-region", key = "Setting_PC_LanguageRegion", choices = ["original", "americas", "europe", "japan", "asia"] },
+    { name = "save-folder", key = "Setting_PC_SaveFolder", choices = ["standard", "documents", "saved-games"] },
+]

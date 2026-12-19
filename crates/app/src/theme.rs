@@ -141,6 +141,8 @@ pub fn apply(ctx: &egui::Context, look: Look) {
         s.spacing.scroll.bar_width = 9.0;
         s.spacing.scroll.floating_width = 5.0;
         s.spacing.scroll.foreground_color = false;
+        // It would lie over the line that stays at the top of a page.
+        s.spacing.scroll.fade.strength = 0.0;
         let v = &mut s.visuals;
         v.override_text_color = Some(p.text);
         v.weak_text_color = Some(p.dim);

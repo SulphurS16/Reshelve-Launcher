@@ -12,10 +12,15 @@
 //! #! tell cut 2000000                something the stand-in does from the start (github.rs)
 //! #! unzipped 1.0.0 downloads/Port   a copy of the fake port unzipped by hand
 //! #! release X-1.0.zip downloads/X    a real port's release, kept in local/downloads/ports
-//! #! write roaming/a.txt | words     a file
+//! #! write roaming/a.txt | words     a file, `\\n` starts a new line
+//! #! sample shots | pictures/Shots   a copy of something kept in local/samples
+//! #! play --control | {places}/c.txt  more arguments for the games it starts
 //! #! minutes 10                      longest time
 //! #! each cut 100 | It is broken      the script once for each such line, as {this} and {that}
 //! ```
+//!
+//! In a script `{ago 3600}` is the time so many seconds ago, `{places}` the test folder, and
+//! `{first game.txt}` the first line of a file in local/samples.
 //!
 //! A line `restart` closes the launcher and starts it again, with everything as it was left.
 //!
@@ -90,11 +95,37 @@ fn each(text: &str) -> Vec<(Option<String>, String)> {
     all.into_iter().map(|(a, b)| (Some(a.to_owned()), text.replace("{this}", a).replace("{that}", b))).collect()
 }
 
+/// Fills in what stands in braces and is only known now.
+fn fill(text: &str, places: &Path) -> Result<String, String> {
+    let mut text = text.replace("{places}", &places.to_string_lossy().replace('\\', "/"));
+    while let Some((before, after)) = text.split_once("{ago ") {
+        let (n, rest) = after.split_once('}').ok_or("{ago is never closed")?;
+        let at = jiff::Timestamp::now().as_second() - n.trim().parse::<i64>().map_err(|_| format!("{n} is no number of seconds"))?;
+        text = format!("{before}{at}{rest}");
+    }
+    while let Some((before, after)) = text.split_once("{first ") {
+        let (name, rest) = after.split_once('}').ok_or("{first is never closed")?;
+        let file = project().join("local/samples").join(name);
+        let words = std::fs::read_to_string(&file).map_err(|e| format!("{}: {e}", file.display()))?;
+        text = format!("{before}{}{rest}", words.lines().next().unwrap_or("").trim().replace('\\', "/"));
+    }
+    Ok(text)
+}
+
+fn copy_all(from: &Path, to: &Path) -> std::io::Result<()> {
+    if from.is_dir() {
+        std::fs::create_dir_all(to)?;
+        for e in std::fs::read_dir(from)?.flatten() {
+            copy_all(&e.path(), &to.join(e.file_name()))?;
+        }
+        return Ok(());
+    }
+    std::fs::create_dir_all(to.parent().unwrap_or(to))?;
+    std::fs::copy(from, to).map(|_| ())
+}
+
 fn run(program: &Path, script: &Path, what: Option<&str>, text: &str) -> Result<PathBuf, String> {
-    // Lines that start with #! say what the run needs before the launcher starts.
-    let asked: Vec<(&str, &str)> = text.lines().filter_map(|l| l.strip_prefix("#! ")).map(|l| l.trim().split_once(' ').unwrap_or((l.trim(), ""))).collect();
-    let first = |word: &str| asked.iter().find(|(w, _)| *w == word).map(|(_, v)| *v);
-    let minutes = first("minutes").and_then(|m| m.parse().ok()).unwrap_or(MINUTES);
+    let script = script.to_path_buf();
     let mut name = script.file_stem().unwrap_or_default().to_string_lossy().into_owned();
     if let Some(w) = what {
         name.extend(std::iter::once('-').chain(w.chars().map(|c| if c.is_alphanumeric() { c } else { '-' })));
@@ -102,6 +133,11 @@ fn run(program: &Path, script: &Path, what: Option<&str>, text: &str) -> Result<
     let stamp = jiff::ZonedDateTime::now().strftime("%Y%m%d-%H%M%S");
     let folder = project().join("local").join("runs").join(format!("{stamp}-{name}"));
     let places_root = folder.join("places");
+    let text = &fill(text, &places_root)?;
+    // Lines that start with #! say what the run needs before the launcher starts.
+    let asked: Vec<(&str, &str)> = text.lines().filter_map(|l| l.strip_prefix("#! ")).map(|l| l.trim().split_once(' ').unwrap_or((l.trim(), ""))).collect();
+    let first = |word: &str| asked.iter().find(|(w, _)| *w == word).map(|(_, v)| *v);
+    let minutes = first("minutes").and_then(|m| m.parse().ok()).unwrap_or(MINUTES);
     let places = Places::test(ID, &places_root);
     places.prepare_test().map_err(|e| e.to_string())?;
 
@@ -131,7 +167,15 @@ fn run(program: &Path, script: &Path, what: Option<&str>, text: &str) -> Result<
     for (_, what) in asked.iter().filter(|(w, _)| *w == "write") {
         let (to, words) = what.split_once(" | ").unwrap_or((what, ""));
         let to = places_root.join(to);
-        std::fs::create_dir_all(to.parent().unwrap()).and_then(|()| std::fs::write(&to, words)).map_err(|e| e.to_string())?;
+        std::fs::create_dir_all(to.parent().unwrap()).and_then(|()| std::fs::write(&to, words.replace("\\n", "\n"))).map_err(|e| e.to_string())?;
+    }
+    for (_, what) in asked.iter().filter(|(w, _)| *w == "sample") {
+        let (from, to) = what.split_once(" | ").ok_or("sample <name> | <place>")?;
+        let from = project().join("local/samples").join(from);
+        copy_all(&from, &places_root.join(to)).map_err(|e| format!("{}: {e}", from.display()))?;
+    }
+    if let Some(play) = first("play") {
+        command.extend(["--play".into(), play.split(" | ").collect::<Vec<_>>().join("|").into()]);
     }
 
     // A line `restart` closes the launcher and starts it again in the same folder.

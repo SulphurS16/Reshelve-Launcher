@@ -36,6 +36,8 @@ struct Args {
     /// A server on this PC standing in for GitHub, and ports of its own.
     github: Option<String>,
     catalog: Option<PathBuf>,
+    /// More arguments for the games a test run starts.
+    play: Vec<String>,
 }
 
 #[cfg_attr(not(feature = "driver"), allow(unused_mut))]
@@ -55,6 +57,8 @@ fn args() -> Result<Args, String> {
             Some("--catalog") => a.catalog = Some(path()?),
             #[cfg(feature = "driver")]
             Some("--github") => a.github = Some(path()?.to_string_lossy().into_owned()),
+            #[cfg(feature = "driver")]
+            Some("--play") => a.play = path()?.to_string_lossy().split('|').map(str::to_owned).collect(),
             #[cfg(feature = "driver")]
             Some("--real") => a.real = true,
             _ => {
@@ -137,6 +141,7 @@ fn run(a: &Args, places: Places, settings: Settings, behind: bool) -> Result<(),
         Some(base) => Net::test(base).ok_or("the stand-in for GitHub has to be on this PC")?,
         None => Net::new(),
     };
+    let play = a.play.clone();
     eframe::run_native(
         ID,
         options,
@@ -150,7 +155,7 @@ fn run(a: &Args, places: Places, settings: Settings, behind: bool) -> Result<(),
                 cc.egui_ctx.enable_accesskit();
                 cc.egui_ctx.add_plugin(driver::DriverPlugin(std::sync::Mutex::new(d)));
             }
-            Ok(Box::new(app::App::new(cc, places, settings, ports, net, behind)))
+            Ok(Box::new(app::App::new(cc, places, settings, ports, net, play, behind)))
         }),
     )
     .map_err(|e| e.to_string())
@@ -173,9 +178,6 @@ fn graphics() -> eframe::egui_wgpu::WgpuConfiguration {
 fn icon() -> egui::IconData {
     egui::IconData { rgba: icon::draw(64), width: 64, height: 64 }
 }
-
-/// Starting a game comes with the next step of the plan. Until then Play can't be pressed.
-pub const PLAY_WORKS: bool = false;
 
 /// Whether a script is at the controls.
 pub fn scripted() -> bool {

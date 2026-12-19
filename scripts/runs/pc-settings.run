@@ -1,0 +1,30 @@
+# A game's settings, changed here and written into its own file, with everything else in it as it was.
+#! github 1.0.0
+#! unzipped 1.0.0 home/Games/Testport
+#! write roaming/Testport/settings.txt | # mine\nwindow = 1\nunknown = here\n
+size 1200 780
+wait "Test Game, Ready" 20
+click "Test Game, Ready"
+click "Settings"
+wait "Window mode"
+expect "Borderless"
+chosen "Bloom"
+click "Bloom"
+file "roaming/Testport/settings.txt" "bloom = 0"
+click "Window mode"
+shot list
+click "Windowed"
+file "roaming/Testport/settings.txt" "window = 0"
+file "roaming/Testport/settings.txt" "unknown = here"
+file "roaming/Testport/settings.txt" "# mine"
+click "Mouse sensitivity"
+file "roaming/Testport/settings.txt" "mouse = "
+shot changed
+click "Reset settings"
+wait "Reset the settings of Test Game"
+shot ask
+click "Reset"
+wait "Settings reset"
+chosen "Bloom"
+file "roaming/Testport/settings.txt.bak" "unknown = here"
+no-file "roaming/Testport/settings.txt"

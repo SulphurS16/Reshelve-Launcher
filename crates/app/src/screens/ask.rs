@@ -1,14 +1,15 @@
 //! The questions that come up over a page.
 
-use egui::{Align, Layout, Ui, vec2};
-use launcher_core::platform;
+use egui::{Align, Color32, Id, Key, Layout, Rect, Sense, Ui, UiBuilder, pos2, vec2};
 use launcher_core::text::{tr, tr_with};
+use launcher_core::{news, platform};
 
 use crate::app::{App, Ask};
+use crate::art::{self, Source, Use};
 use crate::icons;
 use crate::say;
-use crate::theme::{p, regular};
-use crate::widgets::{Button, Kind, dialog, fact, switch, words};
+use crate::theme::{medium, p, regular};
+use crate::widgets::{Button, Kind, dialog, dialog_of, fact, icon_button_on_picture, switch, words};
 
 pub fn show(app: &mut App, ctx: &egui::Context) {
     let Some(ask) = app.ask.clone() else { return };
@@ -65,10 +66,126 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
             }
             close || go
         }
+        Ask::Restore { id, backup } => {
+            let mut go = false;
+            let close = dialog(ctx, "restore", &tr("restore-title"), |ui| {
+                fact(ui, &say::why(backup.why), &say::moment(backup.at));
+                ui.add_space(22.0);
+                buttons(ui, |ui| {
+                    let b = Button::new(&tr("restore"), Kind::Main).show(ui);
+                    start_here(ui, &b);
+                    go = b.clicked();
+                });
+            });
+            if go {
+                app.engine.restore(&id, &backup);
+            }
+            close || go
+        }
+        Ask::Reset { id } => {
+            let Some(port) = app.engine.port(&id).cloned() else { return app.ask = None };
+            let mut go = false;
+            let close = dialog(ctx, "reset", &tr_with("reset-title", &[("game", &port.game)]), |ui| {
+                buttons(ui, |ui| go = Button::new(&tr("reset"), Kind::Danger).show(ui).clicked());
+            });
+            if go {
+                app.engine.reset_settings(&id);
+            }
+            close || go
+        }
+        Ask::News { id } => {
+            let Some(r) = app.state.remotes.get(&id) else { return app.ask = None };
+            let lines = news::lines(&r.changes);
+            list(ctx, "news", &tr_with("new-in", &[("version", &r.version.to_string())]), |ui| {
+                for l in &lines {
+                    ui.horizontal_top(|ui| {
+                        let (dot, _) = ui.allocate_exact_size(vec2(8.0, 20.0), Sense::hover());
+                        ui.painter().circle_filled(dot.center(), 2.5, p().accent);
+                        ui.add(egui::Label::new(egui::RichText::new(l).font(regular(16.0)).color(p().text)).wrap().selectable(false));
+                    });
+                    ui.add_space(8.0);
+                }
+            })
+        }
+        Ask::Sessions { id } => {
+            let sessions = app.state.times.sessions(&id).to_vec();
+            list(ctx, "sessions", &tr("play-time"), |ui| {
+                for s in sessions.iter().rev() {
+                    fact(ui, &say::moment(s.start), &say::duration(s.seconds));
+                }
+            })
+        }
+        Ask::Look { id, at } => look(app, ctx, &id, at),
     };
     if close {
         app.ask = None;
     }
+}
+
+/// A dialog that only shows something, which may be long.
+fn list(ctx: &egui::Context, name: &str, title: &str, content: impl FnOnce(&mut Ui)) -> bool {
+    let mut go = false;
+    let close = dialog_of(ctx, name, title, 600.0, |ui| {
+        let most = (ctx.content_rect().height() - 260.0).max(160.0);
+        egui::ScrollArea::vertical().max_height(most).auto_shrink([false, true]).show(ui, |ui| {
+            // Room for the bar that shows how far it is scrolled.
+            ui.set_width(ui.available_width() - 14.0);
+            content(ui);
+        });
+        ui.add_space(20.0);
+        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+            let b = Button::new(&tr("close"), Kind::Plain).show(ui);
+            start_here(ui, &b);
+            go = b.clicked();
+        });
+    });
+    close || go
+}
+
+/// One of the player's screenshots over the whole window, with the others beside it.
+fn look(app: &mut App, ctx: &egui::Context, id: &str, at: usize) -> bool {
+    let shots = app.state.known.get(id).map(|k| k.shots.clone()).unwrap_or_default();
+    let Some(shot) = shots.get(at) else { return true };
+    let window = ctx.content_rect();
+    let (mut close, mut to) = (false, at as isize);
+    let modal = egui::Modal::new(Id::unique("look")).frame(egui::Frame::NONE).backdrop_color(Color32::from_black_alpha(238)).show(ctx, |ui| {
+        ui.set_min_size(window.size());
+        let space = window.shrink2(vec2(76.0, 62.0));
+        // A press beside the picture leads back, as it does in most programs.
+        let beside = ui.interact(window, ui.scope_id().with("beside"), Sense::click());
+        let mut on_picture = false;
+        if let Some((t, seen)) = app.art.get(ctx, &Source::File(shot.path.clone()), None, space.size(), Use::Whole) {
+            let place = art::fit(t.resolution_vec2(), space, ctx.pixels_per_point().min(1.0));
+            ui.painter().add(egui::epaint::RectShape::filled(place, 8, Color32::WHITE.gamma_multiply(seen)).with_texture(t.id(), Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0))));
+            on_picture = beside.interact_pointer_pos().is_some_and(|p| place.contains(p));
+        }
+        close = beside.clicked() && !on_picture;
+        let button = |ui: &mut Ui, at: egui::Pos2, icon: &str, name: &str| {
+            let r = Rect::from_center_size(at, vec2(42.0, 42.0));
+            ui.scope_builder(UiBuilder::new().max_rect(r), |ui| icon_button_on_picture(ui, icon, name).clicked()).inner
+        };
+        close |= button(ui, window.right_top() + vec2(-38.0, 32.0), icons::CLOSE, &tr("close"));
+        if at > 0 && button(ui, window.left_center() + vec2(38.0, 0.0), icons::CARET_LEFT, &tr("previous")) {
+            to -= 1;
+        }
+        if at + 1 < shots.len() && button(ui, window.right_center() + vec2(-38.0, 0.0), icons::CARET_RIGHT, &tr("next")) {
+            to += 1;
+        }
+        let words_at = Rect::from_center_size(window.center_bottom() - vec2(0.0, 30.0), vec2(400.0, 24.0));
+        ui.scope_builder(UiBuilder::new().max_rect(words_at).layout(Layout::top_down(Align::Center)), |ui| words(ui, &say::moment(shot.at), medium(15.0), Color32::from_rgb(200, 205, 214)));
+    });
+    to += ctx.input(|i| i64::from(i.key_pressed(Key::ArrowRight)) - i64::from(i.key_pressed(Key::ArrowLeft))) as isize;
+    let to = (to.max(0) as usize).min(shots.len() - 1);
+    if to != at {
+        app.ask = Some(Ask::Look { id: id.to_owned(), at: to });
+    }
+    // The ones beside it are fetched ahead.
+    for n in [to + 1, to.wrapping_sub(1)] {
+        if let Some(s) = shots.get(n) {
+            _ = app.art.get(ctx, &Source::File(s.path.clone()), None, window.shrink2(vec2(76.0, 62.0)).size(), Use::Whole);
+        }
+    }
+    close || modal.should_close()
 }
 
 /// The last line of a dialog: its one action on the right, and Cancel beside it.

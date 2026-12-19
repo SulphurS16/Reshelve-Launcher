@@ -13,7 +13,8 @@ mod sys;
 mod sys;
 
 pub use sys::{
-    KnownFolders, Window, computer_name, drives, free_space, hide, known_folders, message_box, open_folder, open_url, processes, same_drive, started_programs, user_name,
+    KnownFolders, Window, ask_to_close, computer_name, drives, free_space, hide, known_folders, message_box, monitors, open_folder, open_url, processes, same_drive, sound_devices,
+    started_programs, user_name,
 };
 
 use std::path::{Path, PathBuf};
@@ -23,6 +24,18 @@ use std::path::{Path, PathBuf};
 pub struct Process {
     pub id: u32,
     pub program: PathBuf,
+}
+
+/// A monitor, as games name it in their settings.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Monitor {
+    /// The system's name for it, such as `\\\\.\\DISPLAY1`.
+    pub id: String,
+    /// Its own name.
+    pub name: String,
+    pub main: bool,
+    /// Width, height and refresh rate of every picture it can show, the largest first.
+    pub modes: Vec<(u32, u32, u32)>,
 }
 
 /// The system this build runs on, as the catalog names it.

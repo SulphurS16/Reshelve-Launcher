@@ -110,11 +110,32 @@ own = ["{program}", "README.txt", "parts/a.bin", "parts/b.bin", "parts/old.bin",
 [places.{system}]
 player = "{{roaming}}/Testport"
 cache = "{{local}}/Testport"
+logs = "logs"
 portable = {{ file = "portable.txt", folder = "{{folder}}/user" }}
 settings = ["settings.txt"]
 saves = ["saves"]
 caches = ["logs"]
 never = ["*.zar"]
+[start.{system}]
+safe-mode = "--safe"
+quiet = {{ TESTPORT_QUIET = "yes" }}
+ends = {{ 7 = "ended-memory" }}
+[saves]
+folder = "saves"
+also = ["settings.txt"]
+[settings]
+file = "settings.txt"
+reset = ["settings.txt"]
+[[settings.groups]]
+name = "graphics"
+rows = [
+    {{ name = "window-mode", key = "window", choices = ["windowed", "borderless", "fullscreen"] }},
+    {{ name = "bloom", kind = "switch", key = "bloom", default = "1" }},
+    {{ name = "sharpening", key = "sharp", choices = ["off", "50%", "100%"] }},
+]
+[[settings.groups]]
+name = "controls"
+rows = [{{ name = "mouse-sensitivity", kind = "number", key = "mouse", range = [0.1, 3.0, 0.1], default = "1" }}]
 "##,
             system = launcher_core::platform::SYSTEM,
             program = program_name(),
@@ -239,7 +260,7 @@ never = ["*.zar"]
         let digest = if f.changed { String::new() } else { format!(",\"digest\":\"sha256:{sum}\"") };
         // With the parts of GitHub's own answer the launcher has no use for, so it meets them here too.
         let body = format!(
-            r###"{{"url":"{base}/repos/Test/Testport/releases/1","html_url":"{base}/Test/Testport/releases/tag/v{version}","id":1,"author":{{"login":"Test","id":1}},"name":"Testport {version}","target_commitish":"main","tag_name":"v{version}","draft":false,"prerelease":false,"published_at":"2026-12-19T10:00:00Z","body":"Testport {version}\r\n\r\n## Changes\r\n- What is new in {version}\r\n\r\n## Requirements\r\n- None","assets":[{{"url":"{base}/repos/Test/Testport/releases/assets/1","id":1,"label":null,"content_type":"application/zip","state":"uploaded","download_count":3,"name":"{name}","size":{},"browser_download_url":"{base}/dl/{name}"{digest}}},{{"url":"{base}/repos/Test/Testport/releases/assets/2","id":2,"state":"uploaded","digest":null,"name":"{name}.sig","size":{},"browser_download_url":"{base}/dl/{name}.sig"}}]}}"###,
+            r###"{{"url":"{base}/repos/Test/Testport/releases/1","html_url":"{base}/Test/Testport/releases/tag/v{version}","id":1,"author":{{"login":"Test","id":1}},"name":"Testport {version}","target_commitish":"main","tag_name":"v{version}","draft":false,"prerelease":false,"published_at":"2026-12-19T10:00:00Z","body":"Testport {version}\r\n\r\n## Changes\r\n- What is new in {version}. It took a while.\r\n- Something else\r\n  that goes on (issue #3).\r\n\r\n## Requirements\r\n- None","assets":[{{"url":"{base}/repos/Test/Testport/releases/assets/1","id":1,"label":null,"content_type":"application/zip","state":"uploaded","download_count":3,"name":"{name}","size":{},"browser_download_url":"{base}/dl/{name}"{digest}}},{{"url":"{base}/repos/Test/Testport/releases/assets/2","id":2,"state":"uploaded","digest":null,"name":"{name}.sig","size":{},"browser_download_url":"{base}/dl/{name}.sig"}}]}}"###,
             made.0.len(),
             made.1.len(),
             base = self.base,

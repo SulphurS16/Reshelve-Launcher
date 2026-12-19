@@ -29,7 +29,7 @@ click "Resume"
 wait "Install Test Game"
 wait "*drive/Other/Testport"
 click "Install"
-wait "Open folder" 30
+wait "Play" 30
 restart
 size 1200 780
 wait "Test Game, Ready"

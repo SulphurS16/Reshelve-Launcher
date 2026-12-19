@@ -160,6 +160,7 @@ impl Job<'_> {
 pub struct Where {
     pub player: PathBuf,
     pub cache: PathBuf,
+    pub logs: Option<PathBuf>,
     /// The folder its saves are in, where that isn't in the player folder.
     pub saves: Option<PathBuf>,
 }
@@ -190,7 +191,15 @@ pub fn places_of(keeps: &Keeps, places: &Places, folder: &Path) -> Where {
         cache = PathBuf::from(m.folder.replace("{path}", path));
     }
     let saves = keeps.saves_file.as_ref().and_then(|f| first_line(&player.join(f))).map(PathBuf::from).filter(|s| s.is_absolute() && !s.starts_with(&player));
-    Where { player, cache, saves }
+    let logs = keeps.logs.as_ref().map(|l| cache.join(l));
+    Where { player, cache, logs, saves }
+}
+
+/// The folder of a port's last session in its logs, or all of them when there is none. The sessions'
+/// folders are named by their time.
+pub fn last_log(logs: &Path) -> PathBuf {
+    let sessions = std::fs::read_dir(logs).into_iter().flatten().flatten().filter(|e| e.file_type().is_ok_and(|t| t.is_dir())).map(|e| e.file_name());
+    sessions.filter(|n| n.to_string_lossy().starts_with(|c: char| c.is_ascii_digit())).max().map_or_else(|| logs.to_path_buf(), |n| logs.join(n))
 }
 
 /// Removes a port. Its settings go with it, its saves only when the player said so. The player's own

@@ -50,7 +50,7 @@ pub fn show(app: &mut App, ui: &mut Ui, port: &Port, there: bool) {
         // Before it is installed, what it can do now says the most.
         if let Some((version, lines)) = changes {
             let width = width.min(760.0);
-            let rows: usize = lines.iter().map(|l| point(ui, l, width - 2.0 * PAD - DOT, 2).rows.len()).sum::<usize>().min(9);
+            let rows: usize = lines.iter().map(|l| point(ui, l, width - 2.0 * PAD - DOT, 2).rows.len()).sum::<usize>().min(8);
             let (rect, _) = ui.allocate_exact_size(vec2(width, 2.0 * PAD + 26.0 + rows as f32 * LINE), Sense::hover());
             new_in(app, ui, port, rect, &version, &lines);
         }

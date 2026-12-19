@@ -4,6 +4,7 @@
 use egui::accesskit::Role;
 use egui::{Align2, Color32, CornerRadius, Id, Rect, Response, Sense, Stroke, StrokeKind, Ui, Vec2, WidgetInfo, pos2, vec2};
 
+use crate::art::smooth;
 use crate::icons;
 use crate::theme::{BUTTON_RADIUS, CARD_RADIUS, bold, icon, icon_full, medium, mix, p, regular};
 
@@ -32,6 +33,8 @@ fn place(ui: &mut Ui, size: Vec2, name: &str, sense: Sense) -> (Rect, Response) 
 pub struct Button<'a> {
     pub label: &'a str,
     pub icon: Option<&'a str>,
+    /// The icon's own colour, where it isn't the words'.
+    pub tint: Option<Color32>,
     pub kind: Kind,
     pub big: bool,
     pub enabled: bool,
@@ -41,7 +44,7 @@ pub struct Button<'a> {
 
 impl<'a> Button<'a> {
     pub fn new(label: &'a str, kind: Kind) -> Button<'a> {
-        Button { label, icon: None, kind, big: false, enabled: true, only_icon: false }
+        Button { label, icon: None, tint: None, kind, big: false, enabled: true, only_icon: false }
     }
 
     pub fn only_icon(self, icon: &'a str) -> Button<'a> {
@@ -83,12 +86,44 @@ impl<'a> Button<'a> {
         response
     }
 
+    /// This button as it comes out of a single icon and goes back into it, with `open` from 0 to 1. It
+    /// stays the same one all the way, known as `name`, whatever it says.
+    pub fn out_of(self, ui: &mut Ui, picture: &str, name: &str, open: f32) -> Response {
+        let full = self.size(ui);
+        let (rect, response) = place(ui, vec2(egui::lerp(full.y..=full.x, open), full.y), name, Sense::click());
+        let says = if open > 0.5 { self.label } else { name };
+        response.widget_info(|| WidgetInfo::labeled(Role::Button, true, says));
+        let text = self.ground(ui, rect, &response);
+        let within = |seen: f32| {
+            let mut painter = ui.painter().with_clip_rect(rect.intersect(ui.clip_rect()));
+            painter.multiply_opacity(seen);
+            painter
+        };
+        // Where the icon goes, the new one comes, and the words after it.
+        within(1.0 - smooth(0.0, 0.4, open)).text(pos2(rect.left() + full.y / 2.0, rect.center().y), Align2::CENTER_CENTER, picture, icon(full.y * 0.45), text);
+        let whole = Rect::from_min_size(rect.min - vec2(13.0 * (1.0 - open), 0.0), full);
+        self.contents(&within(smooth(0.2, 0.9, open)), whole, text);
+        focus_ring(ui, &response, rect, BUTTON_RADIUS);
+        if open > 0.5 { response } else { response.on_hover_text(name) }
+    }
+
     fn paint(&self, ui: &Ui, rect: Rect, response: &Response) {
         let (label, enabled) = (self.label.to_owned(), self.enabled);
         response.widget_info(|| WidgetInfo::labeled(Role::Button, enabled, &label));
         if !ui.is_rect_visible(rect) {
             return;
         }
+        let text = self.ground(ui, rect, response);
+        if let (true, Some(i)) = (self.only_icon, self.icon) {
+            ui.painter().text(rect.center(), Align2::CENTER_CENTER, i, icon(rect.height() * 0.45), text);
+        } else {
+            self.contents(ui.painter(), rect, text);
+        }
+        focus_ring(ui, response, rect, BUTTON_RADIUS);
+    }
+
+    /// What is under the words. Gives back their colour.
+    fn ground(&self, ui: &Ui, rect: Rect, response: &Response) -> Color32 {
         let c = p();
         let t = hover(ui, response);
         let (fill, text) = match self.kind {
@@ -111,17 +146,18 @@ impl<'a> Button<'a> {
         if let Some(l) = line {
             painter.rect_stroke(rect, BUTTON_RADIUS, Stroke::new(1.0, l.gamma_multiply(fade)), StrokeKind::Inside);
         }
+        text.gamma_multiply(fade)
+    }
+
+    /// The icon and the words, in the middle of their place.
+    fn contents(&self, painter: &egui::Painter, rect: Rect, text: Color32) {
         let font = if self.big { bold(17.0) } else { medium(15.0) };
-        if let (true, Some(i)) = (self.only_icon, self.icon) {
-            painter.text(rect.center(), Align2::CENTER_CENTER, i, icon(rect.height() * 0.45), text.gamma_multiply(fade));
-            return focus_ring(ui, response, rect, BUTTON_RADIUS);
-        }
-        let galley = painter.layout_no_wrap(self.label.to_owned(), font, text.gamma_multiply(fade));
+        let galley = painter.layout_no_wrap(self.label.to_owned(), font, text);
         let picture = self.icon.map(|i| {
             let size = rect.height() * 0.46;
-            let full = self.kind == Kind::Main || [icons::GITHUB, icons::DISCORD].contains(&i);
+            let full = self.kind == Kind::Main || [icons::GITHUB, icons::DISCORD, icons::STAR].contains(&i);
             let font = if full { icon_full(size) } else { icon(size) };
-            painter.layout_no_wrap(i.to_owned(), font, text.gamma_multiply(fade))
+            painter.layout_no_wrap(i.to_owned(), font, self.tint.unwrap_or(text))
         });
         let gap = if picture.is_some() { 9.0 } else { 0.0 };
         let width = galley.size().x + picture.as_ref().map_or(0.0, |g| g.size().x) + gap;
@@ -132,7 +168,6 @@ impl<'a> Button<'a> {
             x += w + gap;
         }
         painter.galley(pos2(x, rect.center().y - galley.size().y / 2.0), galley, text);
-        focus_ring(ui, response, rect, BUTTON_RADIUS);
     }
 }
 

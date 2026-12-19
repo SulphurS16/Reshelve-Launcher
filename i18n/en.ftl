@@ -77,6 +77,7 @@ achievements = Achievements
 more = More
 discord = Discord
 report-a-bug = Report a bug
+ask-for-a-star = Liked it? Star it on GitHub
 choose-game-folder = Choose game folder
 game-folder = Game folder
 logs = Logs

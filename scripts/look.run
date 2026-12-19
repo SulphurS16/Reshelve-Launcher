@@ -1,9 +1,9 @@
 # A filled test folder to look around in, with the real Regaliant and copies of its things:
 #   launcher-test fill scripts/look.run local/look
 #   launcher --test local/look
-# The play time is made up, the rest is real. Wants local/samples (docs/building.md).
+# The play time is made up, and the port asks for its star. The rest is real. Wants local/samples (docs/building.md).
 #! release Regaliant-0.2.3.zip home/Games/Regaliant
 #! sample regaliant | roaming/Regaliant
 #! sample screenshots | videos/NVIDIA/Regaliant
 #! write roaming/Regaliant/game.txt | {first regaliant-game.txt}
-#! write roaming/Launcher/play-time.toml | games.regaliant = [{ start = {ago 400000}, seconds = 12600 }, { start = {ago 180000}, seconds = 21600 }, { start = {ago 20000}, seconds = 9300 }]
+#! write roaming/Launcher/play-time.toml | games.regaliant = [{ start = {ago 400000}, seconds = 12600 }, { start = {ago 180000}, seconds = 21600 }, { start = {ago 20000}, seconds = 9300 }]\nstars.regaliant.asks = true

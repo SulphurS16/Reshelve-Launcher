@@ -22,6 +22,7 @@ use crate::net::Net;
 use crate::pc_settings::{self, Values};
 use crate::saves::{self, Backup, Why};
 use crate::shots::{self, Shot};
+use crate::star::Star;
 use crate::swap::Swap;
 use crate::times::Times;
 use crate::trouble::{Trouble, disk};
@@ -110,6 +111,8 @@ struct Shared {
     work: Mutex<Sender<Work>>,
     /// How many of those are still to come.
     waiting: AtomicUsize,
+    /// Held while the play time is written down, so an older one never lands on a newer one.
+    keeping: Mutex<()>,
     test: Test,
 }
 
@@ -159,6 +162,7 @@ impl Engine {
             wake: Box::new(wake),
             work: Mutex::new(work),
             waiting: AtomicUsize::new(0),
+            keeping: Mutex::new(()),
             test,
         }));
         let e = engine.clone();
@@ -644,7 +648,7 @@ impl Engine {
                     s.running.insert(id.to_owned(), Some(began));
                     s.times.going(id, began, began);
                 });
-                self.state().times.save(&self.0.places);
+                self.keep_times();
                 let (e, id) = (self.clone(), id.to_owned());
                 std::thread::spawn(move || e.watch(&id, began, child));
             }
@@ -670,24 +674,27 @@ impl Engine {
             if written.elapsed() > Duration::from_secs(60) {
                 written = Instant::now();
                 self.change(|s| s.times.going(id, began, crate::now()));
-                self.state().times.save(&self.0.places);
+                self.keep_times();
             }
             std::thread::sleep(Duration::from_millis(200));
         };
         log::info!("the game ended with {ended:?}");
-        self.over(id, began, crate::now(), ended.filter(|c| *c != 0));
+        self.over(id, began, crate::now(), ended);
     }
 
-    fn over(&self, id: &str, began: i64, at: i64, wrong: Option<u32>) {
+    /// `ended` is the game's code, which isn't known of one that wasn't the launcher's own child.
+    fn over(&self, id: &str, began: i64, at: i64, ended: Option<u32>) {
         self.change(|s| {
             s.running.remove(id);
             s.times.going(id, began, at);
             s.times.ended(id);
-            if let Some(code) = wrong {
+            let played = s.times.total(id);
+            s.times.stars.entry(id.to_owned()).or_default().session(played, ended == Some(0));
+            if let Some(code) = ended.filter(|c| *c != 0) {
                 s.troubles.insert(id.to_owned(), Trouble::Ended(code));
             }
         });
-        self.state().times.save(&self.0.places);
+        self.keep_times();
         // It may have changed its settings, saves and achievements.
         self.look_into(id);
     }
@@ -702,9 +709,20 @@ impl Engine {
                 self.wait_for(&id);
             } else {
                 self.change(|s| s.times.ended(&id));
-                self.state().times.save(&self.0.places);
+                self.keep_times();
             }
         }
+    }
+
+    fn keep_times(&self) {
+        let _one = self.0.keeping.lock().unwrap();
+        self.state().times.save(&self.0.places);
+    }
+
+    /// Notes what came of asking for a star.
+    pub fn star(&self, id: &str, what: impl FnOnce(&mut Star)) {
+        self.change(|s| what(s.times.stars.entry(id.to_owned()).or_default()));
+        self.later(Engine::keep_times);
     }
 
     /// Whether the game's program runs, whoever started it.
@@ -783,7 +801,7 @@ impl Engine {
                     }
                 }
             });
-            self.state().times.save(&self.0.places);
+            self.keep_times();
         }
     }
 }

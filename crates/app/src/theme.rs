@@ -57,6 +57,9 @@ const LIGHT: Palette = Palette {
     bad: Color32::from_rgb(190, 47, 36),
 };
 
+/// The strong colour on a picture, which is dark in both looks.
+pub const ACCENT_ON_PICTURE: Color32 = DARK.accent;
+
 thread_local! {
     static NOW: Cell<Palette> = const { Cell::new(DARK) };
 }

@@ -20,6 +20,7 @@ pub const LOGS: &str = "\u{e23a}";
 pub const PLAY: &str = "\u{e3d0}";
 pub const SAVE: &str = "\u{e248}";
 pub const SHIELD: &str = "\u{e40c}";
+pub const STAR: &str = "\u{e46a}";
 pub const TRASH: &str = "\u{e4a6}";
 pub const TROPHY: &str = "\u{e67e}";
 pub const WARNING: &str = "\u{e4e0}";

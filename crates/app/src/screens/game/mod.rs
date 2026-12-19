@@ -7,10 +7,13 @@ mod overview;
 mod saves;
 mod settings;
 
-use egui::{Align, Color32, Layout, Rect, Sense, Stroke, Ui, UiBuilder, pos2, vec2};
+use std::time::Duration;
+
+use egui::{Align, Color32, Id, Layout, Rect, Sense, Stroke, Ui, UiBuilder, pos2, vec2};
 use launcher_core::catalog::Port;
 use launcher_core::game_files::Own;
 use launcher_core::install::{Stage, last_log};
+use launcher_core::star::Star;
 use launcher_core::text::{tr, tr_with};
 use launcher_core::trouble::Trouble;
 
@@ -18,7 +21,7 @@ use crate::app::{App, Ask, Status, part, status_words};
 use crate::art::{Use, shade, smooth};
 use crate::icons;
 use crate::say;
-use crate::theme::{EDGE, bold, icon_full, medium, p, regular};
+use crate::theme::{ACCENT_ON_PICTURE, EDGE, bold, icon_full, medium, p, regular};
 use crate::widgets::{Button, Kind, icon_button, icon_button_on_picture, menu, menu_item, progress, tab, words};
 
 /// The parts of a page.
@@ -58,6 +61,9 @@ const WIDEST: f32 = 1560.0;
 /// The space over and under a part.
 const ABOVE: f32 = 24.0;
 const BELOW: f32 = 24.0;
+/// How long the GitHub button takes to open out, and how long it waits first, so the player sees it.
+const OPENS: f32 = 0.45;
+const WAITS: f64 = 0.6;
 
 /// The space beside a page's content.
 fn edge(window: f32) -> f32 {
@@ -234,12 +240,17 @@ fn header(app: &mut App, ui: &mut Ui, port: &Port, status: &Status, rect: Rect, 
         ui.scope_builder(UiBuilder::new().max_rect(at).layout(Layout::left_to_right(Align::Center)), |ui| {
             ui.spacing_mut().item_spacing.x = 10.0;
             main_button(app, ui, port, status, true);
-            links(ui, port);
+            links(app, ui, port, status);
             if app.state.installed(&port.id).is_some() {
                 more(app, ui, port, status);
             }
         });
     }
+}
+
+/// Whether the player's copy of the game is there. Until that is known, it is taken to be.
+fn ready(app: &App, port: &Port) -> bool {
+    app.state.known.get(&port.id).is_none_or(|k| k.own.ready())
 }
 
 /// The one thing a player most likely wants. Big on the picture, small in the line at the top.
@@ -249,7 +260,7 @@ fn main_button(app: &mut App, ui: &mut Ui, port: &Port, status: &Status, big: bo
         let b = if icon.is_empty() { b } else { b.icon(icon) };
         (if big { b.big() } else { b }).show(ui)
     };
-    let ready = app.state.known.get(&port.id).is_none_or(|k| k.own.ready());
+    let ready = ready(app, port);
     let main = match status {
         Status::Ready if ready => {
             let play = button(&tr("play"), Kind::Main, icons::PLAY, ui);
@@ -320,18 +331,55 @@ pub fn choose_game(app: &App, port: &Port) {
 }
 
 /// GitHub, Discord, and a place to report a bug.
-fn links(ui: &mut Ui, port: &Port) {
-    let pages = [
-        (port.github_page(), "GitHub".to_owned(), icons::GITHUB),
-        (port.discord.clone(), tr("discord"), icons::DISCORD),
-        (port.new_issue_page(), tr("report-a-bug"), icons::BUG),
-    ];
+fn links(app: &App, ui: &mut Ui, port: &Port, status: &Status) {
+    let pages = [(port.discord.clone(), tr("discord"), icons::DISCORD), (port.new_issue_page(), tr("report-a-bug"), icons::BUG)];
+    if let Some(page) = port.github_page() {
+        let more = usize::from(app.state.installed(&port.id).is_some());
+        github(app, ui, port, status, &page, more + pages.iter().filter(|(page, ..)| page.is_some()).count());
+    }
     for (page, name, icon) in pages {
         if let Some(page) = page
             && Button::new(&name, Kind::Glass).only_icon(icon).big().show(ui).clicked()
         {
             crate::open(&page);
         }
+    }
+}
+
+/// The way to the port's page on GitHub, with so many icons `after` it. Once the player has had the time
+/// to like the port, it opens out and asks for a star there.
+fn github(app: &App, ui: &mut Ui, port: &Port, status: &Status, page: &str, after: usize) {
+    let star = app.state.times.stars.get(&port.id).copied().unwrap_or_default();
+    let words = tr("ask-for-a-star");
+    let asking = Button { tint: Some(ACCENT_ON_PICTURE), ..Button::new(&words, Kind::Glass).icon(icons::STAR).big() };
+    let row = vec2(asking.size(ui).x + after as f32 * (50.0 + ui.spacing().item_spacing.x), 50.0);
+    // Only beside Play, and not while something is wrong.
+    let well = *status == Status::Ready && ready(app, port) && !app.state.troubles.contains_key(&port.id);
+    let wanted = star.asks && well && row.x <= ui.available_width();
+
+    // Every session has a movement of its own, because the launcher may have been out of sight in the
+    // middle of the last one. Seen before, it is open from the start.
+    let id = Id::unique(("star", &port.id, app.state.times.sessions(&port.id).len()));
+    let now = ui.input(|i| i.time);
+    let (since, was) = ui.data_mut(|d| *d.get_temp_mut_or(id, (now, wanted && star.seen)));
+    let left = since + WAITS - now;
+    if wanted != was && left > 0.0 {
+        ui.ctx().request_repaint_after(Duration::from_secs_f64(left));
+    }
+    // Nothing moves under the mouse.
+    let held = left > 0.0 || ui.rect_contains_pointer(Rect::from_min_size(ui.cursor().min, row));
+    let opens = if held { was } else { wanted };
+    ui.data_mut(|d| d.insert_temp(id, (since, opens)));
+    let open = ui.ctx().animate_bool_with_time_and_easing(id, opens, OPENS, egui::emath::easing::cubic_in_out);
+
+    let button = asking.out_of(ui, icons::GITHUB, "GitHub", open);
+    if button.clicked() {
+        crate::open(page);
+        if star.asks {
+            app.engine.star(&port.id, Star::answered);
+        }
+    } else if open == 1.0 && star.asks && !star.seen && ui.is_rect_visible(button.rect) && ui.input(|i| i.focused) {
+        app.engine.star(&port.id, |s| s.seen = true);
     }
 }
 

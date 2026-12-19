@@ -6,6 +6,8 @@ use std::path::PathBuf;
 use launcher_platform::Places;
 use serde::{Deserialize, Serialize};
 
+use crate::star::Star;
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Session {
     /// When it began, in seconds since 1970.
@@ -26,6 +28,8 @@ pub struct Times {
     pub games: BTreeMap<String, Vec<Session>>,
     /// Sessions going on, written down once a minute, so one isn't lost when the launcher goes first.
     pub running: BTreeMap<String, Session>,
+    /// What came of asking for a star on GitHub, which goes by the time played.
+    pub stars: BTreeMap<String, Star>,
 }
 
 pub fn path(places: &Places) -> PathBuf {
@@ -85,6 +89,8 @@ mod tests {
         t.going("a", 9000, 8000);
         t.ended("a");
         assert_eq!((t.total("a"), t.last("a"), t.sessions("a").len()), (3600, Some(9000), 2));
+        t.going("b", 1, 2);
+        t.stars.insert("a".to_owned(), Star { asks: true, ..Star::default() });
         assert_eq!(toml::from_str::<Times>(&toml::to_string_pretty(&t).unwrap()).unwrap(), t);
     }
 }

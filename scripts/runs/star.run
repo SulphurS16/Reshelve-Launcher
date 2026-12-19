@@ -1,0 +1,66 @@
+# A port asks once for a star on GitHub: after two hours of play, when the game ended as it should. Its
+# GitHub button opens out for that, and goes back once the player has been there.
+#! github 1.0.0
+#! unzipped 1.0.0 home/Games/Testport
+#! write home/Games/Testport/stay.txt | 2
+#! write roaming/Launcher/play-time.toml | games.testport = [{ start = {ago 9000}, seconds = 7199 }]
+size 1200 780
+wait "Test Game, Ready" 20
+click "Test Game, Ready"
+wait "Play time, 1 h 59 min, *"
+sleep 1500
+expect "GitHub"
+never "Liked it?*"
+shot not-yet
+click "Play"
+# Minimized meanwhile. Back again, it opens out in front of the player.
+file "local/Launcher/launcher.log" "back from" 12
+wait "Play time, 2 h*"
+glance before
+wait "Liked it? Star it on GitHub" 5
+glance on-the-way
+file "roaming/Launcher/play-time.toml" "seen = true"
+shot asks
+# Open and left alone, it draws nothing.
+idle 1500
+# Seen once, it is open from the start.
+click "Back"
+wait "Library"
+click "Settings"
+click "Stay open"
+chosen "Stay open"
+click "Back"
+click "Test Game, Ready"
+wait "Overview"
+expect "Liked it? Star it on GitHub"
+# Not while the game runs, and not after an error.
+append "home/Games/Testport/end.txt" "7"
+click "Play"
+wait "Running"
+gone "Liked it?*" 3
+wait "The PC ran out of memory" 12
+sleep 1500
+never "Liked it?*"
+expect "GitHub"
+shot after-an-error
+# What is no number ends it as it should.
+append "home/Games/Testport/end.txt" "fine"
+click "Play"
+wait "Running"
+wait "Liked it? Star it on GitHub" 12
+click "Liked it? Star it on GitHub"
+file "local/Launcher/launcher.log" "open https://github.com/Test/Testport"
+file "roaming/Launcher/play-time.toml" "over = true"
+# Nothing moves under the mouse, so it goes back once that has left.
+sleep 1000
+expect "Liked it? Star it on GitHub"
+hover "Overview"
+gone "Liked it?*" 3
+expect "GitHub"
+shot answered
+click "Play"
+wait "Running"
+gone "Running" 12
+sleep 1500
+never "Liked it?*"
+expect "GitHub"

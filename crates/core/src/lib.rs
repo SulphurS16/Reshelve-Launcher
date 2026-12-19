@@ -20,6 +20,7 @@ pub mod pc_settings;
 pub mod saves;
 pub mod settings;
 pub mod shots;
+pub mod star;
 pub mod swap;
 pub mod text;
 pub mod times;

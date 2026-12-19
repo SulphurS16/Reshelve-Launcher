@@ -8,6 +8,7 @@ since the previous version. Changes go under "Unreleased" as they land.
 - A page for each game with a picture of it, your play time, your latest achievements, what's new and
   your own screenshots.
 - Play. Your time is counted, and when a game stops with an error you are told why.
+- Once you have played a port for a while, its GitHub button asks once whether you liked it enough for a star.
 - Regaliant's PC settings can be changed before the game starts, and show what you changed in the game.
 - Achievements with their names, icons and days, read from your own copy of the game.
 - Back up your saves, put a backup back, and hand over saves from elsewhere.

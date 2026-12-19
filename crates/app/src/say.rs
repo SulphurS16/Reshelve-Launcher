@@ -140,6 +140,6 @@ mod tests {
         let now = launcher_core::now();
         assert!(moment(now).starts_with("Today ") && moment(now).contains('.') && !moment(now).contains(':'));
         assert_eq!(day(now - 400 * 86_400).split(' ').count(), 3);
-        assert_eq!((size(500), size(3 << 10), size(5 << 20), size(3 << 30)), ("1 KB".into(), "3 KB".into(), "5 MB".into(), "3.0 GB".into()));
+        assert_eq!((size(500), size(3 << 10), size(5 << 20), size(3 << 30)), ("1 KB".into(), "3 KB".into(), "5 MB".into(), "3 GB".into()));
     }
 }

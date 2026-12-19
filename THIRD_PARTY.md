@@ -12,5 +12,5 @@ The libraries the program is built with come from crates.io and are named with t
 `Cargo.lock`. `deny.toml` lists the licenses they may have, and cargo-deny checks them. Their license
 texts go into the `licenses` folder of each release, written by cargo-about.
 
-The art in `catalog/` is the owner's own: `catalog/regaliant/logo.png` is Regaliant's logo, from its
-repository.
+The pictures in `catalog/` are SulphurS16's own: `catalog/regaliant/logo.png` is Regaliant's logo, from
+its repository, and each port's `page.jpg` and `card.jpg` are screenshots taken in that port.

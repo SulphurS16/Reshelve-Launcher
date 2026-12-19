@@ -188,16 +188,28 @@ pub fn back_up(port: &Port, places: &Places, at: &Where, why: Why) -> io::Result
     Ok(Some(path))
 }
 
+/// Puts the save folder back if a restore broke off at the one moment it isn't there.
+pub fn settle(port: &Port, at: &Where) {
+    let Some(saves) = port.saves.as_ref().map(|s| folder(s, at)) else { return };
+    let old = beside(&saves, "launcher-old");
+    if !saves.exists() && old.is_dir() {
+        log::warn!("a restore that broke off is undone");
+        _ = rename(&old, &saves);
+    }
+}
+
 /// Puts a backup back. Only the saves: achievements and settings stay as they are now, and come
 /// from the backup only where there are none.
 pub fn restore(port: &Port, places: &Places, at: &Where, b: &Backup) -> io::Result<()> {
     let s = port.saves.as_ref().ok_or(io::ErrorKind::NotFound)?;
+    settle(port, at);
     let saves = folder(s, at);
     back_up(port, places, at, Why::BeforeRestore)?;
+    // Beside the save folder and never in it, where the game would take them for saves.
+    let (new, old) = (beside(&saves, "launcher-new"), beside(&saves, "launcher-old"));
+    remove_folder(&new)?;
     match &b.kept {
         Kept::Zip(path) => {
-            let new = beside(&saves, "launcher-new");
-            remove_folder(&new)?;
             std::fs::create_dir_all(&new)?;
             let mut zip = ZipArchive::new(File::open(path)?).map_err(io::Error::other)?;
             for i in 0..zip.len() {
@@ -217,44 +229,41 @@ pub fn restore(port: &Port, places: &Places, at: &Where, b: &Backup) -> io::Resu
                 std::fs::create_dir_all(to.parent().unwrap_or(&new))?;
                 io::copy(&mut f, &mut File::create(to)?)?;
             }
-            put_in_place(&new, &saves)?;
+            put_in_place(&new, &saves, &old)?;
         }
         Kept::Own(all) => {
             for (from, of) in all {
-                let place = of.split('/').fold(saves.clone(), |p, part| p.join(part));
-                let new = beside(&place, "launcher-new");
-                remove_folder(&new)?;
+                let inside = |root: &Path| of.split('/').fold(root.to_path_buf(), |p, part| p.join(part));
+                let (new, old) = (inside(&new), inside(&old));
                 for (name, f) in files_in(from) {
                     let to = new.join(name);
                     std::fs::create_dir_all(to.parent().unwrap_or(&new))?;
                     std::fs::copy(f, to)?;
                 }
                 if new.is_dir() {
-                    put_in_place(&new, &place)?;
+                    put_in_place(&new, &inside(&saves), &old)?;
                 }
             }
         }
     }
+    _ = remove_folder(&new);
+    _ = remove_folder(&old);
     log::info!("a backup of {} from {} is back in place", port.port, stamp(b.at));
     Ok(())
 }
 
-/// Swaps a whole folder for another one. If that fails, the old one is back.
-fn put_in_place(new: &Path, place: &Path) -> io::Result<()> {
-    let old = beside(place, "launcher-old");
-    remove_folder(&old)?;
+/// Swaps a whole folder for another one, with the old one aside meanwhile. If that fails, it is back.
+fn put_in_place(new: &Path, place: &Path, old: &Path) -> io::Result<()> {
+    remove_folder(old)?;
     let had = place.exists();
     if had {
-        rename(place, &old)?;
+        rename(place, old)?;
     }
-    if let Err(e) = rename(new, place) {
+    rename(new, place).inspect_err(|_| {
         if had {
-            _ = rename(&old, place);
+            _ = rename(old, place);
         }
-        return Err(e);
-    }
-    _ = remove_folder(&old);
-    Ok(())
+    })
 }
 
 /// Hands saves from elsewhere to the port, which takes them in at its next start. Says how many it
@@ -283,7 +292,13 @@ pub fn import(port: &Port, places: &Places, at: &Where, chosen: &Path) -> io::Re
         }
         taken.push(name);
     }
-    put_in_place(&new, &to)?;
+    // Something the player put there by hand and that still waits is kept beside it.
+    if !files_in(&to).is_empty() {
+        let name = format!("{} (before {})", i.folder, stamp(jiff::Timestamp::now().as_second()));
+        rename(&to, &at.player.join(name))?;
+    }
+    remove_folder(&to)?;
+    rename(&new, &to)?;
     let file = port.settings.as_ref().map(|p| &p.file).ok_or(io::ErrorKind::NotFound)?;
     crate::pc_settings::put(&at.player.join(file), std::iter::once((i.key.as_str(), i.value.as_str())))?;
     log::info!("{} saves wait for {} to take them in from {}", taken.len(), port.port, s.folder);
@@ -350,12 +365,20 @@ mod tests {
         assert!(all.iter().any(|b| b.why == Why::BeforeImport && matches!(b.kept, Kept::Own(_))));
         restore(&port, &places, &at, b).unwrap();
         assert_eq!((read(&format!("{one}/USR-DATA")).as_str(), read(other).as_str()), ("older", "older options"));
-        assert!(!player.join(one).join("sce_sys").exists() && !player.join("saves.launcher-old").exists());
+        assert!(!player.join(one).join("sce_sys").exists());
+        assert!(std::fs::read_dir(&player).unwrap().flatten().all(|e| !e.file_name().to_string_lossy().contains("launcher-")));
 
         // Saves from elsewhere, handed to the port its own way.
         put(&root, &[("stick/PS5/PPSA01342/SAVEDATA0PlayerProfile0/USR-DATA", "from a console"), ("stick/other/notes.txt", "")]);
         assert_eq!(import(&port, &places, &at, &root.join("stick/other")).unwrap(), 0);
+        put(&player, &[("PS5 Saves/mine/USR-DATA", "waiting")]);
         assert_eq!(import(&port, &places, &at, &root.join("stick")).unwrap(), 1);
+        let kept = std::fs::read_dir(&player).unwrap().flatten().find(|e| e.file_name().to_string_lossy().starts_with("PS5 Saves (before ")).unwrap();
+        assert_eq!(std::fs::read_to_string(kept.path().join("mine/USR-DATA")).unwrap(), "waiting");
+        // A restore that broke off between its two steps.
+        std::fs::rename(player.join("saves"), player.join("saves.launcher-old")).unwrap();
+        settle(&port, &at);
+        assert_eq!(read(&format!("{one}/USR-DATA")), "older");
         assert_eq!(read("PS5 Saves/SAVEDATA0PlayerProfile0/USR-DATA"), "from a console");
         assert!(read("pcsettings.txt").contains("Setting_PC_ImportSaves = 1"));
         std::fs::remove_dir_all(&root).unwrap();

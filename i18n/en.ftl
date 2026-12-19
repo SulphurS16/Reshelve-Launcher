@@ -121,6 +121,7 @@ month-12 = December
 ## Its achievements
 hidden-achievement = Hidden achievement
 needs-game-folder = Choose the game folder first
+game-folder-gone = The game folder isn't there
 
 ## Its saves
 back-up-now = Back up now

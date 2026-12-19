@@ -7,6 +7,7 @@
 //!
 //! ```text
 //! size 1200 780            the window's size
+//! scale 1.5                everything so much larger, as on a screen with Windows' scaling
 //! wait "Install" 20        until something with that name is there (10 seconds if none are given)
 //! gone "Installing"        until nothing has that name
 //! click "Settings" 2       with the mouse, the second one of that name from the top
@@ -258,6 +259,11 @@ impl Driver {
                     ctx.send_viewport_cmd(ViewportCommand::InnerSize(vec2(w, h)));
                     self.settle = 4;
                 }
+            }
+            "scale" => {
+                ctx.set_zoom_factor(number(1).unwrap_or(1.0));
+                self.next();
+                self.settle = 6;
             }
             "wait" => match self.find(word(1), 1) {
                 Some(_) => self.next(),

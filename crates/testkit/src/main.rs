@@ -2,7 +2,11 @@
 //!
 //! ```text
 //! launcher-test run scripts/runs/library.run [more.run ...] [--release] [--keep-going]
+//! launcher-test fill scripts/look.run local/look
 //! ```
+//!
+//! `fill` only prepares a test folder as such a script asks, for somebody to look around in it
+//! (`launcher --test local/look`).
 //!
 //! Lines of a script that start with `#!` prepare its run:
 //!
@@ -50,6 +54,19 @@ fn main() -> ExitCode {
     let release = all.iter().any(|a| a == "--release");
     let keep_going = all.iter().any(|a| a == "--keep-going");
     let scripts: Vec<&String> = all.iter().skip(1).filter(|a| !a.starts_with("--")).collect();
+    if let [word, script, folder] = all.as_slice()
+        && word == "fill"
+    {
+        let to = std::path::absolute(folder).unwrap_or_else(|_| PathBuf::from(folder));
+        let done = std::fs::read_to_string(script).map_err(|e| e.to_string()).and_then(|t| prepare(&fill(&t, &to)?, &to, None));
+        return match done {
+            Ok(_) => ExitCode::SUCCESS,
+            Err(e) => {
+                eprintln!("{script}: {e}");
+                ExitCode::from(1)
+            }
+        };
+    }
     if all.first().map(String::as_str) != Some("run") || scripts.is_empty() {
         eprintln!("launcher-test run <script> [<script> ...] [--release] [--keep-going]");
         return ExitCode::from(2);
@@ -134,18 +151,45 @@ fn run(program: &Path, script: &Path, what: Option<&str>, text: &str) -> Result<
     let folder = project().join("local").join("runs").join(format!("{stamp}-{name}"));
     let places_root = folder.join("places");
     let text = &fill(text, &places_root)?;
-    // Lines that start with #! say what the run needs before the launcher starts.
-    let asked: Vec<(&str, &str)> = text.lines().filter_map(|l| l.strip_prefix("#! ")).map(|l| l.trim().split_once(' ').unwrap_or((l.trim(), ""))).collect();
-    let first = |word: &str| asked.iter().find(|(w, _)| *w == word).map(|(_, v)| *v);
-    let minutes = first("minutes").and_then(|m| m.parse().ok()).unwrap_or(MINUTES);
+    let command = prepare(text, &places_root, Some(&folder))?;
+    let minutes = asked(text).iter().find(|(w, _)| *w == "minutes").and_then(|(_, m)| m.parse().ok()).unwrap_or(MINUTES);
     let places = Places::test(ID, &places_root);
-    places.prepare_test().map_err(|e| e.to_string())?;
 
-    let mut command = vec![OsString::from("--test"), places_root.clone().into()];
-    let port = program.with_file_name(format!("fake-port{}", std::env::consts::EXE_SUFFIX));
+    // A line `restart` closes the launcher and starts it again in the same folder.
+    let parts: Vec<String> = text.split("\nrestart\n").map(str::to_owned).collect();
+    for (i, part) in parts.iter().enumerate() {
+        let out = if i == 0 { folder.clone() } else { folder.join(format!("part-{}", i + 1)) };
+        let script = out.join("script.run");
+        std::fs::create_dir_all(&out).and_then(|()| std::fs::write(&script, part)).map_err(|e| e.to_string())?;
+        let mut child = Command::new(program).args(&command).arg("--script").arg(&script).arg("--out").arg(&out).spawn().map_err(|e| format!("it could not be started: {e}"))?;
+        let ended = wait(&mut child, Duration::from_secs(60 * minutes));
+        _ = std::fs::copy(launcher_core::log::path(&places), out.join("launcher.log"));
+        match ended {
+            Some(0) => {}
+            Some(code) => return Err(format!("ended with {code}, see {}", out.display())),
+            None => return Err(format!("stopped after {minutes} minutes, see {}", out.display())),
+        }
+    }
+    Ok(folder)
+}
+
+/// Lines that start with `#!` say what a run needs before the launcher starts.
+fn asked(text: &str) -> Vec<(&str, &str)> {
+    text.lines().filter_map(|l| l.strip_prefix("#! ")).map(|l| l.trim().split_once(' ').unwrap_or((l.trim(), ""))).collect()
+}
+
+/// Puts everything a script asks for into its test folder, and gives the launcher's arguments for it.
+/// The stand-in for GitHub only comes with a run, whose folder is `folder`.
+fn prepare(text: &str, places_root: &Path, folder: Option<&Path>) -> Result<Vec<OsString>, String> {
+    let asked = asked(text);
+    let first = |word: &str| asked.iter().find(|(w, _)| *w == word).map(|(_, v)| *v);
+    Places::test(ID, places_root).prepare_test().map_err(|e| e.to_string())?;
+
+    let mut command = vec![OsString::from("--test"), places_root.into()];
+    let port = std::env::current_exe().unwrap_or_default().with_file_name(format!("fake-port{}", std::env::consts::EXE_SUFFIX));
     let port = || std::fs::read(&port).map_err(|e| format!("build the fake port first: {e}"));
     let size = first("size").and_then(|s| s.parse().ok()).unwrap_or(3_000_000);
-    if let Some(version) = first("github") {
+    if let (Some(version), Some(folder)) = (first("github"), folder) {
         let github = Github::start(version, port()?, size).map_err(|e| e.to_string())?;
         for (_, what) in asked.iter().filter(|(w, _)| *w == "tell") {
             github.tell(what)?;
@@ -177,23 +221,7 @@ fn run(program: &Path, script: &Path, what: Option<&str>, text: &str) -> Result<
     if let Some(play) = first("play") {
         command.extend(["--play".into(), play.split(" | ").collect::<Vec<_>>().join("|").into()]);
     }
-
-    // A line `restart` closes the launcher and starts it again in the same folder.
-    let parts: Vec<String> = text.split("\nrestart\n").map(str::to_owned).collect();
-    for (i, part) in parts.iter().enumerate() {
-        let out = if i == 0 { folder.clone() } else { folder.join(format!("part-{}", i + 1)) };
-        let script = out.join("script.run");
-        std::fs::create_dir_all(&out).and_then(|()| std::fs::write(&script, part)).map_err(|e| e.to_string())?;
-        let mut child = Command::new(program).args(&command).arg("--script").arg(&script).arg("--out").arg(&out).spawn().map_err(|e| format!("it could not be started: {e}"))?;
-        let ended = wait(&mut child, Duration::from_secs(60 * minutes));
-        _ = std::fs::copy(launcher_core::log::path(&places), out.join("launcher.log"));
-        match ended {
-            Some(0) => {}
-            Some(code) => return Err(format!("ended with {code}, see {}", out.display())),
-            None => return Err(format!("stopped after {minutes} minutes, see {}", out.display())),
-        }
-    }
-    Ok(folder)
+    Ok(command)
 }
 
 /// What a player does with a download by hand.

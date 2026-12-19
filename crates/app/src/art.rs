@@ -88,7 +88,13 @@ impl Art {
             std::thread::spawn(move || {
                 loop {
                     let Ok(job) = jobs.lock().unwrap().recv() else { return };
-                    let picture = make(&job).inspect_err(|e| log::warn!("a picture can't be shown: {e}")).ok();
+                    let begun = std::time::Instant::now();
+                    // A player's picture can be anything, and a bad one must not take the others with it.
+                    let made = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| make(&job))).unwrap_or_else(|_| Err("it is broken".into()));
+                    let picture = made.inspect_err(|e| log::warn!("a picture can't be shown: {e}")).ok();
+                    if begun.elapsed().as_millis() > 60 {
+                        log::debug!("a picture took {} ms", begun.elapsed().as_millis());
+                    }
                     if give.send(Ready { key: job.key, space: job.space, picture }).is_err() {
                         return;
                     }

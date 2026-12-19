@@ -9,6 +9,7 @@ mod settings;
 
 use egui::{Align, Color32, Layout, Rect, Sense, Stroke, Ui, UiBuilder, pos2, vec2};
 use launcher_core::catalog::Port;
+use launcher_core::game_files::Own;
 use launcher_core::install::{Stage, last_log};
 use launcher_core::text::{tr, tr_with};
 use launcher_core::trouble::Trouble;
@@ -54,20 +55,33 @@ const STUCK: f32 = 60.0;
 const SPILL: f32 = 70.0;
 /// No wider than this, however wide the window is.
 const WIDEST: f32 = 1560.0;
+/// The space over and under a part.
+const ABOVE: f32 = 24.0;
+const BELOW: f32 = 24.0;
+
+/// The space beside a page's content.
+fn edge(window: f32) -> f32 {
+    ((window - WIDEST) / 2.0).max(EDGE)
+}
 
 /// How high the top of a page is, with the line of the parts' names.
-fn head(window: f32, status: &Status) -> f32 {
+fn head(window: egui::Vec2, status: &Status) -> f32 {
+    let high = window.y;
     match status {
         // There is nothing else to show yet, so the picture has it all.
-        Status::Coming => window,
-        Status::Ready | Status::Running => (window * 0.49).clamp(290.0, 640.0).round(),
-        _ => (window * 0.62).clamp(300.0, 760.0).round(),
+        Status::Coming => high,
+        Status::Ready | Status::Running => {
+            // What the overview leaves over, so all of it fits into the window where that can be.
+            let left = high - ABOVE - overview::height(window.x - 2.0 * edge(window.x)) - BELOW;
+            left.clamp(high * 0.42, high * 0.6).clamp(290.0, 760.0).round()
+        }
+        _ => (high * 0.62).clamp(300.0, 760.0).round(),
     }
 }
 
 /// The size its picture will have in a window of this size, near enough to fetch it ahead.
 pub fn picture(window: egui::Vec2, status: &Status) -> egui::Vec2 {
-    vec2(window.x, head(window.y, status) + if p().dark && *status != Status::Coming { SPILL } else { 0.0 })
+    vec2(window.x, head(window, status) + if p().dark && *status != Status::Coming { SPILL } else { 0.0 })
 }
 
 pub fn show(app: &mut App, ui: &mut Ui, id: &str) {
@@ -75,13 +89,13 @@ pub fn show(app: &mut App, ui: &mut Ui, id: &str) {
     let status = app.status(&port);
     let there = matches!(status, Status::Ready | Status::Running);
     let window = ui.max_rect();
-    let edge = ((window.width() - WIDEST) / 2.0).max(EDGE);
+    let edge = edge(window.width());
     let tabs = if there { Tab::all(&port) } else { Vec::new() };
     if !tabs.contains(&app.tab) {
         app.tab = Tab::Overview;
     }
     let bar = if tabs.len() > 1 { BAR } else { 0.0 };
-    let head = head(window.height(), &status);
+    let head = head(window.size(), &status);
 
     let mut area = egui::ScrollArea::vertical().id_salt(("page", id)).auto_shrink(false);
     if let Some(y) = app.scroll_to.take() {
@@ -112,7 +126,7 @@ pub fn show(app: &mut App, ui: &mut Ui, id: &str) {
         if status == Status::Coming {
             return;
         }
-        ui.add_space(24.0);
+        ui.add_space(ABOVE);
         ui.horizontal(|ui| {
             ui.add_space(edge);
             ui.vertical(|ui| {
@@ -133,7 +147,7 @@ pub fn show(app: &mut App, ui: &mut Ui, id: &str) {
                     Tab::Achievements => achievements::show(app, ui, &port),
                     Tab::Saves => saves::show(app, ui, &port, &status),
                 }
-                ui.add_space(24.0);
+                ui.add_space(BELOW);
             });
         });
     });
@@ -297,7 +311,7 @@ fn main_button(app: &mut App, ui: &mut Ui, port: &Port, status: &Status, big: bo
 
 pub fn choose_game(app: &App, port: &Port) {
     let from = match app.state.known.get(&port.id).map(|k| &k.own) {
-        Some(launcher_core::game_files::Own::Here(p) | launcher_core::game_files::Own::Gone(p)) => p.clone(),
+        Some(Own::Here(p) | Own::Gone(p)) => p.clone(),
         _ => app.places.home.clone(),
     };
     if let Some(folder) = crate::dialogs::folder(&from) {
@@ -396,6 +410,15 @@ fn trouble(app: &mut App, ui: &mut Ui, port: &Port, t: &Trouble) {
         }
     });
     ui.add_space(20.0);
+}
+
+/// Why a part has nothing to show without the player's copy of the game.
+fn without_copy(app: &App, port: &Port) -> String {
+    match app.state.known.get(&port.id).map(|k| &k.own) {
+        Some(Own::NotChosen) => tr("needs-game-folder"),
+        Some(Own::Gone(_)) => tr("game-folder-gone"),
+        _ => String::from("\u{2026}"),
+    }
 }
 
 /// Words on the page while there is nothing better to show.

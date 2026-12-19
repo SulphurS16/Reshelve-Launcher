@@ -1,7 +1,7 @@
 # The launcher goes while a game runs. The next one knows that it still runs, and counts all of it.
 #! github 1.0.0
 #! unzipped 1.0.0 home/Games/Testport
-#! write home/Games/Testport/stay.txt | 9
+#! write home/Games/Testport/stay.txt | 7
 #! write roaming/Launcher/settings.toml | while-playing = "stay-open"
 size 1200 780
 wait "Test Game, Ready" 20
@@ -18,3 +18,12 @@ gone "Running" 20
 wait "Play time, Under a minute, Last played today"
 file "roaming/Launcher/play-time.toml" "seconds = "
 shot over
+# Hidden altogether while the game runs, it comes back all the same.
+click "Back"
+click "Settings"
+click "Hide"
+click "Back"
+click "Play"
+file "local/Launcher/launcher.log" "back from what it did while a game runs: Hide" 20
+wait "Test Game, Ready"
+shot back-from-hiding

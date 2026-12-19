@@ -110,8 +110,16 @@ struct Shared {
     work: Mutex<Sender<Work>>,
     /// How many of those are still to come.
     waiting: AtomicUsize,
-    /// More arguments for a game, in the launcher's own test runs.
-    test_args: Vec<String>,
+    test: Test,
+}
+
+/// For the launcher's own test runs with a script at the controls.
+#[derive(Clone, Debug, Default)]
+pub struct Test {
+    /// Games stay silent and behind every other window.
+    pub quiet: bool,
+    /// More arguments for them.
+    pub args: Vec<String>,
 }
 
 type Work = Box<dyn FnOnce(&Engine) + Send>;
@@ -125,7 +133,7 @@ fn memory_path(places: &Places) -> PathBuf {
 
 impl Engine {
     /// Starts it all: puts right what broke off last time, shows what is known, then looks further.
-    pub fn start(places: Places, ports: Vec<Port>, net: Net, library_folder: PathBuf, test_args: Vec<String>, wake: impl Fn() + Send + Sync + 'static) -> Engine {
+    pub fn start(places: Places, ports: Vec<Port>, net: Net, library_folder: PathBuf, test: Test, wake: impl Fn() + Send + Sync + 'static) -> Engine {
         let mut library = Library::load(&places);
         for (id, folder) in std::mem::take(&mut library.unfinished) {
             log::warn!("{id} was not finished last time");
@@ -151,7 +159,7 @@ impl Engine {
             wake: Box::new(wake),
             work: Mutex::new(work),
             waiting: AtomicUsize::new(0),
-            test_args,
+            test,
         }));
         let e = engine.clone();
         std::thread::spawn(move || {
@@ -472,6 +480,7 @@ impl Engine {
         let name = id.to_owned();
         self.later(move |e| {
             let Some((port, i, at)) = e.there(&name) else { return };
+            saves::settle(&port, &at);
             let own = game_files::now(port.game_files.as_ref(), &at.player);
             let settings = pc_settings::read(&port, &at.player);
             let backups = saves::list(&port, &e.0.places, &at);
@@ -562,6 +571,9 @@ impl Engine {
     }
 
     pub fn back_up(&self, id: &str) {
+        if !self.closed(id) {
+            return;
+        }
         let name = id.to_owned();
         self.later(move |e| {
             let Some((port, _, at)) = e.there(&name) else { return };
@@ -617,11 +629,12 @@ impl Engine {
         self.dismiss(id);
         let start = port.starts().cloned().unwrap_or_default();
         let mut c = Command::new(i.folder.join(&release.program));
-        c.current_dir(&i.folder).args(&start.args).args(start.safe_mode.iter().filter(|_| safe)).args(&self.0.test_args);
+        c.current_dir(&i.folder).args(&start.args).args(start.safe_mode.iter().filter(|_| safe)).args(&self.0.test.args);
         c.stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
-        if self.0.places.test_root.is_some() {
-            // Its folders are in the test folder too, and it stays quiet.
-            c.envs(self.0.places.for_started_programs()).envs(&start.quiet);
+        // In a test folder its own folders are there too.
+        c.envs(self.0.places.for_started_programs());
+        if self.0.test.quiet {
+            c.envs(&start.quiet);
         }
         match c.spawn() {
             Ok(child) => {

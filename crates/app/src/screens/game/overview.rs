@@ -20,6 +20,29 @@ const PAD: f32 = 20.0;
 const HEIGHT: f32 = 150.0;
 const LINE: f32 = 23.0;
 
+/// The space between the cards and the screenshots, and the line with their name.
+const BETWEEN: f32 = 22.0;
+const NAME: f32 = 40.0;
+
+/// Whether the three cards fit side by side.
+fn together(width: f32) -> bool {
+    width >= 860.0
+}
+
+/// How many screenshots are side by side, and the size of each.
+fn row(width: f32) -> (usize, egui::Vec2) {
+    let across = if width >= 900.0 { 4 } else if width >= 600.0 { 3 } else { 2 };
+    let wide = (width - APART * (across - 1) as f32) / across as f32;
+    (across, vec2(wide, (wide / 2.0).round()))
+}
+const APART: f32 = 16.0;
+
+/// How high all of it is for a game that is played.
+pub fn height(width: f32) -> f32 {
+    let cards = if together(width) { HEIGHT } else { 2.0 * HEIGHT + GAP };
+    cards + BETWEEN + NAME + row(width).1.y
+}
+
 pub fn show(app: &mut App, ui: &mut Ui, port: &Port, there: bool) {
     let width = ui.available_width();
     let changes = app.state.remotes.get(&port.id).map(|r| (r.version.to_string(), news::lines(&r.changes))).filter(|(_, l)| !l.is_empty());
@@ -35,7 +58,7 @@ pub fn show(app: &mut App, ui: &mut Ui, port: &Port, there: bool) {
     }
     let cards = 1 + usize::from(port.achievements.is_some()) + usize::from(changes.is_some());
     // Three side by side where they fit, the play time a little smaller than the others.
-    let together = width >= 860.0 || cards < 3;
+    let together = together(width) || cards < 3;
     let rows = if together { 1.0 } else { 2.0 };
     let (all, _) = ui.allocate_exact_size(vec2(width, rows * HEIGHT + (rows - 1.0) * GAP), Sense::hover());
     let across = if together { cards } else { 2 };
@@ -56,7 +79,7 @@ pub fn show(app: &mut App, ui: &mut Ui, port: &Port, there: bool) {
         let rect = if together { next(other) } else { Rect::from_min_size(pos2(all.left(), all.bottom() - HEIGHT), vec2(width, HEIGHT)) };
         new_in(app, ui, port, rect, &version, &lines);
     }
-    ui.add_space(22.0);
+    ui.add_space(BETWEEN);
     screenshots(app, ui, port);
 }
 
@@ -96,9 +119,7 @@ fn latest(app: &mut App, ui: &Ui, port: &Port, rect: Rect) {
     let Some(all) = app.state.known.get(&port.id).and_then(|k| k.achievements.clone()) else {
         card(ui, rect, &tr("achievements"), Sense::hover());
         title(ui, rect, &tr("achievements"));
-        let ready = app.state.known.get(&port.id).is_some_and(|k| k.own.ready());
-        let why = if ready { String::from("\u{2026}") } else { tr("needs-game-folder") };
-        return line(ui, rect.min + vec2(PAD, 50.0), rect.width() - 2.0 * PAD, &why, regular(15.0), c.dim);
+        return line(ui, rect.min + vec2(PAD, 50.0), rect.width() - 2.0 * PAD, &super::without_copy(app, port), regular(15.0), c.dim);
     };
     let (some, count) = (all.unlocked(), all.0.len());
     let words = tr_with("some-of", &[("n", &some.to_string()), ("all", &count.to_string())]);
@@ -175,7 +196,7 @@ fn screenshots(app: &mut App, ui: &mut Ui, port: &Port) {
     let c = p();
     let shots = app.state.known.get(&port.id).map(|k| k.shots.clone()).unwrap_or_default();
     let width = ui.available_width();
-    let (head, _) = ui.allocate_exact_size(vec2(width, 34.0), Sense::hover());
+    let (head, _) = ui.allocate_exact_size(vec2(width, NAME - 6.0), Sense::hover());
     ui.new_child(UiBuilder::new().max_rect(head).layout(Layout::left_to_right(Align::Center))).scope(|ui| {
         words(ui, &tr("your-screenshots"), medium(15.0), c.dim);
         if let Some(folder) = shots.first().and_then(|s| s.path.parent()) {
@@ -190,13 +211,10 @@ fn screenshots(app: &mut App, ui: &mut Ui, port: &Port) {
     if shots.is_empty() {
         return super::nothing(ui, &tr("no-screenshots"));
     }
-    let across = if width >= 900.0 { 4 } else if width >= 600.0 { 3 } else { 2 };
-    const BETWEEN: f32 = 16.0;
-    let wide = (width - BETWEEN * (across - 1) as f32) / across as f32;
-    let size = vec2(wide, (wide / 2.0).round());
+    let (across, size) = row(width);
     let (all, _) = ui.allocate_exact_size(vec2(width, size.y), Sense::hover());
     for (i, s) in shots.iter().take(across).enumerate() {
-        let at = Rect::from_min_size(all.min + vec2(i as f32 * (wide + BETWEEN), 0.0), size);
+        let at = Rect::from_min_size(all.min + vec2(i as f32 * (size.x + APART), 0.0), size);
         let r = ui.interact(at, ui.scope_id().with(("shot", i)), Sense::click());
         let name = format!("{} {}", tr("your-screenshots"), say::moment(s.at));
         r.widget_info(|| egui::WidgetInfo::labeled(egui::accesskit::Role::Image, true, &name));

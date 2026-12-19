@@ -182,5 +182,5 @@ name = "game"
 rows = [
     { name = "skip-intro", kind = "switch", key = "Setting_PC_SkipIntro" },
     { name = "language-region", key = "Setting_PC_LanguageRegion", choices = ["original", "americas", "europe", "japan", "asia"] },
-    { name = "save-folder", key = "Setting_PC_SaveFolder", choices = ["standard", "documents", "saved-games"] },
+    { name = "save-folder", key = "Setting_PC_SaveFolder", choices = ["standard", "documents", "saved-games"], outside = true },
 ]

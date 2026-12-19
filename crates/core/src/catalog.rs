@@ -268,6 +268,9 @@ pub struct Row {
     pub needs: BTreeMap<String, String>,
     /// The whole row, the same way.
     pub only_with: Option<String>,
+    /// It leads the port to the player's own big folders, so a run in a test folder doesn't have it.
+    #[serde(default)]
+    pub outside: bool,
     /// For a preset: what each choice sets.
     #[serde(default)]
     pub sets: BTreeMap<String, BTreeMap<String, String>>,

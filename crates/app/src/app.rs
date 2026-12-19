@@ -8,7 +8,7 @@ use std::time::{Duration, Instant};
 use egui::epaint::ClippedShape;
 use egui::{Context, Key, PointerButton, Ui, ViewportCommand};
 use launcher_core::catalog::Port;
-use launcher_core::engine::{Engine, State};
+use launcher_core::engine::{Engine, State, Test};
 use launcher_core::install::Stage;
 use launcher_core::net::Net;
 use launcher_core::platform::{self, Monitor, Places, Window};
@@ -148,12 +148,12 @@ pub struct App {
 }
 
 impl App {
-    pub fn new(cc: &eframe::CreationContext, places: Places, settings: Settings, ports: Vec<Port>, net: Net, test_args: Vec<String>, behind: bool) -> App {
+    pub fn new(cc: &eframe::CreationContext, places: Places, settings: Settings, ports: Vec<Port>, net: Net, play: Vec<String>, behind: bool) -> App {
         theme::install_fonts(&cc.egui_ctx);
         text::choose(settings.language.as_deref());
         let window = raw_window(cc);
         let wake = cc.egui_ctx.clone();
-        let engine = Engine::start(places.clone(), ports, net, settings.library(&places), test_args, move || wake.request_repaint());
+        let engine = Engine::start(places.clone(), ports, net, settings.library(&places), Test { quiet: behind, args: play }, move || wake.request_repaint());
         let state = engine.state();
         let mut app = App {
             engine,
@@ -274,15 +274,14 @@ impl App {
         if how == WhilePlaying::StayOpen {
             return;
         }
-        if self.behind {
-            // Without ever coming in front of the owner's windows.
-            if let Some(w) = self.window.as_ref() {
-                w.show_quietly(!playing);
-            }
-            return;
-        }
         match (how, playing) {
             (WhilePlaying::Hide, true) => ctx.send_viewport_cmd(ViewportCommand::Visible(false)),
+            // Without ever coming in front of the owner's windows.
+            _ if self.behind => {
+                if let Some(w) = self.window.as_ref() {
+                    w.show_quietly(!playing);
+                }
+            }
             (_, true) => ctx.send_viewport_cmd(ViewportCommand::Minimized(true)),
             (_, false) => {
                 ctx.send_viewport_cmd(ViewportCommand::Visible(true));

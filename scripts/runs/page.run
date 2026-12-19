@@ -18,6 +18,8 @@ wait "Play" 10
 wait "Achievements, 17 of 37"
 expect "Play time, 12 h, Last played today"
 shot overview
+# Left alone, it draws nothing.
+idle 2000
 click "New in 0.2.3"
 wait "Close"
 shot new-in

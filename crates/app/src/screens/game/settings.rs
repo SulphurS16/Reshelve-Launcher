@@ -29,7 +29,8 @@ pub fn show(app: &mut App, ui: &mut Ui, port: &Port, status: &Status) {
         app.devices.look(ui.ctx());
     }
     // Rows for something the player doesn't have aren't there at all.
-    let seen = |g: &Group| g.rows.iter().filter(|r| r.only_with.as_ref().is_none_or(|f| folder.join(f).is_file())).cloned().collect::<Vec<Row>>();
+    let test = app.places.test_root.is_some();
+    let seen = |g: &Group| g.rows.iter().filter(|r| !(r.outside && test) && r.only_with.as_ref().is_none_or(|f| folder.join(f).is_file())).cloned().collect::<Vec<Row>>();
     let groups: Vec<(String, Vec<Row>)> = s.groups.iter().map(|g| (g.name.clone(), seen(g))).filter(|(_, r)| !r.is_empty()).collect();
 
     // In two columns where there is room, each group in the one that is shorter so far.

@@ -18,7 +18,7 @@ const GAP: f32 = 40.0;
 pub fn show(app: &mut App, ui: &mut Ui, port: &Port) {
     let c = p();
     let Some(all) = app.state.known.get(&port.id).and_then(|k| k.achievements.clone()) else {
-        return super::nothing(ui, &tr("needs-game-folder"));
+        return super::nothing(ui, &super::without_copy(app, port));
     };
     let width = ui.available_width();
     let (some, count) = (all.unlocked(), all.0.len());

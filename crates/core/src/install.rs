@@ -225,6 +225,7 @@ pub fn uninstall(port: &Port, places: &Places, installed: &Installed, with_saves
                 }
             }
             clear(&at.player, &keeps.saves, &keeps.never, places);
+            _ = remove_folder(&crate::saves::own_folder(places, &port.id));
         }
         for f in [&at.cache, &at.player] {
             _ = std::fs::remove_dir(f);

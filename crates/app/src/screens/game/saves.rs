@@ -21,7 +21,7 @@ pub fn show(app: &mut App, ui: &mut Ui, port: &Port, status: &Status) {
     ui.horizontal(|ui| {
         ui.set_min_height(38.0);
         ui.spacing_mut().item_spacing.x = 10.0;
-        if Button::new(&tr("back-up-now"), Kind::Plain).icon(icons::SAVE).enabled(known.saves).show(ui).clicked() {
+        if Button::new(&tr("back-up-now"), Kind::Plain).icon(icons::SAVE).enabled(known.saves && !running).show(ui).clicked() {
             app.engine.back_up(&port.id);
         }
         if s.import.is_some()

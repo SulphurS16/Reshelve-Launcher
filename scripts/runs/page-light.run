@@ -45,3 +45,6 @@ size 1900 1150
 click "Overview"
 wait "Achievements, 17 of 37"
 shot large
+scale 1.5
+wait "Achievements, 17 of 37"
+shot large-scaled

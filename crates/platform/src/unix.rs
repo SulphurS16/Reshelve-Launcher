@@ -1,0 +1,99 @@
+//! Linux and macOS. Enough for the shared code to build and run: the parts a player would notice are
+//! finished when those builds start.
+
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+use crate::Process;
+
+pub struct KnownFolders {
+    pub home: PathBuf,
+    pub roaming: PathBuf,
+    pub local: PathBuf,
+    pub documents: PathBuf,
+    pub saved_games: PathBuf,
+    pub downloads: PathBuf,
+    pub desktop: PathBuf,
+    pub start_menu: PathBuf,
+}
+
+fn from_env(name: &str, or: impl FnOnce() -> PathBuf) -> PathBuf {
+    std::env::var_os(name).map(PathBuf::from).filter(|p| p.is_absolute()).unwrap_or_else(or)
+}
+
+pub fn known_folders() -> KnownFolders {
+    let home = from_env("HOME", || PathBuf::from("/"));
+    let mac = cfg!(target_os = "macos");
+    let support = home.join("Library/Application Support");
+    KnownFolders {
+        roaming: if mac { support } else { from_env("XDG_CONFIG_HOME", || home.join(".config")) },
+        local: if mac { home.join("Library/Caches") } else { from_env("XDG_DATA_HOME", || home.join(".local/share")) },
+        documents: from_env("XDG_DOCUMENTS_DIR", || home.join("Documents")),
+        saved_games: from_env("XDG_DATA_HOME", || home.join(".local/share")),
+        downloads: from_env("XDG_DOWNLOAD_DIR", || home.join("Downloads")),
+        desktop: from_env("XDG_DESKTOP_DIR", || home.join("Desktop")),
+        start_menu: if mac { home.join("Applications") } else { from_env("XDG_DATA_HOME", || home.join(".local/share")).join("applications") },
+        home,
+    }
+}
+
+pub fn drives() -> Vec<PathBuf> {
+    vec![PathBuf::from("/")]
+}
+
+/// The free space where `path` is, or would be.
+pub fn free_space(path: &Path) -> std::io::Result<u64> {
+    let there = path.ancestors().find(|p| p.exists()).unwrap_or(Path::new("/"));
+    let out = Command::new("df").arg("-Pk").arg(there).output()?;
+    let text = String::from_utf8_lossy(&out.stdout).into_owned();
+    let free = text.lines().nth(1).and_then(|l| l.split_whitespace().nth(3)).and_then(|n| n.parse::<u64>().ok());
+    free.map(|k| k * 1024).ok_or_else(|| std::io::Error::other("no answer from df"))
+}
+
+pub fn same_drive(a: &Path, b: &Path) -> bool {
+    use std::os::unix::fs::MetadataExt;
+    let dev = |p: &Path| p.ancestors().find_map(|x| std::fs::metadata(x).ok()).map(|m| m.dev());
+    dev(a).is_some() && dev(a) == dev(b)
+}
+
+fn open(what: &std::ffi::OsStr) -> std::io::Result<()> {
+    Command::new(if cfg!(target_os = "macos") { "open" } else { "xdg-open" }).arg(what).spawn().map(|_| ())
+}
+
+pub fn open_folder(path: &Path) -> std::io::Result<()> {
+    open(path.as_os_str())
+}
+
+pub fn open_url(url: &str) -> std::io::Result<()> {
+    open(url.as_ref())
+}
+
+pub fn user_name() -> String {
+    std::env::var("USER").unwrap_or_default()
+}
+
+pub fn computer_name() -> String {
+    std::fs::read_to_string("/etc/hostname").unwrap_or_default().trim().to_owned()
+}
+
+pub fn processes() -> Vec<Process> {
+    let Ok(dir) = std::fs::read_dir("/proc") else { return Vec::new() };
+    dir.flatten()
+        .filter_map(|e| Some(Process { id: e.file_name().to_str()?.parse().ok()?, program: std::fs::read_link(e.path().join("exe")).ok()? }))
+        .collect()
+}
+
+pub fn message_box(title: &str, text: &str) {
+    eprintln!("{title}\n{text}");
+}
+
+/// The launcher's own window, for the few things the window library doesn't do.
+pub struct Window;
+
+impl Window {
+    pub fn from_raw(_handle: isize) -> Window {
+        Window
+    }
+    pub fn colour_title_bar(&self, _ground: [u8; 3], _text: [u8; 3]) {}
+    pub fn send_to_back(&self) {}
+}

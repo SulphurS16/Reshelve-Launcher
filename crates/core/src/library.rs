@@ -1,0 +1,50 @@
+//! Which ports are on the player's PC, where, and what the launcher put there.
+
+use std::collections::BTreeMap;
+use std::path::PathBuf;
+
+use launcher_platform::Places;
+use serde::{Deserialize, Serialize};
+
+use crate::version::Version;
+
+/// How a port came to be in the library.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Origin {
+    /// The launcher put it there.
+    Installed,
+    /// The player had it already, and it stays where it is.
+    Found,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub struct Installed {
+    pub folder: PathBuf,
+    pub version: Version,
+    pub origin: Origin,
+    /// The files of the port itself, with `/` between folders. Never the player's own.
+    #[serde(default)]
+    pub files: Vec<String>,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Library {
+    pub ports: BTreeMap<String, Installed>,
+}
+
+pub fn path(places: &Places) -> PathBuf {
+    places.own_config.join("library.toml")
+}
+
+impl Library {
+    pub fn load(places: &Places) -> Library {
+        crate::files::read_own(&path(places))
+    }
+
+    pub fn save(&self, places: &Places) -> std::io::Result<()> {
+        crate::files::write_own(&path(places), self)
+    }
+}

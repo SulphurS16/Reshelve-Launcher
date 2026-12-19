@@ -1,0 +1,13 @@
+# The same places by keyboard alone, and the smallest window.
+size 760 520
+wait "Library"
+shot small-library
+key ArrowDown
+shot first-chosen
+key ArrowRight
+shot next-chosen
+key Enter
+wait "Back"
+shot small-game
+key Escape
+wait "Library"

@@ -1,0 +1,17 @@
+# The launcher's name and everything that follows from it. This is the one place to change it.
+
+# Shown in the window, the menus, the shortcuts and Discord.
+name = "Launcher"
+
+# The launcher's own folders on the player's PC and the program's file name in a release.
+# Letters, digits and hyphens only.
+id = "Launcher"
+
+# Where the launcher's own releases are, as owner/name on GitHub. Empty until there is one.
+repository = ""
+
+# The launcher's Discord app, from Discord's developer site. Empty until the owner has made it.
+discord_app = ""
+
+# Earlier names. After a rename the launcher finds its old folders by these and moves them once.
+old_ids = []

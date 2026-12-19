@@ -1,0 +1,33 @@
+# Regaliant, the port of Demon's Souls.
+
+game = "Demon's Souls"
+port = "Regaliant"
+repository = "SulphurS16/Regaliant"
+discord = "https://discord.gg/rSr5JhxxtZ"
+
+# The card and the top of its page, before the player's own copy gives its pictures.
+[art]
+logo = "logo.png"
+ground = ["#101a33", "#05070d"]
+glow = "#3f7be0"
+
+[release.windows]
+tag = "v{version}"
+zip = "Regaliant-{version}.zip"
+signature = "Regaliant-{version}.zip.sig"
+public_key = "MCowBQYDK2VwAyEAEGqHmUR8MEySL1wZmaSGevIVqMJ9VW+f+diZMsBG9Ow="
+program = "regaliant.exe"
+# The first line of this file in the zip starts with this, so the version inside is known for sure.
+version_file = "README.txt"
+version_line = "Regaliant {version}"
+required = ["regaliant.exe", "README.txt"]
+# The player's own files in the port's folder. Never written, moved or removed by the launcher.
+players = [
+    "portable.txt",
+    "user/",
+    "upscalers/nvngx_dlss.dll",
+    "upscalers/nvngx_dlssg.dll",
+    "upscalers/NvLowLatencyVk.dll",
+]
+# Folders of the port's own launcher's updates, left alone.
+leave = [".regaliant-*"]

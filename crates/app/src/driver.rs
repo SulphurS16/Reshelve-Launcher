@@ -1,0 +1,390 @@
+//! Scripted runs: the real launcher, clicked through as a player would, from a file of simple lines.
+//!
+//! The steps go in as mouse moves, clicks and key presses where the window library hands them over, so
+//! everything after that is the launcher as it is. Controls are found by the names screen readers
+//! get. The real mouse and keyboard are kept out while a run goes on, and the run never touches
+//! them: the owner can use the PC meanwhile.
+//!
+//! ```text
+//! size 1200 780            the window's size
+//! wait "Install" 20        until something with that name is there (10 seconds if none are given)
+//! gone "Installing"        until nothing has that name
+//! click "Settings" 2       with the mouse, the second one of that name
+//! hover "Install"
+//! key Tab                  a key, by egui's names
+//! type "some text"
+//! scroll -300              the wheel, over the middle of the window
+//! expect "Light"           there right now
+//! never "Error"            not there right now
+//! chosen "Light"           there, and on or chosen
+//! shot library             a picture, shots/NN-library.png
+//! sleep 500                milliseconds
+//! ```
+
+use std::collections::VecDeque;
+use std::io::Write as _;
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, AtomicI32, Ordering};
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
+
+use egui::accesskit::{Node, NodeId, Role, Toggled};
+use egui::{Context, Event, FullOutput, Key, Modifiers, MouseWheelSource, MouseWheelUnit, PointerButton, Pos2, RawInput, Rect, TouchPhase, ViewportCommand, pos2, vec2};
+
+/// How the run ended, for the program's exit code.
+pub static RESULT: AtomicI32 = AtomicI32::new(0);
+
+struct Step {
+    line: usize,
+    words: Vec<String>,
+}
+
+struct Named {
+    name: String,
+    value: String,
+    role: Role,
+    rect: Rect,
+    on: bool,
+}
+
+pub struct Driver {
+    steps: VecDeque<Step>,
+    out: PathBuf,
+    log: std::fs::File,
+    start: Instant,
+    /// When the current step began.
+    since: Instant,
+    entered: bool,
+    named: Vec<Named>,
+    /// Events still to come, one frame each.
+    queue: VecDeque<Vec<Event>>,
+    /// Frames to let pass before the next step looks at the screen.
+    settle: u32,
+    shots: u32,
+    shot: Option<Arc<AtomicBool>>,
+    mouse: Pos2,
+    screen: Rect,
+    done: bool,
+}
+
+impl Driver {
+    pub fn new(script: &Path, out: &Path) -> Result<Driver, String> {
+        let text = std::fs::read_to_string(script).map_err(|e| format!("{}: {e}", script.display()))?;
+        let mut steps = VecDeque::new();
+        for (i, l) in text.lines().enumerate() {
+            let words = split(l).map_err(|e| format!("{} line {}: {e}", script.display(), i + 1))?;
+            if !words.is_empty() {
+                steps.push_back(Step { line: i + 1, words });
+            }
+        }
+        std::fs::create_dir_all(out.join("shots")).map_err(|e| e.to_string())?;
+        let log = std::fs::File::create(out.join("run.log")).map_err(|e| e.to_string())?;
+        let now = Instant::now();
+        Ok(Driver {
+            steps,
+            out: out.to_path_buf(),
+            log,
+            start: now,
+            since: now,
+            entered: false,
+            named: Vec::new(),
+            queue: VecDeque::new(),
+            settle: 3,
+            shots: 0,
+            shot: None,
+            mouse: pos2(-10.0, -10.0),
+            screen: Rect::NOTHING,
+            done: false,
+        })
+    }
+
+    fn say(&mut self, text: &str) {
+        let line = format!("[{:>7.2}] {text}", self.start.elapsed().as_secs_f32());
+        println!("{line}");
+        _ = writeln!(self.log, "{line}");
+    }
+
+    /// Everything on the screen with a name.
+    fn read_names(&mut self, output: &FullOutput) {
+        let Some(update) = &output.platform_output.accesskit_update else { return };
+        let scale = output.pixels_per_point;
+        self.named.clear();
+        let nodes: &Vec<(NodeId, Node)> = &update.nodes;
+        for (_, n) in nodes {
+            let Some(b) = n.bounds() else { continue };
+            let name = n.label().or_else(|| n.value()).unwrap_or_default().to_owned();
+            if name.is_empty() {
+                continue;
+            }
+            let k = f64::from(scale);
+            let rect = Rect::from_min_max(pos2((b.x0 / k) as f32, (b.y0 / k) as f32), pos2((b.x1 / k) as f32, (b.y1 / k) as f32));
+            let on = n.is_selected() == Some(true) || n.toggled() == Some(Toggled::True);
+            self.named.push(Named { name, value: n.value().unwrap_or_default().to_owned(), role: n.role(), rect, on });
+        }
+    }
+
+    /// The nth thing with a name. `*` at either end stands for anything.
+    fn find(&self, name: &str, n: usize) -> Option<&Named> {
+        let (start, end) = (name.starts_with('*'), name.ends_with('*') && name.len() > 1);
+        let what = name.trim_matches('*');
+        let fits = |t: &str| match (start, end) {
+            (false, false) => t == what,
+            (true, false) => t.ends_with(what),
+            (false, true) => t.starts_with(what),
+            (true, true) => t.contains(what),
+        };
+        let mut all: Vec<&Named> = self.named.iter().filter(|x| fits(&x.name) || (!x.value.is_empty() && fits(&x.value))).collect();
+        // A button comes before the words of the same name.
+        all.sort_by_key(|x| matches!(x.role, Role::Label | Role::TextRun | Role::Unknown | Role::GenericContainer));
+        all.get(n.saturating_sub(1)).copied()
+    }
+
+    fn next(&mut self) {
+        self.steps.pop_front();
+        self.entered = false;
+        self.since = Instant::now();
+        self.settle = 2;
+    }
+
+    fn fail(&mut self, ctx: &Context, why: &str) {
+        let step = self.steps.front().map(|s| format!("line {}: {}", s.line, s.words.join(" "))).unwrap_or_default();
+        self.say(&format!("FAILED at {step}: {why}"));
+        let names: Vec<String> = self.named.iter().map(|n| format!("{:?} {:?}{}", n.role, n.name, if n.on { " (on)" } else { "" })).collect();
+        self.say(&format!("on the screen: {}", names.join(", ")));
+        RESULT.store(1, Ordering::Relaxed);
+        self.steps.clear();
+        self.take_shot(ctx, "failed");
+    }
+
+    fn take_shot(&mut self, ctx: &Context, name: &str) {
+        self.shots += 1;
+        let path = self.out.join("shots").join(format!("{:02}-{name}.png", self.shots));
+        let ready = Arc::new(AtomicBool::new(false));
+        self.shot = Some(ready.clone());
+        let again = ctx.clone();
+        ctx.send_viewport_cmd(ViewportCommand::Screenshot(egui::ScreenshotCallback::new(move |picture| {
+            let [w, h] = picture.resolution();
+            let bytes: Vec<u8> = picture.as_raw().chunks_exact(4).flat_map(|p| [p[0], p[1], p[2]]).collect();
+            if let Err(e) = image::save_buffer(&path, &bytes, w as u32, h as u32, image::ColorType::Rgb8) {
+                println!("the picture could not be saved: {e}");
+            }
+            ready.store(true, Ordering::Relaxed);
+            again.request_repaint();
+        })));
+    }
+
+    fn move_to(&mut self, to: Pos2) {
+        // Two moves, as a real mouse never jumps onto a button in one.
+        let half = self.mouse + (to - self.mouse) * 0.5;
+        self.queue.push_back(vec![Event::PointerMoved(half)]);
+        self.queue.push_back(vec![Event::PointerMoved(to)]);
+        self.mouse = to;
+    }
+
+    fn click(&mut self, at: Pos2) {
+        self.move_to(at);
+        for pressed in [true, false] {
+            self.queue.push_back(vec![Event::PointerButton { pos: at, button: PointerButton::Primary, pressed, modifiers: Modifiers::NONE }]);
+        }
+    }
+
+    /// Looks at the screen and does what the current step asks for.
+    fn step(&mut self, ctx: &Context) {
+        if let Some(ready) = &self.shot {
+            if ready.load(Ordering::Relaxed) {
+                self.shot = None;
+                if self.steps.is_empty() {
+                    self.done = true;
+                }
+            }
+            return;
+        }
+        if self.settle > 0 {
+            self.settle -= 1;
+            return;
+        }
+        if !self.queue.is_empty() {
+            return;
+        }
+        let Some(step) = self.steps.front() else {
+            if !self.done {
+                self.done = true;
+            }
+            return;
+        };
+        let words = step.words.clone();
+        let word = |i: usize| words.get(i).map(String::as_str).unwrap_or("");
+        let number = |i: usize| word(i).parse::<f32>().ok();
+        if !self.entered {
+            self.entered = true;
+            self.say(&words.join(" "));
+        }
+        let waited = self.since.elapsed();
+        match word(0) {
+            "size" => {
+                let (w, h) = (number(1).unwrap_or(1200.0), number(2).unwrap_or(780.0));
+                if (self.screen.width() - w).abs() < 1.5 && (self.screen.height() - h).abs() < 1.5 {
+                    self.next();
+                } else if waited > Duration::from_secs(5) {
+                    let is = self.screen.size();
+                    self.fail(ctx, &format!("the window is {} by {}", is.x, is.y));
+                } else {
+                    ctx.send_viewport_cmd(ViewportCommand::InnerSize(vec2(w, h)));
+                    self.settle = 4;
+                }
+            }
+            "wait" => match self.find(word(1), 1) {
+                Some(_) => self.next(),
+                None if waited > Duration::from_secs_f32(number(2).unwrap_or(10.0)) => self.fail(ctx, "it never came"),
+                None => {}
+            },
+            "gone" => match self.find(word(1), 1) {
+                None => self.next(),
+                Some(_) if waited > Duration::from_secs_f32(number(2).unwrap_or(10.0)) => self.fail(ctx, "it never went"),
+                Some(_) => {}
+            },
+            "click" | "hover" => {
+                let n = number(2).map_or(1, |n| n as usize);
+                match self.find(word(1), n).map(|x| x.rect) {
+                    Some(r) if self.screen.expand(1.0).contains(r.center()) => {
+                        self.next();
+                        if words[0] == "click" { self.click(r.center()) } else { self.move_to(r.center()) }
+                        self.settle = 6;
+                    }
+                    Some(_) if waited > Duration::from_secs(5) => self.fail(ctx, "it is outside the window"),
+                    None if waited > Duration::from_secs(5) => self.fail(ctx, "nothing has that name"),
+                    _ => {}
+                }
+            }
+            "key" => match Key::from_name(word(1)) {
+                Some(key) => {
+                    self.next();
+                    let event = |pressed| Event::Key { key, physical_key: Some(key), pressed, repeat: false, modifiers: Modifiers::NONE };
+                    self.queue.push_back(vec![event(true)]);
+                    self.queue.push_back(vec![event(false)]);
+                    self.settle = 4;
+                }
+                None => self.fail(ctx, "there is no such key"),
+            },
+            "type" => {
+                let text = word(1).to_owned();
+                self.next();
+                self.queue.push_back(vec![Event::Text(text)]);
+            }
+            "scroll" => {
+                let by = number(1).unwrap_or(-300.0);
+                self.next();
+                self.move_to(self.screen.center());
+                self.queue.push_back(vec![Event::MouseWheel { unit: MouseWheelUnit::Point, delta: vec2(0.0, by), phase: TouchPhase::Move, source: MouseWheelSource::Unknown, modifiers: Modifiers::NONE }]);
+                self.settle = 30;
+            }
+            "expect" => match self.find(word(1), 1) {
+                Some(_) => self.next(),
+                None => self.fail(ctx, "it isn't there"),
+            },
+            "never" => match self.find(word(1), 1) {
+                None => self.next(),
+                Some(_) => self.fail(ctx, "it is there"),
+            },
+            "chosen" => match self.find(word(1), 1) {
+                Some(x) if x.on => self.next(),
+                Some(_) => self.fail(ctx, "it isn't chosen"),
+                None => self.fail(ctx, "it isn't there"),
+            },
+            "shot" => {
+                // Long enough for every soft movement on the screen to come to rest.
+                if waited > Duration::from_millis(350) {
+                    let name = word(1).to_owned();
+                    self.next();
+                    self.take_shot(ctx, &name);
+                }
+            }
+            "sleep" => {
+                if waited > Duration::from_millis(number(1).unwrap_or(500.0) as u64) {
+                    self.next();
+                }
+            }
+            other => {
+                let other = other.to_owned();
+                self.fail(ctx, &format!("there is no step called {other}"));
+            }
+        }
+    }
+}
+
+/// Words, with "quoted ones" kept whole. A # starts a remark.
+fn split(line: &str) -> Result<Vec<String>, &'static str> {
+    let (mut words, mut word, mut quoted, mut any) = (Vec::new(), String::new(), false, false);
+    for c in line.chars() {
+        match c {
+            '"' => {
+                quoted = !quoted;
+                any = true;
+            }
+            '#' if !quoted => break,
+            c if c.is_whitespace() && !quoted => {
+                if any || !word.is_empty() {
+                    words.push(std::mem::take(&mut word));
+                    any = false;
+                }
+            }
+            c => word.push(c),
+        }
+    }
+    if quoted {
+        return Err("a quote is never closed");
+    }
+    if any || !word.is_empty() {
+        words.push(word);
+    }
+    Ok(words)
+}
+
+impl egui::Plugin for DriverPlugin {
+    fn debug_name(&self) -> &'static str {
+        "scripted run"
+    }
+
+    fn input_hook(&mut self, _: &Context, input: &mut RawInput) {
+        let mut d = self.0.lock().unwrap();
+        input.events.clear();
+        input.focused = true;
+        if let Some(r) = input.screen_rect {
+            d.screen = r;
+        }
+        if d.settle == 0 || !d.queue.is_empty() {
+            if let Some(events) = d.queue.pop_front() {
+                input.events.extend(events);
+            }
+        }
+    }
+
+    fn output_hook(&mut self, ctx: &Context, output: &mut FullOutput) {
+        let mut d = self.0.lock().unwrap();
+        // The pointer belongs to the owner: the window may not change how it looks or where it is.
+        output.platform_output.cursor_icon = egui::CursorIcon::Default;
+        output.platform_output.commands.clear();
+        d.read_names(output);
+        d.step(ctx);
+        if d.done {
+            ctx.send_viewport_cmd(ViewportCommand::Close);
+        }
+        ctx.request_repaint_after(Duration::from_millis(16));
+    }
+}
+
+pub struct DriverPlugin(pub Mutex<Driver>);
+
+#[cfg(test)]
+mod tests {
+    use super::split;
+
+    #[test]
+    fn lines_are_split_into_words() {
+        let s = |t: &str| split(t).unwrap();
+        assert_eq!(s(r#"click "Demon's Souls, Not installed" 2  # the card"#), ["click", "Demon's Souls, Not installed", "2"]);
+        assert_eq!(s(r#"type """#), ["type", ""]);
+        assert!(s("   # only a remark").is_empty());
+        assert!(split(r#"wait "never closed"#).is_err());
+    }
+}

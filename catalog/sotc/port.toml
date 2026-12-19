@@ -1,0 +1,9 @@
+# The port of Shadow of the Colossus. No release yet, so it shows as coming. Its repository's name and
+# the shape of its releases are not settled: the rest of this entry is written then.
+
+game = "Shadow of the Colossus"
+port = "SOTC-Port"
+
+[art]
+ground = ["#3a3a2a", "#0d0d09"]
+glow = "#c9b77a"

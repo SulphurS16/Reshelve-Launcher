@@ -1,0 +1,125 @@
+//! The first screen: every port as a card, installed or not.
+
+use egui::accesskit::Role;
+use egui::epaint::RectShape;
+use egui::{Align2, Color32, CornerRadius, Rect, Sense, Stroke, StrokeKind, Ui, WidgetInfo, pos2, vec2};
+use launcher_core::catalog::Port;
+use launcher_core::text::tr;
+
+use crate::app::{App, Screen, Status, status_words};
+use crate::art;
+use crate::icons;
+use crate::theme::{CARD_RADIUS, EDGE, bold, medium, mix, p, regular};
+use crate::widgets::{Button, Kind, focus_ring, hover, icon_button, words};
+
+const GAP: f32 = 24.0;
+/// The part of a card under its picture.
+const FOOT: f32 = 78.0;
+
+pub fn show(app: &mut App, ui: &mut Ui) {
+    let width = ui.available_width();
+    ui.allocate_ui_with_layout(vec2(width, 84.0), egui::Layout::left_to_right(egui::Align::Center), |ui| {
+        ui.set_min_size(vec2(width, 84.0));
+        ui.add_space(EDGE);
+        words(ui, &tr("library"), bold(26.0), p().text);
+        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            ui.add_space(EDGE - 10.0);
+            if icon_button(ui, icons::GEAR, &tr("settings")).clicked() {
+                app.go(Screen::Settings);
+            }
+        });
+    });
+
+    egui::ScrollArea::vertical().auto_shrink(false).show(ui, |ui| {
+        let room = ui.available_width() - 2.0 * EDGE;
+        let ports = app.ports.clone();
+        // As many as fit side by side, but never so few ports that the row looks empty.
+        let fit = ((room + GAP) / (340.0 + GAP)).floor().max(1.0) as usize;
+        let columns = fit.min(ports.len().max(2));
+        let wide = ((room - GAP * (columns - 1) as f32) / columns as f32).min(600.0);
+        let size = vec2(wide, (wide * 9.0 / 16.0).round() + FOOT);
+        let rows = ports.len().div_ceil(columns);
+        let height = rows as f32 * (size.y + GAP) + 16.0;
+        let (all, _) = ui.allocate_exact_size(vec2(ui.available_width(), height), Sense::hover());
+        for (i, port) in ports.iter().enumerate() {
+            let at = all.min + vec2(EDGE + (i % columns) as f32 * (size.x + GAP), 4.0 + (i / columns) as f32 * (size.y + GAP));
+            card(app, ui, port, Rect::from_min_size(at, size));
+        }
+    });
+}
+
+fn card(app: &mut App, ui: &mut Ui, port: &Port, rect: Rect) {
+    let c = p();
+    let status = app.status(port);
+    let response = ui.interact(rect, ui.scope_id().with(&port.id), Sense::click());
+    let name = format!("{}, {}", port.game, status_words(&status));
+    response.widget_info(|| WidgetInfo::labeled(Role::Link, true, &name));
+    if app.first.is_none() {
+        app.first = Some(response.id);
+    }
+    let t = hover(ui, &response);
+    let painter = ui.painter().clone();
+
+    let picture = Rect::from_min_max(rect.min, pos2(rect.right(), rect.bottom() - FOOT));
+    let foot = Rect::from_min_max(pos2(rect.left(), picture.bottom()), rect.max);
+    let (top, bottom) = (CornerRadius { nw: CARD_RADIUS, ne: CARD_RADIUS, sw: 0, se: 0 }, CornerRadius { nw: 0, ne: 0, sw: CARD_RADIUS, se: CARD_RADIUS });
+    let ground = app.art.ground(ui.ctx(), port);
+    let uv = art::cover(ground.resolution_vec2(), picture.size()).scale_from_center(1.0 - 0.05 * t);
+    painter.add(RectShape::filled(picture, top, Color32::WHITE).with_texture(ground.id(), uv));
+    let inner = picture.shrink2(vec2(picture.width() * 0.1, picture.height() * 0.14));
+    match app.art.logo(ui.ctx(), port) {
+        Some(logo) => {
+            let at = art::fit(logo.resolution_vec2(), inner).scale_from_center(1.0 + 0.03 * t);
+            painter.image(logo.id(), at, Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)), Color32::WHITE);
+        }
+        None => title_card(ui, port, inner),
+    }
+    painter.rect_filled(foot, bottom, mix(c.raised, c.raised_hover, t * 0.6));
+    painter.rect_stroke(rect, CARD_RADIUS, Stroke::new(1.0, mix(c.line, c.dim, t * 0.5)), StrokeKind::Inside);
+
+    let left = foot.left() + 20.0;
+    let line = foot.center().y;
+    let action = match status {
+        Status::Ready => Some(Button::new(&tr("play"), Kind::Main).icon(icons::PLAY).size(ui)),
+        Status::NotInstalled => Some(Button::new(&tr("install"), Kind::Plain).icon(icons::DOWNLOAD).size(ui)),
+        Status::Coming => None,
+    };
+    let room = foot.right() - 20.0 - action.map_or(0.0, |s| s.x + 14.0) - left;
+    let game = painter.layout(port.game.clone(), medium(17.0), c.text, f32::INFINITY);
+    let clip = painter.with_clip_rect(Rect::from_min_size(pos2(left, foot.top()), vec2(room, foot.height())));
+    clip.galley(pos2(left, line - 3.0 - game.size().y), game, c.text);
+    let colour = if status == Status::Ready { c.good } else { c.dim };
+    clip.circle_filled(pos2(left + 4.0, line + 14.0), 3.5, colour);
+    clip.text(pos2(left + 15.0, line + 14.0), Align2::LEFT_CENTER, status_words(&status), regular(14.0), c.dim);
+
+    if let Some(size) = action {
+        let at = Rect::from_center_size(pos2(foot.right() - 20.0 - size.x / 2.0, line), size);
+        let id = response.id.with("action");
+        match status {
+            Status::Ready => _ = Button::new(&tr("play"), Kind::Main).icon(icons::PLAY).show_at(ui, at, id),
+            _ => _ = Button::new(&tr("install"), Kind::Plain).icon(icons::DOWNLOAD).show_at(ui, at, id),
+        }
+    }
+    focus_ring(ui, &response, rect, CARD_RADIUS);
+    if response.clicked() {
+        app.go(Screen::Game(port.id.clone()));
+    }
+}
+
+/// A port without art of its own: the game's name on its colours.
+pub fn title_card(ui: &Ui, port: &Port, space: Rect) {
+    let glow = Color32::from_rgb(port.art.glow.0[0], port.art.glow.0[1], port.art.glow.0[2]);
+    let colour = mix(glow, Color32::WHITE, 0.72);
+    // As large as fits on two lines.
+    let mut size = (space.height() * 0.24).clamp(16.0, 54.0);
+    loop {
+        let mut job = egui::text::LayoutJob::simple(port.game.clone(), bold(size), colour, space.width());
+        job.halign = egui::Align::Center;
+        let galley = ui.painter().layout_job(job);
+        if size < 16.0 || (galley.rows.len() <= 2 && galley.size().x <= space.width()) {
+            ui.painter().galley(pos2(space.center().x, space.center().y - galley.size().y / 2.0), galley, colour);
+            return;
+        }
+        size -= 2.0;
+    }
+}

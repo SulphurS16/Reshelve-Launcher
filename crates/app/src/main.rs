@@ -1,0 +1,182 @@
+//! The launcher.
+
+#![cfg_attr(not(feature = "driver"), windows_subsystem = "windows")]
+
+mod app;
+mod art;
+#[cfg(feature = "driver")]
+mod driver;
+mod icons;
+mod screens;
+mod theme;
+mod widgets;
+
+use std::path::PathBuf;
+use std::process::ExitCode;
+use std::sync::Arc;
+
+use launcher_core::branding::{ID, NAME};
+use launcher_core::platform::{self, Places};
+use launcher_core::settings::Settings;
+
+#[derive(Default)]
+struct Args {
+    /// A test run's folder: everything the launcher reads and writes is inside it.
+    test: Option<PathBuf>,
+    script: Option<PathBuf>,
+    out: Option<PathBuf>,
+    /// A development build may use the player's real folders only when told so.
+    real: bool,
+}
+
+fn args() -> Result<Args, String> {
+    let mut a = Args::default();
+    let mut all = std::env::args_os().skip(1);
+    while let Some(x) = all.next() {
+        let mut path = || all.next().map(PathBuf::from).ok_or_else(|| format!("{} needs a path", x.to_string_lossy()));
+        match x.to_str() {
+            #[cfg(feature = "driver")]
+            Some("--test") => a.test = Some(path()?),
+            #[cfg(feature = "driver")]
+            Some("--script") => a.script = Some(path()?),
+            #[cfg(feature = "driver")]
+            Some("--out") => a.out = Some(path()?),
+            #[cfg(feature = "driver")]
+            Some("--real") => a.real = true,
+            _ => {
+                _ = &mut path;
+                return Err(format!("{} is not something the launcher knows", x.to_string_lossy()));
+            }
+        }
+    }
+    Ok(a)
+}
+
+fn places(a: &Args) -> Result<Places, String> {
+    if let Some(root) = &a.test {
+        let places = Places::test(ID, &std::path::absolute(root).map_err(|e| e.to_string())?);
+        places.prepare_test().map_err(|e| format!("the test folder could not be made: {e}"))?;
+        return Ok(places);
+    }
+    if cfg!(feature = "driver") && !a.real {
+        return Err("This is a development build. Start it with --test <folder>, so it can't reach your own games, saves and settings.".into());
+    }
+    let folder = std::env::current_exe().ok().and_then(|p| p.parent().map(PathBuf::from));
+    Ok(match folder {
+        Some(f) if f.join("portable.txt").is_file() => Places::portable(ID, &f),
+        _ => Places::real(ID),
+    })
+}
+
+fn main() -> ExitCode {
+    let (a, places) = match args().and_then(|a| places(&a).map(|p| (a, p))) {
+        Ok(x) => x,
+        Err(e) => {
+            if cfg!(feature = "driver") { eprintln!("{e}") } else { platform::message_box(NAME, &e) }
+            return ExitCode::from(2);
+        }
+    };
+    launcher_core::log::start(&places);
+    let settings = Settings::load(&places);
+    let behind = a.script.is_some();
+    match run(&a, places, settings, behind) {
+        Ok(()) => ExitCode::from(result()),
+        Err(e) => {
+            log::error!("the window could not be opened: {e}");
+            if behind { eprintln!("{e}") } else { platform::message_box(NAME, "The window could not be opened. Updating the graphics driver usually helps.") }
+            ExitCode::from(3)
+        }
+    }
+}
+
+#[cfg(feature = "driver")]
+fn result() -> u8 {
+    driver::RESULT.load(std::sync::atomic::Ordering::Relaxed) as u8
+}
+
+#[cfg(not(feature = "driver"))]
+fn result() -> u8 {
+    0
+}
+
+fn run(a: &Args, places: Places, settings: Settings, behind: bool) -> Result<(), String> {
+    let size = settings.window.filter(|_| !behind);
+    let mut viewport = egui::ViewportBuilder::default()
+        .with_title(NAME)
+        .with_app_id(ID)
+        .with_icon(Arc::new(icon()))
+        .with_min_inner_size([760.0, 520.0])
+        .with_inner_size(size.map_or([1200.0, 780.0], |s| [s.width.clamp(760.0, 8000.0), s.height.clamp(520.0, 8000.0)]))
+        .with_maximized(size.is_some_and(|s| s.maximized));
+    if behind {
+        // Behind the owner's windows, without the focus, and not in the taskbar.
+        viewport = viewport.with_active(false).with_taskbar(false).with_window_level(egui::WindowLevel::AlwaysOnBottom).with_position([40.0, 40.0]);
+    }
+    let options = eframe::NativeOptions { viewport, centered: !behind && size.is_none(), wgpu_options: graphics(), ..Default::default() };
+    #[cfg(feature = "driver")]
+    let plan = a.script.as_ref().map(|s| driver::Driver::new(s, a.out.as_deref().unwrap_or(std::path::Path::new(".")))).transpose()?;
+    #[cfg(not(feature = "driver"))]
+    let _ = a;
+    eframe::run_native(
+        ID,
+        options,
+        Box::new(move |cc| {
+            if let Some(g) = &cc.wgpu_render_state {
+                let i = g.adapter.get_info();
+                log::info!("drawing with {} through {:?}", i.name, i.backend);
+            }
+            #[cfg(feature = "driver")]
+            if let Some(d) = plan {
+                cc.egui_ctx.enable_accesskit();
+                cc.egui_ctx.add_plugin(driver::DriverPlugin(std::sync::Mutex::new(d)));
+            }
+            Ok(Box::new(app::App::new(cc, places, settings, behind)))
+        }),
+    )
+    .map_err(|e| e.to_string())
+}
+
+/// The graphics the window is drawn with. The sparing card first: a launcher has no need of the fast
+/// one. Windows' own software drawing is the last resort, and is always there.
+fn graphics() -> eframe::egui_wgpu::WgpuConfiguration {
+    let mut c = eframe::egui_wgpu::WgpuConfiguration::default();
+    if let eframe::egui_wgpu::WgpuSetup::CreateNew(new) = &mut c.wgpu_setup {
+        new.power_preference = eframe::wgpu::PowerPreference::LowPower;
+        if cfg!(windows) {
+            // Every PC with Windows 10 or later has it, down to one without a graphics driver.
+            new.instance_descriptor.backends = eframe::wgpu::Backends::DX12;
+        }
+    }
+    c
+}
+
+/// The window's icon until the launcher has its own: a light on a dark ground.
+fn icon() -> egui::IconData {
+    const N: u32 = 64;
+    let mut rgba = Vec::with_capacity((N * N * 4) as usize);
+    for y in 0..N {
+        for x in 0..N {
+            let (u, v) = ((x as f32 + 0.5) / N as f32 * 2.0 - 1.0, (y as f32 + 0.5) / N as f32 * 2.0 - 1.0);
+            // A square with round corners.
+            let (qx, qy) = ((u.abs() - 0.62).max(0.0), (v.abs() - 0.62).max(0.0));
+            let shape = ((0.36 - (qx * qx + qy * qy).sqrt()) * N as f32 * 0.5).clamp(0.0, 1.0);
+            // A triangle pointing right.
+            let inside = (u + 0.30).min((0.52 - u - v.abs() * 1.35) * 0.6);
+            let light = (inside * N as f32 * 0.5).clamp(0.0, 1.0);
+            let at = |a: f32, b: f32| (a + (b - a) * light) as u8;
+            rgba.extend([at(22.0, 240.0), at(25.0, 160.0), at(32.0, 75.0), (shape * 255.0) as u8]);
+        }
+    }
+    egui::IconData { rgba, width: N, height: N }
+}
+
+/// Opens a page in the player's browser. In a scripted run it is only written down.
+pub fn open(_ctx: &egui::Context, url: &str) {
+    log::info!("open {url}");
+    if std::env::args().any(|a| a == "--script") {
+        return;
+    }
+    if let Err(e) = platform::open_url(url) {
+        log::warn!("it could not be opened: {e}");
+    }
+}

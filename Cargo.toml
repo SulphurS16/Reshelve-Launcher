@@ -1,0 +1,64 @@
+[workspace]
+resolver = "3"
+members = ["crates/app", "crates/core", "crates/platform", "crates/testkit"]
+default-members = ["crates/app"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.96"
+license = "GPL-3.0-or-later"
+authors = ["SulphurS16"]
+publish = false
+
+[workspace.dependencies]
+launcher-core = { path = "crates/core" }
+launcher-platform = { path = "crates/platform" }
+
+# The window and everything drawn in it
+eframe = { version = "0.38.1", default-features = false, features = ["accesskit", "clipboard", "system_fonts", "wgpu", "wayland", "x11"] }
+egui = { version = "0.38.1", default-features = false, features = ["bytemuck"] }
+wgpu = { version = "31.0.1", default-features = false }
+image = { version = "0.25.10", default-features = false, features = ["png", "jpeg", "ico"] }
+
+# Files, texts, languages
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1"
+toml = "1.2.3"
+fluent-bundle = "0.16.0"
+unic-langid = "0.9.6"
+sys-locale = "0.3.2"
+jiff = "1.1.1"
+log = { version = "0.4.35", features = ["std"] }
+
+# Network and checks
+ureq = { version = "3.6.0", default-features = false, features = ["rustls", "platform-verifier", "win-system-proxy", "json", "gzip"] }
+sha2 = "0.11.3"
+ed25519-compact = { version = "2.6.1", default-features = false, features = ["std", "pem"] }
+zip = { version = "9.10.0", default-features = false, features = ["deflate"] }
+
+rfd = "0.18.0"
+windows-sys = "0.101.0"
+
+[profile.dev]
+opt-level = 1
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+opt-level = 3
+debug = false
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 4
+panic = "unwind"
+strip = "symbols"
+
+[workspace.lints.rust]
+unused_must_use = "deny"
+unsafe_op_in_unsafe_fn = "warn"
+
+[workspace.lints.clippy]
+dbg_macro = "warn"
+todo = "warn"

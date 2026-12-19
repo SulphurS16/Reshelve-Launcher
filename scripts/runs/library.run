@@ -1,0 +1,33 @@
+# The first look: the library, a game's page, the settings, in both looks.
+size 1200 780
+wait "Demon's Souls, Not installed"
+expect "Shadow of the Colossus, Coming"
+shot library
+hover "Demon's Souls, Not installed"
+shot library-pointed-at
+click "Demon's Souls, Not installed"
+wait "Report a bug"
+expect "GitHub"
+expect "Discord"
+shot game
+click "Back"
+click "Shadow of the Colossus, Coming"
+wait "Back"
+never "Report a bug"
+never "Install"
+shot game-coming
+key Escape
+wait "Library"
+click "Settings"
+wait "Library folder"
+chosen "Dark"
+shot settings
+click "Light"
+chosen "Light"
+shot settings-light
+click "Back"
+wait "Library"
+shot library-light
+click "Demon's Souls, Not installed"
+wait "GitHub"
+shot game-light

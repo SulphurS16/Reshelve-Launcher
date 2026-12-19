@@ -32,13 +32,16 @@ impl Hide {
     }
 }
 
+/// Replaces whole words only: a user called Sam is hidden, the word Same stays.
 fn replace_any_case(text: &str, what: &str, with: &str) -> String {
     let (low, find) = (text.to_ascii_lowercase(), what.to_ascii_lowercase());
     let (mut out, mut at) = (String::with_capacity(text.len()), 0);
     while let Some(i) = low[at..].find(&find) {
-        out.push_str(&text[at..at + i]);
-        out.push_str(with);
-        at += i + find.len();
+        let (start, end) = (at + i, at + i + find.len());
+        let inside = text[..start].chars().next_back().is_some_and(char::is_alphanumeric) || text[end..].chars().next().is_some_and(char::is_alphanumeric);
+        out.push_str(&text[at..start]);
+        out.push_str(if inside { &text[start..end] } else { with });
+        at = end;
     }
     out.push_str(&text[at..]);
     out
@@ -92,5 +95,7 @@ mod tests {
         let line = h.apply(r#"opened "C:\\Users\\Alex Doe\\Games" and c:\users\alex doe\x and C:/Users/Alex Doe/y on alex-pc for alex doe"#);
         assert_eq!(line, r#"opened "%USERPROFILE%\\Games" and %USERPROFILE%\x and %USERPROFILE%/y on <computer> for <user>"#);
         assert_eq!(Hide::new(Path::new(r"C:\Users\Al"), "Al", "").apply("Also all"), "Also all");
+        let h = Hide::new(Path::new(r"C:\Users\sam"), "sam", "");
+        assert_eq!(h.apply(r"Same, SamPort/Samson, C:\Users\samuel, C:\Users\sam\x, sam-1, Sam"), r"Same, SamPort/Samson, C:\Users\samuel, %USERPROFILE%\x, <user>-1, <user>");
     }
 }

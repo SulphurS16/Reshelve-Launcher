@@ -26,4 +26,5 @@ log.workspace = true
 rfd.workspace = true
 
 [target.'cfg(windows)'.build-dependencies]
+image.workspace = true
 winresource = "0.1.34"

@@ -1,0 +1,13 @@
+# A connection that breaks off again and again. The download goes on from where it was each time.
+#! github 1.0.0
+#! size 40000000
+#! tell cut 5000000
+size 1200 780
+wait "Test Game, Not installed"
+click "Install"
+wait "Install Test Game"
+click "Install"
+wait "Open folder" 60
+expect "Testport 1.0.0"
+file "home/Games/Testport/parts/a.bin"
+shot installed

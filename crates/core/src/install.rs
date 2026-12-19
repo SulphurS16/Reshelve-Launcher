@@ -1,0 +1,329 @@
+//! Installing a port, putting it aside again, and where it keeps its things on this PC.
+
+use std::path::{Path, PathBuf};
+use std::sync::atomic::AtomicBool;
+
+use launcher_platform::Places;
+use zip::ZipArchive;
+
+use crate::catalog::{Keeps, Port, Release};
+use crate::download;
+use crate::github::Remote;
+use crate::library::{Installed, Origin};
+use crate::net::{Net, Remotely};
+use crate::package::{self, belongs};
+use crate::swap::{Set, Swap, remove_file, remove_folder};
+use crate::trouble::{Trouble, disk};
+
+/// How far an install is.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Stage {
+    Starting,
+    /// Bytes there, bytes in all.
+    Downloading(u64, u64),
+    Checking,
+    Unpacking,
+    Removing,
+}
+
+/// Room left free beyond what the files need, so the drive is never filled to the brim.
+const SPARE: u64 = 200 << 20;
+
+pub struct Job<'a> {
+    pub net: &'a Net,
+    pub places: &'a Places,
+    pub port: &'a Port,
+    pub remote: &'a Remote,
+    pub cancel: &'a AtomicBool,
+    pub stage: &'a (dyn Fn(Stage) + Sync),
+}
+
+impl Job<'_> {
+    fn zip_path(&self) -> PathBuf {
+        self.places.own_cache.join("downloads").join(&self.remote.zip.name)
+    }
+
+    /// How many bytes the files take once they are unpacked, read from the zip's list of contents
+    /// before any of it is downloaded.
+    fn unpacked(&self, release: &Release) -> Result<u64, Trouble> {
+        let far = Remotely::new(self.net, &self.remote.zip.url, self.remote.zip.size);
+        let mut zip = ZipArchive::new(far).map_err(|e| {
+            log::warn!("the zip's list of contents can't be read yet: {e}");
+            Trouble::Offline
+        })?;
+        package::contents(&mut zip, release).map(|c| c.bytes).map_err(|e| {
+            log::error!("the zip is refused: {e}");
+            Trouble::BadDownload
+        })
+    }
+
+    /// Fails with how much is missing when the drives don't have room for it all.
+    fn room(&self, folder: &Path, unpacked: u64) -> Result<(), Trouble> {
+        let zip = self.zip_path();
+        let left = if zip.is_file() { 0 } else { self.remote.zip.size.saturating_sub(download::part_size(&zip)) };
+        let mut wants = vec![(zip.as_path(), left), (folder, unpacked)];
+        if launcher_platform::same_drive(&zip, folder) {
+            wants = vec![(folder, left + unpacked)];
+        }
+        for (place, bytes) in wants {
+            let free = launcher_platform::free_space(place).map_err(|e| disk("the free space isn't known", &e))?;
+            log::info!("{} MB needed, {} MB free", bytes >> 20, free >> 20);
+            if free < bytes + SPARE {
+                return Err(Trouble::NoSpace(bytes + SPARE - free));
+            }
+        }
+        Ok(())
+    }
+
+    /// Downloads the release, checks it, and puts it into the folder in place of `now`.
+    pub fn run(&self, folder: &Path, now: Option<&Installed>) -> Result<Installed, Trouble> {
+        let release = self.port.here().ok_or(Trouble::NoRelease)?;
+        (self.stage)(Stage::Starting);
+        let unpacked = self.unpacked(release)?;
+        self.room(folder, unpacked)?;
+
+        // The signature comes first. Without it there is no use in the rest.
+        let signature = match (&self.remote.signature, &release.public_key) {
+            (Some(s), Some(k)) => {
+                let key = package::key(k).ok_or(Trouble::NotGenuine)?;
+                let (mut answer, _) = self.net.get(&s.url, &[])?;
+                if answer.status().as_u16() != 200 {
+                    return Err(crate::net::refused(&answer));
+                }
+                let bytes = answer.body_mut().with_config().limit(1024).read_to_vec().map_err(|_| Trouble::Offline)?;
+                Some((key, bytes))
+            }
+            (None, None) => None,
+            _ => return Err(Trouble::NotGenuine),
+        };
+        let total = self.remote.zip.size;
+        let zip = self.zip_path();
+        if !zip.is_file() {
+            download::fetch(self.net, &self.remote.zip, &zip, self.cancel, &mut |n| (self.stage)(Stage::Downloading(n, total)))?;
+        }
+        (self.stage)(Stage::Checking);
+        let signed = signature.as_ref().map(|(k, s)| (k, s.as_slice()));
+        package::genuine(&zip, signed, self.remote.zip.digest.as_deref(), self.cancel, &mut |_| {}).inspect_err(|e| {
+            if *e != Trouble::Cancelled {
+                download::forget(&zip);
+            }
+        })?;
+        log::info!("{} passed its checks", self.remote.zip.name);
+
+        (self.stage)(Stage::Unpacking);
+        // The folders that are only made now go again if it comes to nothing.
+        let made: Vec<PathBuf> = folder.ancestors().take_while(|f| !f.exists()).map(Path::to_path_buf).collect();
+        let swap = Swap::in_folder(folder);
+        let work = || {
+            let new = swap.fresh()?;
+            let contents = package::unpack(&zip, &new, release, self.cancel, &mut |_, _| {})?;
+            match package::version_in(&new, release) {
+                Some(v) if v == self.remote.version => {}
+                v => {
+                    log::error!("the zip says it is {v:?}, the release {}", self.remote.version);
+                    return Err(Trouble::BadDownload);
+                }
+            }
+            if !launcher_platform::processes_in(folder).is_empty() {
+                return Err(Trouble::Running);
+            }
+            let old = now.map(|n| Set { version: n.version.clone(), files: n.files.clone() });
+            let set = Set { version: self.remote.version.clone(), files: contents.names() };
+            swap.place(old.as_ref(), &set)?;
+            Ok(Installed { folder: folder.to_path_buf(), version: set.version, origin: now.map_or(Origin::Installed, |n| n.origin), files: set.files })
+        };
+        let done = work();
+        match &done {
+            Ok(i) => {
+                log::info!("{} {} is in place", self.port.port, i.version);
+                download::forget(&zip);
+            }
+            Err(e) => {
+                if *e == Trouble::BadDownload {
+                    download::forget(&zip);
+                }
+                _ = remove_folder(&folder.join(crate::swap::FOLDER).join("new"));
+                if !made.is_empty() {
+                    swap.remove();
+                    for f in &made {
+                        _ = std::fs::remove_dir(f);
+                    }
+                }
+            }
+        }
+        done
+    }
+}
+
+/// Where an installed port keeps its things right now.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Where {
+    pub player: PathBuf,
+    pub cache: PathBuf,
+    /// The folder its saves are in, where that isn't in the player folder.
+    pub saves: Option<PathBuf>,
+}
+
+/// The first line of a small text file, without the marks an editor may put before it.
+pub fn first_line(path: &Path) -> Option<String> {
+    let text = std::fs::read(path).ok().filter(|b| b.len() < 64 << 10)?;
+    let text = String::from_utf8_lossy(&text);
+    Some(text.trim_start_matches('\u{feff}').lines().next()?.trim().to_owned()).filter(|l| !l.is_empty())
+}
+
+pub fn places_of(keeps: &Keeps, places: &Places, folder: &Path) -> Where {
+    let fill = |t: &str| {
+        let mut p = t.to_owned();
+        for (k, v) in [("{roaming}", &places.roaming), ("{local}", &places.local), ("{documents}", &places.documents), ("{saved-games}", &places.saved_games)] {
+            p = p.replace(k, &v.to_string_lossy());
+        }
+        PathBuf::from(p.replace("{folder}", &folder.to_string_lossy()))
+    };
+    let portable = keeps.portable.as_ref().filter(|p| folder.join(&p.file).is_file());
+    let player = portable.map_or_else(|| fill(&keeps.player), |p| fill(&p.folder));
+    let mut cache = portable.map_or_else(|| fill(&keeps.cache), |p| fill(&p.folder));
+    if let Some(m) = keeps.cache_moved.as_ref().filter(|_| portable.is_none())
+        && let Ok(text) = std::fs::read_to_string(player.join(&m.file))
+        && let Some(path) = text.trim_start_matches('\u{feff}').lines().filter_map(|l| l.split_once('=')).find(|(k, _)| k.trim() == m.key).map(|(_, v)| v.trim())
+        && Path::new(path).is_absolute()
+    {
+        cache = PathBuf::from(m.folder.replace("{path}", path));
+    }
+    let saves = keeps.saves_file.as_ref().and_then(|f| first_line(&player.join(f))).map(PathBuf::from).filter(|s| s.is_absolute() && !s.starts_with(&player));
+    Where { player, cache, saves }
+}
+
+/// Removes a port. Its settings go with it, its saves only when the player said so. The player's own
+/// files in its folder, the game's files and add-ons always stay.
+pub fn uninstall(port: &Port, places: &Places, installed: &Installed, with_saves: bool, stage: &dyn Fn(Stage)) -> Result<(), Trouble> {
+    stage(Stage::Removing);
+    if !launcher_platform::processes_in(&installed.folder).is_empty() {
+        return Err(Trouble::Running);
+    }
+    let release = port.here().ok_or(Trouble::NotThere)?;
+    let swap = Swap::in_folder(&installed.folder);
+    if let Some(keeps) = port.keeps() {
+        let at = places_of(keeps, places, &installed.folder);
+        clear(&at.cache, &keeps.caches, &keeps.never, places);
+        clear(&at.player, &keeps.settings, &keeps.never, places);
+        if with_saves {
+            if let Some(s) = &at.saves {
+                // The folder the port itself named, and the port's backups beside it.
+                if let (Some(parent), Some(name)) = (s.parent(), s.file_name().and_then(|n| n.to_str()))
+                    && keeps.saves.iter().any(|k| k.eq_ignore_ascii_case(name))
+                {
+                    clear(parent, &keeps.saves, &keeps.never, places);
+                }
+            }
+            clear(&at.player, &keeps.saves, &keeps.never, places);
+        }
+        for f in [&at.cache, &at.player] {
+            _ = std::fs::remove_dir(f);
+        }
+        if let Some(p) = keeps.portable.as_ref().filter(|_| !at.player.exists()) {
+            _ = std::fs::remove_file(installed.folder.join(&p.file));
+        }
+    }
+    // The program itself goes last, so a failure on the way leaves something to try again with.
+    let mut files = installed.files.clone();
+    files.sort_by_key(|f| *f == release.program);
+    for f in &files {
+        if !belongs(&release.players, f) {
+            remove_file(&installed.folder.join(f)).map_err(|e| disk(&format!("{f} can't be removed"), &e))?;
+        }
+    }
+    swap.tidy(&installed.files);
+    swap.remove();
+    log::info!("{} is removed{}", port.port, if with_saves { " with its saves" } else { "" });
+    Ok(())
+}
+
+/// Removes what a folder holds of a list of names, and nothing that is or holds something protected.
+fn clear(folder: &Path, names: &[String], never: &[String], places: &Places) {
+    // One of the player's own big folders is never the port's, whatever a file says.
+    let theirs = [&places.home, &places.roaming, &places.local, &places.documents, &places.saved_games, &places.downloads, &places.desktop];
+    if folder.parent().is_none() || theirs.iter().any(|t| t.starts_with(folder)) {
+        log::error!("{} isn't a port's folder", folder.display());
+        return;
+    }
+    let Ok(dir) = std::fs::read_dir(folder) else { return };
+    for e in dir.flatten() {
+        let name = e.file_name().to_string_lossy().into_owned();
+        if !belongs(names, &name) || belongs(never, &name) {
+            continue;
+        }
+        let Ok(kind) = e.file_type() else { continue };
+        if kind.is_dir() && holds(&e.path(), never) {
+            log::info!("{name} stays, it holds something of the player's");
+            continue;
+        }
+        let gone = if kind.is_dir() { remove_folder(&e.path()) } else { remove_file(&e.path()) };
+        if let Err(e) = gone {
+            log::warn!("{name} can't be removed: {e}");
+        }
+    }
+}
+
+fn holds(folder: &Path, never: &[String]) -> bool {
+    let Ok(dir) = std::fs::read_dir(folder) else { return false };
+    dir.flatten().any(|e| belongs(never, &e.file_name().to_string_lossy()) || (e.file_type().is_ok_and(|t| t.is_dir()) && holds(&e.path(), never)))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn put(root: &Path, files: &[&str]) {
+        for f in files {
+            std::fs::create_dir_all(root.join(f).parent().unwrap()).unwrap();
+            std::fs::write(root.join(f), f).unwrap();
+        }
+    }
+
+    /// Regaliant's own entry, against folders like a player's.
+    #[test]
+    #[cfg(windows)]
+    fn an_uninstall_takes_only_what_is_the_ports() {
+        let root = std::env::temp_dir().join(format!("launcher-uninstall-{}", std::process::id()));
+        for portable in [false, true] {
+            for with_saves in [false, true] {
+                _ = std::fs::remove_dir_all(&root);
+                let places = Places::test("Launcher", &root);
+                places.prepare_test().unwrap();
+                let port = crate::catalog::load().into_iter().find(|p| p.id == "regaliant").unwrap();
+                let folder = places.home.join("Games/Regaliant");
+                let player = if portable { folder.join("user") } else { places.roaming.join("Regaliant") };
+                let cache = if portable { folder.join("user") } else { root.join("elsewhere/Regaliant") };
+                let files = port.here().unwrap().own.clone();
+                put(&folder, &files.iter().map(String::as_str).collect::<Vec<_>>());
+                put(&folder, &["upscalers/nvngx_dlss.dll", "notes.txt"]);
+                put(&player, &["pcsettings.txt", "pcsettings.txt.bak", "controls.txt", "saves/1/x", "save-backups/y", "PS5 Saves (imported 1)/z", "achievements.txt", "mine.txt", "game.zar"]);
+                put(&cache, &["logs/1/dsport.log", "shaders/a", "shaders-old/a", "Add-ons/pack", "runtime/game/eboot.bin"]);
+                let docs = places.documents.join("My Games/Demon's Souls");
+                put(&docs, &["saves/1/x", "save-backups/y", "other.txt"]);
+                std::fs::write(player.join("save-folder.txt"), docs.join("saves").to_string_lossy().as_bytes()).unwrap();
+                if portable {
+                    std::fs::write(folder.join("portable.txt"), "").unwrap();
+                } else {
+                    std::fs::write(player.join("cache-folder.txt"), format!("folder = {}\n", root.join("elsewhere").display())).unwrap();
+                }
+                let installed = Installed { folder: folder.clone(), version: "0.2.3".parse().unwrap(), origin: Origin::Installed, files };
+                let at = places_of(port.keeps().unwrap(), &places, &folder);
+                assert_eq!((&at.player, &at.cache), (&player, &cache));
+                assert_eq!(at.saves.as_deref(), Some(docs.join("saves").as_path()));
+                uninstall(&port, &places, &installed, with_saves, &|_| {}).unwrap();
+                let there = |p: PathBuf| p.exists();
+                for gone in [folder.join("regaliant.exe"), folder.join("upscalers/libxess.dll"), player.join("pcsettings.txt"), player.join("pcsettings.txt.bak"), cache.join("logs"), cache.join("shaders-old")] {
+                    assert!(!there(gone.clone()), "{} is left", gone.display());
+                }
+                for stays in [folder.join("upscalers/nvngx_dlss.dll"), folder.join("notes.txt"), player.join("mine.txt"), player.join("game.zar"), cache.join("Add-ons/pack"), cache.join("runtime/game/eboot.bin"), docs.join("other.txt")] {
+                    assert!(there(stays.clone()), "{} is gone", stays.display());
+                }
+                for saves in [player.join("saves/1/x"), player.join("save-backups/y"), player.join("PS5 Saves (imported 1)/z"), player.join("achievements.txt"), docs.join("saves/1/x"), docs.join("save-backups/y")] {
+                    assert_eq!(there(saves.clone()), !with_saves, "{}", saves.display());
+                }
+            }
+        }
+        std::fs::remove_dir_all(&root).unwrap();
+    }
+}

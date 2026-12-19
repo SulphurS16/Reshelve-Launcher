@@ -45,7 +45,7 @@ pub fn show(app: &mut App, ui: &mut Ui) {
 
 fn rows(app: &mut App, ui: &mut Ui) {
     row(ui, &tr("look"), |ui| {
-        choices(ui, &mut app.settings.look, &[(Look::Dark, tr("dark")), (Look::Light, tr("light"))]);
+        choices(ui, &mut app.settings.look, &[(Look::Dark, tr("dark")), (Look::Light, tr("light"))], &tr("look"));
     });
     row(ui, &tr("language"), |ui| {
         let mut all = vec![(None, tr("system-language"))];
@@ -54,7 +54,7 @@ fn rows(app: &mut App, ui: &mut Ui) {
     });
     row(ui, &tr("library-folder"), |ui| {
         if Button::new(&tr("change"), Kind::Plain).icon(icons::FOLDER_OPEN).show(ui).clicked()
-            && let Some(folder) = rfd::FileDialog::new().set_directory(app.settings.library(&app.places)).pick_folder()
+            && let Some(folder) = crate::dialogs::folder(&app.settings.library(&app.places))
         {
             app.settings.library_folder = Some(folder);
         }
@@ -63,7 +63,7 @@ fn rows(app: &mut App, ui: &mut Ui) {
     });
     row(ui, &tr("while-playing"), |ui| {
         let all = [(WhilePlaying::Minimize, tr("minimize")), (WhilePlaying::StayOpen, tr("stay-open")), (WhilePlaying::Hide, tr("hide"))];
-        choices(ui, &mut app.settings.while_playing, &all);
+        choices(ui, &mut app.settings.while_playing, &all, &tr("while-playing"));
     });
     row(ui, &tr("discord-status"), |ui| _ = switch(ui, &mut app.settings.discord_status, &tr("discord-status")));
     row(ui, &tr("update-automatically"), |ui| _ = switch(ui, &mut app.settings.update_automatically, &tr("update-automatically")));

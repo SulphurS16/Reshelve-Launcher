@@ -33,6 +33,9 @@ pub struct Installed {
 #[serde(default)]
 pub struct Library {
     pub ports: BTreeMap<String, Installed>,
+    /// Installs and updates going on, by port, with their folder. One still here at the next start
+    /// broke off.
+    pub unfinished: BTreeMap<String, PathBuf>,
 }
 
 pub fn path(places: &Places) -> PathBuf {

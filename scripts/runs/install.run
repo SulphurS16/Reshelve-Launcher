@@ -1,0 +1,57 @@
+# Getting a port from the first click to playing, stopping on the way, and getting rid of it again.
+#! github 1.0.0
+#! size 24000000
+#! tell slow 9000000
+size 1200 780
+wait "Test Game, Not installed"
+click "Install"
+wait "Install Test Game"
+shot ask
+# Another folder, chosen in the system's window.
+answer "drive/My Games"
+click "Change"
+wait "*My Games/Testport"
+click "Install"
+wait "Downloading*"
+wait "*a second"
+shot downloading
+click "Back"
+wait "Test Game, Downloading*"
+shot card-downloading
+# Stopped on the way, what is there stays.
+click "Stop"
+wait "Test Game, Not installed"
+click "Test Game, Not installed"
+wait "Resume"
+shot stopped
+click "Resume"
+wait "Install Test Game"
+answer "drive/My Games"
+click "Change"
+wait "*My Games/Testport"
+click "Install"
+wait "Open folder" 30
+expect "Play"
+expect "Testport 1.0.0"
+shot installed
+file "drive/My Games/Testport/testport.exe"
+file "drive/My Games/Testport/README.txt" "Testport 1.0.0"
+file "drive/My Games/Testport/parts/a.bin"
+no-file "local/Launcher/downloads/Testport-1.0.0.zip"
+no-file "local/Launcher/downloads/Testport-1.0.0.zip.part"
+no-file "drive/My Games/Testport/.launcher/new"
+file "roaming/Launcher/library.toml" "1.0.0"
+click "Back"
+wait "Test Game, Ready"
+shot library-ready
+click "Test Game, Ready"
+click "Uninstall"
+wait "Uninstall Testport"
+shot ask-uninstall
+click "Cancel"
+gone "Uninstall Testport"
+click "Uninstall"
+wait "Uninstall Testport"
+click "Uninstall"
+wait "Install"
+no-file "drive/My Games/Testport"

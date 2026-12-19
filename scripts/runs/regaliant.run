@@ -1,0 +1,20 @@
+# The real thing: Regaliant from its own page on GitHub.
+#! minutes 12
+size 1200 780
+wait "Demon's Souls, Not installed"
+click "Install"
+wait "Install Demon's Souls"
+wait "Download"
+shot ask
+click "Install"
+wait "Downloading*" 30
+wait "*a second" 30
+shot downloading
+wait "Play" 600
+shot installed
+file "home/Games/Regaliant/regaliant.exe"
+file "home/Games/Regaliant/README.txt" "Regaliant "
+file "home/Games/Regaliant/upscalers/libxess.dll"
+click "Back"
+wait "Demon's Souls, Ready"
+shot library

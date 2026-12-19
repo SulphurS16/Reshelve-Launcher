@@ -4,13 +4,15 @@ use egui::accesskit::Role;
 use egui::epaint::RectShape;
 use egui::{Align2, Color32, CornerRadius, Rect, Sense, Stroke, StrokeKind, Ui, WidgetInfo, pos2, vec2};
 use launcher_core::catalog::Port;
+use launcher_core::install::Stage;
 use launcher_core::text::tr;
 
-use crate::app::{App, Screen, Status, status_words};
+use crate::app::{App, Screen, Status, part, status_words};
 use crate::art;
 use crate::icons;
+use crate::say;
 use crate::theme::{CARD_RADIUS, EDGE, bold, medium, mix, p, regular};
-use crate::widgets::{Button, Kind, focus_ring, hover, icon_button, words};
+use crate::widgets::{Button, Kind, focus_ring, hover, icon_button, progress, words};
 
 const GAP: f32 = 24.0;
 /// The part of a card under its picture.
@@ -32,7 +34,7 @@ pub fn show(app: &mut App, ui: &mut Ui) {
 
     egui::ScrollArea::vertical().auto_shrink(false).show(ui, |ui| {
         let room = ui.available_width() - 2.0 * EDGE;
-        let ports = app.ports.clone();
+        let ports = app.engine.ports().to_vec();
         // As many as fit side by side, but never so few ports that the row looks empty.
         let fit = ((room + GAP) / (340.0 + GAP)).floor().max(1.0) as usize;
         let columns = fit.min(ports.len().max(2));
@@ -52,7 +54,9 @@ fn card(app: &mut App, ui: &mut Ui, port: &Port, rect: Rect) {
     let c = p();
     let status = app.status(port);
     let response = ui.interact(rect, ui.scope_id().with(&port.id), Sense::click());
-    let name = format!("{}, {}", port.game, status_words(&status));
+    let trouble = app.state.troubles.get(&port.id).map(|t| say::trouble(t, port));
+    let says = trouble.clone().unwrap_or_else(|| status_words(&status));
+    let name = format!("{}, {says}", port.game);
     response.widget_info(|| WidgetInfo::labeled(Role::Link, true, &name));
     if app.first.is_none() {
         app.first = Some(response.id);
@@ -79,25 +83,45 @@ fn card(app: &mut App, ui: &mut Ui, port: &Port, rect: Rect) {
 
     let left = foot.left() + 20.0;
     let line = foot.center().y;
-    let action = match status {
-        Status::Ready => Some(Button::new(&tr("play"), Kind::Main).icon(icons::PLAY).size(ui)),
-        Status::NotInstalled => Some(Button::new(&tr("install"), Kind::Plain).icon(icons::DOWNLOAD).size(ui)),
-        Status::Coming => None,
+    let word = tr(match status {
+        Status::Ready => "play",
+        Status::NotInstalled => "install",
+        _ => "stop",
+    });
+    let button = match status {
+        Status::Ready => Some(Button::new(&word, Kind::Main).icon(icons::PLAY).enabled(crate::PLAY_WORKS)),
+        Status::NotInstalled => Some(Button::new(&word, Kind::Plain).icon(icons::DOWNLOAD)),
+        Status::Working(Stage::Downloading(..)) => Some(Button::new(&word, Kind::Plain)),
+        _ => None,
     };
+    let action = button.as_ref().map(|b| b.size(ui));
     let room = foot.right() - 20.0 - action.map_or(0.0, |s| s.x + 14.0) - left;
     let game = painter.layout(port.game.clone(), medium(17.0), c.text, f32::INFINITY);
     let clip = painter.with_clip_rect(Rect::from_min_size(pos2(left, foot.top()), vec2(room, foot.height())));
     clip.galley(pos2(left, line - 3.0 - game.size().y), game, c.text);
-    let colour = if status == Status::Ready { c.good } else { c.dim };
+    let colour = match (&trouble, &status) {
+        (Some(_), _) => c.bad,
+        (_, Status::Ready) => c.good,
+        (_, Status::Working(_)) => c.accent,
+        _ => c.dim,
+    };
     clip.circle_filled(pos2(left + 4.0, line + 14.0), 3.5, colour);
-    clip.text(pos2(left + 15.0, line + 14.0), Align2::LEFT_CENTER, status_words(&status), regular(14.0), c.dim);
+    clip.text(pos2(left + 15.0, line + 14.0), Align2::LEFT_CENTER, &says, regular(14.0), c.dim);
+    if let Status::Working(stage) = &status {
+        progress(ui, Rect::from_min_size(foot.min - vec2(0.0, 2.0), vec2(foot.width(), 4.0)), part(stage));
+    }
 
-    if let Some(size) = action {
+    if let (Some(size), Some(button)) = (action, button) {
         let at = Rect::from_center_size(pos2(foot.right() - 20.0 - size.x / 2.0, line), size);
-        let id = response.id.with("action");
-        match status {
-            Status::Ready => _ = Button::new(&tr("play"), Kind::Main).icon(icons::PLAY).show_at(ui, at, id),
-            _ => _ = Button::new(&tr("install"), Kind::Plain).icon(icons::DOWNLOAD).show_at(ui, at, id),
+        if button.show_at(ui, at, response.id.with("action")).clicked() {
+            match status {
+                Status::Working(_) => app.engine.cancel(&port.id),
+                Status::NotInstalled => {
+                    app.go(Screen::Game(port.id.clone()));
+                    app.ask_install(port);
+                }
+                _ => {}
+            }
         }
     }
     focus_ring(ui, &response, rect, CARD_RADIUS);

@@ -11,9 +11,22 @@ publish.workspace = true
 name = "launcher-test"
 path = "src/main.rs"
 
+# The program of the fake port the stand-in for GitHub offers.
+[[bin]]
+name = "fake-port"
+path = "src/fake_port.rs"
+
+# Takes the place of a C compiler when the launcher is only checked for another system.
+[[bin]]
+name = "no-cc"
+path = "src/no_cc.rs"
+
 [lints]
 workspace = true
 
 [dependencies]
 launcher-core.workspace = true
 jiff.workspace = true
+ed25519-compact = { workspace = true, features = ["random"] }
+sha2.workspace = true
+zip.workspace = true

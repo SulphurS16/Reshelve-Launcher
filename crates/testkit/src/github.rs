@@ -1,0 +1,319 @@
+//! A stand-in for GitHub on this PC, for what the real one can't be asked to do: releases that come
+//! while the launcher watches, broken and false ones, a connection that breaks off.
+//!
+//! It serves one port, "Testport", made up here: a small program, a README with its version, and some
+//! bytes to download. Its releases are signed with a key made for the run.
+//!
+//! `GET /tell/<what>` changes it while it runs:
+//! ```text
+//! release 1.1.0        a new latest release
+//! none                 no release at all
+//! sound                everything as it should be again
+//! false-signature      signed with another key
+//! broken-zip           cut short before it was signed, so only the zip itself is bad
+//! changed              one byte changed after signing
+//! old-inside 1.0.0     the zip of an older version under the new name
+//! bad-name             a name in the zip that leads out of the folder
+//! cut 3000000          every answer breaks off after so many bytes, once for each piece
+//! slow 2000000         so many bytes a second
+//! limit                no more requests allowed
+//! gone                 nobody answers
+//! ```
+
+use std::collections::BTreeMap;
+use std::io::{BufRead, BufReader, Cursor, Write};
+use std::net::{TcpListener, TcpStream};
+use std::path::Path;
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
+
+use ed25519_compact::KeyPair;
+use sha2::{Digest, Sha256};
+use zip::write::SimpleFileOptions;
+
+#[derive(Clone, Default)]
+struct Faults {
+    false_signature: bool,
+    broken_zip: bool,
+    changed: bool,
+    old_inside: Option<String>,
+    bad_name: bool,
+    cut: Option<usize>,
+    slow: Option<usize>,
+    limit: bool,
+    gone: bool,
+    none: bool,
+}
+
+struct State {
+    version: String,
+    faults: Faults,
+    /// Made once per version and fault, so a download that goes on finds the same bytes.
+    made: BTreeMap<String, Arc<(Vec<u8>, Vec<u8>)>>,
+    /// Where an answer was cut already, so going on from there works.
+    cut_at: Vec<usize>,
+    requests: u32,
+}
+
+pub struct Github {
+    pub base: String,
+    key: KeyPair,
+    program: Vec<u8>,
+    size: usize,
+    state: Mutex<State>,
+}
+
+impl Github {
+    /// Starts it. `program` is the fake port's program, `size` the bytes to download besides.
+    pub fn start(version: &str, program: Vec<u8>, size: usize) -> std::io::Result<Arc<Github>> {
+        let listener = TcpListener::bind("127.0.0.1:0")?;
+        let g = Arc::new(Github {
+            base: format!("http://{}", listener.local_addr()?),
+            key: KeyPair::generate(),
+            program,
+            size,
+            state: Mutex::new(State { version: version.to_owned(), faults: Faults::default(), made: BTreeMap::new(), cut_at: Vec::new(), requests: 0 }),
+        });
+        let me = g.clone();
+        std::thread::spawn(move || {
+            for s in listener.incoming().flatten() {
+                let me = me.clone();
+                std::thread::spawn(move || _ = me.serve(s));
+            }
+        });
+        Ok(g)
+    }
+
+    /// The fake port's entry, as the launcher's catalog holds the real ones.
+    pub fn write_catalog(&self, folder: &Path) -> std::io::Result<()> {
+        std::fs::create_dir_all(folder.join("testport"))?;
+        std::fs::write(folder.join("ports.toml"), "ports = [\"testport\"]\n")?;
+        let key: String = self.key.pk.to_pem().lines().filter(|l| !l.starts_with("--")).collect();
+        let entry = format!(
+            r##"game = "Test Game"
+port = "Testport"
+repository = "Test/Testport"
+[art]
+ground = ["#2b1638", "#0a060d"]
+glow = "#a45bd6"
+[release.{system}]
+tag = "v{{version}}"
+zip = "Testport-{{version}}.zip"
+signature = "Testport-{{version}}.zip.sig"
+public_key = "{key}"
+program = "{program}"
+version_file = "README.txt"
+version_line = "Testport {{version}}"
+required = ["{program}", "README.txt"]
+players = ["portable.txt", "user/", "parts/mine.dll"]
+own = ["{program}", "README.txt", "parts/a.bin", "parts/b.bin", "parts/old.bin", "parts/new.bin"]
+[places.{system}]
+player = "{{roaming}}/Testport"
+cache = "{{local}}/Testport"
+portable = {{ file = "portable.txt", folder = "{{folder}}/user" }}
+settings = ["settings.txt"]
+saves = ["saves"]
+caches = ["logs"]
+never = ["*.zar"]
+"##,
+            system = launcher_core::platform::SYSTEM,
+            program = program_name(),
+        );
+        std::fs::write(folder.join("testport/port.toml"), entry)
+    }
+
+    /// The zip and its signature for a version, with the faults asked for.
+    fn release(&self, version: &str, f: &Faults) -> Arc<(Vec<u8>, Vec<u8>)> {
+        let id = format!("{version} {} {} {} {:?} {}", f.false_signature, f.broken_zip, f.changed, f.old_inside, f.bad_name);
+        if let Some(m) = self.state.lock().unwrap().made.get(&id) {
+            return m.clone();
+        }
+        let inside = f.old_inside.as_deref().unwrap_or(version);
+        let mut zip = make_zip(inside, &self.program, self.size, f.bad_name);
+        if f.broken_zip {
+            let half = zip.len() / 2;
+            zip[half..half + 4096].fill(0);
+        }
+        let key = if f.false_signature { KeyPair::generate() } else { self.key.clone() };
+        let signature = key.sk.sign(&zip, None).to_vec();
+        if f.changed {
+            let at = zip.len() / 3;
+            zip[at] ^= 1;
+        }
+        let made = Arc::new((zip, signature));
+        self.state.lock().unwrap().made.insert(id, made.clone());
+        made
+    }
+
+    /// Does what `/tell/` asks for.
+    pub fn tell(&self, what: &str) -> Result<(), String> {
+        let (word, value) = what.split_once(' ').unwrap_or((what, ""));
+        let number = || value.parse::<usize>().map_err(|_| format!("{what}: that isn't a number"));
+        let mut s = self.state.lock().unwrap();
+        match word {
+            "release" => s.version = value.to_owned(),
+            "none" => s.faults.none = true,
+            "sound" => s.faults = Faults::default(),
+            "false-signature" => s.faults.false_signature = true,
+            "broken-zip" => s.faults.broken_zip = true,
+            "changed" => s.faults.changed = true,
+            "old-inside" => s.faults.old_inside = Some(value.to_owned()),
+            "bad-name" => s.faults.bad_name = true,
+            "cut" => s.faults.cut = Some(number()?),
+            "slow" => s.faults.slow = Some(number()?),
+            "limit" => s.faults.limit = true,
+            "gone" => s.faults.gone = true,
+            _ => return Err(format!("{what}: no such thing")),
+        }
+        Ok(())
+    }
+
+    fn serve(&self, stream: TcpStream) -> std::io::Result<()> {
+        let mut from = BufReader::new(stream.try_clone()?);
+        let mut to = stream;
+        loop {
+            let mut line = String::new();
+            if from.read_line(&mut line)? == 0 {
+                return Ok(());
+            }
+            let path = line.split_whitespace().nth(1).unwrap_or("/").to_owned();
+            let mut heads = BTreeMap::new();
+            loop {
+                let mut h = String::new();
+                if from.read_line(&mut h)? == 0 || h.trim().is_empty() {
+                    break;
+                }
+                if let Some((k, v)) = h.split_once(':') {
+                    heads.insert(k.trim().to_ascii_lowercase(), v.trim().to_owned());
+                }
+            }
+            if let Some(what) = path.strip_prefix("/tell/") {
+                let r = self.tell(&what.replace("%20", " "));
+                let (code, text) = if let Err(e) = &r { ("400 Bad Request", e.as_str()) } else { ("200 OK", "done") };
+                answer(&mut to, code, &[], text.as_bytes())?;
+                return Ok(());
+            }
+            let (version, faults, n) = {
+                let mut s = self.state.lock().unwrap();
+                s.requests += 1;
+                (s.version.clone(), s.faults.clone(), s.requests)
+            };
+            let range = heads.get("range").cloned();
+            println!("          github {n}: {path}{}", range.as_ref().map(|r| format!(" ({r})")).unwrap_or_default());
+            if faults.gone {
+                return Ok(());
+            }
+            if path == "/repos/Test/Testport/releases/latest" {
+                self.latest(&mut to, &version, &faults, heads.get("if-none-match"))?;
+            } else if let Some(name) = path.strip_prefix("/dl/") {
+                // As GitHub does, the file itself is somewhere else.
+                answer(&mut to, "302 Found", &[("location", &format!("{}/file/{name}?signed=1", self.base))], b"")?;
+            } else if let Some(name) = path.strip_prefix("/file/").map(|p| p.split('?').next().unwrap_or(p)) {
+                let wanted = name.trim_start_matches("Testport-").trim_end_matches(".sig").trim_end_matches(".zip").to_owned();
+                let made = self.release(&wanted, &faults);
+                let bytes = if name.ends_with(".sig") { &made.1 } else { &made.0 };
+                if !self.file(&mut to, bytes, range.as_deref(), &faults)? {
+                    return Ok(());
+                }
+            } else {
+                answer(&mut to, "404 Not Found", &[], b"{}")?;
+            }
+        }
+    }
+
+    fn latest(&self, to: &mut TcpStream, version: &str, f: &Faults, seen: Option<&String>) -> std::io::Result<()> {
+        if f.limit {
+            let later = (jiff::Timestamp::now().as_second() + 1800).to_string();
+            return answer(to, "403 Forbidden", &[("x-ratelimit-remaining", "0"), ("x-ratelimit-reset", &later)], b"{}");
+        }
+        if f.none {
+            return answer(to, "404 Not Found", &[], b"{}");
+        }
+        let made = self.release(version, f);
+        let sum: String = Sha256::digest(&made.0).iter().map(|b| format!("{b:02x}")).collect();
+        let etag = format!("\"{}\"", &sum[..16]);
+        if seen == Some(&etag) {
+            return answer(to, "304 Not Modified", &[("etag", &etag)], b"");
+        }
+        let name = format!("Testport-{version}.zip");
+        let digest = if f.changed { String::new() } else { format!(",\"digest\":\"sha256:{sum}\"") };
+        // With the parts of GitHub's own answer the launcher has no use for, so it meets them here too.
+        let body = format!(
+            r###"{{"url":"{base}/repos/Test/Testport/releases/1","html_url":"{base}/Test/Testport/releases/tag/v{version}","id":1,"author":{{"login":"Test","id":1}},"name":"Testport {version}","target_commitish":"main","tag_name":"v{version}","draft":false,"prerelease":false,"published_at":"2026-12-19T10:00:00Z","body":"Testport {version}\r\n\r\n## Changes\r\n- What is new in {version}\r\n\r\n## Requirements\r\n- None","assets":[{{"url":"{base}/repos/Test/Testport/releases/assets/1","id":1,"label":null,"content_type":"application/zip","state":"uploaded","download_count":3,"name":"{name}","size":{},"browser_download_url":"{base}/dl/{name}"{digest}}},{{"url":"{base}/repos/Test/Testport/releases/assets/2","id":2,"state":"uploaded","digest":null,"name":"{name}.sig","size":{},"browser_download_url":"{base}/dl/{name}.sig"}}]}}"###,
+            made.0.len(),
+            made.1.len(),
+            base = self.base,
+        );
+        answer(to, "200 OK", &[("etag", &etag), ("content-type", "application/json")], body.as_bytes())
+    }
+
+    /// Sends a file or a piece of it. False when the connection was broken off on purpose.
+    fn file(&self, to: &mut TcpStream, bytes: &[u8], range: Option<&str>, f: &Faults) -> std::io::Result<bool> {
+        let whole = bytes.len();
+        let span = range.and_then(|r| r.strip_prefix("bytes=")?.split_once('-')).and_then(|(a, b)| Some((a.parse::<usize>().ok()?, b.parse::<usize>().ok()?.min(whole - 1))));
+        let (start, end) = span.unwrap_or((0, whole - 1));
+        let part = &bytes[start..=end];
+        let code = if span.is_some() { "206 Partial Content" } else { "200 OK" };
+        write!(to, "HTTP/1.1 {code}\r\ncontent-length: {}\r\naccept-ranges: bytes\r\n", part.len())?;
+        if span.is_some() {
+            write!(to, "content-range: bytes {start}-{end}/{whole}\r\n")?;
+        }
+        write!(to, "\r\n")?;
+        let begun = Instant::now();
+        let cut = f.cut.filter(|c| part.len() > *c && !self.state.lock().unwrap().cut_at.contains(&start));
+        let mut sent = 0;
+        for piece in part.chunks(32 << 10) {
+            if cut.is_some_and(|c| sent >= c) {
+                self.state.lock().unwrap().cut_at.push(start);
+                println!("          github: broke off after {sent} bytes");
+                return Ok(false);
+            }
+            to.write_all(piece)?;
+            sent += piece.len();
+            if let Some(pace) = f.slow {
+                let due = Duration::from_secs_f64(sent as f64 / pace as f64);
+                std::thread::sleep(due.saturating_sub(begun.elapsed()));
+            }
+        }
+        Ok(true)
+    }
+}
+
+pub fn program_name() -> String {
+    format!("testport{}", std::env::consts::EXE_SUFFIX)
+}
+
+fn answer(to: &mut TcpStream, code: &str, heads: &[(&str, &str)], body: &[u8]) -> std::io::Result<()> {
+    write!(to, "HTTP/1.1 {code}\r\ncontent-length: {}\r\n", body.len())?;
+    for (k, v) in heads {
+        write!(to, "{k}: {v}\r\n")?;
+    }
+    write!(to, "\r\n")?;
+    to.write_all(body)
+}
+
+/// A release as the owner's ports make them: no folder on top, and backslashes in the names.
+pub fn make_zip(version: &str, program: &[u8], size: usize, bad_name: bool) -> Vec<u8> {
+    let mut z = zip::ZipWriter::new(Cursor::new(Vec::new()));
+    let plain = SimpleFileOptions::default();
+    let readme = format!("\u{feff}Testport {version} - a stand-in for a port\r\n\r\nNothing to see.\r\n");
+    let mut noise: u64 = version.bytes().fold(0x9e37_79b9_7f4a_7c15, |a, b| (a ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3)) | 1;
+    let mut bytes = vec![0u8; size];
+    for b in bytes.chunks_mut(8) {
+        noise ^= noise << 13;
+        noise ^= noise >> 7;
+        noise ^= noise << 17;
+        b.copy_from_slice(&noise.to_le_bytes()[..b.len()]);
+    }
+    let only = if version.starts_with("1.0") { r"parts\old.bin" } else { r"parts\new.bin" };
+    let names: [(&str, &[u8]); 5] = [(&program_name(), program), ("README.txt", readme.as_bytes()), (r"parts\a.bin", &bytes), (r"parts\b.bin", version.as_bytes()), (only, b"x")];
+    for (name, content) in names {
+        z.start_file(name, plain).unwrap();
+        z.write_all(content).unwrap();
+    }
+    if bad_name {
+        z.start_file(r"..\..\evil.txt", plain).unwrap();
+        z.write_all(b"evil").unwrap();
+    }
+    z.finish().unwrap().into_inner()
+}

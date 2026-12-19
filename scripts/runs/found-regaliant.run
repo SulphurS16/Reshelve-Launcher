@@ -1,0 +1,25 @@
+# The real Regaliant, unzipped by hand the way a player does, found, and taken away again.
+#! release Regaliant-0.2.3.zip downloads/Regaliant-0.2.3
+#! write downloads/Regaliant-0.2.3/upscalers/nvngx_dlss.dll | the player's own
+#! write roaming/Regaliant/pcsettings.txt | Setting_PC_Bloom = 0
+#! write roaming/Regaliant/saves/1/PPSA01341/SAVEDATA0PlayerProfile0/USR-DATA | a save
+#! write local/Regaliant/shaders/prepared.txt | x
+size 1200 780
+wait "Demon's Souls, Ready" 20
+shot library
+click "Demon's Souls, Ready"
+wait "Regaliant 0.2.3"
+expect "*downloads/Regaliant-0.2.3"
+shot page
+click "Uninstall"
+wait "Uninstall Regaliant"
+shot ask
+click "Uninstall"
+wait "Install" 20
+file "downloads/Regaliant-0.2.3/upscalers/nvngx_dlss.dll" "the player's own"
+no-file "downloads/Regaliant-0.2.3/regaliant.exe"
+no-file "downloads/Regaliant-0.2.3/regaliant-launcher.exe"
+no-file "downloads/Regaliant-0.2.3/upscalers/libxess.dll"
+file "roaming/Regaliant/saves/1/PPSA01341/SAVEDATA0PlayerProfile0/USR-DATA" "a save"
+no-file "roaming/Regaliant/pcsettings.txt"
+no-file "local/Regaliant"

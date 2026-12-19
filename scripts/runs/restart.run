@@ -1,0 +1,39 @@
+# What is left half done or chosen is still so the next time, and a launcher left alone does nothing.
+#! github 1.0.0
+#! size 24000000
+#! tell slow 6000000
+size 1200 780
+wait "Test Game, Not installed"
+click "Settings"
+click "Light"
+chosen "Light"
+answer "drive/Other"
+click "Change"
+wait "*drive/Other"
+click "Back"
+click "Install"
+wait "Install Test Game"
+wait "*drive/Other/Testport"
+click "Install"
+wait "Downloading 3*" 20
+restart
+size 1200 780
+wait "Test Game, Not installed"
+shot light-again
+idle 3000
+click "Test Game, Not installed"
+wait "Resume"
+shot resume
+tell "sound"
+click "Resume"
+wait "Install Test Game"
+wait "*drive/Other/Testport"
+click "Install"
+wait "Open folder" 30
+restart
+size 1200 780
+wait "Test Game, Ready"
+file "drive/Other/Testport/README.txt" "Testport 1.0.0"
+click "Settings"
+chosen "Light"
+wait "*drive/Other"

@@ -1,0 +1,26 @@
+# A copy the player unzipped by hand is found where it is, and an uninstall there takes only the port.
+#! github 1.0.0
+#! unzipped 1.0.0 downloads/New folder/Testport-1.0.0
+#! write downloads/New folder/Testport-1.0.0/notes.txt | mine
+#! write downloads/New folder/Testport-1.0.0/parts/mine.dll | mine
+#! write roaming/Testport/settings.txt | volume = 3
+#! write roaming/Testport/saves/one.sav | a save
+#! write local/Testport/logs/a.log | a log
+size 1200 780
+wait "Test Game, Ready" 20
+shot found
+click "Test Game, Ready"
+wait "Testport 1.0.0"
+expect "*New folder/Testport-1.0.0"
+shot page
+click "Uninstall"
+wait "Uninstall Testport"
+click "Uninstall"
+wait "Install" 20
+file "downloads/New folder/Testport-1.0.0/notes.txt" "mine"
+file "downloads/New folder/Testport-1.0.0/parts/mine.dll" "mine"
+no-file "downloads/New folder/Testport-1.0.0/testport.exe"
+no-file "downloads/New folder/Testport-1.0.0/parts/a.bin"
+file "roaming/Testport/saves/one.sav" "a save"
+no-file "roaming/Testport/settings.txt"
+no-file "local/Testport"

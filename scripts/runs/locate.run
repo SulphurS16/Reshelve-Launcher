@@ -1,0 +1,16 @@
+# A copy in a place nobody looks, pointed at by hand. A wrong folder is said to be wrong.
+#! github 1.0.0
+#! unzipped 1.0.0 far/away/from/everything/at all/Testport
+size 1200 780
+wait "Test Game, Not installed"
+click "Test Game, Not installed"
+answer "documents"
+click "Locate"
+wait "Testport isn't in that folder"
+shot wrong-folder
+answer "far/away/from"
+click "Locate"
+wait "Play"
+gone "Testport isn't in that folder"
+expect "Testport 1.0.0"
+expect "*at all/Testport"

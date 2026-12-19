@@ -10,4 +10,4 @@ pub const FOLDER_OPEN: &str = "\u{e256}";
 pub const GEAR: &str = "\u{e272}";
 pub const GITHUB: &str = "\u{e576}";
 pub const PLAY: &str = "\u{e3d0}";
-pub const UPDATE: &str = "\u{e094}";
+pub const WARNING: &str = "\u{e4e0}";

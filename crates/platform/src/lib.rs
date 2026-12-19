@@ -13,7 +13,7 @@ mod sys;
 mod sys;
 
 pub use sys::{
-    KnownFolders, Window, computer_name, drives, free_space, known_folders, message_box, open_folder, open_url, processes, same_drive, user_name,
+    KnownFolders, Window, computer_name, drives, free_space, hide, known_folders, message_box, open_folder, open_url, processes, same_drive, started_programs, user_name,
 };
 
 use std::path::{Path, PathBuf};

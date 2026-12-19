@@ -9,7 +9,7 @@
 //! size 1200 780            the window's size
 //! wait "Install" 20        until something with that name is there (10 seconds if none are given)
 //! gone "Installing"        until nothing has that name
-//! click "Settings" 2       with the mouse, the second one of that name
+//! click "Settings" 2       with the mouse, the second one of that name from the top
 //! hover "Install"
 //! key Tab                  a key, by egui's names
 //! type "some text"
@@ -19,9 +19,14 @@
 //! chosen "Light"           there, and on or chosen
 //! shot library             a picture, shots/NN-library.png
 //! sleep 500                milliseconds
+//! idle 3000                as long without touching anything, and nothing may be drawn meanwhile
+//! answer "home/Games"      what the folder window answers the next time, in the test folder
+//! file "home/a.txt" "x"    the file is there (and holds x), in the test folder
+//! no-file "home/a.txt"     nothing is there
+//! tell "release 1.1"       something for the stand-in for GitHub to do
 //! ```
 
-use std::collections::VecDeque;
+use std::collections::{HashSet, VecDeque};
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicI32, Ordering};
@@ -45,10 +50,14 @@ struct Named {
     role: Role,
     rect: Rect,
     on: bool,
+    /// Part of a dialog or a list that is open over the page.
+    over: bool,
 }
 
 pub struct Driver {
     steps: VecDeque<Step>,
+    /// The test folder, which the paths in a script start from.
+    places: PathBuf,
     out: PathBuf,
     log: std::fs::File,
     start: Instant,
@@ -64,11 +73,13 @@ pub struct Driver {
     shot: Option<Arc<AtomicBool>>,
     mouse: Pos2,
     screen: Rect,
+    /// While it only waits: until when, and how many frames were drawn since.
+    idle: Option<(Instant, u32)>,
     done: bool,
 }
 
 impl Driver {
-    pub fn new(script: &Path, out: &Path) -> Result<Driver, String> {
+    pub fn new(script: &Path, out: &Path, places: &Path) -> Result<Driver, String> {
         let text = std::fs::read_to_string(script).map_err(|e| format!("{}: {e}", script.display()))?;
         let mut steps = VecDeque::new();
         for (i, l) in text.lines().enumerate() {
@@ -82,6 +93,7 @@ impl Driver {
         let now = Instant::now();
         Ok(Driver {
             steps,
+            places: places.to_path_buf(),
             out: out.to_path_buf(),
             log,
             start: now,
@@ -94,6 +106,7 @@ impl Driver {
             shot: None,
             mouse: pos2(-10.0, -10.0),
             screen: Rect::NOTHING,
+            idle: None,
             done: false,
         })
     }
@@ -110,7 +123,16 @@ impl Driver {
         let scale = output.pixels_per_point;
         self.named.clear();
         let nodes: &Vec<(NodeId, Node)> = &update.nodes;
-        for (_, n) in nodes {
+        let mut over: HashSet<NodeId> = HashSet::new();
+        let mut open: Vec<NodeId> = nodes.iter().filter(|(_, n)| n.role() == Role::Dialog).map(|(id, _)| *id).collect();
+        while let Some(id) = open.pop() {
+            if over.insert(id)
+                && let Some((_, n)) = nodes.iter().find(|(i, _)| *i == id)
+            {
+                open.extend(n.children());
+            }
+        }
+        for (id, n) in nodes {
             let Some(b) = n.bounds() else { continue };
             let name = n.label().or_else(|| n.value()).unwrap_or_default().to_owned();
             if name.is_empty() {
@@ -119,7 +141,7 @@ impl Driver {
             let k = f64::from(scale);
             let rect = Rect::from_min_max(pos2((b.x0 / k) as f32, (b.y0 / k) as f32), pos2((b.x1 / k) as f32, (b.y1 / k) as f32));
             let on = n.is_selected() == Some(true) || n.toggled() == Some(Toggled::True);
-            self.named.push(Named { name, value: n.value().unwrap_or_default().to_owned(), role: n.role(), rect, on });
+            self.named.push(Named { name, value: n.value().unwrap_or_default().to_owned(), role: n.role(), rect, on, over: over.contains(id) });
         }
     }
 
@@ -127,15 +149,23 @@ impl Driver {
     fn find(&self, name: &str, n: usize) -> Option<&Named> {
         let (start, end) = (name.starts_with('*'), name.ends_with('*') && name.len() > 1);
         let what = name.trim_matches('*');
-        let fits = |t: &str| match (start, end) {
-            (false, false) => t == what,
-            (true, false) => t.ends_with(what),
-            (false, true) => t.starts_with(what),
-            (true, true) => t.contains(what),
+        let fits = |t: &str| {
+            // Paths are written with / in a script, on every system.
+            let t = t.replace('\\', "/");
+            match (start, end) {
+                (false, false) => t == what,
+                (true, false) => t.ends_with(what),
+                (false, true) => t.starts_with(what),
+                (true, true) => t.contains(what),
+            }
         };
         let mut all: Vec<&Named> = self.named.iter().filter(|x| fits(&x.name) || (!x.value.is_empty() && fits(&x.value))).collect();
-        // A button comes before the words of the same name.
-        all.sort_by_key(|x| matches!(x.role, Role::Label | Role::TextRun | Role::Unknown | Role::GenericContainer));
+        // What is open over the page comes first, then a button before the words of the same name,
+        // then from top to bottom and left to right.
+        all.sort_by(|a, b| {
+            let words = |x: &Named| matches!(x.role, Role::Label | Role::TextRun | Role::Unknown | Role::GenericContainer);
+            b.over.cmp(&a.over).then(words(a).cmp(&words(b))).then(a.rect.center().y.total_cmp(&b.rect.center().y)).then(a.rect.center().x.total_cmp(&b.rect.center().x))
+        });
         all.get(n.saturating_sub(1)).copied()
     }
 
@@ -299,6 +329,40 @@ impl Driver {
                     self.take_shot(ctx, &name);
                 }
             }
+            "answer" => {
+                *crate::dialogs::READY.lock().unwrap() = Some(self.places.join(word(1)).components().collect());
+                self.next();
+            }
+            "file" => {
+                let path = self.places.join(word(1));
+                let there = if word(2).is_empty() { path.exists() } else { std::fs::read(&path).is_ok_and(|b| String::from_utf8_lossy(&b).contains(word(2))) };
+                if there {
+                    self.next();
+                } else if waited > Duration::from_secs(2) {
+                    self.fail(ctx, if path.exists() { "it doesn't hold that" } else { "it isn't there" });
+                }
+            }
+            "no-file" => {
+                if !self.places.join(word(1)).exists() {
+                    self.next();
+                } else if waited > Duration::from_secs(2) {
+                    self.fail(ctx, "it is there");
+                }
+            }
+            "tell" => match tell(word(1)) {
+                Ok(()) => self.next(),
+                Err(e) => self.fail(ctx, &e),
+            },
+            "idle" => match self.idle {
+                None => self.idle = Some((Instant::now() + Duration::from_millis(number(1).unwrap_or(3000.0) as u64), 0)),
+                Some((until, frames)) if Instant::now() < until => self.idle = Some((until, frames + 1)),
+                Some((_, frames)) => {
+                    self.idle = None;
+                    self.say(&format!("{frames} frames while idle"));
+                    // The blink of a control coming to rest is fine, drawing on and on isn't.
+                    if frames > 20 { self.fail(ctx, "the launcher doesn't come to rest") } else { self.next() }
+                }
+            },
             "sleep" => {
                 if waited > Duration::from_millis(number(1).unwrap_or(500.0) as u64) {
                     self.next();
@@ -310,6 +374,18 @@ impl Driver {
             }
         }
     }
+}
+
+/// Asks the stand-in for GitHub to change something.
+fn tell(what: &str) -> Result<(), String> {
+    use std::io::Read as _;
+    let args: Vec<String> = std::env::args().collect();
+    let base = args.iter().position(|a| a == "--github").and_then(|i| args.get(i + 1)).ok_or("there is no stand-in for GitHub")?;
+    let mut s = std::net::TcpStream::connect(base.trim_start_matches("http://")).map_err(|e| e.to_string())?;
+    write!(s, "GET /tell/{} HTTP/1.1\r\nHost: test\r\nConnection: close\r\n\r\n", what.replace(' ', "%20")).map_err(|e| e.to_string())?;
+    let mut answer = String::new();
+    s.read_to_string(&mut answer).map_err(|e| e.to_string())?;
+    if answer.starts_with("HTTP/1.1 200") { Ok(()) } else { Err(answer.lines().last().unwrap_or("").to_owned()) }
 }
 
 /// Words, with "quoted ones" kept whole. A # starts a remark.
@@ -369,7 +445,10 @@ impl egui::Plugin for DriverPlugin {
         if d.done {
             ctx.send_viewport_cmd(ViewportCommand::Close);
         }
-        ctx.request_repaint_after(Duration::from_millis(16));
+        match d.idle {
+            Some((until, _)) => ctx.request_repaint_after(until.saturating_duration_since(Instant::now()) + Duration::from_millis(5)),
+            None => ctx.request_repaint_after(Duration::from_millis(16)),
+        }
     }
 }
 

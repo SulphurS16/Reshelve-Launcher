@@ -4,17 +4,36 @@
 //! launcher-test run scripts/runs/library.run [more.run ...] [--release] [--keep-going]
 //! ```
 //!
+//! Lines of a script that start with `#!` prepare its run:
+//!
+//! ```text
+//! #! github 1.0.0                    the stand-in for GitHub, with this version of its fake port
+//! #! size 20000000                   the bytes of that port's download
+//! #! tell cut 2000000                something the stand-in does from the start (github.rs)
+//! #! unzipped 1.0.0 downloads/Port   a copy of the fake port unzipped by hand
+//! #! release X-1.0.zip downloads/X    a real port's release, kept in local/downloads/ports
+//! #! write roaming/a.txt | words     a file
+//! #! minutes 10                      longest time
+//! #! each cut 100 | It is broken      the script once for each such line, as {this} and {that}
+//! ```
+//!
+//! A line `restart` closes the launcher and starts it again, with everything as it was left.
+//!
 //! A run's folder holds `places` (everything the launcher thinks is the player's PC), `shots` (the
 //! pictures), `run.log` (each step) and `launcher.log`. A run that hangs is stopped after its time.
 
+mod github;
+
+use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, ExitCode};
 use std::time::{Duration, Instant};
 
+use github::{Github, make_zip};
 use launcher_core::branding::ID;
 use launcher_core::platform::Places;
 
-/// Longest time for one script, unless it says `#! minutes 20`.
+/// Longest time for one script, unless it asks for more.
 const MINUTES: u64 = 3;
 
 fn project() -> PathBuf {
@@ -37,13 +56,23 @@ fn main() -> ExitCode {
     }
     let mut failed = 0;
     for s in scripts {
-        match run(&program, Path::new(s)) {
-            Ok(folder) => println!("ok      {s}   {}", folder.display()),
+        let text = match std::fs::read_to_string(s) {
+            Ok(t) => t,
             Err(e) => {
-                println!("FAILED  {s}   {e}");
-                failed += 1;
-                if !keep_going {
-                    break;
+                eprintln!("{s}: {e}");
+                return ExitCode::from(2);
+            }
+        };
+        for (what, text) in each(&text) {
+            let name = format!("{s}{}", what.as_ref().map(|w| format!(" ({w})")).unwrap_or_default());
+            match run(&program, Path::new(s), what.as_deref(), &text) {
+                Ok(folder) => println!("ok      {name}   {}", folder.display()),
+                Err(e) => {
+                    println!("FAILED  {name}   {e}");
+                    failed += 1;
+                    if !keep_going {
+                        return ExitCode::from(1);
+                    }
                 }
             }
         }
@@ -51,32 +80,88 @@ fn main() -> ExitCode {
     ExitCode::from(u8::from(failed > 0))
 }
 
-fn run(program: &Path, script: &Path) -> Result<PathBuf, String> {
-    let text = std::fs::read_to_string(script).map_err(|e| format!("{}: {e}", script.display()))?;
-    let minutes = text.lines().find_map(|l| l.strip_prefix("#! minutes ")?.trim().parse().ok()).unwrap_or(MINUTES);
-    let name = script.file_stem().unwrap_or_default().to_string_lossy().into_owned();
+/// A script with lines `#! each <this> | <that>` runs once for each of them, with `{this}` and
+/// `{that}` filled in.
+fn each(text: &str) -> Vec<(Option<String>, String)> {
+    let all: Vec<(&str, &str)> = text.lines().filter_map(|l| l.strip_prefix("#! each ")?.split_once('|')).map(|(a, b)| (a.trim(), b.trim())).collect();
+    if all.is_empty() {
+        return vec![(None, text.to_owned())];
+    }
+    all.into_iter().map(|(a, b)| (Some(a.to_owned()), text.replace("{this}", a).replace("{that}", b))).collect()
+}
+
+fn run(program: &Path, script: &Path, what: Option<&str>, text: &str) -> Result<PathBuf, String> {
+    // Lines that start with #! say what the run needs before the launcher starts.
+    let asked: Vec<(&str, &str)> = text.lines().filter_map(|l| l.strip_prefix("#! ")).map(|l| l.trim().split_once(' ').unwrap_or((l.trim(), ""))).collect();
+    let first = |word: &str| asked.iter().find(|(w, _)| *w == word).map(|(_, v)| *v);
+    let minutes = first("minutes").and_then(|m| m.parse().ok()).unwrap_or(MINUTES);
+    let mut name = script.file_stem().unwrap_or_default().to_string_lossy().into_owned();
+    if let Some(w) = what {
+        name.extend(std::iter::once('-').chain(w.chars().map(|c| if c.is_alphanumeric() { c } else { '-' })));
+    }
     let stamp = jiff::ZonedDateTime::now().strftime("%Y%m%d-%H%M%S");
-    let folder = project().join("local/runs").join(format!("{stamp}-{name}"));
+    let folder = project().join("local").join("runs").join(format!("{stamp}-{name}"));
     let places_root = folder.join("places");
     let places = Places::test(ID, &places_root);
     places.prepare_test().map_err(|e| e.to_string())?;
 
-    let mut child = Command::new(program)
-        .arg("--test")
-        .arg(&places_root)
-        .arg("--script")
-        .arg(script)
-        .arg("--out")
-        .arg(&folder)
-        .spawn()
-        .map_err(|e| format!("it could not be started: {e}"))?;
-    let ended = wait(&mut child, Duration::from_secs(60 * minutes));
-    _ = std::fs::copy(launcher_core::log::path(&places), folder.join("launcher.log"));
-    match ended {
-        Some(0) => Ok(folder),
-        Some(code) => Err(format!("ended with {code}, see {}", folder.display())),
-        None => Err(format!("stopped after {minutes} minutes, see {}", folder.display())),
+    let mut command = vec![OsString::from("--test"), places_root.clone().into()];
+    let port = program.with_file_name(format!("fake-port{}", std::env::consts::EXE_SUFFIX));
+    let port = || std::fs::read(&port).map_err(|e| format!("build the fake port first: {e}"));
+    let size = first("size").and_then(|s| s.parse().ok()).unwrap_or(3_000_000);
+    if let Some(version) = first("github") {
+        let github = Github::start(version, port()?, size).map_err(|e| e.to_string())?;
+        for (_, what) in asked.iter().filter(|(w, _)| *w == "tell") {
+            github.tell(what)?;
+        }
+        let catalog = folder.join("catalog");
+        github.write_catalog(&catalog).map_err(|e| e.to_string())?;
+        command.extend(["--github".into(), github.base.clone().into(), "--catalog".into(), catalog.into()]);
     }
+    for (_, what) in asked.iter().filter(|(w, _)| *w == "unzipped") {
+        let (version, to) = what.split_once(' ').ok_or("unzipped <version> <folder>")?;
+        unzip(&make_zip(version, &port()?, size, false), &places_root.join(to)).map_err(|e| e.to_string())?;
+    }
+    for (_, what) in asked.iter().filter(|(w, _)| *w == "release") {
+        let (zip, to) = what.split_once(' ').ok_or("release <zip> <folder>")?;
+        let zip = project().join("local/downloads/ports").join(zip);
+        let bytes = std::fs::read(&zip).map_err(|e| format!("{} isn't there, download it once from the port's releases: {e}", zip.display()))?;
+        unzip(&bytes, &places_root.join(to)).map_err(|e| e.to_string())?;
+    }
+    for (_, what) in asked.iter().filter(|(w, _)| *w == "write") {
+        let (to, words) = what.split_once(" | ").unwrap_or((what, ""));
+        let to = places_root.join(to);
+        std::fs::create_dir_all(to.parent().unwrap()).and_then(|()| std::fs::write(&to, words)).map_err(|e| e.to_string())?;
+    }
+
+    // A line `restart` closes the launcher and starts it again in the same folder.
+    let parts: Vec<String> = text.split("\nrestart\n").map(str::to_owned).collect();
+    for (i, part) in parts.iter().enumerate() {
+        let out = if i == 0 { folder.clone() } else { folder.join(format!("part-{}", i + 1)) };
+        let script = out.join("script.run");
+        std::fs::create_dir_all(&out).and_then(|()| std::fs::write(&script, part)).map_err(|e| e.to_string())?;
+        let mut child = Command::new(program).args(&command).arg("--script").arg(&script).arg("--out").arg(&out).spawn().map_err(|e| format!("it could not be started: {e}"))?;
+        let ended = wait(&mut child, Duration::from_secs(60 * minutes));
+        _ = std::fs::copy(launcher_core::log::path(&places), out.join("launcher.log"));
+        match ended {
+            Some(0) => {}
+            Some(code) => return Err(format!("ended with {code}, see {}", out.display())),
+            None => return Err(format!("stopped after {minutes} minutes, see {}", out.display())),
+        }
+    }
+    Ok(folder)
+}
+
+/// What a player does with a download by hand.
+fn unzip(zip: &[u8], to: &Path) -> std::io::Result<()> {
+    let mut z = zip::ZipArchive::new(std::io::Cursor::new(zip)).map_err(std::io::Error::other)?;
+    for i in 0..z.len() {
+        let mut f = z.by_index(i).map_err(std::io::Error::other)?;
+        let name = f.name().map_err(std::io::Error::other)?.replace('\\', "/");
+        std::fs::create_dir_all(to.join(&name).parent().unwrap())?;
+        std::io::copy(&mut f, &mut std::fs::File::create(to.join(&name))?)?;
+    }
+    Ok(())
 }
 
 /// Waits for the program this run started, and stops it (only it) when its time is over.

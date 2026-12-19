@@ -76,3 +76,28 @@ impl Settings {
         self.library_folder.clone().filter(|p: &PathBuf| p.is_absolute() || Path::new(p).has_root()).unwrap_or_else(|| places.default_library())
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn everything_chosen_is_there_again() {
+        let root = std::env::temp_dir().join(format!("launcher-settings-{}", std::process::id()));
+        let places = Places::test("Launcher", &root);
+        assert_eq!(Settings::load(&places), Settings::default());
+        let s = Settings {
+            look: Look::Light,
+            language: Some("en".into()),
+            library_folder: Some(root.join("Games")),
+            while_playing: WhilePlaying::StayOpen,
+            discord_status: false,
+            update_automatically: true,
+            window: Some(WindowSize { width: 1000.5, height: 700.0, maximized: true }),
+        };
+        s.save(&places);
+        assert_eq!(Settings::load(&places), s);
+        assert_eq!(s.library(&places), root.join("Games"));
+        std::fs::remove_dir_all(&root).unwrap();
+    }
+}

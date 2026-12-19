@@ -1,0 +1,10 @@
+# GitHub asks to wait.
+#! github 1.0.0
+#! tell limit
+size 1200 780
+wait "Test Game, Not installed"
+click "Install"
+wait "Install Test Game"
+click "Install"
+wait "GitHub asks to wait until*" 10
+shot limit

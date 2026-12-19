@@ -68,6 +68,9 @@ pub fn open_url(url: &str) -> std::io::Result<()> {
     open(url.as_ref())
 }
 
+/// A name that starts with a dot is hidden already.
+pub fn hide(_path: &Path) {}
+
 pub fn user_name() -> String {
     std::env::var("USER").unwrap_or_default()
 }
@@ -81,6 +84,11 @@ pub fn processes() -> Vec<Process> {
     dir.flatten()
         .filter_map(|e| Some(Process { id: e.file_name().to_str()?.parse().ok()?, program: std::fs::read_link(e.path().join("exe")).ok()? }))
         .collect()
+}
+
+/// Programs the player has started before. Nothing to ask on these systems.
+pub fn started_programs() -> Vec<PathBuf> {
+    Vec::new()
 }
 
 pub fn message_box(title: &str, text: &str) {

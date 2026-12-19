@@ -31,3 +31,56 @@ players = [
 ]
 # Folders of the port's own launcher's updates, left alone.
 leave = [".regaliant-*"]
+# Every file its releases have had. Only these are ever replaced or removed in a copy the player unzipped.
+own = [
+    "regaliant.exe",
+    "regaliant-launcher.exe",
+    "README.txt",
+    "upscalers/amd_fidelityfx_framegeneration_vk.dll",
+    "upscalers/amd_fidelityfx_loader_vk.dll",
+    "upscalers/amd_fidelityfx_upscaler_vk.dll",
+    "upscalers/fidelityfx.license.md",
+    "upscalers/libxess.dll",
+    "upscalers/libxess.license.txt",
+    "upscalers/libxess.third-party-programs.txt",
+    "upscalers/sl.common.dll",
+    "upscalers/sl.dlss.dll",
+    "upscalers/sl.dlss_g.dll",
+    "upscalers/sl.interposer.dll",
+    "upscalers/sl.pcl.dll",
+    "upscalers/sl.reflex.dll",
+    "upscalers/streamline.3rd-party-licenses.md",
+    "upscalers/streamline.license.txt",
+]
+
+[places.windows]
+player = "{roaming}/Regaliant"
+cache = "{local}/Regaliant"
+portable = { file = "portable.txt", folder = "{folder}/user" }
+cache-moved = { file = "cache-folder.txt", key = "folder", folder = "{path}/Regaliant" }
+# What an uninstall removes of the player folder: the settings, and the saves only when asked.
+settings = ["pcsettings.txt*", "display.txt*", "controls.txt*", "audio-device.txt*", "diagnostics.txt", "launch.txt", "game.txt", "cache-folder.txt"]
+saves = ["saves", "save-backups", "PS5 Saves*", "achievements.txt", "save-folder.txt"]
+saves-file = "save-folder.txt"
+# What it removes of the cache folder.
+caches = [
+    "logs",
+    "runs",
+    "shaders*",
+    "translations",
+    "pipelines",
+    "prepare",
+    "runtime",
+    "update",
+    "native-prep",
+    "native-store",
+    "native-translations",
+    "native-pipelines.bin",
+    "shader-specs.txt",
+    "prepared.txt",
+    "running.txt",
+    "safe-mode-display.txt",
+    "streamline-*.txt",
+]
+# Never removed, wherever it lies, and neither is a folder that holds one. The player's game and add-ons.
+never = ["*.zar", "eboot.bin", "Add-ons"]

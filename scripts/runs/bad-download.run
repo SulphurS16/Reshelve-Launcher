@@ -1,0 +1,26 @@
+# Downloads that aren't what they should be. None of them may leave anything behind.
+#! github 1.0.0
+#! tell {this}
+#! each false-signature | The download wasn't genuine and is gone
+#! each changed | The download wasn't genuine and is gone
+#! each broken-zip | The download was broken and is gone
+#! each old-inside 0.9.0 | The download was broken and is gone
+#! each bad-name | The download was broken and is gone
+size 1200 780
+wait "Test Game, Not installed"
+click "Install"
+wait "Install Test Game"
+click "Install"
+wait "{that}" 30
+shot page
+no-file "home/Games"
+no-file "local/Launcher/downloads/Testport-1.0.0.zip"
+no-file "home/evil.txt"
+no-file "evil.txt"
+click "Close"
+gone "{that}"
+# The same port, put right, installs.
+tell "sound"
+tell "release 1.0.1"
+click "Back"
+wait "Test Game, Not installed"

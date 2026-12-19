@@ -6,9 +6,10 @@ use std::path::{Path, PathBuf};
 
 use windows_sys::Win32::Foundation::{CloseHandle, HWND, INVALID_HANDLE_VALUE, MAX_PATH};
 use windows_sys::Win32::Graphics::Dwm::{DWMWA_CAPTION_COLOR, DWMWA_TEXT_COLOR, DwmSetWindowAttribute};
-use windows_sys::Win32::Storage::FileSystem::{GetDiskFreeSpaceExW, GetDriveTypeW, GetLogicalDrives, GetVolumePathNameW};
+use windows_sys::Win32::Storage::FileSystem::{FILE_ATTRIBUTE_HIDDEN, GetDiskFreeSpaceExW, GetDriveTypeW, GetLogicalDrives, GetVolumePathNameW, SetFileAttributesW};
 use windows_sys::Win32::System::Com::CoTaskMemFree;
 use windows_sys::Win32::System::Diagnostics::ToolHelp::{CreateToolhelp32Snapshot, PROCESSENTRY32W, Process32FirstW, Process32NextW, TH32CS_SNAPPROCESS};
+use windows_sys::Win32::System::Registry::{HKEY, HKEY_CURRENT_USER, KEY_READ, RegCloseKey, RegEnumValueW, RegOpenKeyExW};
 use windows_sys::Win32::System::SystemInformation::{ComputerNamePhysicalDnsHostname, GetComputerNameExW};
 use windows_sys::Win32::System::Threading::{OpenProcess, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION, QueryFullProcessImageNameW};
 use windows_sys::Win32::UI::Shell::{
@@ -130,6 +131,11 @@ pub fn open_url(url: &str) -> std::io::Result<()> {
     shell_open(OsStr::new(url))
 }
 
+/// Keeps a folder of the launcher's own out of the player's sight.
+pub fn hide(path: &Path) {
+    unsafe { SetFileAttributesW(wide(path).as_ptr(), FILE_ATTRIBUTE_HIDDEN) };
+}
+
 pub fn user_name() -> String {
     std::env::var("USERNAME").unwrap_or_default()
 }
@@ -177,6 +183,32 @@ fn program_of(id: u32) -> Option<PathBuf> {
         CloseHandle(p);
         ok.then(|| PathBuf::from(OsString::from_wide(&out[..n as usize])))
     }
+}
+
+/// Programs the player has started from Explorer, which Windows remembers with their paths. Where a
+/// port unzipped by hand lies is usually here.
+pub fn started_programs() -> Vec<PathBuf> {
+    let mut found = Vec::new();
+    let path = wide(r"Software\Classes\Local Settings\Software\Microsoft\Windows\Shell\MuiCache");
+    unsafe {
+        let mut key: HKEY = std::ptr::null_mut();
+        if RegOpenKeyExW(HKEY_CURRENT_USER, path.as_ptr(), 0, KEY_READ, &mut key) != 0 {
+            return found;
+        }
+        let mut name = vec![0u16; 32768];
+        for i in 0.. {
+            let mut n = name.len() as u32;
+            if RegEnumValueW(key, i, name.as_mut_ptr(), &mut n, std::ptr::null(), std::ptr::null_mut(), std::ptr::null_mut(), std::ptr::null_mut()) != 0 {
+                break;
+            }
+            let text = String::from_utf16_lossy(&name[..n as usize]);
+            if let Some(program) = text.strip_suffix(".FriendlyAppName") {
+                found.push(PathBuf::from(program));
+            }
+        }
+        RegCloseKey(key);
+    }
+    found
 }
 
 /// For a failure before the launcher has a window to say it in.

@@ -14,6 +14,16 @@ pub enum Kind {
     Plain,
     /// No ground until it is pointed at.
     Quiet,
+    /// Takes something away.
+    Danger,
+}
+
+/// Room for a control, known by its name and not by how many came before it: when something appears
+/// above a button while the player clicks it, it is still the same button.
+fn place(ui: &mut Ui, size: Vec2, name: &str, sense: Sense) -> (Rect, Response) {
+    let (rect, _) = ui.allocate_exact_size(size, Sense::hover());
+    let id = ui.scope_id().with(name);
+    (rect, ui.interact(rect, id, sense))
 }
 
 pub struct Button<'a> {
@@ -49,7 +59,7 @@ impl<'a> Button<'a> {
 
     pub fn show(self, ui: &mut Ui) -> Response {
         let size = self.size(ui);
-        let (rect, response) = ui.allocate_exact_size(size, if self.enabled { Sense::click() } else { Sense::hover() });
+        let (rect, response) = place(ui, size, self.label, if self.enabled { Sense::click() } else { Sense::hover() });
         self.paint(ui, rect, &response);
         response
     }
@@ -73,6 +83,7 @@ impl<'a> Button<'a> {
             Kind::Main => (mix(c.accent, c.accent_hover, t), c.on_accent),
             Kind::Plain => (mix(c.raised, c.raised_hover, t), c.text),
             Kind::Quiet => (c.raised_hover.gamma_multiply(t), mix(c.dim, c.text, t)),
+            Kind::Danger => (mix(c.bad, c.text, 0.15 * t), c.ground),
         };
         let fade = if self.enabled { 1.0 } else { 0.45 };
         let held = response.is_pointer_button_down_on();
@@ -114,7 +125,7 @@ pub fn icon_button_on_picture(ui: &mut Ui, picture: &str, name: &str) -> Respons
 }
 
 fn round_button(ui: &mut Ui, picture: &str, name: &str, ground: Option<Color32>) -> Response {
-    let (rect, response) = ui.allocate_exact_size(Vec2::splat(42.0), Sense::click());
+    let (rect, response) = place(ui, Vec2::splat(42.0), name, Sense::click());
     response.widget_info(|| WidgetInfo::labeled(Role::Button, true, name));
     let c = p();
     let t = hover(ui, &response);
@@ -130,7 +141,7 @@ fn round_button(ui: &mut Ui, picture: &str, name: &str, ground: Option<Color32>)
 
 /// On or off.
 pub fn switch(ui: &mut Ui, on: &mut bool, name: &str) -> Response {
-    let (rect, mut response) = ui.allocate_exact_size(vec2(46.0, 26.0), Sense::click());
+    let (rect, mut response) = place(ui, vec2(46.0, 26.0), name, Sense::click());
     if response.clicked() {
         *on = !*on;
         response.mark_changed();
@@ -147,12 +158,12 @@ pub fn switch(ui: &mut Ui, on: &mut bool, name: &str) -> Response {
 }
 
 /// A few choices side by side, one of them chosen.
-pub fn choices<T: Copy + PartialEq>(ui: &mut Ui, value: &mut T, all: &[(T, String)]) -> bool {
+pub fn choices<T: Copy + PartialEq>(ui: &mut Ui, value: &mut T, all: &[(T, String)], name: &str) -> bool {
     let c = p();
     let font = medium(14.5);
     let widths: Vec<f32> = all.iter().map(|(_, l)| ui.painter().layout_no_wrap(l.clone(), font.clone(), c.text).size().x + 30.0).collect();
     let size = vec2(widths.iter().sum::<f32>() + 6.0, 38.0);
-    let (rect, whole) = ui.allocate_exact_size(size, Sense::hover());
+    let (rect, whole) = place(ui, size, name, Sense::hover());
     ui.painter().rect(rect, BUTTON_RADIUS, c.raised, Stroke::new(1.0, c.line), StrokeKind::Inside);
     let mut changed = false;
     let mut x = rect.left() + 3.0;
@@ -178,7 +189,7 @@ pub fn choices<T: Copy + PartialEq>(ui: &mut Ui, value: &mut T, all: &[(T, Strin
 pub fn pick<T: Clone + PartialEq>(ui: &mut Ui, value: &mut T, all: &[(T, String)], name: &str, width: f32) -> bool {
     let c = p();
     let now = all.iter().find(|(v, _)| v == value).map_or("", |(_, l)| l.as_str()).to_owned();
-    let (rect, response) = ui.allocate_exact_size(vec2(width, 38.0), Sense::click());
+    let (rect, response) = place(ui, vec2(width, 38.0), name, Sense::click());
     response.widget_info(|| {
         let mut info = WidgetInfo::labeled(Role::ComboBox, true, name);
         info.current_text_value = Some(now.clone());
@@ -228,6 +239,50 @@ pub fn row(ui: &mut Ui, name: &str, control: impl FnOnce(&mut Ui)) {
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), control);
     });
     ui.painter().hline(top.x..=top.x + width, ui.min_rect().bottom(), Stroke::new(1.0, c.line.gamma_multiply(0.7)));
+}
+
+/// How far something is, as a line that fills. `None` is at work without saying how far.
+pub fn progress(ui: &Ui, rect: Rect, part: Option<f32>) {
+    let c = p();
+    let radius = (rect.height() / 2.0) as u8;
+    ui.painter().rect_filled(rect, radius, if c.dark { c.line } else { c.raised_hover });
+    let filled = match part {
+        Some(f) => Rect::from_min_size(rect.min, vec2((rect.width() * f.clamp(0.0, 1.0)).max(rect.height()), rect.height())),
+        None => {
+            let t = ui.input(|i| i.time) as f32 * 0.7 % 1.0;
+            let wide = rect.width() * 0.3;
+            let x = rect.left() - wide + (rect.width() + wide) * t;
+            ui.ctx().request_repaint();
+            Rect::from_min_max(pos2(x.max(rect.left()), rect.top()), pos2((x + wide).min(rect.right()), rect.bottom()))
+        }
+    };
+    ui.painter().rect_filled(filled, radius, c.accent);
+}
+
+/// A small window over the page, with a title and whatever is in it. Says whether it should close.
+pub fn dialog(ctx: &egui::Context, name: &str, title: &str, content: impl FnOnce(&mut Ui)) -> bool {
+    let c = p();
+    let frame = egui::Frame::new().fill(c.raised).stroke(Stroke::new(1.0, c.line)).corner_radius(16).inner_margin(28);
+    let shown = egui::Modal::new(Id::unique(name)).frame(frame).backdrop_color(Color32::from_black_alpha(150)).show(ctx, |ui| {
+        ui.set_width(460.0);
+        ui.spacing_mut().item_spacing.y = 0.0;
+        words(ui, title, bold(21.0), c.text);
+        ui.add_space(18.0);
+        content(ui);
+    });
+    shown.should_close()
+}
+
+/// A name and what it is, on one line of a dialog.
+pub fn fact(ui: &mut Ui, name: &str, value: &str) {
+    let c = p();
+    ui.horizontal(|ui| {
+        ui.set_min_height(30.0);
+        words(ui, name, regular(15.0), c.dim);
+        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            ui.add(egui::Label::new(egui::RichText::new(value).font(regular(15.0)).color(c.text)).truncate().selectable(false));
+        });
+    });
 }
 
 /// How much a control is pointed at or chosen, from 0 to 1, moving softly.

@@ -1,0 +1,20 @@
+# Without GitHub the launcher works with what it knows, and says what is the matter when asked.
+#! github 1.0.0
+#! tell gone
+size 1200 780
+wait "Test Game, Not installed"
+shot library
+click "Test Game, Not installed"
+wait "Install"
+click "Install"
+wait "Install Test Game"
+click "Install"
+wait "GitHub can't be reached" 20
+shot offline
+click "Close"
+gone "GitHub can't be reached"
+# And once it is there again, nothing has to be started anew.
+tell "sound"
+click "Install"
+click "Install"
+wait "Play" 30

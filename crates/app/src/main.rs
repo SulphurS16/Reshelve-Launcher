@@ -4,9 +4,12 @@
 
 mod app;
 mod art;
+mod dialogs;
+mod icon;
 #[cfg(feature = "driver")]
 mod driver;
 mod icons;
+mod say;
 mod screens;
 mod theme;
 mod widgets;
@@ -16,10 +19,13 @@ use std::process::ExitCode;
 use std::sync::Arc;
 
 use launcher_core::branding::{ID, NAME};
+use launcher_core::catalog;
+use launcher_core::net::Net;
 use launcher_core::platform::{self, Places};
 use launcher_core::settings::Settings;
 
 #[derive(Default)]
+#[cfg_attr(not(feature = "driver"), allow(dead_code))]
 struct Args {
     /// A test run's folder: everything the launcher reads and writes is inside it.
     test: Option<PathBuf>,
@@ -27,8 +33,12 @@ struct Args {
     out: Option<PathBuf>,
     /// A development build may use the player's real folders only when told so.
     real: bool,
+    /// A server on this PC standing in for GitHub, and ports of its own.
+    github: Option<String>,
+    catalog: Option<PathBuf>,
 }
 
+#[cfg_attr(not(feature = "driver"), allow(unused_mut))]
 fn args() -> Result<Args, String> {
     let mut a = Args::default();
     let mut all = std::env::args_os().skip(1);
@@ -41,6 +51,10 @@ fn args() -> Result<Args, String> {
             Some("--script") => a.script = Some(path()?),
             #[cfg(feature = "driver")]
             Some("--out") => a.out = Some(path()?),
+            #[cfg(feature = "driver")]
+            Some("--catalog") => a.catalog = Some(path()?),
+            #[cfg(feature = "driver")]
+            Some("--github") => a.github = Some(path()?.to_string_lossy().into_owned()),
             #[cfg(feature = "driver")]
             Some("--real") => a.real = true,
             _ => {
@@ -114,9 +128,15 @@ fn run(a: &Args, places: Places, settings: Settings, behind: bool) -> Result<(),
     }
     let options = eframe::NativeOptions { viewport, centered: !behind && size.is_none(), wgpu_options: graphics(), ..Default::default() };
     #[cfg(feature = "driver")]
-    let plan = a.script.as_ref().map(|s| driver::Driver::new(s, a.out.as_deref().unwrap_or(std::path::Path::new(".")))).transpose()?;
-    #[cfg(not(feature = "driver"))]
-    let _ = a;
+    let plan = a.script.as_ref().map(|s| driver::Driver::new(s, a.out.as_deref().unwrap_or(std::path::Path::new(".")), places.test_root.as_deref().unwrap_or(std::path::Path::new(".")))).transpose()?;
+    let ports = match &a.catalog {
+        Some(folder) => catalog::load_from(folder).map_err(|e| format!("{}: {e}", folder.display()))?,
+        None => catalog::load(),
+    };
+    let net = match &a.github {
+        Some(base) => Net::test(base).ok_or("the stand-in for GitHub has to be on this PC")?,
+        None => Net::new(),
+    };
     eframe::run_native(
         ID,
         options,
@@ -130,7 +150,7 @@ fn run(a: &Args, places: Places, settings: Settings, behind: bool) -> Result<(),
                 cc.egui_ctx.enable_accesskit();
                 cc.egui_ctx.add_plugin(driver::DriverPlugin(std::sync::Mutex::new(d)));
             }
-            Ok(Box::new(app::App::new(cc, places, settings, behind)))
+            Ok(Box::new(app::App::new(cc, places, settings, ports, net, behind)))
         }),
     )
     .map_err(|e| e.to_string())
@@ -150,30 +170,33 @@ fn graphics() -> eframe::egui_wgpu::WgpuConfiguration {
     c
 }
 
-/// The window's icon until the launcher has its own: a light on a dark ground.
 fn icon() -> egui::IconData {
-    const N: u32 = 64;
-    let mut rgba = Vec::with_capacity((N * N * 4) as usize);
-    for y in 0..N {
-        for x in 0..N {
-            let (u, v) = ((x as f32 + 0.5) / N as f32 * 2.0 - 1.0, (y as f32 + 0.5) / N as f32 * 2.0 - 1.0);
-            // A square with round corners.
-            let (qx, qy) = ((u.abs() - 0.62).max(0.0), (v.abs() - 0.62).max(0.0));
-            let shape = ((0.36 - (qx * qx + qy * qy).sqrt()) * N as f32 * 0.5).clamp(0.0, 1.0);
-            // A triangle pointing right.
-            let inside = (u + 0.30).min((0.52 - u - v.abs() * 1.35) * 0.6);
-            let light = (inside * N as f32 * 0.5).clamp(0.0, 1.0);
-            let at = |a: f32, b: f32| (a + (b - a) * light) as u8;
-            rgba.extend([at(22.0, 240.0), at(25.0, 160.0), at(32.0, 75.0), (shape * 255.0) as u8]);
-        }
+    egui::IconData { rgba: icon::draw(64), width: 64, height: 64 }
+}
+
+/// Starting a game comes with the next step of the plan. Until then Play can't be pressed.
+pub const PLAY_WORKS: bool = false;
+
+/// Whether a script is at the controls.
+pub fn scripted() -> bool {
+    static ONCE: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *ONCE.get_or_init(|| cfg!(feature = "driver") && std::env::args().any(|a| a == "--script"))
+}
+
+/// Opens a folder in the system's file manager. In a scripted run it is only written down.
+pub fn open_folder(path: &std::path::Path) {
+    log::info!("open {}", path.display());
+    if !scripted()
+        && let Err(e) = platform::open_folder(path)
+    {
+        log::warn!("it could not be opened: {e}");
     }
-    egui::IconData { rgba, width: N, height: N }
 }
 
 /// Opens a page in the player's browser. In a scripted run it is only written down.
-pub fn open(_ctx: &egui::Context, url: &str) {
+pub fn open(url: &str) {
     log::info!("open {url}");
-    if std::env::args().any(|a| a == "--script") {
+    if scripted() {
         return;
     }
     if let Err(e) = platform::open_url(url) {

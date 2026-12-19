@@ -893,6 +893,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9547879431a90e352a35863a54416d92898a787b9af09e6ae2e09a96bd78be80"
 dependencies = [
  "ct-codecs",
+ "getrandom 0.4.4",
 ]
 
 [[package]]
@@ -1994,8 +1995,11 @@ dependencies = [
 name = "launcher-testkit"
 version = "0.1.0"
 dependencies = [
+ "ed25519-compact",
  "jiff",
  "launcher-core",
+ "sha2",
+ "zip",
 ]
 
 [[package]]

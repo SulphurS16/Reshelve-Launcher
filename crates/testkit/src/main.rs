@@ -23,8 +23,8 @@
 //! #! each cut 100 | It is broken      the script once for each such line, as {this} and {that}
 //! ```
 //!
-//! In a script `{ago 3600}` is the time so many seconds ago, `{places}` the test folder, and
-//! `{first game.txt}` the first line of a file in local/samples.
+//! In a script `{ago 3600}` is the time so many seconds ago, `{places}` the test folder, `{id}` the name
+//! of the launcher's own folders, and `{first game.txt}` the first line of a file in local/samples.
 //!
 //! A line `restart` closes the launcher and starts it again, with everything as it was left.
 //!
@@ -114,7 +114,7 @@ fn each(text: &str) -> Vec<(Option<String>, String)> {
 
 /// Fills in what stands in braces and is only known now.
 fn fill(text: &str, places: &Path) -> Result<String, String> {
-    let mut text = text.replace("{places}", &places.to_string_lossy().replace('\\', "/"));
+    let mut text = text.replace("{places}", &places.to_string_lossy().replace('\\', "/")).replace("{id}", ID);
     while let Some((before, after)) = text.split_once("{ago ") {
         let (n, rest) = after.split_once('}').ok_or("{ago is never closed")?;
         let at = jiff::Timestamp::now().as_second() - n.trim().parse::<i64>().map_err(|_| format!("{n} is no number of seconds"))?;

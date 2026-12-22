@@ -80,7 +80,7 @@ mod tests {
     fn only_pictures_of_this_game_are_taken() {
         let root = std::env::temp_dir().join(format!("launcher-shots-{}", std::process::id()));
         _ = std::fs::remove_dir_all(&root);
-        let places = Places::test("Launcher", &root);
+        let places = Places::test("Name", &root);
         let port = crate::catalog::load().into_iter().find(|p| p.id == "regaliant").unwrap();
         let put = |path: PathBuf, at: i64| {
             std::fs::create_dir_all(path.parent().unwrap()).unwrap();

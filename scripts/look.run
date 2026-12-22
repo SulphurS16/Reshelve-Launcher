@@ -6,4 +6,4 @@
 #! sample regaliant | roaming/Regaliant
 #! sample screenshots | videos/NVIDIA/Regaliant
 #! write roaming/Regaliant/game.txt | {first regaliant-game.txt}
-#! write roaming/Launcher/play-time.toml | games.regaliant = [{ start = {ago 400000}, seconds = 12600 }, { start = {ago 180000}, seconds = 21600 }, { start = {ago 20000}, seconds = 9300 }]\nstars.regaliant.asks = true
+#! write roaming/{id}/play-time.toml | games.regaliant = [{ start = {ago 400000}, seconds = 12600 }, { start = {ago 180000}, seconds = 21600 }, { start = {ago 20000}, seconds = 9300 }]\nstars.regaliant.asks = true

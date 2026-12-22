@@ -330,7 +330,7 @@ mod tests {
     fn a_save_comes_back_as_it_was() {
         let root = std::env::temp_dir().join(format!("launcher-saves-{}", std::process::id()));
         _ = std::fs::remove_dir_all(&root);
-        let places = Places::test("Launcher", &root);
+        let places = Places::test("Name", &root);
         let port = crate::catalog::load().into_iter().find(|p| p.id == "regaliant").unwrap();
         let player = places.roaming.join("Regaliant");
         let at = Where { player: player.clone(), cache: places.local.join("Regaliant"), logs: None, saves: None };

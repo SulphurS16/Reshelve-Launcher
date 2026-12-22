@@ -124,13 +124,13 @@ mod tests {
     #[test]
     fn a_test_run_never_points_outside_its_folder() {
         let root = Path::new("C:/runs/one");
-        let p = Places::test("Launcher", root);
+        let p = Places::test("Name", root);
         let Places { test_root: _, own_config, own_cache, home, roaming, local, documents, saved_games, downloads, desktop, start_menu, pictures, videos, drives } = &p;
         for path in [own_config, own_cache, home, roaming, local, documents, saved_games, downloads, desktop, start_menu, pictures, videos].into_iter().chain(drives) {
             assert!(path.starts_with(root), "{}", path.display());
         }
         assert!(p.default_library().starts_with(root));
         assert!(p.for_started_programs().iter().all(|(_, v)| Path::new(v).starts_with(root)));
-        assert!(Places::real("Launcher").for_started_programs().is_empty());
+        assert!(Places::real("Name").for_started_programs().is_empty());
     }
 }

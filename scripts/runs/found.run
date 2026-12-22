@@ -14,7 +14,7 @@ wait "Testport 1.0.0"
 shot page
 click "More"
 click "Open folder"
-file "local/Launcher/launcher.log" "New folder"
+file "local/{id}/launcher.log" "New folder"
 click "More"
 click "Uninstall"
 wait "Uninstall Testport"

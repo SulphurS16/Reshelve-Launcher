@@ -2,12 +2,12 @@
 #! github 1.0.0
 #! unzipped 1.0.0 home/Games/Testport
 #! write home/Games/Testport/stay.txt | 7
-#! write roaming/Launcher/settings.toml | while-playing = "stay-open"
+#! write roaming/{id}/settings.toml | while-playing = "stay-open"
 size 1200 780
 wait "Test Game, Ready" 20
 click "Play"
 wait "Test Game, Running"
-file "roaming/Launcher/play-time.toml" "running.testport"
+file "roaming/{id}/play-time.toml" "running.testport"
 restart
 size 1200 780
 wait "Test Game, Running" 5
@@ -16,7 +16,7 @@ click "Test Game, Running"
 wait "Running"
 gone "Running" 20
 wait "Play time, Under a minute, Last played today"
-file "roaming/Launcher/play-time.toml" "seconds = "
+file "roaming/{id}/play-time.toml" "seconds = "
 shot over
 # Hidden altogether while the game runs, it comes back all the same.
 click "Back"
@@ -24,6 +24,6 @@ click "Settings"
 click "Hide"
 click "Back"
 click "Play"
-file "local/Launcher/launcher.log" "back from what it did while a game runs: Hide" 20
+file "local/{id}/launcher.log" "back from what it did while a game runs: Hide" 20
 wait "Test Game, Ready"
 shot back-from-hiding

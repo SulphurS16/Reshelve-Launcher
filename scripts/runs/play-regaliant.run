@@ -4,7 +4,7 @@
 #! release Regaliant-0.2.3.zip home/Games/Regaliant
 #! minutes 6
 #! write roaming/Regaliant/game.txt | {first regaliant-game.txt}
-#! write roaming/Launcher/settings.toml | while-playing = "stay-open"
+#! write roaming/{id}/settings.toml | while-playing = "stay-open"
 #! play --control | {places}/control.txt
 size 1200 780
 wait "Demon's Souls, Ready" 20

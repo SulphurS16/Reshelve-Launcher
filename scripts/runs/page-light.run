@@ -3,8 +3,8 @@
 #! sample regaliant | roaming/Regaliant
 #! sample screenshots | videos/NVIDIA/Regaliant
 #! write roaming/Regaliant/game.txt | {first regaliant-game.txt}
-#! write roaming/Launcher/settings.toml | look = "light"
-#! write roaming/Launcher/play-time.toml | games.regaliant = [{ start = {ago 180000}, seconds = 21600 }, { start = {ago 20000}, seconds = 9300 }]\nstars.regaliant.asks = true
+#! write roaming/{id}/settings.toml | look = "light"
+#! write roaming/{id}/play-time.toml | games.regaliant = [{ start = {ago 180000}, seconds = 21600 }, { start = {ago 20000}, seconds = 9300 }]\nstars.regaliant.asks = true
 size 1200 780
 wait "Demon's Souls, Ready" 20
 shot library

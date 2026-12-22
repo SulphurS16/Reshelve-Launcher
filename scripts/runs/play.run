@@ -8,7 +8,7 @@ size 1200 780
 wait "Test Game, Ready" 20
 click "Play"
 # Nothing is drawn while it is minimized, so the script goes on once it is back.
-file "local/Launcher/launcher.log" "back from" 12
+file "local/{id}/launcher.log" "back from" 12
 wait "Test Game, Ready"
 shot back-again
 file "roaming/Testport/started.txt" "with [] quiet yes"
@@ -35,8 +35,8 @@ click "Play"
 wait "The PC ran out of memory" 12
 shot stopped
 click "Open logs"
-file "local/Launcher/launcher.log" "open "
-file "local/Launcher/launcher.log" "20261219-100000"
+file "local/{id}/launcher.log" "open "
+file "local/{id}/launcher.log" "20261219-100000"
 click "Close"
 gone "The PC ran out of memory"
 click "More"

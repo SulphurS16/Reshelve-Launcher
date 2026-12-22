@@ -84,7 +84,7 @@ mod tests {
     #[test]
     fn everything_chosen_is_there_again() {
         let root = std::env::temp_dir().join(format!("launcher-settings-{}", std::process::id()));
-        let places = Places::test("Launcher", &root);
+        let places = Places::test("Name", &root);
         assert_eq!(Settings::load(&places), Settings::default());
         let s = Settings {
             look: Look::Light,

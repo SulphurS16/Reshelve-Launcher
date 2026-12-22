@@ -1,7 +1,7 @@
 # The same places by keyboard alone, and the smallest window.
 #! github 1.0.0
 #! unzipped 1.0.0 home/Games/Testport
-#! write roaming/Launcher/play-time.toml | games.testport = [{ start = {ago 9000}, seconds = 4000 }]
+#! write roaming/{id}/play-time.toml | games.testport = [{ start = {ago 9000}, seconds = 4000 }]
 size 760 520
 wait "Test Game, Ready" 20
 shot small-library

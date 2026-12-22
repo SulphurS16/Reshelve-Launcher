@@ -298,7 +298,7 @@ mod tests {
         for portable in [false, true] {
             for with_saves in [false, true] {
                 _ = std::fs::remove_dir_all(&root);
-                let places = Places::test("Launcher", &root);
+                let places = Places::test("Name", &root);
                 places.prepare_test().unwrap();
                 let port = crate::catalog::load().into_iter().find(|p| p.id == "regaliant").unwrap();
                 let folder = places.home.join("Games/Regaliant");

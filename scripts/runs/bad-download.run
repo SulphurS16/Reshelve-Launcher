@@ -14,7 +14,7 @@ click "Install"
 wait "{that}" 30
 shot page
 no-file "home/Games"
-no-file "local/Launcher/downloads/Testport-1.0.0.zip"
+no-file "local/{id}/downloads/Testport-1.0.0.zip"
 no-file "home/evil.txt"
 no-file "evil.txt"
 click "Close"

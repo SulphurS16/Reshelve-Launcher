@@ -148,7 +148,11 @@ fn run(program: &Path, script: &Path, what: Option<&str>, text: &str) -> Result<
         name.extend(std::iter::once('-').chain(w.chars().map(|c| if c.is_alphanumeric() { c } else { '-' })));
     }
     let stamp = jiff::ZonedDateTime::now().strftime("%Y%m%d-%H%M%S");
-    let folder = project().join("local").join("runs").join(format!("{stamp}-{name}"));
+    let runs = project().join("local").join("runs");
+    std::fs::create_dir_all(&runs).map_err(|e| e.to_string())?;
+    // Two runs that start in the same second must not share a folder.
+    let free = |n: u32| runs.join(if n == 1 { format!("{stamp}-{name}") } else { format!("{stamp}-{name}-{n}") });
+    let folder = (1..100).map(free).find(|f| std::fs::create_dir(f).is_ok()).ok_or("there is no place for the run")?;
     let places_root = folder.join("places");
     let text = &fill(text, &places_root)?;
     let command = prepare(text, &places_root, Some(&folder))?;

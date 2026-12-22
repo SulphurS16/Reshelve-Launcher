@@ -152,6 +152,9 @@ impl App {
         theme::install_fonts(&cc.egui_ctx);
         text::choose(settings.language.as_deref());
         let window = raw_window(cc);
+        if let Some(w) = &window {
+            w.use_program_icon();
+        }
         let wake = cc.egui_ctx.clone();
         let engine = Engine::start(places.clone(), ports, net, settings.library(&places), Test { quiet: behind, args: play }, move || wake.request_repaint());
         let state = engine.state();

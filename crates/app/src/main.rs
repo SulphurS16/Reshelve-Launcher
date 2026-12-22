@@ -38,6 +38,8 @@ struct Args {
     catalog: Option<PathBuf>,
     /// More arguments for the games a test run starts.
     play: Vec<String>,
+    /// Only saves the icon as a picture, for Discord and the like.
+    icon: Option<PathBuf>,
 }
 
 #[cfg_attr(not(feature = "driver"), allow(unused_mut))]
@@ -59,6 +61,8 @@ fn args() -> Result<Args, String> {
             Some("--github") => a.github = Some(path()?.to_string_lossy().into_owned()),
             #[cfg(feature = "driver")]
             Some("--play") => a.play = path()?.to_string_lossy().split('|').map(str::to_owned).collect(),
+            #[cfg(feature = "driver")]
+            Some("--icon") => a.icon = Some(path()?),
             #[cfg(feature = "driver")]
             Some("--real") => a.real = true,
             _ => {
@@ -87,7 +91,13 @@ fn places(a: &Args) -> Result<Places, String> {
 }
 
 fn main() -> ExitCode {
-    let (a, places) = match args().and_then(|a| places(&a).map(|p| (a, p))) {
+    let given = args();
+    if let Ok(Args { icon: Some(file), .. }) = &given {
+        const SIZE: u32 = 512;
+        let saved = image::save_buffer(file, &icon::draw(SIZE, icon::CASE), SIZE, SIZE, image::ExtendedColorType::Rgba8);
+        return if saved.is_ok() { ExitCode::SUCCESS } else { ExitCode::from(2) };
+    }
+    let (a, places) = match given.and_then(|a| places(&a).map(|p| (a, p))) {
         Ok(x) => x,
         Err(e) => {
             if cfg!(feature = "driver") { eprintln!("{e}") } else { platform::message_box(NAME, &e) }
@@ -175,8 +185,9 @@ fn graphics() -> eframe::egui_wgpu::WgpuConfiguration {
     c
 }
 
+/// On Windows the window takes the program's own icon, which has every size (`Window::use_program_icon`).
 fn icon() -> egui::IconData {
-    egui::IconData { rgba: icon::draw(64), width: 64, height: 64 }
+    if cfg!(windows) { egui::IconData::default() } else { egui::IconData { rgba: icon::draw(128, icon::CASE), width: 128, height: 128 } }
 }
 
 /// Whether a script is at the controls.

@@ -121,6 +121,7 @@ impl Window {
     pub fn from_raw(_handle: isize) -> Window {
         Window
     }
+    pub fn use_program_icon(&self) {}
     pub fn colour_title_bar(&self, _ground: [u8; 3], _text: [u8; 3]) {}
     pub fn send_to_back(&self) {}
     pub fn show_quietly(&self, _there: bool) {}

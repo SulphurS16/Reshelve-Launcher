@@ -14,18 +14,21 @@ use windows_sys::Win32::Graphics::Gdi::{DEVMODEW, DM_INTERLACED, EnumDisplayMoni
 use windows_sys::Win32::Storage::FileSystem::{FILE_ATTRIBUTE_HIDDEN, GetDiskFreeSpaceExW, GetDriveTypeW, GetLogicalDrives, GetVolumePathNameW, SetFileAttributesW};
 use windows_sys::Win32::System::Com::CoTaskMemFree;
 use windows_sys::Win32::System::Diagnostics::ToolHelp::{CreateToolhelp32Snapshot, PROCESSENTRY32W, Process32FirstW, Process32NextW, TH32CS_SNAPPROCESS};
+use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows_sys::Win32::System::Registry::{
     HKEY, HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE, KEY_READ, RRF_RT_REG_DWORD, RRF_RT_REG_SZ, RegCloseKey, RegEnumKeyExW, RegEnumValueW, RegGetValueW, RegOpenKeyExW,
 };
 use windows_sys::Win32::System::SystemInformation::{ComputerNamePhysicalDnsHostname, GetComputerNameExW};
 use windows_sys::Win32::System::Threading::{OpenProcess, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION, QueryFullProcessImageNameW};
+use windows_sys::Win32::UI::HiDpi::{GetDpiForWindow, GetSystemMetricsForDpi};
 use windows_sys::Win32::UI::Shell::{
     FOLDERID_Desktop, FOLDERID_Documents, FOLDERID_Downloads, FOLDERID_LocalAppData, FOLDERID_Pictures, FOLDERID_Profile, FOLDERID_Programs, FOLDERID_RoamingAppData,
     FOLDERID_SavedGames, FOLDERID_Videos, KF_FLAG_DONT_VERIFY, SHGetKnownFolderPath, ShellExecuteW,
 };
 use windows_sys::Win32::UI::WindowsAndMessaging::{
-    EnumWindows, GetWindowThreadProcessId, HWND_BOTTOM, IsWindowVisible, MB_ICONERROR, MB_OK, MONITORINFOF_PRIMARY, MessageBoxW, PostMessageW, SW_SHOWMINNOACTIVE,
-    SW_SHOWNOACTIVATE, SW_SHOWNORMAL, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SetWindowPos, ShowWindowAsync, WM_CLOSE,
+    EnumWindows, GetWindowThreadProcessId, HWND_BOTTOM, ICON_BIG, ICON_SMALL, IMAGE_ICON, IsWindowVisible, LoadImageW, MB_ICONERROR, MB_OK, MONITORINFOF_PRIMARY, MessageBoxW,
+    PostMessageW, SM_CXICON, SM_CXSMICON, SW_SHOWMINNOACTIVE, SW_SHOWNOACTIVATE, SW_SHOWNORMAL, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SendMessageW, SetWindowPos,
+    ShowWindowAsync, WM_CLOSE, WM_SETICON,
 };
 use windows_sys::core::{BOOL, GUID};
 
@@ -371,6 +374,21 @@ pub struct Window(HWND);
 impl Window {
     pub fn from_raw(handle: isize) -> Window {
         Window(handle as HWND)
+    }
+
+    /// The program's own icon, for the title bar and the taskbar each in the size it is shown in.
+    pub fn use_program_icon(&self) {
+        // The build gives the icon this number.
+        const ICON: *const u16 = std::ptr::without_provenance(1);
+        for (which, size) in [(ICON_SMALL, SM_CXSMICON), (ICON_BIG, SM_CXICON)] {
+            unsafe {
+                let points = GetSystemMetricsForDpi(size, GetDpiForWindow(self.0));
+                let icon = LoadImageW(GetModuleHandleW(std::ptr::null()), ICON, IMAGE_ICON, points, points, 0);
+                if !icon.is_null() {
+                    SendMessageW(self.0, WM_SETICON, which as usize, icon as isize);
+                }
+            }
+        }
     }
 
     /// Windows 11 draws the title bar in the launcher's own colours. Windows 10 ignores it.

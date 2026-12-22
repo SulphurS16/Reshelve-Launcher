@@ -9,7 +9,6 @@ discord = "https://discord.gg/rSr5JhxxtZ"
 # Real screenshots of the port, the owner's own. The first is the top of its page.
 [art]
 picture = { file = "page.jpg", focus = [0.62, 0.22] }
-card = { file = "card.jpg", focus = [0.5, 0.4] }
 logo = "logo.png"
 ground = ["#101a33", "#05070d"]
 glow = "#3f7be0"

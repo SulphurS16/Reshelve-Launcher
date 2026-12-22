@@ -23,7 +23,7 @@ fn windows() {
         line.trim().trim_matches('"').to_owned()
     };
     let (name, id) = (value("name"), value("id"));
-    let frames: Vec<IcoFrame> = [16, 20, 24, 32, 40, 48, 64, 128, 256].iter().map(|s| IcoFrame::as_png(&icon::draw(*s), *s, *s, image::ExtendedColorType::Rgba8).unwrap()).collect();
+    let frames: Vec<IcoFrame> = [16, 20, 24, 32, 40, 48, 64, 128, 256].iter().map(|s| IcoFrame::as_png(&icon::draw(*s, icon::CASE), *s, *s, image::ExtendedColorType::Rgba8).unwrap()).collect();
     let path = std::path::Path::new(&std::env::var("OUT_DIR").unwrap()).join("icon.ico");
     IcoEncoder::new(std::fs::File::create(&path).unwrap()).encode_images(&frames).unwrap();
     let mut r = winresource::WindowsResource::new();

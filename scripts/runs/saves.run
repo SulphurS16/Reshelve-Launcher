@@ -7,7 +7,6 @@
 #! write downloads/empty/notes.txt | nothing here
 size 1200 780
 wait "Demon's Souls, Ready" 20
-click "Demon's Souls, Ready"
 click "Saves"
 wait "Back up now"
 expect "16 December *, By the game"

@@ -19,6 +19,7 @@
 //! #! write roaming/a.txt | words     a file, `\\n` starts a new line
 //! #! sample shots | pictures/Shots   a copy of something kept in local/samples
 //! #! play --control | {places}/c.txt  more arguments for the games it starts
+//! #! ask                             GitHub is really asked. Else its last answer is used, which spares it
 //! #! minutes 10                      longest time
 //! #! each cut 100 | It is broken      the script once for each such line, as {this} and {that}
 //! ```
@@ -174,6 +175,7 @@ fn run(program: &Path, script: &Path, what: Option<&str>, text: &str) -> Result<
             None => return Err(format!("stopped after {minutes} minutes, see {}", out.display())),
         }
     }
+    keep_answer(&places);
     Ok(folder)
 }
 
@@ -193,6 +195,9 @@ fn prepare(text: &str, places_root: &Path, folder: Option<&Path>) -> Result<Vec<
     let port = std::env::current_exe().unwrap_or_default().with_file_name(format!("fake-port{}", std::env::consts::EXE_SUFFIX));
     let port = || std::fs::read(&port).map_err(|e| format!("build the fake port first: {e}"));
     let size = first("size").and_then(|s| s.parse().ok()).unwrap_or(3_000_000);
+    if first("github").is_none() && !text.lines().any(|l| l.trim() == "#! ask") {
+        hand_over_answer(&Places::test(ID, places_root));
+    }
     if let (Some(version), Some(folder)) = (first("github"), folder) {
         let github = Github::start(version, port()?, size).map_err(|e| e.to_string())?;
         for (_, what) in asked.iter().filter(|(w, _)| *w == "tell") {
@@ -226,6 +231,31 @@ fn prepare(text: &str, places_root: &Path, folder: Option<&Path>) -> Result<Vec<
         command.extend(["--play".into(), play.split(" | ").collect::<Vec<_>>().join("|").into()]);
     }
     Ok(command)
+}
+
+/// GitHub's last answer about the real ports, kept from a run that asked.
+fn last_answer() -> PathBuf {
+    project().join("local/downloads/github.toml")
+}
+
+/// Gives the launcher that answer as if it had asked just now. GitHub answers only 60 times an hour, and
+/// the runs would use that up.
+fn hand_over_answer(places: &Places) {
+    let Ok(text) = std::fs::read_to_string(last_answer()) else { return };
+    let now = jiff::Timestamp::now().as_second();
+    let text: Vec<String> = text.lines().map(|l| if l.starts_with("asked = ") { format!("asked = {now}") } else { l.to_owned() }).collect();
+    let to = places.own_cache.join("github.toml");
+    _ = to.parent().map(std::fs::create_dir_all);
+    _ = std::fs::write(to, text.join("\n"));
+}
+
+/// Keeps a real answer for the next runs.
+fn keep_answer(places: &Places) {
+    let from = places.own_cache.join("github.toml");
+    if std::fs::read_to_string(&from).is_ok_and(|t| t.contains("\"SulphurS16/") && t.contains(".answer]")) {
+        _ = last_answer().parent().map(std::fs::create_dir_all);
+        _ = std::fs::copy(from, last_answer());
+    }
 }
 
 /// What a player does with a download by hand.

@@ -11,12 +11,15 @@ click "Play"
 file "local/{id}/launcher.log" "back from" 12
 wait "Test Game, Ready"
 shot back-again
+# Opened once more, the second one goes and this one shows itself.
+open-again
+file "local/{id}/launcher.log" "opened again"
 file "roaming/Testport/started.txt" "with [] quiet yes"
-click "Settings"
+# The first one of that name is a part of the page.
+click "Settings" 2
 click "Stay open"
 chosen "Stay open"
 click "Back"
-click "Test Game, Ready"
 wait "Play time, Under a minute, Last played today"
 click "Settings"
 wait "Window mode"

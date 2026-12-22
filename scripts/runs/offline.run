@@ -4,7 +4,6 @@
 size 1200 780
 wait "Test Game, Not installed"
 shot library
-click "Test Game, Not installed"
 wait "Install"
 click "Install"
 wait "Install Test Game"

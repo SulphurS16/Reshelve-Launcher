@@ -5,6 +5,8 @@ language-name = English
 
 ## The library
 library = Library
+open-library = Open the library
+close-library = Close the library
 play = Play
 install = Install
 update = Update

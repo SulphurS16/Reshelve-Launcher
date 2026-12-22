@@ -1,15 +1,12 @@
-# The same places by keyboard alone, and the smallest window.
+# The same places by keyboard alone, with the library beside the page and over it in a narrow window.
 #! github 1.0.0
 #! unzipped 1.0.0 home/Games/Testport
 #! write roaming/{id}/play-time.toml | games.testport = [{ start = {ago 9000}, seconds = 4000 }]
-size 760 520
+size 1200 780
 wait "Test Game, Ready" 20
-shot small-library
 key ArrowDown
 shot first-chosen
-key Enter
-wait "Overview"
-key ArrowDown
+key ArrowRight
 shot play-chosen
 key ArrowDown
 shot part-chosen
@@ -36,15 +33,11 @@ wait "Fullscreen"
 key Escape
 gone "Fullscreen"
 expect "Window mode"
-key ArrowUp
-key ArrowUp
-key ArrowRight
-key ArrowRight
-key ArrowRight
-key Enter
-wait "Uninstall"
-shot menu-open
+# A narrow window. The way back goes to the library, and once more closes it.
+size 760 520
+gone "Test Game, Ready"
 key Escape
-gone "Uninstall"
+wait "Test Game, Ready"
+shot over-the-page
 key Escape
-wait "Library"
+gone "Test Game, Ready"

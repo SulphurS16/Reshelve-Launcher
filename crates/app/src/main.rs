@@ -17,6 +17,7 @@ mod widgets;
 use std::path::PathBuf;
 use std::process::ExitCode;
 use std::sync::Arc;
+use std::sync::atomic::Ordering;
 
 use launcher_core::branding::{ID, NAME};
 use launcher_core::catalog;
@@ -104,10 +105,12 @@ fn main() -> ExitCode {
             return ExitCode::from(2);
         }
     };
+    // Two at once would work in the same folders and take each other's files.
+    let Some(first) = platform::be_first(&format!("{ID}-{}", places.key())) else { return ExitCode::SUCCESS };
     launcher_core::log::start(&places);
     let settings = Settings::load(&places);
     let behind = a.script.is_some();
-    match run(&a, places, settings, behind) {
+    match run(&a, places, settings, behind, first) {
         Ok(()) => ExitCode::from(result()),
         Err(e) => {
             log::error!("the window could not be opened: {e}");
@@ -127,7 +130,7 @@ fn result() -> u8 {
     0
 }
 
-fn run(a: &Args, places: Places, settings: Settings, behind: bool) -> Result<(), String> {
+fn run(a: &Args, places: Places, settings: Settings, behind: bool, first: platform::First) -> Result<(), String> {
     let size = settings.window.filter(|_| !behind);
     let mut viewport = egui::ViewportBuilder::default()
         .with_title(NAME)
@@ -160,6 +163,14 @@ fn run(a: &Args, places: Places, settings: Settings, behind: bool) -> Result<(),
                 let i = g.adapter.get_info();
                 log::info!("drawing with {} through {:?}", i.name, i.backend);
             }
+            // It stays the first for as long as the program runs.
+            let (first, ctx) = (Box::leak(Box::new(first)), cc.egui_ctx.clone());
+            std::thread::spawn(move || {
+                while first.opened_again() {
+                    app::AGAIN.store(true, Ordering::Relaxed);
+                    ctx.request_repaint();
+                }
+            });
             #[cfg(feature = "driver")]
             if let Some(d) = plan {
                 cc.egui_ctx.enable_accesskit();

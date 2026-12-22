@@ -69,6 +69,8 @@ pub struct Picture {
     /// 0 to 1.
     #[serde(default = "middle")]
     pub focus: [f32; 2],
+    /// Another one for where the picture is very small, if that point shows little there.
+    pub small: Option<[f32; 2]>,
 }
 
 fn middle() -> [f32; 2] {

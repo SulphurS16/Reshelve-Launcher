@@ -190,6 +190,21 @@ impl Art {
         }
     }
 
+    /// A port's picture very small. Only the part around its point, or nothing could be made out.
+    pub fn thumb(&mut self, painter: &Painter, port: &Port, rect: Rect, corners: u8) {
+        const PART: f32 = 0.6;
+        let Some(p) = port.art.picture.as_ref() else { return self.port(painter, port, None, Use::Small, rect, corners, 1.0) };
+        let [r, g, b] = port.art.ground[1].0;
+        painter.rect_filled(rect, corners, Color32::from_rgb(r, g, b));
+        if let Some((t, seen)) = self.get(painter.ctx(), &Source::Entry(port.id.clone(), p.file.clone()), Some(port), rect.size() / PART, Use::Small) {
+            let size = cover(t.resolution_vec2(), rect.size(), p.focus).size() * PART;
+            let start = |focus: f32, long: f32| (focus - long / 2.0).clamp(0.0, 1.0 - long);
+            let [x, y] = p.small.unwrap_or(p.focus);
+            let uv = Rect::from_min_size(pos2(start(x, size.x), start(y, size.y)), size);
+            painter.add(RectShape::filled(rect, corners, Color32::WHITE.gamma_multiply(seen)).with_texture(t.id(), uv));
+        }
+    }
+
     /// Fetches a port's big picture ahead, when the player points at its card.
     pub fn expect(&mut self, ctx: &Context, port: &Port, space: Vec2) {
         if let Some(p) = &port.art.picture {

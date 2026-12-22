@@ -22,5 +22,4 @@ gone "{that}"
 # The same port, put right, installs.
 tell "sound"
 tell "release 1.0.1"
-click "Back"
 wait "Test Game, Not installed"

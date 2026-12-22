@@ -14,14 +14,11 @@ wait "*My Games/Testport"
 click "Install"
 wait "Downloading*"
 wait "*a second"
+expect "Test Game, Downloading*"
 shot downloading
-click "Back"
-wait "Test Game, Downloading*"
-shot card-downloading
 # Stopped on the way, what is there stays.
 click "Stop"
 wait "Test Game, Not installed"
-click "Test Game, Not installed"
 wait "Resume"
 shot stopped
 click "Resume"
@@ -41,10 +38,7 @@ no-file "local/{id}/downloads/Testport-1.0.0.zip"
 no-file "local/{id}/downloads/Testport-1.0.0.zip.part"
 no-file "drive/My Games/Testport/.launcher/new"
 file "roaming/{id}/library.toml" "1.0.0"
-click "Back"
-wait "Test Game, Ready"
-shot library-ready
-click "Test Game, Ready"
+expect "Test Game, Ready"
 click "More"
 click "Uninstall"
 wait "Uninstall Testport"

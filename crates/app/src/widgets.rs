@@ -6,7 +6,7 @@ use egui::{Align2, Color32, CornerRadius, Id, Rect, Response, Sense, Stroke, Str
 
 use crate::art::smooth;
 use crate::icons;
-use crate::theme::{BUTTON_RADIUS, CARD_RADIUS, bold, icon, icon_full, medium, mix, p, regular};
+use crate::theme::{BUTTON_RADIUS, CARD_RADIUS, ON_PICTURE, bold, icon, icon_full, medium, mix, p, regular};
 
 #[derive(Clone, Copy, PartialEq)]
 pub enum Kind {
@@ -79,13 +79,6 @@ impl<'a> Button<'a> {
         if self.only_icon { response.on_hover_text(self.label) } else { response }
     }
 
-    /// In a place already chosen, such as the corner of a card.
-    pub fn show_at(self, ui: &mut Ui, rect: Rect, id: Id) -> Response {
-        let response = ui.interact(rect, id, if self.enabled { Sense::click() } else { Sense::hover() });
-        self.paint(ui, rect, &response);
-        response
-    }
-
     /// This button as it comes out of a single icon and goes back into it, with `open` from 0 to 1. It
     /// stays the same one all the way, known as `name`, whatever it says.
     pub fn out_of(self, ui: &mut Ui, picture: &str, name: &str, open: f32) -> Response {
@@ -124,7 +117,8 @@ impl<'a> Button<'a> {
 
     /// What is under the words. Gives back their colour.
     fn ground(&self, ui: &Ui, rect: Rect, response: &Response) -> Color32 {
-        let c = p();
+        // The big ones are on a picture.
+        let c = if self.big { ON_PICTURE } else { p() };
         let t = hover(ui, response);
         let (fill, text) = match self.kind {
             Kind::Main => (mix(c.accent, c.accent_hover, t), c.on_accent),

@@ -8,7 +8,7 @@ use windows_sys::Win32::Devices::Display::{
     DISPLAYCONFIG_DEVICE_INFO_GET_SOURCE_NAME, DISPLAYCONFIG_DEVICE_INFO_GET_TARGET_NAME, DISPLAYCONFIG_MODE_INFO, DISPLAYCONFIG_PATH_INFO, DISPLAYCONFIG_SOURCE_DEVICE_NAME,
     DISPLAYCONFIG_TARGET_DEVICE_NAME, DisplayConfigGetDeviceInfo, GetDisplayConfigBufferSizes, QDC_ONLY_ACTIVE_PATHS, QueryDisplayConfig,
 };
-use windows_sys::Win32::Foundation::{CloseHandle, HWND, INVALID_HANDLE_VALUE, LPARAM, MAX_PATH, RECT};
+use windows_sys::Win32::Foundation::{CloseHandle, ERROR_ALREADY_EXISTS, GetLastError, HANDLE, HWND, INVALID_HANDLE_VALUE, LPARAM, MAX_PATH, RECT, WAIT_OBJECT_0};
 use windows_sys::Win32::Graphics::Dwm::{DWMWA_CAPTION_COLOR, DWMWA_TEXT_COLOR, DwmSetWindowAttribute};
 use windows_sys::Win32::Graphics::Gdi::{DEVMODEW, DM_INTERLACED, EnumDisplayMonitors, EnumDisplaySettingsExW, GetMonitorInfoW, HDC, HMONITOR, MONITORINFOEXW};
 use windows_sys::Win32::Storage::FileSystem::{FILE_ATTRIBUTE_HIDDEN, GetDiskFreeSpaceExW, GetDriveTypeW, GetLogicalDrives, GetVolumePathNameW, SetFileAttributesW};
@@ -19,14 +19,16 @@ use windows_sys::Win32::System::Registry::{
     HKEY, HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE, KEY_READ, RRF_RT_REG_DWORD, RRF_RT_REG_SZ, RegCloseKey, RegEnumKeyExW, RegEnumValueW, RegGetValueW, RegOpenKeyExW,
 };
 use windows_sys::Win32::System::SystemInformation::{ComputerNamePhysicalDnsHostname, GetComputerNameExW};
-use windows_sys::Win32::System::Threading::{OpenProcess, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION, QueryFullProcessImageNameW};
+use windows_sys::Win32::System::Threading::{
+    CreateEventW, CreateMutexW, INFINITE, OpenProcess, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION, QueryFullProcessImageNameW, SetEvent, WaitForSingleObject,
+};
 use windows_sys::Win32::UI::HiDpi::{GetDpiForWindow, GetSystemMetricsForDpi};
 use windows_sys::Win32::UI::Shell::{
     FOLDERID_Desktop, FOLDERID_Documents, FOLDERID_Downloads, FOLDERID_LocalAppData, FOLDERID_Pictures, FOLDERID_Profile, FOLDERID_Programs, FOLDERID_RoamingAppData,
     FOLDERID_SavedGames, FOLDERID_Videos, KF_FLAG_DONT_VERIFY, SHGetKnownFolderPath, ShellExecuteW,
 };
 use windows_sys::Win32::UI::WindowsAndMessaging::{
-    EnumWindows, GetWindowThreadProcessId, HWND_BOTTOM, ICON_BIG, ICON_SMALL, IMAGE_ICON, IsWindowVisible, LoadImageW, MB_ICONERROR, MB_OK, MONITORINFOF_PRIMARY, MessageBoxW,
+    ASFW_ANY, AllowSetForegroundWindow, EnumWindows, GetWindowThreadProcessId, HWND_BOTTOM, ICON_BIG, ICON_SMALL, IMAGE_ICON, IsWindowVisible, LoadImageW, MB_ICONERROR, MB_OK, MONITORINFOF_PRIMARY, MessageBoxW,
     PostMessageW, SM_CXICON, SM_CXSMICON, SW_SHOWMINNOACTIVE, SW_SHOWNOACTIVATE, SW_SHOWNORMAL, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SendMessageW, SetWindowPos,
     ShowWindowAsync, WM_CLOSE, WM_SETICON,
 };
@@ -370,6 +372,40 @@ pub fn message_box(title: &str, text: &str) {
 
 /// The launcher's own window, for the few things the window library doesn't do.
 pub struct Window(HWND);
+
+/// The one launcher for its folders. The system gives the place free when the program ends, however it
+/// ends.
+pub struct First {
+    again: HANDLE,
+}
+
+// A handle may be used from any thread.
+unsafe impl Send for First {}
+unsafe impl Sync for First {}
+
+/// Takes that place under a name. If there is one already, that one is asked to show itself.
+pub fn be_first(name: &str) -> Option<First> {
+    unsafe {
+        let again = CreateEventW(std::ptr::null(), 0, 0, wide(format!("Local\\{name}-again")).as_ptr());
+        let place = CreateMutexW(std::ptr::null(), 0, wide(format!("Local\\{name}")).as_ptr());
+        if place.is_null() || GetLastError() != ERROR_ALREADY_EXISTS {
+            return Some(First { again });
+        }
+        // The player's click was for this one, which passes on the right to come to the front.
+        AllowSetForegroundWindow(ASFW_ANY);
+        SetEvent(again);
+        CloseHandle(again);
+        CloseHandle(place);
+        None
+    }
+}
+
+impl First {
+    /// Waits until the launcher is opened again.
+    pub fn opened_again(&self) -> bool {
+        unsafe { WaitForSingleObject(self.again, INFINITE) == WAIT_OBJECT_0 }
+    }
+}
 
 impl Window {
     pub fn from_raw(handle: isize) -> Window {

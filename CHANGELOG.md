@@ -4,7 +4,8 @@ What changed for players, newest first. Each release page lists, under "Changes"
 since the previous version. Changes go under "Unreleased" as they land.
 
 ## Unreleased
-- The first version of the launcher's window, in a dark and a light look, with every port as a card.
+- The first version of the launcher's window, in a dark and a light look. Your games are listed at the left, and
+  the list closes when you want the page alone.
 - A page for each game with a picture of it, your play time, your latest achievements, what's new and
   your own screenshots.
 - Play. Your time is counted, and when a game stops with an error you are told why.

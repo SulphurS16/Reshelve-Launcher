@@ -2,6 +2,7 @@
 
 use std::path::PathBuf;
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, channel};
 use std::time::{Duration, Instant};
 
@@ -22,12 +23,15 @@ use crate::{say, screens, theme, widgets};
 
 #[derive(Clone, PartialEq, Debug)]
 pub enum Screen {
-    Library,
-    Game(String),
+    /// The library and the page of the open game.
+    Games,
     Settings,
 }
 
-/// What a port is doing, as its card and its page say it.
+/// Set when the player opened the launcher once more. This one shows itself then.
+pub static AGAIN: AtomicBool = AtomicBool::new(false);
+
+/// What a port is doing, as the library and its page say it.
 #[derive(Clone, PartialEq, Debug)]
 pub enum Status {
     Coming,
@@ -121,6 +125,11 @@ pub struct App {
     pub art: Art,
     pub devices: Devices,
     pub screen: Screen,
+    /// The game whose page is open, once the player has taken one.
+    taken: Option<String>,
+    /// How far the library is closed, from 0 to 1, and whether it lies over the page (narrow windows).
+    pub closed: f32,
+    pub over: bool,
     /// The part of a game's page that is open.
     pub tab: Tab,
     pub tab_fade: Fade,
@@ -164,7 +173,10 @@ impl App {
             ask: None,
             art: Art::new(&cc.egui_ctx),
             devices: Devices::default(),
-            screen: Screen::Library,
+            screen: Screen::Games,
+            taken: None,
+            closed: 0.0,
+            over: false,
             tab: Tab::Overview,
             tab_fade: Fade::default(),
             scroll_to: None,
@@ -221,10 +233,6 @@ impl App {
 
     pub fn go(&mut self, to: Screen) {
         log::debug!("to {to:?}");
-        if let Screen::Game(id) = &to {
-            (self.tab, self.scroll_to) = (Tab::Overview, Some(0.0));
-            self.engine.look_into(id);
-        }
         self.before.push(std::mem::replace(&mut self.screen, to));
         (self.first, self.leaving) = (None, true);
     }
@@ -235,6 +243,28 @@ impl App {
             self.screen = s;
             (self.first, self.leaving) = (None, true);
         }
+    }
+
+    /// The game whose page is open: the one the player took, or the one played last.
+    pub fn open(&self) -> String {
+        let ports = self.engine.ports();
+        let last = || ports.iter().filter_map(|p| Some((self.state.times.last(&p.id)?, &p.id))).max().map(|(_, id)| id.clone());
+        self.taken.clone().or_else(last).unwrap_or_else(|| ports[0].id.clone())
+    }
+
+    /// Opens a game's page, over the one before it.
+    pub fn choose(&mut self, id: &str) {
+        log::debug!("to {id}");
+        self.taken = Some(id.to_owned());
+        (self.tab, self.scroll_to, self.leaving) = (Tab::Overview, Some(0.0), true);
+        self.engine.look_into(id);
+    }
+
+    /// Opens or closes the library, and leaves it so for the next time.
+    pub fn keep_library(&mut self, open: bool) {
+        log::debug!("the library is {}", if open { "open" } else { "closed" });
+        self.settings.library_open = open;
+        self.save_settings();
     }
 
     pub fn open_tab(&mut self, tab: Tab, ctx: &Context) {
@@ -258,9 +288,7 @@ impl App {
         if front && !self.in_front {
             // The player may have been in the game, or changed something elsewhere.
             self.engine.find_running();
-            if let Screen::Game(id) = &self.screen {
-                self.engine.look_into(id);
-            }
+            self.engine.look_into(&self.open());
         }
         self.in_front = front;
         let playing = self.state.running.values().any(Option::is_some);
@@ -279,19 +307,27 @@ impl App {
         }
         match (how, playing) {
             (WhilePlaying::Hide, true) => ctx.send_viewport_cmd(ViewportCommand::Visible(false)),
-            // Without ever coming in front of the owner's windows.
-            _ if self.behind => {
+            _ if self.behind && playing => {
                 if let Some(w) = self.window.as_ref() {
-                    w.show_quietly(!playing);
+                    w.show_quietly(false);
                 }
             }
             (_, true) => ctx.send_viewport_cmd(ViewportCommand::Minimized(true)),
-            (_, false) => {
-                ctx.send_viewport_cmd(ViewportCommand::Visible(true));
-                ctx.send_viewport_cmd(ViewportCommand::Minimized(false));
-                ctx.send_viewport_cmd(ViewportCommand::Focus);
-            }
+            (_, false) => self.come_to_the_front(ctx),
         }
+    }
+
+    fn come_to_the_front(&self, ctx: &Context) {
+        if self.behind {
+            // Only back, without ever coming in front of the owner's windows.
+            if let Some(w) = self.window.as_ref() {
+                w.show_quietly(true);
+            }
+            return;
+        }
+        ctx.send_viewport_cmd(ViewportCommand::Visible(true));
+        ctx.send_viewport_cmd(ViewportCommand::Minimized(false));
+        ctx.send_viewport_cmd(ViewportCommand::Focus);
     }
 
     /// Back by Escape, Backspace or the mouse's back button, and which of mouse and keys is in use.
@@ -313,8 +349,9 @@ impl App {
         } else if mouse {
             widgets::set_keys_in_use(ctx, false);
         }
-        if back && self.ask.is_none() && !egui::Popup::is_any_open(ctx) {
-            self.back();
+        if back && self.ask.is_none() && !self.over && !egui::Popup::is_any_open(ctx) {
+            // From a game the way back is to the library, which may be closed.
+            if self.screen == Screen::Games && self.closed > 0.0 { screens::library::open(self, ctx) } else { self.back() }
         }
     }
 
@@ -356,6 +393,10 @@ impl eframe::App for App {
     fn logic(&mut self, ctx: &Context, _: &mut eframe::Frame) {
         self.state = self.engine.state();
         self.news(ctx);
+        if AGAIN.swap(false, Ordering::Relaxed) {
+            log::info!("opened again");
+            self.come_to_the_front(ctx);
+        }
     }
 
     fn ui(&mut self, ui: &mut Ui, _: &mut eframe::Frame) {
@@ -388,8 +429,7 @@ impl eframe::App for App {
                 self.left.clear();
             }
             match self.screen.clone() {
-                Screen::Library => screens::library::show(self, ui),
-                Screen::Game(id) => screens::game::show(self, ui, &id),
+                Screen::Games => screens::library::show(self, ui),
                 Screen::Settings => screens::settings::show(self, ui),
             }
             if std::mem::take(&mut self.leaving) {

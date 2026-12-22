@@ -56,6 +56,13 @@ impl Places {
     }
 
     /// The real folders, with the launcher's own things beside its program (`portable.txt`).
+    /// A short word for the launcher's own folders, the same for every launcher that uses them.
+    pub fn key(&self) -> String {
+        let path = crate::plain(&self.own_config);
+        let sum = path.to_string_lossy().bytes().fold(0xcbf2_9ce4_8422_2325_u64, |sum, b| (sum ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3));
+        format!("{sum:016x}")
+    }
+
     pub fn portable(id: &str, program_folder: &Path) -> Places {
         let data = program_folder.join("data");
         Places { own_config: data.clone(), own_cache: data.join("cache"), ..Places::real(id) }

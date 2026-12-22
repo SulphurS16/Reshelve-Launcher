@@ -43,6 +43,8 @@ pub struct Settings {
     /// The launcher itself. Each game has its own.
     pub update_automatically: bool,
     pub window: Option<WindowSize>,
+    /// Whether the library is there beside a game's page.
+    pub library_open: bool,
 }
 
 impl Default for Settings {
@@ -55,6 +57,7 @@ impl Default for Settings {
             discord_status: true,
             update_automatically: false,
             window: None,
+            library_open: true,
         }
     }
 }
@@ -94,6 +97,7 @@ mod tests {
             discord_status: false,
             update_automatically: true,
             window: Some(WindowSize { width: 1000.5, height: 700.0, maximized: true }),
+            library_open: false,
         };
         s.save(&places);
         assert_eq!(Settings::load(&places), s);

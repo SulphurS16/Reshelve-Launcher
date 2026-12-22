@@ -20,8 +20,8 @@ restart
 size 1200 780
 wait "Test Game, Not installed"
 shot light-again
+sleep 500
 idle 3000
-click "Test Game, Not installed"
 wait "Resume"
 shot resume
 tell "sound"
@@ -34,6 +34,7 @@ restart
 size 1200 780
 wait "Test Game, Ready"
 file "drive/Other/Testport/README.txt" "Testport 1.0.0"
-click "Settings"
+# The first one of that name is a part of the page.
+click "Settings" 2
 chosen "Light"
 wait "*drive/Other"

@@ -117,6 +117,26 @@ pub fn message_box(title: &str, text: &str) {
 /// The launcher's own window, for the few things the window library doesn't do.
 pub struct Window;
 
+/// The one launcher for its folders. A lock on a file, which the system lifts when the program ends.
+pub struct First(#[expect(dead_code, reason = "it is held, not read")] Option<std::fs::File>);
+
+/// Takes that place under a name, unless there is one already.
+pub fn be_first(name: &str) -> Option<First> {
+    let folder = from_env("XDG_RUNTIME_DIR", std::env::temp_dir);
+    let Ok(file) = std::fs::File::create(folder.join(format!("{name}.lock"))) else { return Some(First(None)) };
+    match file.try_lock() {
+        Err(std::fs::TryLockError::WouldBlock) => None,
+        _ => Some(First(Some(file))),
+    }
+}
+
+impl First {
+    /// Waits until the launcher is opened again. Coming to the front then is finished with these builds.
+    pub fn opened_again(&self) -> bool {
+        false
+    }
+}
+
 impl Window {
     pub fn from_raw(_handle: isize) -> Window {
         Window

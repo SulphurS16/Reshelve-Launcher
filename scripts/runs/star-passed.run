@@ -5,17 +5,13 @@
 #! write roaming/{id}/settings.toml | while-playing = "stay-open"
 #! write roaming/{id}/play-time.toml | games.testport = [{ start = {ago 90000}, seconds = 40000 }]
 size 760 520
-wait "Test Game, Ready" 20
-# Played from the library, where nothing asks. That the player hasn't seen it counts for nothing.
+wait "Play" 20
+# The library goes first in a narrow window, and the page moves over to its place.
+gone "Test Game, Ready"
+sleep 500
 click "Play"
-wait "Test Game, Running"
-wait "Test Game, Ready" 12
-never "Liked it?*"
-click "Play"
-wait "Test Game, Running"
-wait "Test Game, Ready" 12
-click "Test Game, Ready"
-wait "Liked it?*" 5
+wait "Running"
+wait "Liked it?*" 12
 file "roaming/{id}/play-time.toml" "seen = true"
 file "roaming/{id}/play-time.toml" "passed = 0"
 shot small

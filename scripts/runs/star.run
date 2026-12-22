@@ -5,9 +5,7 @@
 #! write home/Games/Testport/stay.txt | 2
 #! write roaming/{id}/play-time.toml | games.testport = [{ start = {ago 9000}, seconds = 7199 }]
 size 1200 780
-wait "Test Game, Ready" 20
-click "Test Game, Ready"
-wait "Play time, 1 h 59 min, *"
+wait "Play time, 1 h 59 min, *" 20
 sleep 1500
 expect "GitHub"
 never "Liked it?*"
@@ -24,13 +22,10 @@ shot asks
 # Open and left alone, it draws nothing.
 idle 1500
 # Seen once, it is open from the start.
-click "Back"
-wait "Library"
-click "Settings"
+click "Settings" 2
 click "Stay open"
 chosen "Stay open"
 click "Back"
-click "Test Game, Ready"
 wait "Overview"
 expect "Liked it? Star it on GitHub"
 # Not while the game runs, and not after an error.

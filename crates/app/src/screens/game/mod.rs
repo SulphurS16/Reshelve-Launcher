@@ -21,8 +21,9 @@ use crate::app::{App, Ask, Status, part, status_words};
 use crate::art::{Use, shade, smooth};
 use crate::icons;
 use crate::say;
-use crate::theme::{ACCENT_ON_PICTURE, EDGE, bold, icon_full, medium, p, regular};
-use crate::widgets::{Button, Kind, icon_button, icon_button_on_picture, menu, menu_item, progress, tab, words};
+use crate::screens::library;
+use crate::theme::{EDGE, ON_PICTURE, bold, icon_full, medium, p, regular};
+use crate::widgets::{Button, Kind, icon_button, menu, menu_item, progress, tab, words};
 
 /// The parts of a page.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -91,7 +92,7 @@ pub fn picture(window: egui::Vec2, status: &Status) -> egui::Vec2 {
 }
 
 pub fn show(app: &mut App, ui: &mut Ui, id: &str) {
-    let Some(port) = app.engine.port(id).cloned() else { return app.back() };
+    let Some(port) = app.engine.port(id).cloned() else { return };
     let status = app.status(&port);
     let there = matches!(status, Status::Ready | Status::Running);
     let window = ui.max_rect();
@@ -160,18 +161,21 @@ pub fn show(app: &mut App, ui: &mut Ui, id: &str) {
     app.scrolled = (shown.state.clamped_offset().y, head - bar);
 }
 
-/// The names of the parts. Stuck to the top of the window it also has the way back and Play.
+/// The names of the parts. Stuck to the top of the window it also has the way to the library and Play.
 #[expect(clippy::too_many_arguments)]
 fn parts(app: &mut App, ui: &mut Ui, port: &Port, status: &Status, tabs: &[Tab], at: Rect, edge: f32, stuck: bool) {
     let c = p();
     let mut x = at.left() + edge;
     if stuck {
-        ui.scope_builder(UiBuilder::new().max_rect(Rect::from_min_size(pos2(x - 12.0, at.top() + 9.0), vec2(42.0, 42.0))), |ui| {
-            if icon_button(ui, icons::ARROW_LEFT, &tr("back")).clicked() {
-                app.back();
-            }
-        });
-        x += 50.0;
+        if app.closed > 0.0 {
+            ui.scope_builder(UiBuilder::new().max_rect(Rect::from_min_size(pos2(x - 12.0, at.top() + 9.0), vec2(42.0, 42.0))), |ui| {
+                ui.multiply_opacity(app.closed);
+                if icon_button(ui, icons::SIDEBAR, &tr("open-library")).clicked() {
+                    library::open(app, ui.ctx());
+                }
+            });
+            x += 50.0 * app.closed;
+        }
         let play = Rect::from_min_max(pos2(at.right() - edge - 400.0, at.top()), pos2(at.right() - edge, at.bottom()));
         ui.scope_builder(UiBuilder::new().max_rect(play).layout(Layout::right_to_left(Align::Center)), |ui| main_button(app, ui, port, status, false));
     }
@@ -208,12 +212,15 @@ fn header(app: &mut App, ui: &mut Ui, port: &Port, status: &Status, rect: Rect, 
         1.0 - (1.0 - down) * (1.0 - left)
     });
 
-    let back = Rect::from_min_size(rect.min + vec2(24.0, 18.0), vec2(42.0, 42.0));
-    ui.scope_builder(UiBuilder::new().max_rect(back), |ui| {
-        if icon_button_on_picture(ui, icons::ARROW_LEFT, &tr("back")).clicked() {
-            app.back();
-        }
-    });
+    if app.closed > 0.0 {
+        // Where the library was, a button with its name brings it back.
+        ui.scope_builder(UiBuilder::new().max_rect(Rect::from_min_size(rect.min + vec2(24.0, 20.0), vec2(200.0, 38.0))), |ui| {
+            ui.multiply_opacity(app.closed);
+            if Button::new(&tr("library"), Kind::Glass).icon(icons::SIDEBAR).show(ui).clicked() {
+                library::open(app, ui.ctx());
+            }
+        });
+    }
 
     // From the bottom up, so a higher window shows more of the picture.
     let (left, right) = (rect.left() + edge, rect.right() - edge);
@@ -351,7 +358,7 @@ fn links(app: &App, ui: &mut Ui, port: &Port, status: &Status) {
 fn github(app: &App, ui: &mut Ui, port: &Port, status: &Status, page: &str, after: usize) {
     let star = app.state.times.stars.get(&port.id).copied().unwrap_or_default();
     let words = tr("ask-for-a-star");
-    let asking = Button { tint: Some(ACCENT_ON_PICTURE), ..Button::new(&words, Kind::Glass).icon(icons::STAR).big() };
+    let asking = Button { tint: Some(ON_PICTURE.accent), ..Button::new(&words, Kind::Glass).icon(icons::STAR).big() };
     let row = vec2(asking.size(ui).x + after as f32 * (50.0 + ui.spacing().item_spacing.x), 50.0);
     // Only beside Play, and not while something is wrong.
     let well = *status == Status::Ready && ready(app, port) && !app.state.troubles.contains_key(&port.id);

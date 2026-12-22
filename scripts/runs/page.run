@@ -6,8 +6,6 @@
 #! write roaming/{id}/play-time.toml | games.regaliant = [{ start = {ago 400000}, seconds = 12600 }, { start = {ago 180000}, seconds = 21600 }, { start = {ago 20000}, seconds = 9300 }]
 size 1200 780
 wait "Demon's Souls, Ready" 20
-shot library
-click "Demon's Souls, Ready"
 wait "Regaliant 0.2.3"
 wait "Choose game folder"
 wait "New in 0.2.3" 20
@@ -18,6 +16,13 @@ wait "Play" 10
 wait "Achievements, 17 of 37"
 expect "Play time, 12 h, Last played today"
 shot overview
+# With the library closed the page has the whole window, as wide as a page alone.
+click "Close the library"
+gone "Demon's Souls, Ready"
+shot overview-alone
+click "Library"
+wait "Demon's Souls, Ready"
+sleep 800
 # Left alone, it draws nothing.
 idle 2000
 click "New in 0.2.3"

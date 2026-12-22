@@ -29,36 +29,36 @@ pub struct Palette {
 
 const DARK: Palette = Palette {
     dark: true,
-    ground: Color32::from_rgb(14, 16, 20),
-    raised: Color32::from_rgb(25, 28, 35),
-    raised_hover: Color32::from_rgb(36, 40, 50),
-    line: Color32::from_rgb(40, 45, 56),
-    text: Color32::from_rgb(237, 239, 243),
-    dim: Color32::from_rgb(152, 161, 177),
-    accent: Color32::from_rgb(240, 160, 75),
-    accent_hover: Color32::from_rgb(255, 181, 102),
-    on_accent: Color32::from_rgb(27, 17, 5),
-    good: Color32::from_rgb(98, 205, 143),
+    ground: Color32::from_rgb(15, 15, 17),
+    raised: Color32::from_rgb(26, 26, 29),
+    raised_hover: Color32::from_rgb(38, 38, 42),
+    line: Color32::from_rgb(47, 47, 52),
+    text: Color32::from_rgb(240, 240, 242),
+    dim: Color32::from_rgb(162, 162, 168),
+    accent: Color32::from_rgb(238, 238, 240),
+    accent_hover: Color32::WHITE,
+    on_accent: Color32::from_rgb(18, 18, 20),
+    good: Color32::from_rgb(112, 207, 151),
     bad: Color32::from_rgb(242, 112, 100),
 };
 
 const LIGHT: Palette = Palette {
     dark: false,
-    ground: Color32::from_rgb(246, 244, 240),
-    raised: Color32::from_rgb(255, 255, 255),
-    raised_hover: Color32::from_rgb(236, 232, 225),
-    line: Color32::from_rgb(224, 219, 210),
-    text: Color32::from_rgb(28, 30, 35),
-    dim: Color32::from_rgb(91, 98, 112),
-    accent: Color32::from_rgb(180, 88, 8),
-    accent_hover: Color32::from_rgb(154, 73, 2),
+    ground: Color32::from_rgb(245, 245, 246),
+    raised: Color32::WHITE,
+    raised_hover: Color32::from_rgb(233, 233, 235),
+    line: Color32::from_rgb(220, 220, 224),
+    text: Color32::from_rgb(24, 24, 27),
+    dim: Color32::from_rgb(92, 92, 99),
+    accent: Color32::from_rgb(28, 28, 32),
+    accent_hover: Color32::from_rgb(60, 60, 66),
     on_accent: Color32::WHITE,
     good: Color32::from_rgb(24, 122, 72),
     bad: Color32::from_rgb(190, 47, 36),
 };
 
-/// The strong colour on a picture, which is dark in both looks.
-pub const ACCENT_ON_PICTURE: Color32 = DARK.accent;
+/// The colours for what is on a picture, which is dark in both looks.
+pub const ON_PICTURE: Palette = DARK;
 
 thread_local! {
     static NOW: Cell<Palette> = const { Cell::new(DARK) };

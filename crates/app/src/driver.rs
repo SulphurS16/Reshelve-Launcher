@@ -28,6 +28,7 @@
 //! no-file "home/a.txt"     nothing is there
 //! append "home/a.txt" "x"  adds a line to a file
 //! close-game               asks the running games to close, as their windows' close buttons do
+//! open-again               starts the launcher once more on the same folder, which has to go by itself
 //! tell "release 1.1"       something for the stand-in for GitHub to do
 //! ```
 
@@ -82,7 +83,11 @@ pub struct Driver {
     screen: Rect,
     /// While it only waits: until when, and how many frames were drawn since.
     idle: Option<(Instant, u32)>,
+    /// What it was drawn for then, and how often.
+    causes: std::collections::BTreeMap<String, u32>,
     done: bool,
+    /// The launcher opened once more.
+    again: Option<std::process::Child>,
 }
 
 impl Driver {
@@ -114,7 +119,9 @@ impl Driver {
             mouse: pos2(-10.0, -10.0),
             screen: Rect::NOTHING,
             idle: None,
+            causes: Default::default(),
             done: false,
+            again: None,
         })
     }
 
@@ -373,16 +380,40 @@ impl Driver {
                 CLOSE_GAME.store(true, Ordering::Relaxed);
                 self.next();
             }
+            "open-again" => {
+                match self.again.as_mut().map(std::process::Child::try_wait) {
+                    // With a script that says nothing, so it stays behind and closes if it doesn't go.
+                    None => match open_again(&self.places, &self.out) {
+                        Ok(child) => self.again = Some(child),
+                        Err(e) => self.fail(ctx, &format!("it can't be started: {e}")),
+                    },
+                    Some(Ok(Some(ended))) if ended.success() => {
+                        self.again = None;
+                        self.next();
+                    }
+                    Some(Ok(None)) if waited < Duration::from_secs(10) => {}
+                    _ => self.fail(ctx, "the second one didn't go by itself"),
+                }
+            }
             "tell" => match tell(word(1)) {
                 Ok(()) => self.next(),
                 Err(e) => self.fail(ctx, &e),
             },
             "idle" => match self.idle {
                 None => self.idle = Some((Instant::now() + Duration::from_millis(number(1).unwrap_or(3000.0) as u64), 0)),
-                Some((until, frames)) if Instant::now() < until => self.idle = Some((until, frames + 1)),
+                Some((until, frames)) if Instant::now() < until => {
+                    self.idle = Some((until, frames + 1));
+                    for c in ctx.repaint_causes() {
+                        *self.causes.entry(format!("{}:{} {}", c.file, c.line, c.reason)).or_default() += 1;
+                    }
+                }
                 Some((_, frames)) => {
                     self.idle = None;
                     self.say(&format!("{frames} frames while idle"));
+                    if frames > 20 {
+                        let causes = std::mem::take(&mut self.causes);
+                        self.say(&format!("drawn because of {causes:?}"));
+                    }
                     // The blink of a control coming to rest is fine, drawing on and on isn't.
                     if frames > 20 { self.fail(ctx, "the launcher doesn't come to rest") } else { self.next() }
                 }
@@ -419,6 +450,12 @@ fn newest(root: &Path, path: &str) -> PathBuf {
         let last = || std::fs::read_dir(&at).ok()?.flatten().filter(|e| e.path().is_dir()).map(|e| e.path()).max();
         if part == "*" { last().unwrap_or_else(|| at.join(part)) } else { at.join(part) }
     })
+}
+
+fn open_again(places: &Path, out: &Path) -> std::io::Result<std::process::Child> {
+    let script = out.join("again.run");
+    std::fs::write(&script, "")?;
+    std::process::Command::new(std::env::current_exe()?).arg("--test").arg(places).arg("--script").arg(&script).arg("--out").arg(out.join("again")).spawn()
 }
 
 /// Asks the stand-in for GitHub to change something.

@@ -8,8 +8,6 @@
 #! write local/Testport/logs/a.log | a log
 size 1200 780
 wait "Test Game, Ready" 20
-shot found
-click "Test Game, Ready"
 wait "Testport 1.0.0"
 shot page
 click "More"

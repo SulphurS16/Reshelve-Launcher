@@ -13,7 +13,7 @@ mod sys;
 mod sys;
 
 pub use sys::{
-    KnownFolders, Window, ask_to_close, computer_name, drives, free_space, hide, known_folders, message_box, monitors, open_folder, open_url, processes, same_drive, sound_devices,
+    First, KnownFolders, Window, ask_to_close, be_first, computer_name, drives, free_space, hide, known_folders, message_box, monitors, open_folder, open_url, processes, same_drive, sound_devices,
     started_programs, user_name,
 };
 

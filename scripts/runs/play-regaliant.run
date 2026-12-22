@@ -8,7 +8,6 @@
 #! play --control | {places}/control.txt
 size 1200 780
 wait "Demon's Souls, Ready" 20
-click "Demon's Souls, Ready"
 click "Settings"
 wait "Window mode"
 click "Frame rate limit"

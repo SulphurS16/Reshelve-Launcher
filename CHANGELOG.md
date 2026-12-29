@@ -4,17 +4,18 @@ What changed for players, newest first. Each release page lists, under "Changes"
 since the previous version. Changes go under "Unreleased" as they land.
 
 ## Unreleased
-- The first version of the launcher's window, in a dark and a light look. Your games are listed at the left, and
-  the list closes when you want the page alone.
-- A page for each game with a picture of it, your play time, your latest achievements, what's new and
-  your own screenshots.
-- Play. Your time is counted, and when a game stops with an error you are told why.
-- Once you have played a port for a while, its GitHub button asks once whether you liked it enough for a star.
-- Regaliant's PC settings can be changed before the game starts, and show what you changed in the game.
-- Achievements with their names, icons and days, read from your own copy of the game.
-- Back up your saves, put a backup back, and hand over saves from elsewhere.
-- Ports are installed from their GitHub releases into a folder of your choice. The free space is
-  checked first, a download goes on where it stopped, and nothing is unpacked before its signature
-  fits.
-- Ports you unzipped yourself are found where they are, or can be pointed at.
-- Uninstalling keeps your saves unless you say otherwise.
+- This is the first release, with five ports. Regaliant (Demon's Souls), SOTC-Port (Shadow of the Colossus), TLG-Port
+  (The Last Guardian), ISS-Port (inFAMOUS Second Son) and IFL-Port (inFAMOUS First Light).
+- Ports are installed from their GitHub releases into a folder of your choice, updated with a click and taken back
+  to the version before with another. Each download is checked before anything is unpacked, and your saves are backed up
+  first. Updates come by themselves only where you say so.
+- Ports you unzipped yourself are found where they are.
+- Every PC setting and every key and button of each port, under the names its own launcher has.
+- The game folder is checked and the shaders are prepared by the port's own program.
+- Your play time, your trophies with names and icons from your own copy of the game, what's new in a version and your
+  own screenshots.
+- Backups of your saves by hand and before every update, a second copy in a cloud folder if you like, and the import of
+  saves from elsewhere.
+- Everything works with a controller, with a big screen for a TV.
+- Shortcuts on the desktop, in the Start menu and in Steam. Discord shows the game you play.
+- 20 languages, a dark and a light look.

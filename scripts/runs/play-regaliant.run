@@ -1,6 +1,8 @@
 # The real Regaliant, started from its page with the player's own copy of the game, silent and behind
 # every other window. A setting changed here reaches the game, one changed in the game shows here, and
-# the time is counted. Wants local/samples. Not while somebody plays or measures on this PC.
+# the time is counted. Its shaders aren't made, and the player wants to play all the same. Wants
+# local/samples. Not while somebody plays or measures on this PC.
+#! packages
 #! package regaliant home/Games/Regaliant
 #! minutes 6
 #! write roaming/Regaliant/game.txt | {first regaliant-game.txt}
@@ -8,17 +10,20 @@
 #! play --control | {places}/control.txt
 size 1200 780
 wait "Demon's Souls, Ready" 20
+wait "Prepare Shaders" 30
 click "Settings"
+click "Display"
 wait "Window Mode"
-click "Frame rate limit"
-click "30 FPS"
-file "roaming/Regaliant/pcsettings.txt" "Setting_PC_FrameRateLimit = 0"
+click "Frame Rate Limit"
+click "30"
+file "roaming/Regaliant/pcsettings.txt" "Setting_PC_FrameLimit = 0"
 click "Overview"
-wait "Play Time, Not played yet"
+wait "Play Time, Not Played Yet"
 click "Play"
+wait "Play Anyway"
+click "Play Anyway"
 wait "Running"
-file "local/Regaliant/logs/*/dsport.log" "pc settings: " 60
-file "local/Regaliant/logs/*/dsport.log" "Frame Rate Limit 30 FPS" 60
+file "local/Regaliant/logs/*/*.log" "Frame Rate Limit 30 a second" 90
 shot running
 append "control.txt" "pcset Setting_PC_Bloom 0"
 file "roaming/Regaliant/pcsettings.txt" "Setting_PC_Bloom = 0" 90
@@ -30,6 +35,8 @@ never "Open Logs"
 wait "Play Time, *, Last played today"
 shot played
 click "Settings"
-wait "30 FPS"
-scroll -500
+click "Display"
+wait "30"
+click "Effects"
+wait "Bloom"
 shot changed-by-the-game

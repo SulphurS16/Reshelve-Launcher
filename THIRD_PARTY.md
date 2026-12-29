@@ -9,8 +9,15 @@ launcher itself is under the GNU General Public License, version 3 or later (`LI
 | Phosphor Icons 2.1.2 (the icons) | `assets/fonts/Phosphor.ttf`, `assets/fonts/Phosphor-Fill.ttf` | https://github.com/phosphor-icons/web, tag v2.1.2, `src/regular` and `src/fill`, unchanged | MIT, `assets/fonts/Phosphor-LICENSE.txt` |
 
 The libraries the program is built with come from crates.io and are named with their exact versions in
-`Cargo.lock`. `deny.toml` lists the licenses they may have, and cargo-deny checks them. Their license
-texts go into the `licenses` folder of each release, written by cargo-about.
+`Cargo.lock`. `deny.toml` lists the licenses they may have, and cargo-deny checks them. Three of them bring C code
+that is built into the program: SDL 3.4.22 with hidapi for controllers (`sdl3-src`, Zlib and BSD), Zstandard for game
+archives (`zstd-sys`, BSD) and AWS-LC for secure connections (`aws-lc-sys`, ISC, Apache-2.0 and others). All license
+texts are in the `licenses` folder of each release.
 
-The pictures in `catalog/` are SulphurS16's own: `catalog/regaliant/logo.png` is Regaliant's logo, from
-its repository, and each port's `page.jpg` and `card.jpg` are screenshots taken in that port.
+SulphurS16's own, from other projects of theirs:
+- The names of the ports' settings, what they can be, and most of their translations (`i18n/*.txt`) are from
+  ISS-Port, IFL-Port and SOTC-Port (`crates/config/src/words`), which are under the same license.
+- The pictures in `catalog/` are screenshots taken in each port.
+
+DLSS is NVIDIA's and not part of the launcher. It is fetched from https://github.com/NVIDIA/DLSS for ports that can use
+it, once the player accepts NVIDIA's license.

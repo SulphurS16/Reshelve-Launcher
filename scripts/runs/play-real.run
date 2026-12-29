@@ -1,0 +1,35 @@
+# The other four for real, with the player's own copies of the games, for about half a minute each. Silent and
+# behind every other window. Wants local/packages and local/samples, and to be started with --one. Not while
+# somebody plays or measures on this PC.
+#! packages
+#! package {that} home/Games/{that}
+#! write home/Games/{that}/portable.txt | x
+#! write roaming/{id}/settings.toml | while-playing = "stay-open"
+#! minutes 6
+#! each Shadow of the Colossus | sotc
+#! each The Last Guardian | tlg
+#! each inFAMOUS Second Son | iss
+#! each inFAMOUS First Light | ifl
+size 1200 780
+wait "{this}, Ready" 20
+click "{this}, Ready"
+answer "{first {that}-game.txt}"
+click "Choose Game Folder"
+wait "Prepare Shaders" 90
+click "Prepare Shaders"
+wait "Preparing shaders, *" 30
+sleep 4000
+shot preparing
+click "Stop"
+wait "Play" 30
+click "Play"
+wait "Play Anyway"
+click "Play Anyway"
+wait "Running" 10
+sleep 40000
+shot running
+close-game
+gone "Running" 60
+never "Open Logs"
+wait "Play Time, *, Last played today"
+shot played

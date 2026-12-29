@@ -1,0 +1,34 @@
+# Each of the five got from its finished package, checked by its own signature, and taken off again with nothing of
+# it left but the saves. The packages come from the stand-in for GitHub. Wants local/packages.
+#! packages
+#! each Demon's Souls | Regaliant
+#! each Shadow of the Colossus | SOTC-Port
+#! each The Last Guardian | TLG-Port
+#! each inFAMOUS Second Son | ISS-Port
+#! each inFAMOUS First Light | IFL-Port
+#! write roaming/Regaliant/saves/1/x.dat | a save
+#! write roaming/SOTC/saves/1/x.dat | a save
+#! write roaming/TLG/saves/1/x.dat | a save
+#! write roaming/ISS/saves/1/x.dat | a save
+#! write roaming/IFL/saves/1/x.dat | a save
+size 1200 900
+wait "{this}, Not Installed" 20
+click "{this}, Not Installed"
+wait "New in *" 20
+click "Install"
+wait "Install {this}"
+wait "Download"
+sleep 1500
+shot ask
+click "Install"
+wait "{this}, Ready" 90
+wait "Choose Game Folder" 20
+file "home/Games/{that}/README.txt" "0."
+shot installed
+click "More"
+click "Uninstall"
+wait "Uninstall {that}"
+click "Uninstall"
+wait "{this}, Not Installed" 30
+no-file "home/Games/{that}"
+shot gone

@@ -231,6 +231,7 @@ fn run(program: &Path, script: &Path, what: Option<&str>, text: &str) -> Result<
     let free = |n: u32| runs.join(if n == 1 { format!("{stamp}-{name}") } else { format!("{stamp}-{name}-{n}") });
     let folder = (1..100).map(free).find(|f| std::fs::create_dir(f).is_ok()).ok_or("there is no place for the run")?;
     let places_root = folder.join("places");
+    let _left = Left(places_root.clone());
     let text = &fill(text, &places_root)?;
     let command = prepare(text, &places_root, Some(&folder))?;
     let minutes = asked(text).iter().find(|(w, _)| *w == "minutes").and_then(|(_, m)| m.parse().ok()).unwrap_or(MINUTES);
@@ -278,6 +279,20 @@ fn run(program: &Path, script: &Path, what: Option<&str>, text: &str) -> Result<
         keep_answer(&places);
     }
     Ok(folder)
+}
+
+/// What a run started and left open is closed when the run is over, however it ended.
+struct Left(PathBuf);
+
+impl Drop for Left {
+    fn drop(&mut self) {
+        for p in launcher_core::platform::processes_in(&self.0) {
+            println!("        closed what was left, {}", p.program.display());
+            let id = p.id.to_string();
+            let mut c = if cfg!(windows) { Command::new("taskkill") } else { Command::new("kill") };
+            _ = c.args(if cfg!(windows) { vec!["/F", "/PID", &id] } else { vec!["-9", &id] }).stdout(Stdio::null()).stderr(Stdio::null()).status();
+        }
+    }
 }
 
 /// Lines that start with `#!` say what a run needs before the launcher starts.

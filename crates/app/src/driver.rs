@@ -531,10 +531,10 @@ fn fits(name: &str, text: &str) -> bool {
     left.ends_with(last)
 }
 
-/// A path in which a folder called `*` is the last one by name that is there.
+/// A path in which a folder called `*` is the one that was written in last.
 fn newest(root: &Path, path: &str) -> PathBuf {
     path.split('/').fold(root.to_path_buf(), |at, part| {
-        let last = || std::fs::read_dir(&at).ok()?.flatten().filter(|e| e.path().is_dir()).map(|e| e.path()).max();
+        let last = || std::fs::read_dir(&at).ok()?.flatten().filter(|e| e.path().is_dir()).filter_map(|e| Some((e.metadata().ok()?.modified().ok()?, e.path()))).max().map(|(_, p)| p);
         if part == "*" { last().unwrap_or_else(|| at.join(part)) } else { at.join(part) }
     })
 }

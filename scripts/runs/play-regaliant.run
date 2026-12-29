@@ -23,7 +23,7 @@ click "Play"
 wait "Play Anyway"
 click "Play Anyway"
 wait "Running"
-file "local/Regaliant/logs/*/*.log" "Frame Rate Limit 30 a second" 90
+file "local/Regaliant/logs/*/dsport.log" "Frame Rate Limit 30 a second" 90
 shot running
 append "control.txt" "pcset Setting_PC_Bloom 0"
 file "roaming/Regaliant/pcsettings.txt" "Setting_PC_Bloom = 0" 90

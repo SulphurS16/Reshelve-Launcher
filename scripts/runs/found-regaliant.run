@@ -5,7 +5,7 @@
 #! write roaming/Regaliant/saves/1/PPSA01341/SAVEDATA0PlayerProfile0/USR-DATA | a save
 #! write local/Regaliant/shaders/prepared.txt | x
 size 1200 780
-wait "Demon's Souls, Ready" 20
+wait "Demon's Souls, Update Available" 20
 wait "Regaliant 0.2.3"
 wait "Choose Game Folder"
 shot page

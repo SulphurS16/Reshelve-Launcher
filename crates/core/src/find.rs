@@ -63,30 +63,40 @@ fn own_files(folder: &Path, release: &Release) -> Vec<String> {
     found
 }
 
+/// Whether somebody works on a program here. The copies in there are for trying out, and nothing of them is a
+/// player's.
+fn worked_on(folder: &Path) -> bool {
+    folder.join(".git").exists()
+}
+
 /// Looks for these ports in the places a player unzips things to, and where they have started programs
-/// from. `library` is the launcher's own folder for ports.
+/// from. `library` is the launcher's own folder for ports. Of several copies it is the newest version, as many
+/// unzip the next one beside the one before.
 pub fn search(ports: &[&Port], places: &Places, library: &Path) -> Vec<(String, Installed)> {
     let start = Instant::now();
     let mut found: Vec<(String, Installed)> = Vec::new();
     let mut take = |folder: &Path| {
         for p in ports {
-            if !found.iter().any(|(id, _)| *id == p.id)
-                && let Some(i) = look(p, folder)
-            {
-                log::info!("{} {} found", p.port, i.version);
-                found.push((p.id.clone(), i));
+            let Some(i) = look(p, folder) else { continue };
+            log::info!("{} {} found", p.port, i.version);
+            match found.iter_mut().find(|(id, _)| *id == p.id) {
+                Some((_, before)) if i.version > before.version => *before = i,
+                Some(_) => {}
+                None => found.push((p.id.clone(), i)),
             }
         }
-        found.len() == ports.len()
     };
     if places.test_root.is_none() {
+        // Started right out of its zip, a program is in there and soon gone again.
+        let passing = launcher_platform::plain(&std::env::temp_dir());
         let programs: Vec<String> = ports.iter().filter_map(|p| Some(p.here()?.program.to_lowercase())).collect();
         for p in launcher_platform::started_programs() {
             if p.file_name().is_some_and(|n| programs.contains(&n.to_string_lossy().to_lowercase()))
                 && let Some(folder) = p.parent()
-                && take(folder)
+                && !launcher_platform::plain(folder).starts_with(&passing)
+                && !folder.ancestors().any(worked_on)
             {
-                return found;
+                take(folder);
             }
         }
     }
@@ -101,12 +111,11 @@ pub fn search(ports: &[&Port], places: &Places, library: &Path) -> Vec<(String, 
             log::info!("looking for ports took too long and stopped");
             break;
         }
-        if !seen.insert(launcher_platform::plain(&folder)) {
+        // The first folders are looked into whatever they are: the player may have pointed at one.
+        if !seen.insert(launcher_platform::plain(&folder)) || depth > 0 && worked_on(&folder) {
             continue;
         }
-        if take(&folder) {
-            break;
-        }
+        take(&folder);
         if depth == DEPTH {
             continue;
         }
@@ -120,4 +129,46 @@ pub fn search(ports: &[&Port], places: &Places, library: &Path) -> Vec<(String, 
     }
     log::info!("looked into {} folders in {} ms", seen.len(), start.elapsed().as_millis());
     found
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The newest of several copies counts, and none somebody works on.
+    #[test]
+    fn the_newest_copy_is_found() {
+        let root = std::env::temp_dir().join(format!("launcher-find-{}", std::process::id()));
+        _ = std::fs::remove_dir_all(&root);
+        let ports = crate::catalog::load();
+        let port = ports.iter().find(|p| p.id == "sotc").unwrap();
+        let line = port.here().unwrap().version_line.clone();
+        for (at, version) in [("a/one", "0.2.0"), ("b", "0.10.0"), ("c", "0.9.0"), ("d/checkout/dist", "0.11.0")] {
+            let folder = root.join(at);
+            std::fs::create_dir_all(&folder).unwrap();
+            for f in &port.here().unwrap().required {
+                std::fs::write(folder.join(f), "x").unwrap();
+            }
+            std::fs::write(folder.join("README.txt"), line.replace("{version}", version)).unwrap();
+        }
+        std::fs::create_dir_all(root.join("d/checkout/.git")).unwrap();
+        let places = Places { test_root: Some(root.clone()), ..Places::test("nowhere", &root.join("nowhere")) };
+        let found = search(&[port], &places, &root);
+        assert_eq!(found.iter().map(|(id, i)| (id.as_str(), i.version.to_string(), i.folder.clone())).collect::<Vec<_>>(), [("sotc", "0.10.0".to_owned(), root.join("b"))]);
+        _ = std::fs::remove_dir_all(&root);
+    }
+
+    /// What is found on the PC it runs on. Only reads.
+    #[test]
+    #[ignore = "looks at the real folders of this PC"]
+    fn the_real_places_are_searched() {
+        let ports = crate::catalog::load();
+        let places = Places::real("Reshelve");
+        for (id, i) in search(&ports.iter().collect::<Vec<_>>(), &places, &places.home.join("Games")) {
+            println!("{id} {} in {}", i.version, i.folder.display());
+        }
+        for p in launcher_platform::started_programs().iter().filter(|p| ports.iter().any(|x| p.ends_with(&x.here().unwrap().program))) {
+            println!("started once: {}", p.display());
+        }
+    }
 }

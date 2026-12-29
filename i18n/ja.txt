@@ -353,6 +353,8 @@ Starts once in a window with default settings.	デフォルト設定のウィン
 Desktop Shortcut	デスクトップにショートカットを作成
 Start Menu Shortcut	スタートメニューに追加
 Support	支援する
+Copy the game again.	ゲームをもう一度コピーしてください。
+The folder's path is too long. Copy the game again to a short one, such as {}.	フォルダーのパスが長すぎます。{}のような短い場所にもう一度ゲームをコピーしてください。
 Library	ライブラリ
 Open the Library	ライブラリを開く
 Close the Library	ライブラリを閉じる
@@ -497,6 +499,7 @@ The game takes the saves in when you play.	セーブデータは次にプレイ�
 All settings are back to default.	すべての設定をデフォルトに戻しました。
 They are in the new folder now.	新しいフォルダーに移動しました。
 The saves are kept there now.	セーブデータの保存先を変更しました。
+Every file is there.	すべてのファイルがそろっています。
 Version {} is installed.	バージョン{}をインストールしました。
 It is in Steam now.	Steamに追加しました。
 Look	外観

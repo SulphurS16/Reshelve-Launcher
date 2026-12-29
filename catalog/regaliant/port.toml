@@ -94,6 +94,7 @@ tried = ["PPSA01341", "PPSA01342"]
 version = "01.007.000"
 programs = ["eboot.bin", "sce_module/libc.prx", "sce_module/libSceNpCppWebApi.prx"]
 folders = ["cp11demonssouls", "levels", "sound", "text", "textures", "ui", "movies", "characters"]
+list = { file = "workspaces/_ps5/cp11.cwks._ps5.dependencies", voices = "sound/streams/02_dialogue/" }
 
 [achievements]
 kind = "ps5"

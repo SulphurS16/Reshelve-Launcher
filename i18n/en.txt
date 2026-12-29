@@ -374,6 +374,8 @@ Starts once in a window with default settings.
 Desktop Shortcut
 Start Menu Shortcut
 Support
+Copy the game again.
+The folder's path is too long. Copy the game again to a short one, such as {}.
 Library
 Open the Library
 Close the Library
@@ -518,6 +520,7 @@ The game takes the saves in when you play.
 All settings are back to default.
 They are in the new folder now.
 The saves are kept there now.
+Every file is there.
 Version {} is installed.
 It is in Steam now.
 Look

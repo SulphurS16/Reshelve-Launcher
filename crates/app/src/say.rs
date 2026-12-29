@@ -88,6 +88,7 @@ pub fn done(d: &Done) -> String {
         Done::SavesMoved => "done-saves-moved",
         Done::GameFound(version) => return tr_with("game-found", &[("version", version)]),
         Done::GameWhole => "done-game-whole",
+        Done::GameThere => "done-game-there",
         Done::ShadersReady => "done-shaders-ready",
         Done::DlssReady => "done-dlss-ready",
         Done::Suited(card) => return tr_with("done-suited", &[("card", card)]),

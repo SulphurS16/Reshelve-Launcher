@@ -353,6 +353,8 @@ Starts once in a window with default settings.	以預設設定在視窗中啟動
 Desktop Shortcut	桌面捷徑
 Start Menu Shortcut	開始功能表捷徑
 Support	支持
+Copy the game again.	請重新複製遊戲。
+The folder's path is too long. Copy the game again to a short one, such as {}.	資料夾路徑太長。請把遊戲重新複製到較短的路徑，例如 {}。
 Library	收藏庫
 Open the Library	展開收藏庫
 Close the Library	收起收藏庫
@@ -497,6 +499,7 @@ The game takes the saves in when you play.	開始遊戲時會匯入這些存檔�
 All settings are back to default.	所有設定皆已還原為預設值。
 They are in the new folder now.	已移到新資料夾。
 The saves are kept there now.	存檔現在儲存在那裡。
+Every file is there.	所有檔案都在。
 Version {} is installed.	版本 {} 已安裝。
 It is in Steam now.	已加入 Steam。
 Look	外觀

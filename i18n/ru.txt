@@ -353,6 +353,8 @@ Starts once in a window with default settings.	Один раз запускае�
 Desktop Shortcut	Ярлык на рабочем столе
 Start Menu Shortcut	Ярлык в меню «Пуск»
 Support	Поддержать
+Copy the game again.	Скопируйте игру ещё раз.
+The folder's path is too long. Copy the game again to a short one, such as {}.	Путь к папке слишком длинный. Скопируйте игру ещё раз в короткий, например {}.
 Library	Библиотека
 Open the Library	Открыть библиотеку
 Close the Library	Закрыть библиотеку
@@ -497,6 +499,7 @@ The game takes the saves in when you play.	Игра возьмёт сохран�
 All settings are back to default.	Все настройки сброшены.
 They are in the new folder now.	Теперь они в новой папке.
 The saves are kept there now.	Сохранения теперь там.
+Every file is there.	Все файлы на месте.
 Version {} is installed.	Версия {} установлена.
 It is in Steam now.	Игра теперь в Steam.
 Look	Оформление

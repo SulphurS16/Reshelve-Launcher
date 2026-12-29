@@ -353,6 +353,8 @@ Starts once in a window with default settings.	Abre o jogo uma vez em janela, co
 Desktop Shortcut	Atalho no ambiente de trabalho
 Start Menu Shortcut	Atalho no menu Iniciar
 Support	Apoiar
+Copy the game again.	Copia o jogo outra vez.
+The folder's path is too long. Copy the game again to a short one, such as {}.	O caminho da pasta é demasiado longo. Copia o jogo outra vez para um curto, como {}.
 Library	Biblioteca
 Open the Library	Abrir a biblioteca
 Close the Library	Fechar a biblioteca
@@ -497,6 +499,7 @@ The game takes the saves in when you play.	O jogo importa os saves quando jogare
 All settings are back to default.	Todas as definições foram repostas.
 They are in the new folder now.	Já estão na nova pasta.
 The saves are kept there now.	Os saves ficam agora aí.
+Every file is there.	Estão lá todos os ficheiros.
 Version {} is installed.	A versão {} foi instalada.
 It is in Steam now.	Já está no Steam.
 Look	Aspeto

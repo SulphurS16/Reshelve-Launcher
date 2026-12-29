@@ -42,7 +42,7 @@ pub fn game(app: &mut App, ui: &mut Ui, port: &Port, status: &Status, known: &Kn
             }
         });
         if let Own::Here(p) = &known.own {
-            if port.asks().is_some_and(|a| a.whole.is_some()) {
+            if port.file_list().is_some() || port.asks().is_some_and(|a| a.whole.is_some()) {
                 ui.add_enabled_ui(*status == Status::Ready, |ui| {
                     if Button::new(&tr("check-files"), Kind::Quiet).show(ui).clicked() {
                         app.engine.check_game(&port.id);

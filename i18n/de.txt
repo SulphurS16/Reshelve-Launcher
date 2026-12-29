@@ -353,6 +353,8 @@ Starts once in a window with default settings.	Startet einmal im Fenster mit Sta
 Desktop Shortcut	Desktop-Verknüpfung
 Start Menu Shortcut	Startmenü-Verknüpfung
 Support	Unterstützen
+Copy the game again.	Kopiere das Spiel noch einmal.
+The folder's path is too long. Copy the game again to a short one, such as {}.	Der Pfad des Ordners ist zu lang. Kopiere das Spiel noch einmal in einen kurzen, etwa {}.
 Library	Bibliothek
 Open the Library	Bibliothek öffnen
 Close the Library	Bibliothek schließen
@@ -497,6 +499,7 @@ The game takes the saves in when you play.	Das Spiel übernimmt die Spielstände
 All settings are back to default.	Alle Einstellungen sind wieder auf Standard.
 They are in the new folder now.	Sie sind jetzt im neuen Ordner.
 The saves are kept there now.	Die Spielstände liegen jetzt dort.
+Every file is there.	Alle Dateien sind da.
 Version {} is installed.	Version {} ist installiert.
 It is in Steam now.	Das Spiel ist jetzt in Steam.
 Look	Aussehen

@@ -1,0 +1,24 @@
+# A copy of the game that has lost files on its way. The game's own list names them, and the player hears of it before
+# the game would stop in the middle of playing.
+#! packages
+#! package regaliant home/Games/Regaliant
+#! made-up regaliant drive/Demon's Souls
+#! write drive/Demon's Souls/ui/x.bin
+size 1200 1000
+wait "Demon's Souls, Ready" 20
+answer "drive/Demon's Souls"
+click "Choose Game Folder"
+wait "Play" 10
+wait "ui/x.bin is missing. Copy the game again." 10
+shot missing
+click "Close"
+gone "ui/x.bin is missing. Copy the game again."
+click "Settings"
+wait "Check Files"
+click "Check Files"
+wait "ui/x.bin is missing. Copy the game again." 10
+append "drive/Demon's Souls/ui/x.bin" "there again"
+click "Check Files"
+wait "Every file is there." 10
+shot there
+file "roaming/{id}/library.toml" "Demon's Souls"

@@ -353,6 +353,8 @@ Starts once in a window with default settings.	Starter én gang i et vindue med 
 Desktop Shortcut	Genvej på skrivebordet
 Start Menu Shortcut	Genvej i menuen Start
 Support	Støt
+Copy the game again.	Kopiér spillet igen.
+The folder's path is too long. Copy the game again to a short one, such as {}.	Mappens sti er for lang. Kopiér spillet igen til en kort, for eksempel {}.
 Library	Bibliotek
 Open the Library	Åbn biblioteket
 Close the Library	Luk biblioteket
@@ -497,6 +499,7 @@ The game takes the saves in when you play.	Spillet overtager de gemte spil, når
 All settings are back to default.	Alle indstillinger er nulstillet.
 They are in the new folder now.	De ligger i den nye mappe nu.
 The saves are kept there now.	De gemte spil ligger der nu.
+Every file is there.	Alle filer er der.
 Version {} is installed.	Version {} er installeret.
 It is in Steam now.	Spillet er i Steam nu.
 Look	Udseende

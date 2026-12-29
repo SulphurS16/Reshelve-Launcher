@@ -353,6 +353,8 @@ Starts once in a window with default settings.	Inicia el juego una vez en ventan
 Desktop Shortcut	Acceso directo en el escritorio
 Start Menu Shortcut	Acceso directo en el menú Inicio
 Support	Apoyar
+Copy the game again.	Vuelve a copiar el juego.
+The folder's path is too long. Copy the game again to a short one, such as {}.	La ruta de la carpeta es demasiado larga. Vuelve a copiar el juego en una corta, como {}.
 Library	Biblioteca
 Open the Library	Abrir la biblioteca
 Close the Library	Cerrar la biblioteca
@@ -497,6 +499,7 @@ The game takes the saves in when you play.	El juego importará las partidas cuan
 All settings are back to default.	Se restableció toda la configuración.
 They are in the new folder now.	Ahora están en la carpeta nueva.
 The saves are kept there now.	Las partidas ahora se guardan ahí.
+Every file is there.	Están todos los archivos.
 Version {} is installed.	La versión {} está instalada.
 It is in Steam now.	Ya está en Steam.
 Look	Apariencia

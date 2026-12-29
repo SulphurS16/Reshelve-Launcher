@@ -353,6 +353,8 @@ Starts once in a window with default settings.	기본 설정의 창 모드로 �
 Desktop Shortcut	바탕 화면에 바로 가기 만들기
 Start Menu Shortcut	시작 메뉴에 바로 가기 만들기
 Support	후원하기
+Copy the game again.	게임을 다시 복사하세요.
+The folder's path is too long. Copy the game again to a short one, such as {}.	폴더 경로가 너무 깁니다. {}처럼 짧은 경로에 게임을 다시 복사하세요.
 Library	라이브러리
 Open the Library	라이브러리 열기
 Close the Library	라이브러리 닫기
@@ -497,6 +499,7 @@ The game takes the saves in when you play.	저장 데이터는 플레이할 때 
 All settings are back to default.	모든 설정을 기본값으로 되돌렸습니다.
 They are in the new folder now.	이제 새 폴더에 있습니다.
 The saves are kept there now.	이제 저장 데이터가 그곳에 보관됩니다.
+Every file is there.	모든 파일이 있습니다.
 Version {} is installed.	{} 버전을 설치했습니다.
 It is in Steam now.	Steam에 추가했습니다.
 Look	테마

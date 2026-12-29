@@ -353,6 +353,8 @@ Starts once in a window with default settings.	Starter én gang i et vindu med s
 Desktop Shortcut	Snarvei på skrivebordet
 Start Menu Shortcut	Snarvei på Start-menyen
 Support	Støtt
+Copy the game again.	Kopier spillet på nytt.
+The folder's path is too long. Copy the game again to a short one, such as {}.	Banen til mappen er for lang. Kopier spillet på nytt til en kort bane, for eksempel {}.
 Library	Bibliotek
 Open the Library	Åpne biblioteket
 Close the Library	Lukk biblioteket
@@ -497,6 +499,7 @@ The game takes the saves in when you play.	Spillet henter inn lagringene når du
 All settings are back to default.	Alle innstillinger er nullstilt.
 They are in the new folder now.	De er i den nye mappen nå.
 The saves are kept there now.	Lagringene ligger der nå.
+Every file is there.	Alle filene er der.
 Version {} is installed.	Versjon {} er installert.
 It is in Steam now.	Spillet er i Steam nå.
 Look	Utseende

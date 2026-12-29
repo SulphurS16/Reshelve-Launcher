@@ -353,6 +353,8 @@ Starts once in a window with default settings.	Oyunu bir kez pencerede ve varsay
 Desktop Shortcut	Masaüstü Kısayolu
 Start Menu Shortcut	Başlat Menüsü Kısayolu
 Support	Destekle
+Copy the game again.	Oyunu yeniden kopyala.
+The folder's path is too long. Copy the game again to a short one, such as {}.	Klasörün yolu çok uzun. Oyunu {} gibi kısa bir yola yeniden kopyala.
 Library	Kütüphane
 Open the Library	Kütüphaneyi Aç
 Close the Library	Kütüphaneyi Kapat
@@ -497,6 +499,7 @@ The game takes the saves in when you play.	Oyun, oynadığında kayıtları içe
 All settings are back to default.	Tüm ayarlar varsayılana döndü.
 They are in the new folder now.	Artık yeni klasördeler.
 The saves are kept there now.	Kayıtlar artık orada.
+Every file is there.	Tüm dosyalar yerinde.
 Version {} is installed.	{} sürümü kuruldu.
 It is in Steam now.	Oyun artık Steam'de.
 Look	Görünüm

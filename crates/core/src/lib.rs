@@ -36,6 +36,7 @@ pub mod times;
 pub mod trophies;
 pub mod trouble;
 pub mod version;
+pub mod whole;
 pub mod words;
 
 pub use launcher_platform as platform;

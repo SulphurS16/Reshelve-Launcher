@@ -353,6 +353,8 @@ Starts once in a window with default settings.	Startar en gång i ett fönster m
 Desktop Shortcut	Genväg på skrivbordet
 Start Menu Shortcut	Genväg i Start-menyn
 Support	Stöd
+Copy the game again.	Kopiera spelet igen.
+The folder's path is too long. Copy the game again to a short one, such as {}.	Mappens sökväg är för lång. Kopiera spelet igen till en kort, till exempel {}.
 Library	Bibliotek
 Open the Library	Öppna biblioteket
 Close the Library	Stäng biblioteket
@@ -497,6 +499,7 @@ The game takes the saves in when you play.	Spelet tar in sparfilerna när du spe
 All settings are back to default.	Alla inställningar är återställda.
 They are in the new folder now.	De finns i den nya mappen nu.
 The saves are kept there now.	Sparfilerna finns där nu.
+Every file is there.	Alla filer finns där.
 Version {} is installed.	Version {} är installerad.
 It is in Steam now.	Spelet finns i Steam nu.
 Look	Utseende

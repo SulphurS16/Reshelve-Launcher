@@ -13,9 +13,9 @@ use launcher_platform::Places;
 
 use crate::achievements::{self, Achievements};
 use crate::asks::{Made, Program};
-use crate::catalog::{Need, Port};
+use crate::catalog::{FileList, Need, Port};
 use crate::files::{read_own, size_of, write_own};
-use crate::game_files::{self, Own};
+use crate::game_files::{self, Files, Own};
 use crate::github::{self, Memory, Remote};
 use crate::install::{self, Job, Stage, Where};
 use crate::keys::{self, Bound, Hand};
@@ -29,7 +29,7 @@ use crate::swap::{Set, Swap};
 use crate::times::Times;
 use crate::trouble::{Trouble, disk};
 use crate::version::Version;
-use crate::{archive, branding, dlss, download, find, moving, own_update, package, shortcuts, steam, text, trophies};
+use crate::{archive, branding, dlss, download, find, moving, own_update, package, shortcuts, steam, text, trophies, whole};
 
 /// How long Play waits for the word whether the shaders are made.
 const PATIENCE: Duration = Duration::from_secs(6);
@@ -108,6 +108,8 @@ pub enum Done {
     /// The player's copy of the game is right, in this version, or whole down to the last byte.
     GameFound(String),
     GameWhole,
+    /// All of its files are there. What is in them isn't looked at.
+    GameThere,
     ShadersReady,
     DlssReady,
     /// Settings were chosen for this graphics card.
@@ -144,6 +146,8 @@ pub struct State {
     /// What went wrong last, until it is tried again or sent away.
     pub troubles: BTreeMap<String, Trouble>,
     pub sizes: BTreeMap<String, u64>,
+    /// The copies of games that were gone through since the start (`whole::mark`).
+    gone_through: BTreeSet<String>,
     /// Downloads that were stopped on the way, and how much is there.
     pub parts: BTreeMap<String, u64>,
     /// Everything the launcher put on this PC is gone, and it has nothing left to do.
@@ -846,6 +850,7 @@ impl Engine {
             let all = port.achievements.as_ref().and_then(|a| achievements::read(a, &at.player, &saved, &own, key.as_ref(), text::language()));
             let missing = missing(&port, &own);
             e.learn(&name, |k| (k.achievements, k.missing, k.key) = (all, missing, key.is_some()));
+            e.go_through(&name);
             // The player's pictures can be many and on a slow drive, so nothing waits for them.
             let e = e.clone();
             std::thread::spawn(move || {
@@ -1064,6 +1069,20 @@ impl Engine {
     pub fn check_game(&self, id: &str) {
         self.long_work(id, Stage::CheckingGame, |e, port, i, at, cancel| {
             let Own::Here(copy) = game_files::now(port, &at.player) else { return Err(Trouble::NotThere) };
+            if let Some(list) = port.file_list() {
+                return match e.what_lacks(port, list, &copy, cancel) {
+                    Ok(None) => {
+                        e.well(Done::GameThere);
+                        Ok(())
+                    }
+                    Ok(Some(l)) => Err(Trouble::Copy(l.said(&copy))),
+                    Err(_) if cancel.load(Ordering::Relaxed) => Err(Trouble::Cancelled),
+                    Err(x) => {
+                        log::warn!("the game's files can't be gone through: {x}");
+                        Err(Trouble::Copy(vec!["The game's files are incomplete or damaged.".to_owned()]))
+                    }
+                };
+            }
             // An update that lies apart is only known to the port's own settings.
             let apart = port.game_files.as_ref().and_then(|g| g.update.as_ref()).and_then(|k| pc_settings::one(port, &at.player, k)).is_some_and(|v| !v.is_empty());
             let program = e.program(port, i, at);
@@ -1080,6 +1099,44 @@ impl Engine {
                 None => Err(Trouble::NotThere),
             }
         });
+    }
+
+    /// Goes through a copy by the game's own list of its files, and remembers one that is whole.
+    fn what_lacks(&self, port: &Port, list: &FileList, copy: &Path, cancel: &AtomicBool) -> std::io::Result<Option<whole::Lacking>> {
+        let since = Instant::now();
+        let mark = whole::mark(list, copy);
+        let mut files = if copy.is_dir() { Files::Folders(game_files::parts(copy)) } else { Files::open(copy)? };
+        let found = whole::lacking(list, &mut files, cancel)?;
+        log::info!("{}'s files: {}, gone through in {:.1} s", port.id, found.as_ref().map_or("all there".to_owned(), |l| format!("{} missing", l.files)), since.elapsed().as_secs_f32());
+        self.change(|s| match (&found, mark) {
+            (None, Some(m)) => _ = s.library.whole.insert(port.id.clone(), m),
+            _ => _ = s.library.whole.remove(&port.id),
+        });
+        self.save();
+        Ok(found)
+    }
+
+    /// Goes through a copy that wasn't yet, once while the launcher runs, and says what it lacks.
+    fn go_through(&self, id: &str) {
+        let Some((port, _, at)) = self.there(id) else { return };
+        let (Some(list), Own::Here(copy)) = (port.file_list(), game_files::now(&port, &at.player)) else { return };
+        let Some(mark) = whole::mark(list, &copy) else { return };
+        let new = self.change(|s| {
+            let busy = s.jobs.contains_key(id) || s.running.contains_key(id) || s.library.whole.get(id) == Some(&mark);
+            !busy && s.gone_through.insert(mark)
+        });
+        if new {
+            let (e, name) = (self.clone(), id.to_owned());
+            std::thread::spawn(move || {
+                let Some((port, ..)) = e.there(&name) else { return };
+                let Some(list) = port.file_list() else { return };
+                match e.what_lacks(&port, list, &copy, &AtomicBool::new(false)) {
+                    Ok(Some(l)) => e.fail(&name, Trouble::Copy(l.said(&copy))),
+                    Ok(None) => {}
+                    Err(x) => log::warn!("the game's files can't be gone through: {x}"),
+                }
+            });
+        }
     }
 
     /// Something that takes minutes beside the window, one at a time for each port.

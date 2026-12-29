@@ -382,6 +382,10 @@ fn prepare(text: &str, places_root: &Path, folder: Option<&Path>) -> Result<Vec<
         let mut files = vec![("sce_sys/param.json".to_owned(), about.into_bytes())];
         files.extend(rules.programs.iter().map(|p| (p.clone(), program.clone())));
         files.extend(rules.folders.iter().map(|f| (format!("{f}/x.bin"), vec![1; 100_000])));
+        if let Some(l) = rules.list {
+            let all: Vec<u8> = files.iter().flat_map(|(n, _)| format!("$/{n}\0").into_bytes()).collect();
+            files.push((l.file, all));
+        }
         for (name, bytes) in files {
             let to = places_root.join(to).join(name);
             std::fs::create_dir_all(to.parent().unwrap()).and_then(|()| std::fs::write(&to, bytes)).map_err(|e| e.to_string())?;

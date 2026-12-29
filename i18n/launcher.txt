@@ -225,6 +225,7 @@ done-keys-reset = All keys and buttons are back to default.
 done-cache-moved = They are in the new folder now.
 done-saves-moved = The saves are kept there now.
 done-game-whole = Every file is intact.
+done-game-there = Every file is there.
 done-shaders-ready = The shaders are ready.
 done-dlss-ready = DLSS is ready.
 done-suited = Settings chosen for your {card}.

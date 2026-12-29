@@ -353,6 +353,8 @@ Starts once in a window with default settings.	以默认设置在窗口中启动
 Desktop Shortcut	桌面快捷方式
 Start Menu Shortcut	开始菜单快捷方式
 Support	支持
+Copy the game again.	请重新复制游戏。
+The folder's path is too long. Copy the game again to a short one, such as {}.	文件夹路径太长。请把游戏重新复制到较短的路径，例如 {}。
 Library	游戏库
 Open the Library	展开游戏库
 Close the Library	收起游戏库
@@ -497,6 +499,7 @@ The game takes the saves in when you play.	开始游戏时会导入这些存档�
 All settings are back to default.	所有设置均已恢复默认。
 They are in the new folder now.	已移到新文件夹。
 The saves are kept there now.	存档现在保存在那里。
+Every file is there.	所有文件都在。
 Version {} is installed.	版本 {} 已安装。
 It is in Steam now.	已添加到 Steam。
 Look	外观

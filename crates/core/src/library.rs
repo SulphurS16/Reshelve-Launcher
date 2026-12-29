@@ -42,6 +42,8 @@ pub struct Library {
     /// aren't installed again by themselves.
     pub automatic: BTreeSet<String>,
     pub declined: BTreeMap<String, Version>,
+    /// The copies of games that were gone through and found whole (`whole::mark`).
+    pub whole: BTreeMap<String, String>,
     /// Folders of the player's for a second copy of a game's backups.
     pub copies: BTreeMap<String, PathBuf>,
 }

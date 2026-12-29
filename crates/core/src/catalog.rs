@@ -289,6 +289,17 @@ pub struct Rules {
     /// Programs that have to be there unlocked, together in the copy's folder or in `decrypted`.
     pub programs: Vec<String>,
     pub folders: Vec<String>,
+    /// The game's own list of its files.
+    pub list: Option<FileList>,
+}
+
+/// A list of all files of a game that is one of them itself (`whole`).
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "kebab-case")]
+pub struct FileList {
+    pub file: String,
+    /// The folder with a folder of voices for each language, of which a copy may hold some only.
+    pub voices: Option<String>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
@@ -654,6 +665,11 @@ impl Port {
     }
 
     /// Its release for the system the launcher runs on.
+    /// The game's own list of its files.
+    pub fn file_list(&self) -> Option<&FileList> {
+        self.game_files.as_ref()?.rules.as_ref()?.list.as_ref()
+    }
+
     pub fn here(&self) -> Option<&Release> {
         self.release.get(launcher_platform::SYSTEM)
     }

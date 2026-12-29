@@ -353,6 +353,8 @@ Starts once in a window with default settings.	Start één keer in een venster m
 Desktop Shortcut	Snelkoppeling op bureaublad
 Start Menu Shortcut	Snelkoppeling in Startmenu
 Support	Steunen
+Copy the game again.	Kopieer de game opnieuw.
+The folder's path is too long. Copy the game again to a short one, such as {}.	Het pad van de map is te lang. Kopieer de game opnieuw naar een kort pad, zoals {}.
 Library	Bibliotheek
 Open the Library	Bibliotheek openen
 Close the Library	Bibliotheek sluiten
@@ -497,6 +499,7 @@ The game takes the saves in when you play.	De game neemt de saves over wanneer j
 All settings are back to default.	Alle instellingen staan weer op standaard.
 They are in the new folder now.	Ze staan nu in de nieuwe map.
 The saves are kept there now.	De saves staan nu daar.
+Every file is there.	Alle bestanden zijn er.
 Version {} is installed.	Versie {} is geïnstalleerd.
 It is in Steam now.	De game staat nu in Steam.
 Look	Uiterlijk

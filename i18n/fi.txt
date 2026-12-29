@@ -353,6 +353,8 @@ Starts once in a window with default settings.	Käynnistää pelin kerran ikkuna
 Desktop Shortcut	Luo pikakuvake työpöydälle
 Start Menu Shortcut	Luo pikakuvake Käynnistä-valikkoon
 Support	Tue
+Copy the game again.	Kopioi peli uudelleen.
+The folder's path is too long. Copy the game again to a short one, such as {}.	Kansion polku on liian pitkä. Kopioi peli uudelleen lyhyeen, esimerkiksi {}.
 Library	Kirjasto
 Open the Library	Avaa kirjasto
 Close the Library	Sulje kirjasto
@@ -497,6 +499,7 @@ The game takes the saves in when you play.	Peli ottaa tallennukset käyttöön, 
 All settings are back to default.	Kaikki asetukset on palautettu oletuksiin.
 They are in the new folder now.	Ne ovat nyt uudessa kansiossa.
 The saves are kept there now.	Tallennukset ovat nyt siellä.
+Every file is there.	Kaikki tiedostot ovat paikallaan.
 Version {} is installed.	Versio {} on asennettu.
 It is in Steam now.	Peli on nyt Steamissa.
 Look	Ulkoasu

@@ -162,7 +162,6 @@ fn entry(ui: &Ui, at: Rect, picture: &str, name: &str) -> bool {
 
 /// What is to be said of the launcher's own next version, how far it is, and whether something went wrong.
 /// Nothing while a game runs that was started here.
-#[expect(clippy::type_complexity)]
 fn next_version(app: &App) -> Option<(String, Option<Option<f32>>, bool)> {
     let next = &app.state.next;
     if let Some(t) = &next.trouble {

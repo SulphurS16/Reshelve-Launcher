@@ -66,11 +66,14 @@ impl Package {
     }
 }
 
+/// A zip and its signature.
+type Made = Arc<(Vec<u8>, Vec<u8>)>;
+
 struct State {
     version: String,
     faults: Faults,
     /// Made once per version and fault, so a download that goes on finds the same bytes.
-    made: BTreeMap<String, Arc<(Vec<u8>, Vec<u8>)>>,
+    made: BTreeMap<String, Made>,
     /// Where an answer was cut already, so going on from there works.
     cut_at: Vec<usize>,
     requests: u32,

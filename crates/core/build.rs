@@ -50,7 +50,9 @@ fn main() {
     w(format!("pub const OLD_IDS: &[&str] = &{:?};", b.old_ids));
 
     let ports: Ports = toml::from_str(&read(&root.join("catalog/ports.toml"))).expect("catalog/ports.toml");
-    w("pub(crate) const PORTS: &[(&str, &str, &[(&str, &[u8])])] = &[".into());
+    // Its name, its entry and its pictures.
+    w("type Entry = (&'static str, &'static str, &'static [(&'static str, &'static [u8])]);".into());
+    w("pub(crate) const PORTS: &[Entry] = &[".into());
     for id in &ports.ports {
         let folder = root.join("catalog").join(id);
         read(&folder.join("port.toml"));

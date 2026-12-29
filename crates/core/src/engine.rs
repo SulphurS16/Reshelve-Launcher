@@ -1679,7 +1679,7 @@ pub fn needed_for_archive(bytes: u64) -> u64 {
 
 /// Of the files a port's settings need, those that are there, in its folder or among NVIDIA's own.
 fn needed(port: &Port, i: &Installed, at: &Where) -> BTreeSet<String> {
-    let needs = port.settings.iter().flat_map(|s| pc_settings::rows(s)).flat_map(|r| r.needs.values().chain(&r.only).chain(r.idle.iter().filter_map(|i| i.lacks.as_ref())));
+    let needs = port.settings.iter().flat_map(pc_settings::rows).flat_map(|r| r.needs.values().chain(&r.only).chain(r.idle.iter().filter_map(|i| i.lacks.as_ref())));
     let files = needs.filter_map(|n| if let Need::Files(f) = n { Some(f) } else { None }).flatten();
     let nvidia = |f: &str| port.dlss.as_ref().is_some_and(|d| dlss::has(d, at, &i.folder, f.rsplit('/').next().unwrap_or(f)));
     files.filter(|f| i.folder.join(f).is_file() || nvidia(f)).cloned().collect()
@@ -1687,7 +1687,7 @@ fn needed(port: &Port, i: &Installed, at: &Where) -> BTreeSet<String> {
 
 /// What the player's copy doesn't have of a game's choices.
 fn missing(port: &Port, own: &Own) -> BTreeMap<String, Vec<String>> {
-    let rows = port.settings.iter().flat_map(|s| pc_settings::rows(s)).filter_map(|r| Some((r, r.there.as_ref()?)));
+    let rows = port.settings.iter().flat_map(pc_settings::rows).filter_map(|r| Some((r, r.there.as_ref()?)));
     rows.map(|(r, t)| (r.id().to_owned(), r.choices.iter().filter(|(v, _)| (*v != r.default || t.names.contains_key(v)) && game_files::has(own, t, v) == Some(false)).map(|(v, _)| v.clone()).collect())).collect()
 }
 

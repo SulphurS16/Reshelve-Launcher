@@ -351,7 +351,7 @@ fn monitor_names() -> Vec<(String, String, Option<bool>)> {
                 colour.header.size = size_of::<DISPLAYCONFIG_GET_ADVANCED_COLOR_INFO>() as u32;
                 (colour.header.adapterId, colour.header.id) = (p.targetInfo.adapterId, p.targetInfo.id);
                 // The second bit says it is on, the third that it is only wide colours on an ordinary screen.
-                let hdr = (DisplayConfigGetDeviceInfo(&mut colour.header) == 0).then(|| colour.Anonymous.value & 0b110 == 0b010);
+                let hdr = (DisplayConfigGetDeviceInfo(&mut colour.header) == 0).then_some(colour.Anonymous.value & 0b110 == 0b010);
                 names.push((text(&from.viewGdiDeviceName), text(&to.monitorFriendlyDeviceName), hdr));
             }
         }

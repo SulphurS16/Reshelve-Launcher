@@ -372,7 +372,7 @@ impl Driver {
                     self.say(&format!("{} {:.0} frames a second, the longest took {} ms", word(1), f64::from(frames) / gone.as_secs_f64(), longest.as_millis()));
                     return self.next();
                 }
-                let by = if gone.as_millis() / 400 % 2 == 0 { -24.0 } else { 24.0 };
+                let by = if (gone.as_millis() / 400).is_multiple_of(2) { -24.0 } else { 24.0 };
                 self.queue.push_back(vec![Event::MouseWheel { unit: MouseWheelUnit::Point, delta: vec2(0.0, by), phase: TouchPhase::Move, source: MouseWheelSource::Unknown, modifiers: Modifiers::NONE }]);
                 ctx.request_repaint();
             }

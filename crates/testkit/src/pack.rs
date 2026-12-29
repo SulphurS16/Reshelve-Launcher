@@ -119,7 +119,7 @@ pub fn pack(project: &Path, to: &Path) -> Done<Vec<PathBuf>> {
         std::fs::write(&at, bytes).map_err(|e| format!("{}: {e}", at.display()))?;
         out.push(at);
     }
-    taken(&out[0], &signature.to_vec())?;
+    taken(&out[0], signature.as_ref())?;
     Ok(out)
 }
 

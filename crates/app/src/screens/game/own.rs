@@ -169,7 +169,7 @@ pub fn steam(app: &App, ui: &mut Ui, port: &Port, known: &Known) {
 
 /// Whether the shaders are made for this graphics card. Only the player has that begun.
 pub fn shaders(app: &App, ui: &mut Ui, port: &Port, status: &Status, known: &Known) {
-    if !port.asks().is_some_and(|a| a.shaders.is_some()) {
+    if port.asks().is_none_or(|a| a.shaders.is_none()) {
         return;
     }
     let now = app.state.shaders.get(&port.id).copied().unwrap_or_default();

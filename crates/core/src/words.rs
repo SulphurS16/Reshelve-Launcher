@@ -1,7 +1,7 @@
 //! Every text in the player's language, by its English: what the ports' own launchers call things and the
 //! launcher's own (`text`). `i18n/<language>.txt` has a line for each, the English one, a tab and the other
-//! language's. `{}` stands for what changes in it. Technical names such as V-Sync stay English in every
-//! language.
+//! language's. `{}` stands for what changes in it, and where a language has it the other way round, `{2}` for
+//! the second one. Technical names such as V-Sync stay English in every language.
 
 use std::collections::HashMap;
 use std::sync::OnceLock;
@@ -59,14 +59,17 @@ fn table(code: &str) -> Option<&'static HashMap<&'static str, &'static str>> {
     ALL.get_or_init(|| WORDS.iter().map(|(code, text)| (*code, text.lines().filter_map(|l| l.split_once('\t')).collect())).collect()).get(code)
 }
 
-/// Puts something in for each `{}`, one after the other.
+/// Puts something in for each `{}`, one after the other, and the second one for `{2}`.
 fn put(text: &str, with: &[&str]) -> String {
-    let mut parts = text.split("{}");
-    let mut out = parts.next().unwrap_or_default().to_owned();
-    for (i, p) in parts.enumerate() {
-        out.push_str(with.get(i).copied().unwrap_or_default());
-        out.push_str(p);
+    let (mut out, mut rest, mut next) = (String::new(), text, 0);
+    while let Some((before, after)) = rest.split_once('{') {
+        let (which, after) = after.split_once('}').unwrap_or(("", after));
+        let at = which.parse::<usize>().map_or(next, |n| n.saturating_sub(1));
+        out.push_str(before);
+        out.push_str(with.get(at).copied().unwrap_or_default());
+        (rest, next) = (after, next + 1);
     }
+    out.push_str(rest);
     out
 }
 
@@ -91,7 +94,7 @@ pub fn heard(line: &str) -> String {
     if let Some(t) = words.get(line) {
         return (*t).to_owned();
     }
-    let mut patterns: Vec<(&str, &str)> = words.iter().filter(|(e, _)| e.contains("{}")).map(|(e, t)| (*e, *t)).collect();
+    let mut patterns: Vec<(&str, &str)> = words.iter().filter(|(e, _)| e.contains("{}") && e.contains(char::is_alphabetic)).map(|(e, t)| (*e, *t)).collect();
     // The one that says most of itself comes first.
     patterns.sort_by_key(|(e, _)| (std::cmp::Reverse(e.len()), *e));
     patterns.iter().find_map(|(e, t)| Some(put(t, &taken(e, line)?))).unwrap_or_else(|| line.to_owned())
@@ -125,6 +128,14 @@ mod tests {
         assert_eq!(taken("Update {} is missing. Put it in a folder named {}.", "Update 1.07 is missing. Put it in a folder named CUSA00004-patch."), Some(vec!["1.07", "CUSA00004-patch"]));
         assert_eq!(taken("{} is missing.", "eboot.bin is damaged."), None);
         assert_eq!(put("{} von {}", &["1", "2"]), "1 von 2");
+        assert_eq!(put("{2}{1}日", &["29", "12月"]), "12月29日");
+    }
+
+    /// The places in a text that are filled in, by their numbers.
+    fn places(text: &str) -> Vec<usize> {
+        let mut found: Vec<usize> = text.split('{').skip(1).enumerate().map(|(i, p)| p.split_once('}').map_or(0, |(n, _)| if n.is_empty() { i + 1 } else { n.parse().unwrap_or(0) })).collect();
+        found.sort_unstable();
+        found
     }
 
     /// Every language has every text, as many things are put into it, and none has a colon or a semicolon.
@@ -137,7 +148,7 @@ mod tests {
             for e in english() {
                 match own.get(e) {
                     None => bad.push(format!("{code} has no {e:?}")),
-                    Some(t) if t.trim() != *t || t.is_empty() || t.contains([':', ';', '：', '；']) || t.matches("{}").count() != e.matches("{}").count() => bad.push(format!("{code}: {e:?} is {t:?}")),
+                    Some(t) if t.trim() != *t || t.is_empty() || t.contains([':', ';', '：', '；']) || places(t) != places(e) => bad.push(format!("{code}: {e:?} is {t:?}")),
                     _ => {}
                 }
             }

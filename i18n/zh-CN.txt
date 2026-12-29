@@ -221,6 +221,7 @@ Crouch (Cross)	蹲下 (× 键)
 Throw (Square)	投掷 (□ 键)
 Pause / Back	暂停 / 返回
 Options	选项
+Free the Mouse	释放鼠标
 Nearby Only	仅近处
 Everywhere	全场景
 Lens Flares	镜头光晕
@@ -352,33 +353,162 @@ Starts once in a window with default settings.	以默认设置在窗口中启动
 Desktop Shortcut	桌面快捷方式
 Start Menu Shortcut	开始菜单快捷方式
 Support	支持
+Library	游戏库
+Open the Library	展开游戏库
+Close the Library	收起游戏库
 Play	开始游戏
+Install	安装
 Update	更新
+Resume	继续
+Coming Soon	即将推出
+Running	运行中
+Not Installed	未安装
+Update Available	有可用更新
+Starting...	正在开始...
+Downloading, {} %	正在下载，{}%
 {} of {}	{} / {}
+Checking...	正在验证...
 Installing...	正在安装...
+Waiting for the game to close...	正在等待游戏关闭...
+Removing...	正在删除...
 Cancel	取消
 Close	关闭
+Save	保存
+Locate	定位
+Install {}	安装 {}
+Update to {}	更新到 {}
+Folder	文件夹
+Free Space	可用空间
+Open Folder	打开文件夹
 Uninstall	卸载
+Uninstall {}	卸载 {}
 Delete saves too	同时删除存档
+{} GB	{} GB
+{} MB	{} MB
+{} KB	{} KB
+{} per second	每秒 {}
+Update Automatically	自动更新
+Go Back to {}	退回到 {}
+The update didn't start. The version before is back.	更新未能启动，已恢复到之前的版本。
+GitHub can't be reached.	无法连接到 GitHub。
+GitHub asks to wait a little.	GitHub 要求稍等片刻。
+GitHub asks to wait until {}.	GitHub 要求等到 {}。
+No download was found.	未找到下载。
+The disk is full.	磁盘已满。
+{} more space is needed.	还需要 {} 的空间。
+The download isn't genuine. Nothing was changed.	下载的文件未通过验证，未做任何更改。
 The download is damaged. Nothing was changed.	下载的文件已损坏，未做任何更改。
+The files can't be written there.	无法将文件写入该位置。
 Close the game first.	请先关闭游戏。
+{} isn't in that folder.	该文件夹中没有 {}。
 There are no saves.	没有存档。
+Close Steam first.	请先关闭 Steam。
+The backups' second copy can't be made.	无法创建第二份副本。
+That folder can't be used. Choose another one.	无法使用该文件夹，请选择其他文件夹。
+The game can't be started.	无法启动游戏。
 The game stopped because of an error. The logs show what happened.	游戏因错误而停止。原因请查看日志。
 Back	返回
+Select	选择
+Switch	切换
+Quit	退出
+Overview	概览
 Settings	设置
+Achievements	成就
+More	更多
+Discord	Discord
+Report a Bug	报告问题
+Liked it? Star it on GitHub	喜欢吗？在 GitHub 上点个星吧
+Choose Game Folder	选择游戏文件夹
+Logs	日志
 Open Logs	查看日志
+Steam Shortcut	Steam 快捷方式
+Prepared	已就绪
+Archive	压缩包
+A .zar file of the game takes a third less room.	游戏的 .zar 文件可节省三分之一的空间。
+Compress...	压缩...
+Make an archive of the game? It needs about {}, and the folder stays as it is.	要制作游戏的压缩包吗？大约需要 {}，文件夹保持不变。
+Start	开始
+Making the archive, {} %	正在制作压缩包，{}%
+The archive is ready, {} instead of {}. Play from it from now on?	压缩包已完成，从 {2} 减少到 {1}。以后从它启动游戏吗？
+Yes	是
+No	否
+Shaders and Logs	Shader 和日志
+Move...	移动...
+Moving, {} %	正在移动，{}%
+Update Folder	更新文件夹
+Checking the game's files...	正在验证游戏文件...
+The game folder isn't there.	找不到游戏文件夹。
+Play Time	游戏时间
+Not Played Yet	尚未游玩
+Last played today	上次游玩 今天
+Last played yesterday	上次游玩 昨天
+Last played {}	上次游玩 {}
+{} h	{} 小时
+{} min	{} 分钟
+{} h {} min	{} 小时 {} 分钟
+Under a minute	不到一分钟
+New in {}	{} 的新内容
+Your Screenshots	你的截图
+Screenshots you take while playing show up here.	游戏时截取的图片会显示在这里。
+Next	下一个
+Previous	上一个
+Today	今天
+Yesterday	昨天
+{} {}	{2}{1}日
+{} {} {}	{3}年{2}{1}日
+January	1月
+February	2月
+March	3月
+April	4月
+May	5月
+June	6月
+July	7月
+August	8月
+September	9月
+October	10月
+November	11月
+December	12月
 Hidden Trophy	隐藏奖杯
+All Games	所有游戏
+Enter...	输入...
 Back Up Now	立即备份
 Backups	存档备份
 There are no backups yet.	还没有备份。
 Restore	恢复
+Restore This Backup	恢复此备份
 By Hand	手动
 While Playing	游戏进行中
+Before an Update	更新前
 Before a Restore	还原前
 Before an Import	导入前
+Second Copy	第二份副本
+Every backup is copied to this folder too, such as one of OneDrive or Dropbox.	每份备份也会复制到此文件夹，例如 OneDrive 或 Dropbox 的文件夹。
+None	无
+Second Key	第二个按键
+Reset Settings	重置设置
 Put all settings back to default?	要将所有设置恢复为默认吗？
 Reset	重置
+Close the game to change these.	请关闭游戏后再更改。
 Change	更改
 All saves are backed up.	所有存档已备份。
+The backup is restored.	备份已恢复。
+The game takes the saves in when you play.	开始游戏时会导入这些存档。
 All settings are back to default.	所有设置均已恢复默认。
+They are in the new folder now.	已移到新文件夹。
+The saves are kept there now.	存档现在保存在那里。
 Version {} is installed.	版本 {} 已安装。
+It is in Steam now.	已添加到 Steam。
+Look	外观
+Dark	深色
+Light	浅色
+System Language	系统语言
+Library Folder	游戏库文件夹
+While a Game Runs	游戏运行时
+Minimize	最小化
+Stay Open	保持打开
+Hide	隐藏
+Discord Status	Discord 状态
+Big Screen	大屏幕
+Remove Everything	全部删除
+Remove Everything the Launcher Put on This PC	删除启动器在此电脑上放置的所有内容
+Version	版本

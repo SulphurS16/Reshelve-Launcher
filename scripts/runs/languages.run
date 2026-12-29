@@ -1,0 +1,59 @@
+# The launcher in every language it has, for words that don't fit or can't be read: a game's page, its settings,
+# its saves, a dialog and the launcher's own settings. The names here are the English ones.
+#! packages
+#! package regaliant home/Games/Regaliant
+#! package tlg home/Games/TLG-Port
+#! package sotc home/Games/SOTC-Port
+#! write roaming/Regaliant/game.txt | {first regaliant-game.txt}
+#! write roaming/{id}/settings.toml | language = "{this}"
+#! each de | Deutsch
+#! each fr | Français
+#! each it | Italiano
+#! each es | Español (España)
+#! each es-419 | Español (Latinoamérica)
+#! each pt | Português (Portugal)
+#! each pt-BR | Português (Brasil)
+#! each nl | Nederlands
+#! each da | Dansk
+#! each fi | Suomi
+#! each no | Norsk
+#! each sv | Svenska
+#! each pl | Polski
+#! each tr | Türkçe
+#! each ru | Русский
+#! each ja | 日本語
+#! each ko | 한국어
+#! each zh-TW | 繁體中文
+#! each zh-CN | 简体中文
+size 1200 1000
+wait "Demon's Souls, Ready" 20
+sleep 2500
+shot overview
+click "Settings"
+wait "Game Folder"
+shot settings
+click "Graphics"
+sleep 400
+shot graphics
+click "Key Bindings"
+sleep 400
+shot keys
+click "Saves"
+wait "Second Copy"
+shot saves
+click "The Last Guardian, Ready"
+sleep 500
+click "Shadow of the Colossus, Ready"
+sleep 500
+click "Choose Game Folder"
+sleep 1200
+shot folder
+key Escape
+sleep 400
+click "Settings" 2
+wait "Library Folder"
+expect "{that}"
+shot own-settings
+click "Remove Everything"
+sleep 600
+shot remove

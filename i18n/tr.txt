@@ -221,6 +221,7 @@ Crouch (Cross)	Eğil (Çarpı)
 Throw (Square)	Fırlat (Kare)
 Pause / Back	Duraklat / Geri
 Options	Seçenekler
+Free the Mouse	Fareyi Serbest Bırak
 Nearby Only	Yakın Mesafe
 Everywhere	Her Yerde
 Lens Flares	Mercek Parlaması
@@ -352,33 +353,162 @@ Starts once in a window with default settings.	Oyunu bir kez pencerede ve varsay
 Desktop Shortcut	Masaüstü Kısayolu
 Start Menu Shortcut	Başlat Menüsü Kısayolu
 Support	Destekle
+Library	Kütüphane
+Open the Library	Kütüphaneyi Aç
+Close the Library	Kütüphaneyi Kapat
 Play	Oyna
+Install	Kur
 Update	Güncelle
+Resume	Devam Et
+Coming Soon	Yakında
+Running	Çalışıyor
+Not Installed	Kurulu Değil
+Update Available	Güncelleme Var
+Starting...	Başlatılıyor...
+Downloading, {} %	İndiriliyor, %{}
 {} of {}	{} / {}
+Checking...	Doğrulanıyor...
 Installing...	Kuruluyor...
+Waiting for the game to close...	Oyunun kapanması bekleniyor...
+Removing...	Kaldırılıyor...
 Cancel	İptal
 Close	Kapat
+Save	Kaydet
+Locate	Konumunu Seç
+Install {}	{} Kur
+Update to {}	{} Sürümüne Güncelle
+Folder	Klasör
+Free Space	Boş Alan
+Open Folder	Klasörü Aç
 Uninstall	Kaldır
+Uninstall {}	{} Kaldır
 Delete saves too	Kayıtları da sil
+{} GB	{} GB
+{} MB	{} MB
+{} KB	{} KB
+{} per second	saniyede {}
+Update Automatically	Otomatik Güncelle
+Go Back to {}	{} Sürümüne Dön
+The update didn't start. The version before is back.	Güncelleme başlamadı. Önceki sürüme dönüldü.
+GitHub can't be reached.	GitHub'a ulaşılamıyor.
+GitHub asks to wait a little.	GitHub biraz beklemeni istiyor.
+GitHub asks to wait until {}.	GitHub saat {} olana kadar beklemeni istiyor.
+No download was found.	İndirme bulunamadı.
+The disk is full.	Disk dolu.
+{} more space is needed.	{} daha alan gerekiyor.
+The download isn't genuine. Nothing was changed.	İndirilen dosya özgün değil. Hiçbir şey değiştirilmedi.
 The download is damaged. Nothing was changed.	İndirilen dosya bozuk. Hiçbir şey değiştirilmedi.
+The files can't be written there.	Dosyalar oraya yazılamıyor.
 Close the game first.	Önce oyunu kapat.
+{} isn't in that folder.	{} bu klasörde değil.
 There are no saves.	Kayıt yok.
+Close Steam first.	Önce Steam'i kapat.
+The backups' second copy can't be made.	İkinci kopya oluşturulamıyor.
+That folder can't be used. Choose another one.	Bu klasör kullanılamaz. Başka bir tane seç.
+The game can't be started.	Oyun başlatılamıyor.
 The game stopped because of an error. The logs show what happened.	Oyun bir hata yüzünden durdu. Nedenini loglarda görebilirsin.
 Back	Geri
+Select	Seç
+Switch	Geçiş Yap
+Quit	Çıkış
+Overview	Genel Bakış
 Settings	Ayarlar
+Achievements	Başarımlar
+More	Diğer
+Discord	Discord
+Report a Bug	Hata Bildir
+Liked it? Star it on GitHub	Beğendin mi? GitHub'da yıldız ver
+Choose Game Folder	Oyun Klasörünü Seç
+Logs	Loglar
 Open Logs	Logları Aç
+Steam Shortcut	Steam Kısayolu
+Prepared	Hazır
+Archive	Arşiv
+A .zar file of the game takes a third less room.	Oyunun .zar dosyası üçte bir daha az yer kaplar.
+Compress...	Sıkıştır...
+Make an archive of the game? It needs about {}, and the folder stays as it is.	Oyunun arşivi oluşturulsun mu? Yaklaşık {} gerekir ve klasör olduğu gibi kalır.
+Start	Başlat
+Making the archive, {} %	Arşiv oluşturuluyor, %{}
+The archive is ready, {} instead of {}. Play from it from now on?	Arşiv hazır, {2} yerine {1}. Bundan sonra arşivden oynansın mı?
+Yes	Evet
+No	Hayır
+Shaders and Logs	Shader'lar ve Loglar
+Move...	Taşı...
+Moving, {} %	Taşınıyor, %{}
+Update Folder	Güncelleme Klasörü
+Checking the game's files...	Oyun dosyaları doğrulanıyor...
+The game folder isn't there.	Oyun klasörü bulunamadı.
+Play Time	Oynama Süresi
+Not Played Yet	Henüz oynanmadı
+Last played today	Son oynanma bugün
+Last played yesterday	Son oynanma dün
+Last played {}	Son oynanma {}
+{} h	{} sa
+{} min	{} dk
+{} h {} min	{} sa {} dk
+Under a minute	Bir dakikadan az
+New in {}	{} Yenilikleri
+Your Screenshots	Ekran Görüntülerin
+Screenshots you take while playing show up here.	Oynarken aldığın ekran görüntüleri burada görünür.
+Next	Sonraki
+Previous	Önceki
+Today	Bugün
+Yesterday	Dün
+{} {}	{} {}
+{} {} {}	{} {} {}
+January	Ocak
+February	Şubat
+March	Mart
+April	Nisan
+May	Mayıs
+June	Haziran
+July	Temmuz
+August	Ağustos
+September	Eylül
+October	Ekim
+November	Kasım
+December	Aralık
 Hidden Trophy	Gizli Kupa
+All Games	Tüm Oyunlar
+Enter...	Gir...
 Back Up Now	Şimdi Yedekle
 Backups	Kayıt Yedekleri
 There are no backups yet.	Henüz yedek yok.
 Restore	Geri Yükle
+Restore This Backup	Bu Yedeği Geri Yükle
 By Hand	Elle
 While Playing	Oynarken
+Before an Update	Güncellemeden Önce
 Before a Restore	Geri Yüklemeden Önce
 Before an Import	İçe Aktarmadan Önce
+Second Copy	İkinci Kopya
+Every backup is copied to this folder too, such as one of OneDrive or Dropbox.	Her yedek bu klasöre de kopyalanır, örneğin bir OneDrive veya Dropbox klasörüne.
+None	Yok
+Second Key	İkinci Tuş
+Reset Settings	Ayarları Sıfırla
 Put all settings back to default?	Tüm ayarlar varsayılana döndürülsün mü?
 Reset	Sıfırla
+Close the game to change these.	Bunları değiştirmek için oyunu kapat.
 Change	Değiştir
 All saves are backed up.	Tüm kayıtlar yedeklendi.
+The backup is restored.	Yedek geri yüklendi.
+The game takes the saves in when you play.	Oyun, oynadığında kayıtları içe aktarır.
 All settings are back to default.	Tüm ayarlar varsayılana döndü.
+They are in the new folder now.	Artık yeni klasördeler.
+The saves are kept there now.	Kayıtlar artık orada.
 Version {} is installed.	{} sürümü kuruldu.
+It is in Steam now.	Oyun artık Steam'de.
+Look	Görünüm
+Dark	Koyu
+Light	Açık
+System Language	Sistem Dili
+Library Folder	Kütüphane Klasörü
+While a Game Runs	Oyun Çalışırken
+Minimize	Simge Durumuna Küçült
+Stay Open	Açık Kalsın
+Hide	Gizle
+Discord Status	Discord Durumu
+Big Screen	Büyük Ekran
+Remove Everything	Her Şeyi Kaldır
+Remove Everything the Launcher Put on This PC	Launcher'ın bu bilgisayara koyduğu her şeyi kaldır
+Version	Sürüm

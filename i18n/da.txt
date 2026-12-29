@@ -221,6 +221,7 @@ Crouch (Cross)	Duk dig (Kryds)
 Throw (Square)	Kast (Firkant)
 Pause / Back	Pause / tilbage
 Options	Indstillinger
+Free the Mouse	Frigiv musen
 Nearby Only	Tæt på
 Everywhere	Overalt
 Lens Flares	Lens Flares
@@ -352,33 +353,162 @@ Starts once in a window with default settings.	Starter én gang i et vindue med 
 Desktop Shortcut	Genvej på skrivebordet
 Start Menu Shortcut	Genvej i menuen Start
 Support	Støt
+Library	Bibliotek
+Open the Library	Åbn biblioteket
+Close the Library	Luk biblioteket
 Play	Spil
+Install	Installer
 Update	Opdater
+Resume	Genoptag
+Coming Soon	Kommer snart
+Running	Kører
+Not Installed	Ikke installeret
+Update Available	Opdatering klar
+Starting...	Starter...
+Downloading, {} %	Henter, {} %
 {} of {}	{} af {}
+Checking...	Tjekker...
 Installing...	Installerer...
+Waiting for the game to close...	Venter på, at spillet lukkes...
+Removing...	Fjerner...
 Cancel	Annuller
 Close	Luk
+Save	Gem
+Locate	Find
+Install {}	Installer {}
+Update to {}	Opdater til {}
+Folder	Mappe
+Free Space	Ledig plads
+Open Folder	Åbn mappe
 Uninstall	Afinstaller
+Uninstall {}	Afinstaller {}
 Delete saves too	Slet også gemte spil
+{} GB	{} GB
+{} MB	{} MB
+{} KB	{} KB
+{} per second	{} i sekundet
+Update Automatically	Opdater automatisk
+Go Back to {}	Gå tilbage til {}
+The update didn't start. The version before is back.	Opdateringen startede ikke. Den forrige version er tilbage.
+GitHub can't be reached.	GitHub kan ikke nås.
+GitHub asks to wait a little.	GitHub beder om at vente lidt.
+GitHub asks to wait until {}.	GitHub beder om at vente til {}.
+No download was found.	Der blev ikke fundet nogen download.
+The disk is full.	Disken er fuld.
+{} more space is needed.	Der mangler {} plads.
+The download isn't genuine. Nothing was changed.	Downloadet er ikke ægte. Intet er ændret.
 The download is damaged. Nothing was changed.	Downloadet er beskadiget. Intet er ændret.
+The files can't be written there.	Filerne kan ikke gemmes der.
 Close the game first.	Luk spillet først.
+{} isn't in that folder.	{} er ikke i den mappe.
 There are no saves.	Der er ingen gemte spil.
+Close Steam first.	Luk Steam først.
+The backups' second copy can't be made.	Den ekstra kopi kan ikke laves.
+That folder can't be used. Choose another one.	Den mappe kan ikke bruges. Vælg en anden.
+The game can't be started.	Spillet kan ikke startes.
 The game stopped because of an error. The logs show what happened.	Spillet stoppede på grund af en fejl. Logfilerne viser, hvad der skete.
 Back	Tilbage
+Select	Vælg
+Switch	Skift
+Quit	Afslut
+Overview	Oversigt
 Settings	Indstillinger
+Achievements	Præstationer
+More	Mere
+Discord	Discord
+Report a Bug	Rapportér en fejl
+Liked it? Star it on GitHub	Kunne du lide det? Giv en stjerne på GitHub
+Choose Game Folder	Vælg spilmappe
+Logs	Logfiler
 Open Logs	Åbn logfiler
+Steam Shortcut	Genvej i Steam
+Prepared	Klar
+Archive	Arkiv
+A .zar file of the game takes a third less room.	En .zar-fil af spillet fylder en tredjedel mindre.
+Compress...	Komprimer...
+Make an archive of the game? It needs about {}, and the folder stays as it is.	Vil du lave et arkiv af spillet? Det kræver cirka {}, og mappen forbliver, som den er.
+Start	Start
+Making the archive, {} %	Laver arkivet, {} %
+The archive is ready, {} instead of {}. Play from it from now on?	Arkivet er klar, {} i stedet for {}. Vil du spille fra det fremover?
+Yes	Ja
+No	Nej
+Shaders and Logs	Shaders og logfiler
+Move...	Flyt...
+Moving, {} %	Flytter, {} %
+Update Folder	Opdateringsmappe
+Checking the game's files...	Tjekker spillets filer...
+The game folder isn't there.	Spilmappen er der ikke.
+Play Time	Spilletid
+Not Played Yet	Ikke spillet endnu
+Last played today	Sidst spillet i dag
+Last played yesterday	Sidst spillet i går
+Last played {}	Sidst spillet {}
+{} h	{} t
+{} min	{} min
+{} h {} min	{} t {} min
+Under a minute	Under et minut
+New in {}	Nyt i {}
+Your Screenshots	Dine skærmbilleder
+Screenshots you take while playing show up here.	Skærmbilleder, du tager, mens du spiller, vises her.
+Next	Næste
+Previous	Forrige
+Today	I dag
+Yesterday	I går
+{} {}	{}. {}
+{} {} {}	{}. {} {}
+January	januar
+February	februar
+March	marts
+April	april
+May	maj
+June	juni
+July	juli
+August	august
+September	september
+October	oktober
+November	november
+December	december
 Hidden Trophy	Skjult trofæ
+All Games	Alle spil
+Enter...	Indtast...
 Back Up Now	Sikkerhedskopiér nu
 Backups	Backups af gemte spil
 There are no backups yet.	Der er ingen backups endnu.
 Restore	Gendan
+Restore This Backup	Gendan denne backup
 By Hand	Manuelt
 While Playing	Under spillet
+Before an Update	Før en opdatering
 Before a Restore	Før gendannelse
 Before an Import	Før import
+Second Copy	Ekstra kopi
+Every backup is copied to this folder too, such as one of OneDrive or Dropbox.	Hver backup kopieres også til denne mappe, for eksempel en i OneDrive eller Dropbox.
+None	Ingen
+Second Key	Anden tast
+Reset Settings	Nulstil indstillinger
 Put all settings back to default?	Nulstil alle indstillinger til standard?
 Reset	Nulstil
+Close the game to change these.	Luk spillet for at ændre dem.
 Change	Skift
 All saves are backed up.	Alle gemte data er sikkerhedskopieret.
+The backup is restored.	Backuppen er gendannet.
+The game takes the saves in when you play.	Spillet overtager de gemte spil, når du spiller.
 All settings are back to default.	Alle indstillinger er nulstillet.
+They are in the new folder now.	De ligger i den nye mappe nu.
+The saves are kept there now.	De gemte spil ligger der nu.
 Version {} is installed.	Version {} er installeret.
+It is in Steam now.	Spillet er i Steam nu.
+Look	Udseende
+Dark	Mørkt
+Light	Lyst
+System Language	Systemets sprog
+Library Folder	Biblioteksmappe
+While a Game Runs	Mens et spil kører
+Minimize	Minimer
+Stay Open	Forbliv åben
+Hide	Skjul
+Discord Status	Discord-status
+Big Screen	Stor skærm
+Remove Everything	Fjern alt
+Remove Everything the Launcher Put on This PC	Fjern alt, hvad launcheren har lagt på denne pc
+Version	Version

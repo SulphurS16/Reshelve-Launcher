@@ -6,7 +6,7 @@ use launcher_core::settings::{Look, WhilePlaying};
 use launcher_core::text::{self, tr, tr_with};
 
 use crate::app::{App, Ask};
-use crate::icons;
+use crate::{icons, letters};
 use crate::theme::{EDGE, bold, p};
 use crate::widgets::{Button, Kind, Said, choices, icon_button, pick, row, row_of, switch, words};
 
@@ -38,6 +38,7 @@ pub fn show(app: &mut App, ui: &mut Ui) {
     }
     if app.settings.language != before.language {
         text::choose(app.settings.language.as_deref());
+        letters::install(ui.ctx(), text::language());
     }
     if app.settings != before {
         app.save_settings();

@@ -220,6 +220,7 @@ Crouch (Cross)
 Throw (Square)
 Pause / Back
 Options
+Free the Mouse
 Main Attack
 Zoom
 Heavy Attack
@@ -389,9 +390,11 @@ Downloading, {} %
 {} of {}
 Checking...
 Installing...
+Waiting for the game to close...
 Removing...
 Cancel
 Close
+Save
 Locate
 Install {}
 Update to {}
@@ -401,9 +404,13 @@ Open Folder
 Uninstall
 Uninstall {}
 Delete saves too
+{} GB
+{} MB
+{} KB
 {} per second
 Update Automatically
 Go Back to {}
+The update didn't start. The version before is back.
 GitHub can't be reached.
 GitHub asks to wait a little.
 GitHub asks to wait until {}.
@@ -416,9 +423,15 @@ The files can't be written there.
 Close the game first.
 {} isn't in that folder.
 There are no saves.
+Close Steam first.
+The backups' second copy can't be made.
+That folder can't be used. Choose another one.
 The game can't be started.
 The game stopped because of an error. The logs show what happened.
 Back
+Select
+Switch
+Quit
 Overview
 Settings
 Achievements
@@ -429,7 +442,21 @@ Liked it? Star it on GitHub
 Choose Game Folder
 Logs
 Open Logs
-Add to Steam
+Steam Shortcut
+Prepared
+Archive
+A .zar file of the game takes a third less room.
+Compress...
+Make an archive of the game? It needs about {}, and the folder stays as it is.
+Start
+Making the archive, {} %
+The archive is ready, {} instead of {}. Play from it from now on?
+Yes
+No
+Shaders and Logs
+Move...
+Moving, {} %
+Update Folder
 Checking the game's files...
 The game folder isn't there.
 Play Time
@@ -448,6 +475,8 @@ Next
 Previous
 Today
 Yesterday
+{} {}
+{} {} {}
 January
 February
 March
@@ -476,6 +505,7 @@ Before an Import
 Second Copy
 Every backup is copied to this folder too, such as one of OneDrive or Dropbox.
 None
+Second Key
 Reset Settings
 Put all settings back to default?
 Reset
@@ -485,10 +515,10 @@ All saves are backed up.
 The backup is restored.
 The game takes the saves in when you play.
 All settings are back to default.
+They are in the new folder now.
 The saves are kept there now.
 Version {} is installed.
-The shortcut is there.
-It is in Steam now. Start Steam again to see it.
+It is in Steam now.
 Look
 Dark
 Light

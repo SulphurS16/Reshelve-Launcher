@@ -221,6 +221,7 @@ Crouch (Cross)	Agachar (X)
 Throw (Square)	Arremessar (Quadrado)
 Pause / Back	Pausar / voltar
 Options	Opções
+Free the Mouse	Liberar o mouse
 Nearby Only	Só por perto
 Everywhere	Em todo lugar
 Lens Flares	Reflexos de lente
@@ -307,7 +308,7 @@ The logs list all of them.	A lista completa está nos logs.
 Shaders	Shaders
 Not prepared yet, takes a few minutes	Não preparados, leva alguns minutos
 Preparing shaders, {} %	Preparando os shaders, {} %
-Ready	Prontos
+Ready	Pronto
 Ready, except for some shaders	Nem todos os shaders ficaram prontos
 Prepare Shaders	Preparar shaders
 The shaders are ready.	Os shaders estão prontos.
@@ -352,33 +353,162 @@ Starts once in a window with default settings.	Abre o jogo uma vez em janela, co
 Desktop Shortcut	Atalho na área de trabalho
 Start Menu Shortcut	Atalho no menu Iniciar
 Support	Apoiar
+Library	Biblioteca
+Open the Library	Abrir a biblioteca
+Close the Library	Fechar a biblioteca
 Play	Jogar
+Install	Instalar
 Update	Atualizar
+Resume	Retomar
+Coming Soon	Em breve
+Running	Em execução
+Not Installed	Não instalado
+Update Available	Atualização disponível
+Starting...	Iniciando...
+Downloading, {} %	Baixando, {} %
 {} of {}	{} de {}
+Checking...	Verificando...
 Installing...	Instalando...
+Waiting for the game to close...	Esperando o jogo fechar...
+Removing...	Removendo...
 Cancel	Cancelar
 Close	Fechar
+Save	Salvar
+Locate	Localizar
+Install {}	Instalar {}
+Update to {}	Atualizar para {}
+Folder	Pasta
+Free Space	Espaço livre
+Open Folder	Abrir pasta
 Uninstall	Desinstalar
+Uninstall {}	Desinstalar {}
 Delete saves too	Excluir também os saves
+{} GB	{} GB
+{} MB	{} MB
+{} KB	{} KB
+{} per second	{} por segundo
+Update Automatically	Atualizar automaticamente
+Go Back to {}	Voltar para a {}
+The update didn't start. The version before is back.	A atualização não iniciou. A versão anterior está de volta.
+GitHub can't be reached.	Não é possível acessar o GitHub.
+GitHub asks to wait a little.	O GitHub pede para esperar um pouco.
+GitHub asks to wait until {}.	O GitHub pede para esperar até as {}.
+No download was found.	Nenhum download foi encontrado.
+The disk is full.	O disco está cheio.
+{} more space is needed.	Faltam {} de espaço.
+The download isn't genuine. Nothing was changed.	O arquivo baixado não é autêntico. Nada foi alterado.
 The download is damaged. Nothing was changed.	O arquivo baixado está corrompido. Nada foi alterado.
+The files can't be written there.	Não é possível salvar os arquivos aí.
 Close the game first.	Feche o jogo primeiro.
+{} isn't in that folder.	{} não está nessa pasta.
 There are no saves.	Nenhum save encontrado.
+Close Steam first.	Feche o Steam primeiro.
+The backups' second copy can't be made.	Não é possível fazer a segunda cópia.
+That folder can't be used. Choose another one.	Não é possível usar essa pasta. Escolha outra.
+The game can't be started.	Não é possível iniciar o jogo.
 The game stopped because of an error. The logs show what happened.	O jogo parou por causa de um erro. Os logs mostram o que aconteceu.
 Back	Voltar
+Select	Selecionar
+Switch	Alternar
+Quit	Sair
+Overview	Visão geral
 Settings	Configurações
+Achievements	Conquistas
+More	Mais
+Discord	Discord
+Report a Bug	Relatar um bug
+Liked it? Star it on GitHub	Gostou? Dê uma estrela no GitHub
+Choose Game Folder	Escolher a pasta do jogo
+Logs	Logs
 Open Logs	Abrir logs
+Steam Shortcut	Atalho no Steam
+Prepared	Prontos
+Archive	Arquivo .zar
+A .zar file of the game takes a third less room.	Um arquivo .zar do jogo ocupa um terço a menos de espaço.
+Compress...	Compactar...
+Make an archive of the game? It needs about {}, and the folder stays as it is.	Criar um arquivo .zar do jogo? Ele precisa de cerca de {} e a pasta fica como está.
+Start	Iniciar
+Making the archive, {} %	Criando o arquivo, {} %
+The archive is ready, {} instead of {}. Play from it from now on?	O arquivo está pronto, {} em vez de {}. Jogar a partir dele de agora em diante?
+Yes	Sim
+No	Não
+Shaders and Logs	Shaders e logs
+Move...	Mover...
+Moving, {} %	Movendo, {} %
+Update Folder	Pasta da atualização
+Checking the game's files...	Verificando os arquivos do jogo...
+The game folder isn't there.	A pasta do jogo não foi encontrada.
+Play Time	Tempo de jogo
+Not Played Yet	Ainda não jogado
+Last played today	Jogado pela última vez hoje
+Last played yesterday	Jogado pela última vez ontem
+Last played {}	Jogado pela última vez em {}
+{} h	{} h
+{} min	{} min
+{} h {} min	{} h {} min
+Under a minute	Menos de um minuto
+New in {}	Novidades da {}
+Your Screenshots	Suas capturas
+Screenshots you take while playing show up here.	As capturas que você fizer enquanto joga aparecem aqui.
+Next	Próximo
+Previous	Anterior
+Today	Hoje
+Yesterday	Ontem
+{} {}	{} de {}
+{} {} {}	{} de {} de {}
+January	janeiro
+February	fevereiro
+March	março
+April	abril
+May	maio
+June	junho
+July	julho
+August	agosto
+September	setembro
+October	outubro
+November	novembro
+December	dezembro
 Hidden Trophy	Troféu oculto
+All Games	Todos os jogos
+Enter...	Inserir...
 Back Up Now	Fazer backup agora
 Backups	Backups dos saves
 There are no backups yet.	Ainda não há backups.
 Restore	Restaurar
+Restore This Backup	Restaurar este backup
 By Hand	Manual
 While Playing	Durante o jogo
+Before an Update	Antes de atualizar
 Before a Restore	Antes de restaurar
 Before an Import	Antes de importar
+Second Copy	Segunda cópia
+Every backup is copied to this folder too, such as one of OneDrive or Dropbox.	Cada backup também é copiado para esta pasta, como uma do OneDrive ou do Dropbox.
+None	Nenhuma
+Second Key	Segunda tecla
+Reset Settings	Redefinir configurações
 Put all settings back to default?	Redefinir todas as configurações?
 Reset	Redefinir
+Close the game to change these.	Feche o jogo para alterar isto.
 Change	Alterar
 All saves are backed up.	Foi feito backup de todos os saves.
+The backup is restored.	O backup foi restaurado.
+The game takes the saves in when you play.	O jogo importa os saves quando você jogar.
 All settings are back to default.	Todas as configurações voltaram ao padrão.
+They are in the new folder now.	Agora estão na nova pasta.
+The saves are kept there now.	Os saves agora ficam lá.
 Version {} is installed.	A versão {} foi instalada.
+It is in Steam now.	Já está no Steam.
+Look	Aparência
+Dark	Escuro
+Light	Claro
+System Language	Idioma do sistema
+Library Folder	Pasta da biblioteca
+While a Game Runs	Enquanto um jogo está aberto
+Minimize	Minimizar
+Stay Open	Manter aberto
+Hide	Ocultar
+Discord Status	Status do Discord
+Big Screen	Tela grande
+Remove Everything	Remover tudo
+Remove Everything the Launcher Put on This PC	Remover tudo o que o launcher colocou neste PC
+Version	Versão

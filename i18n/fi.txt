@@ -221,6 +221,7 @@ Crouch (Cross)	Kyykisty (Risti)
 Throw (Square)	Heitä (Neliö)
 Pause / Back	Tauko / takaisin
 Options	Asetukset
+Free the Mouse	Vapauta hiiri
 Nearby Only	Lähellä
 Everywhere	Kaikkialla
 Lens Flares	Linssiheijastukset
@@ -307,7 +308,7 @@ The logs list all of them.	Koko luettelo on lokeissa.
 Shaders	Shaderit
 Not prepared yet, takes a few minutes	Ei valmisteltu, vie muutaman minuutin
 Preparing shaders, {} %	Valmistellaan shadereita, {} %
-Ready	Valmiina
+Ready	Valmis
 Ready, except for some shaders	Osaa shadereista ei voi valmistella
 Prepare Shaders	Valmistele shaderit
 The shaders are ready.	Shaderit ovat valmiina.
@@ -352,33 +353,162 @@ Starts once in a window with default settings.	Käynnistää pelin kerran ikkuna
 Desktop Shortcut	Luo pikakuvake työpöydälle
 Start Menu Shortcut	Luo pikakuvake Käynnistä-valikkoon
 Support	Tue
+Library	Kirjasto
+Open the Library	Avaa kirjasto
+Close the Library	Sulje kirjasto
 Play	Pelaa
+Install	Asenna
 Update	Päivitä
+Resume	Jatka
+Coming Soon	Tulossa pian
+Running	Käynnissä
+Not Installed	Ei asennettu
+Update Available	Päivitys saatavilla
+Starting...	Aloitetaan...
+Downloading, {} %	Ladataan, {} %
 {} of {}	{} / {}
+Checking...	Tarkistetaan...
 Installing...	Asennetaan...
+Waiting for the game to close...	Odotetaan pelin sulkeutumista...
+Removing...	Poistetaan...
 Cancel	Peruuta
 Close	Sulje
+Save	Tallenna
+Locate	Etsi
+Install {}	Asenna {}
+Update to {}	Päivitä versioon {}
+Folder	Kansio
+Free Space	Vapaa tila
+Open Folder	Avaa kansio
 Uninstall	Poista asennus
+Uninstall {}	Poista {}
 Delete saves too	Poista myös tallennukset
+{} GB	{} Gt
+{} MB	{} Mt
+{} KB	{} kt
+{} per second	{} sekunnissa
+Update Automatically	Päivitä automaattisesti
+Go Back to {}	Palaa versioon {}
+The update didn't start. The version before is back.	Päivitys ei käynnistynyt. Edellinen versio on palautettu.
+GitHub can't be reached.	GitHubiin ei saada yhteyttä.
+GitHub asks to wait a little.	GitHub pyytää odottamaan hetken.
+GitHub asks to wait until {}.	GitHub pyytää odottamaan kello {} asti.
+No download was found.	Ladattavaa ei löytynyt.
+The disk is full.	Levy on täynnä.
+{} more space is needed.	Tilaa tarvitaan {} lisää.
+The download isn't genuine. Nothing was changed.	Ladattu tiedosto ei ole aito. Mitään ei muutettu.
 The download is damaged. Nothing was changed.	Ladattu tiedosto on vioittunut. Mitään ei muutettu.
+The files can't be written there.	Tiedostoja ei voi tallentaa sinne.
 Close the game first.	Sulje peli ensin.
+{} isn't in that folder.	{} ei ole siinä kansiossa.
 There are no saves.	Tallennuksia ei ole.
+Close Steam first.	Sulje Steam ensin.
+The backups' second copy can't be made.	Toista kopiota ei voi tehdä.
+That folder can't be used. Choose another one.	Kansiota ei voi käyttää. Valitse toinen.
+The game can't be started.	Peliä ei voi käynnistää.
 The game stopped because of an error. The logs show what happened.	Peli pysähtyi virheeseen. Syy löytyy lokeista.
 Back	Takaisin
+Select	Valitse
+Switch	Vaihda
+Quit	Lopeta
+Overview	Yleiskatsaus
 Settings	Asetukset
+Achievements	Saavutukset
+More	Lisää
+Discord	Discord
+Report a Bug	Ilmoita virheestä
+Liked it? Star it on GitHub	Piditkö siitä? Anna tähti GitHubissa
+Choose Game Folder	Valitse pelikansio
+Logs	Lokit
 Open Logs	Avaa lokit
+Steam Shortcut	Luo pikakuvake Steamiin
+Prepared	Valmiina
+Archive	Arkisto
+A .zar file of the game takes a third less room.	Pelin .zar-tiedosto vie kolmanneksen vähemmän tilaa.
+Compress...	Pakkaa...
+Make an archive of the game? It needs about {}, and the folder stays as it is.	Tehdäänkö pelistä arkisto? Se vie noin {}, ja kansio säilyy ennallaan.
+Start	Aloita
+Making the archive, {} %	Luodaan arkistoa, {} %
+The archive is ready, {} instead of {}. Play from it from now on?	Arkisto on valmis, {} entisen {} sijaan. Pelataanko siitä jatkossa?
+Yes	Kyllä
+No	Ei
+Shaders and Logs	Shaderit ja lokit
+Move...	Siirrä...
+Moving, {} %	Siirretään, {} %
+Update Folder	Päivityksen kansio
+Checking the game's files...	Tarkistetaan pelin tiedostoja...
+The game folder isn't there.	Pelikansiota ei löydy.
+Play Time	Peliaika
+Not Played Yet	Ei vielä pelattu
+Last played today	Pelattu viimeksi tänään
+Last played yesterday	Pelattu viimeksi eilen
+Last played {}	Pelattu viimeksi {}
+{} h	{} t
+{} min	{} min
+{} h {} min	{} t {} min
+Under a minute	Alle minuutti
+New in {}	Uutta versiossa {}
+Your Screenshots	Kuvakaappauksesi
+Screenshots you take while playing show up here.	Pelatessa ottamasi kuvakaappaukset näkyvät täällä.
+Next	Seuraava
+Previous	Edellinen
+Today	Tänään
+Yesterday	Eilen
+{} {}	{}. {}
+{} {} {}	{}. {} {}
+January	tammikuuta
+February	helmikuuta
+March	maaliskuuta
+April	huhtikuuta
+May	toukokuuta
+June	kesäkuuta
+July	heinäkuuta
+August	elokuuta
+September	syyskuuta
+October	lokakuuta
+November	marraskuuta
+December	joulukuuta
 Hidden Trophy	Piilotettu Trophy
+All Games	Kaikki pelit
+Enter...	Syötä...
 Back Up Now	Varmuuskopioi nyt
 Backups	Varmuuskopiot
 There are no backups yet.	Varmuuskopioita ei ole vielä.
 Restore	Palauta
+Restore This Backup	Palauta tämä varmuuskopio
 By Hand	Käsin
 While Playing	Pelin aikana
+Before an Update	Ennen päivitystä
 Before a Restore	Ennen palautusta
 Before an Import	Ennen tuontia
+Second Copy	Toinen kopio
+Every backup is copied to this folder too, such as one of OneDrive or Dropbox.	Jokainen varmuuskopio kopioidaan myös tähän kansioon, esimerkiksi OneDriven tai Dropboxin kansioon.
+None	Ei mitään
+Second Key	Toinen näppäin
+Reset Settings	Palauta asetukset
 Put all settings back to default?	Haluatko palauttaa kaikki asetukset oletuksiin?
 Reset	Palauta oletukset
+Close the game to change these.	Sulje peli, jotta voit muuttaa näitä.
 Change	Vaihda
 All saves are backed up.	Kaikki tallennukset on varmuuskopioitu.
+The backup is restored.	Varmuuskopio on palautettu.
+The game takes the saves in when you play.	Peli ottaa tallennukset käyttöön, kun pelaat.
 All settings are back to default.	Kaikki asetukset on palautettu oletuksiin.
+They are in the new folder now.	Ne ovat nyt uudessa kansiossa.
+The saves are kept there now.	Tallennukset ovat nyt siellä.
 Version {} is installed.	Versio {} on asennettu.
+It is in Steam now.	Peli on nyt Steamissa.
+Look	Ulkoasu
+Dark	Tumma
+Light	Vaalea
+System Language	Järjestelmän kieli
+Library Folder	Kirjaston kansio
+While a Game Runs	Pelin ollessa käynnissä
+Minimize	Pienennä
+Stay Open	Pysy avoinna
+Hide	Piilota
+Discord Status	Discord-tila
+Big Screen	Suuri näyttö
+Remove Everything	Poista kaikki
+Remove Everything the Launcher Put on This PC	Poista kaikki, minkä käynnistin on tuonut tälle tietokoneelle
+Version	Versio

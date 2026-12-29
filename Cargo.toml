@@ -17,7 +17,7 @@ launcher-pad = { path = "crates/pad", default-features = false }
 launcher-platform = { path = "crates/platform" }
 
 # The window and everything drawn in it
-eframe = { version = "0.38.1", default-features = false, features = ["accesskit", "clipboard", "system_fonts", "wgpu", "wayland", "x11"] }
+eframe = { version = "0.38.1", default-features = false, features = ["accesskit", "clipboard", "wgpu", "wayland", "x11"] }
 egui = { version = "0.38.1", default-features = false, features = ["bytemuck"] }
 wgpu = { version = "31.0.1", default-features = false }
 image = { version = "0.25.10", default-features = false, features = ["png", "jpeg", "ico"] }

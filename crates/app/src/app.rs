@@ -250,6 +250,7 @@ impl App {
         }
         theme::install_fonts(&cc.egui_ctx);
         text::choose(settings.language.as_deref());
+        crate::letters::install(&cc.egui_ctx, text::language());
         let window = raw_window(cc);
         if let Some(w) = &window {
             w.use_program_icon();
@@ -495,6 +496,10 @@ impl App {
     }
 
     pub fn go(&mut self, to: Screen) {
+        if to == Screen::Settings {
+            // The languages are listed there by their own names.
+            crate::letters::prepare();
+        }
         log::debug!("to {to:?}");
         self.before.push(std::mem::replace(&mut self.screen, to));
         (self.first, self.leaving) = (None, true);

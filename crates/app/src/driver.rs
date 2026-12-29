@@ -177,10 +177,14 @@ impl Driver {
         }
     }
 
-    /// The nth thing with a name. `*` stands for anything.
+    /// The nth thing with a name. `*` stands for anything. A script has the English names, in every language.
     fn find(&self, name: &str, n: usize) -> Option<&Named> {
+        let here = name.split(", ").map(launcher_core::words::say).collect::<Vec<_>>().join(", ");
         // Paths are written with / in a script, on every system.
-        let fits = |t: &str| fits(name, &t.replace('\\', "/"));
+        let fits = |t: &str| {
+            let t = t.replace('\\', "/");
+            fits(name, &t) || fits(&here, &t)
+        };
         let mut all: Vec<&Named> = self.named.iter().filter(|x| fits(&x.name) || (!x.value.is_empty() && fits(&x.value))).collect();
         // What is open over the page comes first, then a button before the words of the same name,
         // then from top to bottom and left to right.

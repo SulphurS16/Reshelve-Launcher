@@ -11,6 +11,7 @@ mod icon;
 mod driver;
 mod handover;
 mod icons;
+mod letters;
 mod say;
 mod screens;
 mod theme;
@@ -197,7 +198,7 @@ fn run(a: &Args, places: Places, settings: Settings, own: Option<Port>, behind: 
         // Behind the owner's windows, without the focus, and not in the taskbar.
         viewport = viewport.with_active(false).with_taskbar(false).with_window_level(egui::WindowLevel::AlwaysOnBottom).with_position([40.0, 40.0]);
     }
-    let options = eframe::NativeOptions { viewport, centered: !behind && size.is_none(), wgpu_options: graphics(), ..Default::default() };
+    let options = eframe::NativeOptions { viewport, centered: !behind && size.is_none(), wgpu_options: graphics(), system_font_fallback: false, ..Default::default() };
     #[cfg(feature = "driver")]
     let plan = a.script.as_ref().map(|s| driver::Driver::new(s, a.out.as_deref().unwrap_or(std::path::Path::new(".")), places.test_root.as_deref().unwrap_or(std::path::Path::new(".")))).transpose()?;
     let ports = match &a.catalog {

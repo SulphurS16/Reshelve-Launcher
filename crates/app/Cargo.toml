@@ -24,9 +24,11 @@ launcher-pad.workspace = true
 launcher-platform.workspace = true
 eframe.workspace = true
 egui.workspace = true
+fontique = { version = "0.13.0", default-features = false, features = ["system", "fontconfig-dlopen"] }
 image.workspace = true
 log.workspace = true
 rfd.workspace = true
+unicode-script = "0.5.9"
 
 [target.'cfg(windows)'.build-dependencies]
 image.workspace = true

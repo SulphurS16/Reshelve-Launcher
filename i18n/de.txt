@@ -221,6 +221,7 @@ Crouch (Cross)	Ducken (Kreuz)
 Throw (Square)	Werfen (Quadrat)
 Pause / Back	Pause / zurück
 Options	Optionen
+Free the Mouse	Maus freigeben
 Nearby Only	In der Nähe
 Everywhere	Überall
 Lens Flares	Lens Flares
@@ -352,33 +353,162 @@ Starts once in a window with default settings.	Startet einmal im Fenster mit Sta
 Desktop Shortcut	Desktop-Verknüpfung
 Start Menu Shortcut	Startmenü-Verknüpfung
 Support	Unterstützen
+Library	Bibliothek
+Open the Library	Bibliothek öffnen
+Close the Library	Bibliothek schließen
 Play	Spielen
+Install	Installieren
 Update	Aktualisieren
+Resume	Fortsetzen
+Coming Soon	Demnächst
+Running	Läuft
+Not Installed	Nicht installiert
+Update Available	Update verfügbar
+Starting...	Wird gestartet...
+Downloading, {} %	Wird heruntergeladen, {} %
 {} of {}	{} von {}
+Checking...	Wird geprüft...
 Installing...	Wird installiert...
+Waiting for the game to close...	Warten, bis das Spiel beendet ist...
+Removing...	Wird entfernt...
 Cancel	Abbrechen
 Close	Schließen
+Save	Speichern
+Locate	Suchen
+Install {}	{} installieren
+Update to {}	Auf {} aktualisieren
+Folder	Ordner
+Free Space	Freier Speicherplatz
+Open Folder	Ordner öffnen
 Uninstall	Deinstallieren
+Uninstall {}	{} deinstallieren
 Delete saves too	Auch Spielstände löschen
+{} GB	{} GB
+{} MB	{} MB
+{} KB	{} KB
+{} per second	{} pro Sekunde
+Update Automatically	Automatisch aktualisieren
+Go Back to {}	Zurück zu {}
+The update didn't start. The version before is back.	Das Update ist nicht gestartet. Die vorige Version ist wieder da.
+GitHub can't be reached.	GitHub ist nicht erreichbar.
+GitHub asks to wait a little.	GitHub bittet um etwas Geduld.
+GitHub asks to wait until {}.	GitHub bittet darum, bis {} zu warten.
+No download was found.	Es wurde kein Download gefunden.
+The disk is full.	Der Datenträger ist voll.
+{} more space is needed.	Es fehlen {} Speicherplatz.
+The download isn't genuine. Nothing was changed.	Der Download ist nicht echt. Es wurde nichts geändert.
 The download is damaged. Nothing was changed.	Der Download ist beschädigt. Es wurde nichts geändert.
+The files can't be written there.	Die Dateien können dort nicht gespeichert werden.
 Close the game first.	Beende zuerst das Spiel.
+{} isn't in that folder.	{} ist nicht in diesem Ordner.
 There are no saves.	Keine Spielstände vorhanden.
+Close Steam first.	Beende zuerst Steam.
+The backups' second copy can't be made.	Die zweite Kopie der Backups kann nicht erstellt werden.
+That folder can't be used. Choose another one.	Dieser Ordner kann nicht verwendet werden. Wähle einen anderen.
+The game can't be started.	Das Spiel kann nicht gestartet werden.
 The game stopped because of an error. The logs show what happened.	Das Spiel wurde wegen eines Fehlers beendet. In den Logs steht, was passiert ist.
 Back	Zurück
+Select	Auswählen
+Switch	Wechseln
+Quit	Beenden
+Overview	Übersicht
 Settings	Einstellungen
+Achievements	Erfolge
+More	Mehr
+Discord	Discord
+Report a Bug	Fehler melden
+Liked it? Star it on GitHub	Gefällt es dir? Gib einen Stern auf GitHub
+Choose Game Folder	Spielordner wählen
+Logs	Logs
 Open Logs	Logs öffnen
+Steam Shortcut	Steam-Verknüpfung
+Prepared	Bereit
+Archive	Archiv
+A .zar file of the game takes a third less room.	Eine .zar-Datei des Spiels braucht ein Drittel weniger Platz.
+Compress...	Komprimieren...
+Make an archive of the game? It needs about {}, and the folder stays as it is.	Ein Archiv des Spiels erstellen? Es braucht etwa {}, und der Ordner bleibt, wie er ist.
+Start	Starten
+Making the archive, {} %	Archiv wird erstellt, {} %
+The archive is ready, {} instead of {}. Play from it from now on?	Das Archiv ist fertig, {} statt {}. Ab jetzt daraus spielen?
+Yes	Ja
+No	Nein
+Shaders and Logs	Shader und Logs
+Move...	Verschieben...
+Moving, {} %	Wird verschoben, {} %
+Update Folder	Update-Ordner
+Checking the game's files...	Spieldateien werden geprüft...
+The game folder isn't there.	Der Spielordner ist nicht da.
+Play Time	Spielzeit
+Not Played Yet	Noch nicht gespielt
+Last played today	Zuletzt heute gespielt
+Last played yesterday	Zuletzt gestern gespielt
+Last played {}	Zuletzt gespielt am {}
+{} h	{} Std.
+{} min	{} Min.
+{} h {} min	{} Std. {} Min.
+Under a minute	Unter einer Minute
+New in {}	Neu in {}
+Your Screenshots	Deine Screenshots
+Screenshots you take while playing show up here.	Screenshots, die du beim Spielen machst, erscheinen hier.
+Next	Nächstes
+Previous	Vorheriges
+Today	Heute
+Yesterday	Gestern
+{} {}	{}. {}
+{} {} {}	{}. {} {}
+January	Januar
+February	Februar
+March	März
+April	April
+May	Mai
+June	Juni
+July	Juli
+August	August
+September	September
+October	Oktober
+November	November
+December	Dezember
 Hidden Trophy	Verborgene Trophäe
+All Games	Alle Spiele
+Enter...	Eingeben...
 Back Up Now	Jetzt sichern
 Backups	Spielstand-Backups
 There are no backups yet.	Noch keine Backups vorhanden.
 Restore	Wiederherstellen
+Restore This Backup	Dieses Backup wiederherstellen
 By Hand	Von Hand
 While Playing	Beim Spielen
+Before an Update	Vor einem Update
 Before a Restore	Vor dem Wiederherstellen
 Before an Import	Vor dem Import
+Second Copy	Zweite Kopie
+Every backup is copied to this folder too, such as one of OneDrive or Dropbox.	Jedes Backup wird auch in diesen Ordner kopiert, etwa einen von OneDrive oder Dropbox.
+None	Keine
+Second Key	Zweite Taste
+Reset Settings	Einstellungen zurücksetzen
 Put all settings back to default?	Alle Einstellungen auf Standard zurücksetzen?
 Reset	Zurücksetzen
+Close the game to change these.	Beende das Spiel, um das zu ändern.
 Change	Ändern
 All saves are backed up.	Alle Spielstände sind gesichert.
+The backup is restored.	Das Backup ist wiederhergestellt.
+The game takes the saves in when you play.	Das Spiel übernimmt die Spielstände, wenn du spielst.
 All settings are back to default.	Alle Einstellungen sind wieder auf Standard.
+They are in the new folder now.	Sie sind jetzt im neuen Ordner.
+The saves are kept there now.	Die Spielstände liegen jetzt dort.
 Version {} is installed.	Version {} ist installiert.
+It is in Steam now.	Das Spiel ist jetzt in Steam.
+Look	Aussehen
+Dark	Dunkel
+Light	Hell
+System Language	Systemsprache
+Library Folder	Bibliotheksordner
+While a Game Runs	Während ein Spiel läuft
+Minimize	Minimieren
+Stay Open	Geöffnet bleiben
+Hide	Ausblenden
+Discord Status	Discord-Status
+Big Screen	Großbild
+Remove Everything	Alles entfernen
+Remove Everything the Launcher Put on This PC	Alles entfernen, was der Launcher auf diesen PC gebracht hat
+Version	Version

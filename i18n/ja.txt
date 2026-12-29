@@ -221,6 +221,7 @@ Crouch (Cross)	しゃがむ (×ボタン)
 Throw (Square)	投げる (□ボタン)
 Pause / Back	ポーズ / 戻る
 Options	オプション
+Free the Mouse	マウスを解放
 Nearby Only	近くのみ
 Everywhere	全体
 Lens Flares	レンズフレア
@@ -352,33 +353,162 @@ Starts once in a window with default settings.	デフォルト設定のウィン
 Desktop Shortcut	デスクトップにショートカットを作成
 Start Menu Shortcut	スタートメニューに追加
 Support	支援する
+Library	ライブラリ
+Open the Library	ライブラリを開く
+Close the Library	ライブラリを閉じる
 Play	プレイ
+Install	インストール
 Update	アップデート
+Resume	再開
+Coming Soon	近日公開
+Running	実行中
+Not Installed	未インストール
+Update Available	アップデートあり
+Starting...	開始しています...
+Downloading, {} %	ダウンロード中 ({} %)
 {} of {}	{} / {}
+Checking...	確認中...
 Installing...	インストール中...
+Waiting for the game to close...	ゲームの終了を待っています...
+Removing...	削除中...
 Cancel	キャンセル
 Close	閉じる
+Save	保存
+Locate	場所を指定
+Install {}	{}をインストール
+Update to {}	{}にアップデート
+Folder	フォルダー
+Free Space	空き容量
+Open Folder	フォルダーを開く
 Uninstall	アンインストール
+Uninstall {}	{}をアンインストール
 Delete saves too	セーブデータも削除する
+{} GB	{} GB
+{} MB	{} MB
+{} KB	{} KB
+{} per second	毎秒 {}
+Update Automatically	自動でアップデート
+Go Back to {}	{}に戻す
+The update didn't start. The version before is back.	アップデートを起動できませんでした。前のバージョンに戻しました。
+GitHub can't be reached.	GitHubに接続できません。
+GitHub asks to wait a little.	GitHubが少し待つよう求めています。
+GitHub asks to wait until {}.	GitHubが{}まで待つよう求めています。
+No download was found.	ダウンロードが見つかりませんでした。
+The disk is full.	ディスクの空き容量がありません。
+{} more space is needed.	空き容量があと{}必要です。
+The download isn't genuine. Nothing was changed.	ダウンロードしたファイルは正規のものではありません。変更はされていません。
 The download is damaged. Nothing was changed.	ダウンロードしたファイルが破損しています。変更はされていません。
+The files can't be written there.	その場所にファイルを書き込めません。
 Close the game first.	先にゲームを終了してください。
+{} isn't in that folder.	そのフォルダーに{}がありません。
 There are no saves.	セーブデータがありません。
+Close Steam first.	先にSteamを終了してください。
+The backups' second copy can't be made.	もう1つのコピーを作成できません。
+That folder can't be used. Choose another one.	そのフォルダーは使えません。別のフォルダーを選んでください。
+The game can't be started.	ゲームを起動できません。
 The game stopped because of an error. The logs show what happened.	エラーが発生し、ゲームが停止しました。詳細はログをご確認ください。
 Back	戻る
+Select	決定
+Switch	切り替え
+Quit	終了
+Overview	概要
 Settings	設定
+Achievements	実績
+More	その他
+Discord	Discord
+Report a Bug	バグを報告
+Liked it? Star it on GitHub	気に入りましたか？GitHubでスターをお願いします
+Choose Game Folder	ゲームフォルダーを選択
+Logs	ログ
 Open Logs	ログを開く
+Steam Shortcut	Steamに追加
+Prepared	準備完了
+Archive	アーカイブ
+A .zar file of the game takes a third less room.	ゲームの.zarファイルは容量が3分の1ほど小さくなります。
+Compress...	圧縮...
+Make an archive of the game? It needs about {}, and the folder stays as it is.	ゲームのアーカイブを作成しますか？約{}必要です。フォルダーはそのまま残ります。
+Start	開始
+Making the archive, {} %	アーカイブを作成中 ({} %)
+The archive is ready, {} instead of {}. Play from it from now on?	アーカイブができました。{2}から{1}になりました。今後はこれでプレイしますか？
+Yes	はい
+No	いいえ
+Shaders and Logs	Shaderとログ
+Move...	移動...
+Moving, {} %	移動中 ({} %)
+Update Folder	アップデートのフォルダー
+Checking the game's files...	ゲームのファイルを確認中...
+The game folder isn't there.	ゲームフォルダーが見つかりません。
+Play Time	プレイ時間
+Not Played Yet	未プレイ
+Last played today	最終プレイ 今日
+Last played yesterday	最終プレイ 昨日
+Last played {}	最終プレイ {}
+{} h	{} 時間
+{} min	{} 分
+{} h {} min	{} 時間 {} 分
+Under a minute	1分未満
+New in {}	{}の新機能
+Your Screenshots	スクリーンショット
+Screenshots you take while playing show up here.	プレイ中に撮ったスクリーンショットがここに表示されます。
+Next	次へ
+Previous	前へ
+Today	今日
+Yesterday	昨日
+{} {}	{2}{1}日
+{} {} {}	{3}年{2}{1}日
+January	1月
+February	2月
+March	3月
+April	4月
+May	5月
+June	6月
+July	7月
+August	8月
+September	9月
+October	10月
+November	11月
+December	12月
 Hidden Trophy	隠しトロフィー
+All Games	すべてのゲーム
+Enter...	入力...
 Back Up Now	今すぐバックアップ
 Backups	バックアップ
 There are no backups yet.	バックアップはまだありません。
 Restore	復元
+Restore This Backup	このバックアップを復元
 By Hand	手動
 While Playing	プレイ中
+Before an Update	アップデート前
 Before a Restore	復元前
 Before an Import	取り込み前
+Second Copy	もう1つのコピー
+Every backup is copied to this folder too, such as one of OneDrive or Dropbox.	バックアップはこのフォルダーにもコピーされます。OneDriveやDropboxのフォルダーも選べます。
+None	なし
+Second Key	2つ目のキー
+Reset Settings	設定をリセット
 Put all settings back to default?	すべての設定をデフォルトに戻しますか？
 Reset	リセット
+Close the game to change these.	変更するにはゲームを終了してください。
 Change	変更
 All saves are backed up.	すべてのセーブをバックアップしました。
+The backup is restored.	バックアップを復元しました。
+The game takes the saves in when you play.	セーブデータは次にプレイするときに取り込まれます。
 All settings are back to default.	すべての設定をデフォルトに戻しました。
+They are in the new folder now.	新しいフォルダーに移動しました。
+The saves are kept there now.	セーブデータの保存先を変更しました。
 Version {} is installed.	バージョン{}をインストールしました。
+It is in Steam now.	Steamに追加しました。
+Look	外観
+Dark	ダーク
+Light	ライト
+System Language	システムの言語
+Library Folder	ライブラリのフォルダー
+While a Game Runs	ゲームの実行中
+Minimize	最小化
+Stay Open	開いたまま
+Hide	隠す
+Discord Status	Discordのステータス
+Big Screen	大画面
+Remove Everything	すべて削除
+Remove Everything the Launcher Put on This PC	ランチャーがこのPCに置いたものをすべて削除
+Version	バージョン

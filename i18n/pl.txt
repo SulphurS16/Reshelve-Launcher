@@ -221,6 +221,7 @@ Crouch (Cross)	Kucnij (Krzyżyk)
 Throw (Square)	Rzuć (Kwadrat)
 Pause / Back	Pauza / wstecz
 Options	Opcje
+Free the Mouse	Uwolnij mysz
 Nearby Only	Tylko w pobliżu
 Everywhere	Wszędzie
 Lens Flares	Odblaski obiektywu
@@ -352,33 +353,162 @@ Starts once in a window with default settings.	Jednorazowo uruchamia grę w okni
 Desktop Shortcut	Skrót na pulpicie
 Start Menu Shortcut	Skrót w menu Start
 Support	Wesprzyj
+Library	Biblioteka
+Open the Library	Otwórz bibliotekę
+Close the Library	Zamknij bibliotekę
 Play	Graj
+Install	Zainstaluj
 Update	Aktualizuj
+Resume	Wznów
+Coming Soon	Wkrótce
+Running	Działa
+Not Installed	Nie zainstalowano
+Update Available	Jest aktualizacja
+Starting...	Uruchamianie...
+Downloading, {} %	Pobieranie, {} %
 {} of {}	{} z {}
+Checking...	Sprawdzanie...
 Installing...	Instalowanie...
+Waiting for the game to close...	Czekanie na zamknięcie gry...
+Removing...	Usuwanie...
 Cancel	Anuluj
 Close	Zamknij
+Save	Zapisz
+Locate	Wskaż
+Install {}	Zainstaluj {}
+Update to {}	Aktualizuj do {}
+Folder	Folder
+Free Space	Wolne miejsce
+Open Folder	Otwórz folder
 Uninstall	Odinstaluj
+Uninstall {}	Odinstaluj {}
 Delete saves too	Usuń też zapisy
+{} GB	{} GB
+{} MB	{} MB
+{} KB	{} KB
+{} per second	{} na sekundę
+Update Automatically	Aktualizuj automatycznie
+Go Back to {}	Wróć do {}
+The update didn't start. The version before is back.	Aktualizacja się nie uruchomiła. Przywrócono poprzednią wersję.
+GitHub can't be reached.	Nie można połączyć się z GitHubem.
+GitHub asks to wait a little.	GitHub prosi, aby chwilę poczekać.
+GitHub asks to wait until {}.	GitHub prosi, aby poczekać do {}.
+No download was found.	Nie znaleziono pliku do pobrania.
+The disk is full.	Dysk jest pełny.
+{} more space is needed.	Potrzeba jeszcze {} miejsca.
+The download isn't genuine. Nothing was changed.	Pobrany plik nie jest autentyczny. Nic się nie zmieniło.
 The download is damaged. Nothing was changed.	Pobrany plik jest uszkodzony. Nic się nie zmieniło.
+The files can't be written there.	Nie można tam zapisać plików.
 Close the game first.	Najpierw zamknij grę.
+{} isn't in that folder.	W tym folderze nie ma {}.
 There are no saves.	Brak zapisów.
+Close Steam first.	Najpierw zamknij Steam.
+The backups' second copy can't be made.	Nie można utworzyć drugiej kopii.
+That folder can't be used. Choose another one.	Tego folderu nie można użyć. Wybierz inny.
+The game can't be started.	Nie można uruchomić gry.
 The game stopped because of an error. The logs show what happened.	Gra zatrzymała się z powodu błędu. Szczegóły znajdziesz w logach.
 Back	Wróć
+Select	Wybierz
+Switch	Przełącz
+Quit	Zakończ
+Overview	Przegląd
 Settings	Ustawienia
+Achievements	Osiągnięcia
+More	Więcej
+Discord	Discord
+Report a Bug	Zgłoś błąd
+Liked it? Star it on GitHub	Podobało się? Daj gwiazdkę na GitHubie
+Choose Game Folder	Wybierz folder gry
+Logs	Logi
 Open Logs	Otwórz logi
+Steam Shortcut	Skrót w Steam
+Prepared	Gotowe
+Archive	Archiwum
+A .zar file of the game takes a third less room.	Plik .zar z grą zajmuje o jedną trzecią mniej miejsca.
+Compress...	Kompresuj...
+Make an archive of the game? It needs about {}, and the folder stays as it is.	Utworzyć archiwum gry? Potrzeba około {}, a folder pozostanie bez zmian.
+Start	Rozpocznij
+Making the archive, {} %	Tworzenie archiwum, {} %
+The archive is ready, {} instead of {}. Play from it from now on?	Archiwum jest gotowe, {} zamiast {}. Grać z niego od teraz?
+Yes	Tak
+No	Nie
+Shaders and Logs	Shadery i logi
+Move...	Przenieś...
+Moving, {} %	Przenoszenie, {} %
+Update Folder	Folder aktualizacji
+Checking the game's files...	Sprawdzanie plików gry...
+The game folder isn't there.	Nie ma folderu gry.
+Play Time	Czas gry
+Not Played Yet	Jeszcze nie grano
+Last played today	Ostatnio grano dzisiaj
+Last played yesterday	Ostatnio grano wczoraj
+Last played {}	Ostatnio grano {}
+{} h	{} godz.
+{} min	{} min
+{} h {} min	{} godz. {} min
+Under a minute	Mniej niż minuta
+New in {}	Nowości w {}
+Your Screenshots	Twoje zrzuty ekranu
+Screenshots you take while playing show up here.	Tu pojawiają się zrzuty ekranu zrobione podczas gry.
+Next	Następny
+Previous	Poprzedni
+Today	Dzisiaj
+Yesterday	Wczoraj
+{} {}	{} {}
+{} {} {}	{} {} {}
+January	stycznia
+February	lutego
+March	marca
+April	kwietnia
+May	maja
+June	czerwca
+July	lipca
+August	sierpnia
+September	września
+October	października
+November	listopada
+December	grudnia
 Hidden Trophy	Ukryte trofeum
+All Games	Wszystkie gry
+Enter...	Wpisz...
 Back Up Now	Utwórz kopię teraz
 Backups	Kopie zapasowe
 There are no backups yet.	Nie ma jeszcze kopii zapasowych.
 Restore	Przywróć
+Restore This Backup	Przywróć tę kopię
 By Hand	Ręcznie
 While Playing	Podczas gry
+Before an Update	Przed aktualizacją
 Before a Restore	Przed przywróceniem
 Before an Import	Przed importem
+Second Copy	Druga kopia
+Every backup is copied to this folder too, such as one of OneDrive or Dropbox.	Każda kopia trafia też do tego folderu, na przykład w OneDrive lub Dropbox.
+None	Brak
+Second Key	Drugi klawisz
+Reset Settings	Przywróć ustawienia
 Put all settings back to default?	Zresetować wszystkie ustawienia?
 Reset	Zresetuj
+Close the game to change these.	Zamknij grę, aby to zmienić.
 Change	Zmień
 All saves are backed up.	Utworzono kopię wszystkich zapisów.
+The backup is restored.	Kopia została przywrócona.
+The game takes the saves in when you play.	Gra wczyta zapisy, gdy zaczniesz grać.
 All settings are back to default.	Przywrócono domyślne ustawienia.
+They are in the new folder now.	Są już w nowym folderze.
+The saves are kept there now.	Zapisy są teraz tam.
 Version {} is installed.	Zainstalowano wersję {}.
+It is in Steam now.	Gra jest już w Steam.
+Look	Wygląd
+Dark	Ciemny
+Light	Jasny
+System Language	Język systemu
+Library Folder	Folder biblioteki
+While a Game Runs	Gdy gra jest uruchomiona
+Minimize	Zminimalizuj
+Stay Open	Pozostaw otwarty
+Hide	Ukryj
+Discord Status	Status na Discordzie
+Big Screen	Duży ekran
+Remove Everything	Usuń wszystko
+Remove Everything the Launcher Put on This PC	Usuń wszystko, co launcher umieścił na tym komputerze
+Version	Wersja

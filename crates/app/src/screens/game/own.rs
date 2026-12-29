@@ -179,7 +179,7 @@ pub fn shaders(app: &App, ui: &mut Ui, port: &Port, status: &Status, known: &Kno
         _ => (false, tr(match now {
             Shaders::Unknown | Shaders::Asking => "checking",
             Shaders::Missing => "not-prepared",
-            Shaders::Ready => "ready",
+            Shaders::Ready => "prepared",
             Shaders::Nearly => "nearly-prepared",
         })),
     };

@@ -101,6 +101,7 @@ steam-shortcut = Steam Shortcut
 shaders = Shaders
 prepare = Prepare Shaders
 play-anyway = Play Anyway
+prepared = Prepared
 not-prepared = Not prepared yet, takes a few minutes
 nearly-prepared = Ready, except for some shaders
 preparing = Preparing shaders, {percent} %
@@ -228,7 +229,6 @@ done-dlss-ready = DLSS is ready.
 done-suited = Settings chosen for your {card}.
 done-key-kept = The trophy key is saved.
 done-updated = Version {version} is installed.
-done-shortcut = The shortcut is there.
 done-steam = It is in Steam now.
 
 # The launcher's own settings
@@ -244,8 +244,6 @@ stay-open = Stay Open
 hide = Hide
 discord-status = Discord Status
 big-screen = Big Screen
-on = On
-off = Off
 remove-everything = Remove Everything
 remove-everything-title = Remove Everything the Launcher Put on This PC
 version = Version

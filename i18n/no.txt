@@ -221,6 +221,7 @@ Crouch (Cross)	Huk deg (Kryss)
 Throw (Square)	Kast (Firkant)
 Pause / Back	Pause / tilbake
 Options	Alternativer
+Free the Mouse	Frigjør musen
 Nearby Only	I nærheten
 Everywhere	Overalt
 Lens Flares	Lens Flares
@@ -307,7 +308,7 @@ The logs list all of them.	Hele listen står i loggfilene.
 Shaders	Shadere
 Not prepared yet, takes a few minutes	Ikke klare ennå, tar noen minutter
 Preparing shaders, {} %	Klargjør shadere, {} %
-Ready	Klare
+Ready	Klar
 Ready, except for some shaders	Klare, bortsett fra noen få shadere
 Prepare Shaders	Klargjør shadere
 The shaders are ready.	Shaderne er klare.
@@ -352,33 +353,162 @@ Starts once in a window with default settings.	Starter én gang i et vindu med s
 Desktop Shortcut	Snarvei på skrivebordet
 Start Menu Shortcut	Snarvei på Start-menyen
 Support	Støtt
+Library	Bibliotek
+Open the Library	Åpne biblioteket
+Close the Library	Lukk biblioteket
 Play	Spill
+Install	Installer
 Update	Oppdater
+Resume	Fortsett
+Coming Soon	Kommer snart
+Running	Kjører
+Not Installed	Ikke installert
+Update Available	Oppdatering klar
+Starting...	Starter...
+Downloading, {} %	Laster ned, {} %
 {} of {}	{} av {}
+Checking...	Sjekker...
 Installing...	Installerer...
+Waiting for the game to close...	Venter på at spillet lukkes...
+Removing...	Fjerner...
 Cancel	Avbryt
 Close	Lukk
+Save	Lagre
+Locate	Finn
+Install {}	Installer {}
+Update to {}	Oppdater til {}
+Folder	Mappe
+Free Space	Ledig plass
+Open Folder	Åpne mappe
 Uninstall	Avinstaller
+Uninstall {}	Avinstaller {}
 Delete saves too	Slett også lagringer
+{} GB	{} GB
+{} MB	{} MB
+{} KB	{} KB
+{} per second	{} i sekundet
+Update Automatically	Oppdater automatisk
+Go Back to {}	Gå tilbake til {}
+The update didn't start. The version before is back.	Oppdateringen startet ikke. Den forrige versjonen er tilbake.
+GitHub can't be reached.	Får ikke kontakt med GitHub.
+GitHub asks to wait a little.	GitHub ber om å vente litt.
+GitHub asks to wait until {}.	GitHub ber om å vente til {}.
+No download was found.	Fant ingen nedlasting.
+The disk is full.	Disken er full.
+{} more space is needed.	Det trengs {} mer plass.
+The download isn't genuine. Nothing was changed.	Nedlastingen er ikke ekte. Ingenting er endret.
 The download is damaged. Nothing was changed.	Nedlastingen er skadet. Ingenting er endret.
+The files can't be written there.	Filene kan ikke lagres der.
 Close the game first.	Lukk spillet først.
+{} isn't in that folder.	{} er ikke i den mappen.
 There are no saves.	Det finnes ingen lagringer.
+Close Steam first.	Lukk Steam først.
+The backups' second copy can't be made.	Den ekstra kopien kan ikke lages.
+That folder can't be used. Choose another one.	Den mappen kan ikke brukes. Velg en annen.
+The game can't be started.	Spillet kan ikke startes.
 The game stopped because of an error. The logs show what happened.	Spillet stoppet på grunn av en feil. Loggfilene viser hva som skjedde.
 Back	Tilbake
+Select	Velg
+Switch	Bytt
+Quit	Avslutt
+Overview	Oversikt
 Settings	Innstillinger
+Achievements	Prestasjoner
+More	Mer
+Discord	Discord
+Report a Bug	Rapporter en feil
+Liked it? Star it on GitHub	Likte du det? Gi en stjerne på GitHub
+Choose Game Folder	Velg spillmappe
+Logs	Loggfiler
 Open Logs	Åpne loggfiler
+Steam Shortcut	Snarvei i Steam
+Prepared	Klare
+Archive	Arkiv
+A .zar file of the game takes a third less room.	En .zar-fil av spillet tar en tredjedel mindre plass.
+Compress...	Komprimer...
+Make an archive of the game? It needs about {}, and the folder stays as it is.	Vil du lage et arkiv av spillet? Det trenger omtrent {}, og mappen blir som den er.
+Start	Start
+Making the archive, {} %	Lager arkivet, {} %
+The archive is ready, {} instead of {}. Play from it from now on?	Arkivet er klart, {} i stedet for {}. Vil du spille fra det fra nå av?
+Yes	Ja
+No	Nei
+Shaders and Logs	Shadere og loggfiler
+Move...	Flytt...
+Moving, {} %	Flytter, {} %
+Update Folder	Oppdateringsmappe
+Checking the game's files...	Sjekker spillets filer...
+The game folder isn't there.	Spillmappen finnes ikke.
+Play Time	Spilletid
+Not Played Yet	Ikke spilt ennå
+Last played today	Sist spilt i dag
+Last played yesterday	Sist spilt i går
+Last played {}	Sist spilt {}
+{} h	{} t
+{} min	{} min
+{} h {} min	{} t {} min
+Under a minute	Under ett minutt
+New in {}	Nytt i {}
+Your Screenshots	Skjermbildene dine
+Screenshots you take while playing show up here.	Skjermbilder du tar mens du spiller, vises her.
+Next	Neste
+Previous	Forrige
+Today	I dag
+Yesterday	I går
+{} {}	{}. {}
+{} {} {}	{}. {} {}
+January	januar
+February	februar
+March	mars
+April	april
+May	mai
+June	juni
+July	juli
+August	august
+September	september
+October	oktober
+November	november
+December	desember
 Hidden Trophy	Skjult trofé
+All Games	Alle spill
+Enter...	Skriv inn...
 Back Up Now	Sikkerhetskopier nå
 Backups	Backup av lagringer
 There are no backups yet.	Det finnes ingen backuper ennå.
 Restore	Gjenopprett
+Restore This Backup	Gjenopprett denne backupen
 By Hand	Manuelt
 While Playing	Under spilling
+Before an Update	Før en oppdatering
 Before a Restore	Før gjenoppretting
 Before an Import	Før import
+Second Copy	Ekstra kopi
+Every backup is copied to this folder too, such as one of OneDrive or Dropbox.	Hver backup kopieres også til denne mappen, for eksempel en i OneDrive eller Dropbox.
+None	Ingen
+Second Key	Andre tast
+Reset Settings	Tilbakestill innstillinger
 Put all settings back to default?	Nullstille alle innstillinger til standard?
 Reset	Nullstill
+Close the game to change these.	Lukk spillet for å endre disse.
 Change	Endre
 All saves are backed up.	Alle lagringer er sikkerhetskopiert.
+The backup is restored.	Backupen er gjenopprettet.
+The game takes the saves in when you play.	Spillet henter inn lagringene når du spiller.
 All settings are back to default.	Alle innstillinger er nullstilt.
+They are in the new folder now.	De er i den nye mappen nå.
+The saves are kept there now.	Lagringene ligger der nå.
 Version {} is installed.	Versjon {} er installert.
+It is in Steam now.	Spillet er i Steam nå.
+Look	Utseende
+Dark	Mørkt
+Light	Lyst
+System Language	Systemspråk
+Library Folder	Biblioteksmappe
+While a Game Runs	Mens et spill kjører
+Minimize	Minimer
+Stay Open	Forbli åpen
+Hide	Skjul
+Discord Status	Discord-status
+Big Screen	Stor skjerm
+Remove Everything	Fjern alt
+Remove Everything the Launcher Put on This PC	Fjern alt launcheren har lagt på denne PC-en
+Version	Versjon

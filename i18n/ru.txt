@@ -221,6 +221,7 @@ Crouch (Cross)	Присесть (Крестик)
 Throw (Square)	Бросить (Квадрат)
 Pause / Back	Пауза / назад
 Options	Параметры
+Free the Mouse	Освободить мышь
 Nearby Only	Только вблизи
 Everywhere	Везде
 Lens Flares	Блики объектива
@@ -307,7 +308,7 @@ The logs list all of them.	Полный список есть в логах.
 Shaders	Shaders
 Not prepared yet, takes a few minutes	Не готовы, это займёт несколько минут
 Preparing shaders, {} %	Подготовка Shaders, {} %
-Ready	Готовы
+Ready	Готово
 Ready, except for some shaders	Часть Shaders не удалось подготовить
 Prepare Shaders	Подготовить Shaders
 The shaders are ready.	Shaders готовы.
@@ -352,33 +353,162 @@ Starts once in a window with default settings.	Один раз запускае�
 Desktop Shortcut	Ярлык на рабочем столе
 Start Menu Shortcut	Ярлык в меню «Пуск»
 Support	Поддержать
+Library	Библиотека
+Open the Library	Открыть библиотеку
+Close the Library	Закрыть библиотеку
 Play	Играть
+Install	Установить
 Update	Обновить
+Resume	Продолжить
+Coming Soon	Скоро
+Running	Запущена
+Not Installed	Не установлено
+Update Available	Есть обновление
+Starting...	Запуск...
+Downloading, {} %	Загрузка, {} %
 {} of {}	{} из {}
+Checking...	Проверка...
 Installing...	Установка...
+Waiting for the game to close...	Ожидание закрытия игры...
+Removing...	Удаление...
 Cancel	Отмена
 Close	Закрыть
+Save	Сохранить
+Locate	Найти
+Install {}	Установить {}
+Update to {}	Обновить до {}
+Folder	Папка
+Free Space	Свободное место
+Open Folder	Открыть папку
 Uninstall	Удалить
+Uninstall {}	Удалить {}
 Delete saves too	Удалить и сохранения
+{} GB	{} ГБ
+{} MB	{} МБ
+{} KB	{} КБ
+{} per second	{} в секунду
+Update Automatically	Обновлять автоматически
+Go Back to {}	Вернуться к {}
+The update didn't start. The version before is back.	Обновление не запустилось. Прежняя версия возвращена.
+GitHub can't be reached.	Не удаётся связаться с GitHub.
+GitHub asks to wait a little.	GitHub просит немного подождать.
+GitHub asks to wait until {}.	GitHub просит подождать до {}.
+No download was found.	Файл для загрузки не найден.
+The disk is full.	Диск заполнен.
+{} more space is needed.	Не хватает {} места.
+The download isn't genuine. Nothing was changed.	Скачанный файл не подлинный. Ничего не изменилось.
 The download is damaged. Nothing was changed.	Скачанный файл повреждён. Ничего не изменилось.
+The files can't be written there.	Не удаётся записать туда файлы.
 Close the game first.	Сначала закройте игру.
+{} isn't in that folder.	В этой папке нет {}.
 There are no saves.	Сохранений нет.
+Close Steam first.	Сначала закройте Steam.
+The backups' second copy can't be made.	Не удаётся создать вторую копию.
+That folder can't be used. Choose another one.	Эту папку нельзя использовать. Выберите другую.
+The game can't be started.	Не удаётся запустить игру.
 The game stopped because of an error. The logs show what happened.	Игра остановилась из-за ошибки. Подробности в логах.
 Back	Назад
+Select	Выбрать
+Switch	Переключить
+Quit	Выйти
+Overview	Обзор
 Settings	Настройки
+Achievements	Достижения
+More	Ещё
+Discord	Discord
+Report a Bug	Сообщить об ошибке
+Liked it? Star it on GitHub	Понравилось? Поставьте звезду на GitHub
+Choose Game Folder	Выбрать папку игры
+Logs	Логи
 Open Logs	Открыть логи
+Steam Shortcut	Ярлык в Steam
+Prepared	Готовы
+Archive	Архив
+A .zar file of the game takes a third less room.	Файл .zar с игрой занимает на треть меньше места.
+Compress...	Сжать...
+Make an archive of the game? It needs about {}, and the folder stays as it is.	Создать архив игры? Нужно около {}, а папка останется как есть.
+Start	Начать
+Making the archive, {} %	Создание архива, {} %
+The archive is ready, {} instead of {}. Play from it from now on?	Архив готов, {} вместо {}. Играть теперь из него?
+Yes	Да
+No	Нет
+Shaders and Logs	Shaders и логи
+Move...	Переместить...
+Moving, {} %	Перемещение, {} %
+Update Folder	Папка обновления
+Checking the game's files...	Проверка файлов игры...
+The game folder isn't there.	Папка игры не найдена.
+Play Time	Время в игре
+Not Played Yet	Ещё не запускалась
+Last played today	Последняя игра сегодня
+Last played yesterday	Последняя игра вчера
+Last played {}	Последняя игра {}
+{} h	{} ч
+{} min	{} мин
+{} h {} min	{} ч {} мин
+Under a minute	Меньше минуты
+New in {}	Что нового в {}
+Your Screenshots	Ваши снимки экрана
+Screenshots you take while playing show up here.	Здесь появляются снимки экрана, сделанные во время игры.
+Next	Следующий
+Previous	Предыдущий
+Today	Сегодня
+Yesterday	Вчера
+{} {}	{} {}
+{} {} {}	{} {} {}
+January	января
+February	февраля
+March	марта
+April	апреля
+May	мая
+June	июня
+July	июля
+August	августа
+September	сентября
+October	октября
+November	ноября
+December	декабря
 Hidden Trophy	Скрытый приз
+All Games	Все игры
+Enter...	Ввести...
 Back Up Now	Создать копию сейчас
 Backups	Резервные копии
 There are no backups yet.	Резервных копий пока нет.
 Restore	Восстановить
+Restore This Backup	Восстановить эту копию
 By Hand	Вручную
 While Playing	Во время игры
+Before an Update	Перед обновлением
 Before a Restore	Перед восстановлением
 Before an Import	Перед импортом
+Second Copy	Вторая копия
+Every backup is copied to this folder too, such as one of OneDrive or Dropbox.	Каждая копия сохраняется и в этой папке, например в папке OneDrive или Dropbox.
+None	Нет
+Second Key	Вторая клавиша
+Reset Settings	Сбросить настройки
 Put all settings back to default?	Сбросить все настройки?
 Reset	Сбросить
+Close the game to change these.	Закройте игру, чтобы изменить это.
 Change	Изменить
 All saves are backed up.	Создана копия всех сохранений.
+The backup is restored.	Копия восстановлена.
+The game takes the saves in when you play.	Игра возьмёт сохранения при запуске.
 All settings are back to default.	Все настройки сброшены.
+They are in the new folder now.	Теперь они в новой папке.
+The saves are kept there now.	Сохранения теперь там.
 Version {} is installed.	Версия {} установлена.
+It is in Steam now.	Игра теперь в Steam.
+Look	Оформление
+Dark	Тёмное
+Light	Светлое
+System Language	Язык системы
+Library Folder	Папка библиотеки
+While a Game Runs	Пока игра запущена
+Minimize	Свернуть
+Stay Open	Оставить открытым
+Hide	Скрыть
+Discord Status	Статус в Discord
+Big Screen	Большой экран
+Remove Everything	Удалить всё
+Remove Everything the Launcher Put on This PC	Удалить всё, что лаунчер установил на этот ПК
+Version	Версия

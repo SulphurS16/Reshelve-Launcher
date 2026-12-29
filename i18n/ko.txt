@@ -221,6 +221,7 @@ Crouch (Cross)	웅크리기 (엑스 버튼)
 Throw (Square)	던지기 (네모 버튼)
 Pause / Back	일시정지 / 뒤로
 Options	옵션
+Free the Mouse	마우스 해제
 Nearby Only	근거리만
 Everywhere	전체
 Lens Flares	렌즈 플레어
@@ -352,33 +353,162 @@ Starts once in a window with default settings.	기본 설정의 창 모드로 �
 Desktop Shortcut	바탕 화면에 바로 가기 만들기
 Start Menu Shortcut	시작 메뉴에 바로 가기 만들기
 Support	후원하기
+Library	라이브러리
+Open the Library	라이브러리 열기
+Close the Library	라이브러리 닫기
 Play	플레이
+Install	설치
 Update	업데이트
+Resume	계속
+Coming Soon	출시 예정
+Running	실행 중
+Not Installed	설치되지 않음
+Update Available	업데이트 있음
+Starting...	시작하는 중...
+Downloading, {} %	다운로드 중 ({} %)
 {} of {}	{} / {}
+Checking...	검사 중...
 Installing...	설치 중...
+Waiting for the game to close...	게임이 종료되기를 기다리는 중...
+Removing...	제거 중...
 Cancel	취소
 Close	닫기
+Save	저장
+Locate	위치 지정
+Install {}	{} 설치
+Update to {}	{}(으)로 업데이트
+Folder	폴더
+Free Space	남은 공간
+Open Folder	폴더 열기
 Uninstall	제거
+Uninstall {}	{} 제거
 Delete saves too	저장 데이터도 함께 삭제
+{} GB	{} GB
+{} MB	{} MB
+{} KB	{} KB
+{} per second	초당 {}
+Update Automatically	자동 업데이트
+Go Back to {}	{}(으)로 되돌리기
+The update didn't start. The version before is back.	업데이트가 시작되지 않았습니다. 이전 버전으로 되돌렸습니다.
+GitHub can't be reached.	GitHub에 연결할 수 없습니다.
+GitHub asks to wait a little.	GitHub에서 잠시 기다려 달라고 합니다.
+GitHub asks to wait until {}.	GitHub에서 {}까지 기다려 달라고 합니다.
+No download was found.	다운로드를 찾을 수 없습니다.
+The disk is full.	디스크가 가득 찼습니다.
+{} more space is needed.	공간이 {} 더 필요합니다.
+The download isn't genuine. Nothing was changed.	다운로드한 파일이 진본이 아닙니다. 변경된 내용은 없습니다.
 The download is damaged. Nothing was changed.	다운로드한 파일이 손상되었습니다. 변경된 내용은 없습니다.
+The files can't be written there.	그 위치에 파일을 쓸 수 없습니다.
 Close the game first.	먼저 게임을 종료하세요.
+{} isn't in that folder.	그 폴더에 {}이(가) 없습니다.
 There are no saves.	저장 데이터가 없습니다.
+Close Steam first.	먼저 Steam을 종료하세요.
+The backups' second copy can't be made.	두 번째 사본을 만들 수 없습니다.
+That folder can't be used. Choose another one.	그 폴더는 사용할 수 없습니다. 다른 폴더를 선택하세요.
+The game can't be started.	게임을 시작할 수 없습니다.
 The game stopped because of an error. The logs show what happened.	오류로 게임이 중단되었습니다. 로그에서 원인을 확인하세요.
 Back	뒤로
+Select	선택
+Switch	전환
+Quit	종료
+Overview	개요
 Settings	설정
+Achievements	도전 과제
+More	더 보기
+Discord	Discord
+Report a Bug	버그 신고
+Liked it? Star it on GitHub	마음에 드셨나요? GitHub에서 별을 눌러 주세요
+Choose Game Folder	게임 폴더 선택
+Logs	로그
 Open Logs	로그 열기
+Steam Shortcut	Steam에 바로 가기 만들기
+Prepared	준비 완료
+Archive	압축 파일
+A .zar file of the game takes a third less room.	게임의 .zar 파일은 용량이 3분의 1가량 줄어듭니다.
+Compress...	압축...
+Make an archive of the game? It needs about {}, and the folder stays as it is.	게임의 압축 파일을 만들까요? 약 {}가 필요하며 폴더는 그대로 유지됩니다.
+Start	시작
+Making the archive, {} %	압축 파일 만드는 중 ({} %)
+The archive is ready, {} instead of {}. Play from it from now on?	압축 파일이 준비되었습니다. {2}에서 {1}로 줄었습니다. 이제부터 이 파일로 플레이할까요?
+Yes	예
+No	아니요
+Shaders and Logs	Shader 및 로그
+Move...	이동...
+Moving, {} %	이동 중 ({} %)
+Update Folder	업데이트 폴더
+Checking the game's files...	게임 파일 검사 중...
+The game folder isn't there.	게임 폴더를 찾을 수 없습니다.
+Play Time	플레이 시간
+Not Played Yet	아직 플레이하지 않음
+Last played today	마지막 플레이 오늘
+Last played yesterday	마지막 플레이 어제
+Last played {}	마지막 플레이 {}
+{} h	{}시간
+{} min	{}분
+{} h {} min	{}시간 {}분
+Under a minute	1분 미만
+New in {}	{}의 새로운 점
+Your Screenshots	내 스크린샷
+Screenshots you take while playing show up here.	플레이 중에 찍은 스크린샷이 여기에 표시됩니다.
+Next	다음
+Previous	이전
+Today	오늘
+Yesterday	어제
+{} {}	{2} {1}일
+{} {} {}	{3}년 {2} {1}일
+January	1월
+February	2월
+March	3월
+April	4월
+May	5월
+June	6월
+July	7월
+August	8월
+September	9월
+October	10월
+November	11월
+December	12월
 Hidden Trophy	숨겨진 트로피
+All Games	모든 게임
+Enter...	입력...
 Back Up Now	지금 백업
 Backups	저장 데이터 백업
 There are no backups yet.	아직 백업이 없습니다.
 Restore	복원
+Restore This Backup	이 백업 복원
 By Hand	수동
 While Playing	플레이 중
+Before an Update	업데이트 전
 Before a Restore	복원 전
 Before an Import	가져오기 전
+Second Copy	두 번째 사본
+Every backup is copied to this folder too, such as one of OneDrive or Dropbox.	모든 백업이 이 폴더에도 복사됩니다. OneDrive나 Dropbox 폴더도 선택할 수 있습니다.
+None	없음
+Second Key	두 번째 키
+Reset Settings	설정 초기화
 Put all settings back to default?	모든 설정을 기본값으로 되돌리시겠습니까?
 Reset	초기화
+Close the game to change these.	변경하려면 게임을 종료하세요.
 Change	변경
 All saves are backed up.	모든 저장 데이터를 백업했습니다.
+The backup is restored.	백업을 복원했습니다.
+The game takes the saves in when you play.	저장 데이터는 플레이할 때 가져옵니다.
 All settings are back to default.	모든 설정을 기본값으로 되돌렸습니다.
+They are in the new folder now.	이제 새 폴더에 있습니다.
+The saves are kept there now.	이제 저장 데이터가 그곳에 보관됩니다.
 Version {} is installed.	{} 버전을 설치했습니다.
+It is in Steam now.	Steam에 추가했습니다.
+Look	테마
+Dark	어둡게
+Light	밝게
+System Language	시스템 언어
+Library Folder	라이브러리 폴더
+While a Game Runs	게임 실행 중
+Minimize	최소화
+Stay Open	열어 두기
+Hide	숨기기
+Discord Status	Discord 상태
+Big Screen	큰 화면
+Remove Everything	모두 제거
+Remove Everything the Launcher Put on This PC	런처가 이 PC에 설치한 모든 항목 제거
+Version	버전

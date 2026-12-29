@@ -221,6 +221,7 @@ Crouch (Cross)	蹲下 (× 鍵)
 Throw (Square)	投擲 (□ 鍵)
 Pause / Back	暫停 / 返回
 Options	選項
+Free the Mouse	釋放滑鼠
 Nearby Only	僅近處
 Everywhere	全場景
 Lens Flares	鏡頭光暈
@@ -352,33 +353,162 @@ Starts once in a window with default settings.	以預設設定在視窗中啟動
 Desktop Shortcut	桌面捷徑
 Start Menu Shortcut	開始功能表捷徑
 Support	支持
+Library	收藏庫
+Open the Library	展開收藏庫
+Close the Library	收起收藏庫
 Play	開始遊戲
+Install	安裝
 Update	更新
+Resume	繼續
+Coming Soon	即將推出
+Running	執行中
+Not Installed	未安裝
+Update Available	有可用更新
+Starting...	正在開始...
+Downloading, {} %	正在下載，{}%
 {} of {}	{} / {}
+Checking...	正在驗證...
 Installing...	正在安裝...
+Waiting for the game to close...	正在等待遊戲關閉...
+Removing...	正在移除...
 Cancel	取消
 Close	關閉
+Save	儲存
+Locate	尋找位置
+Install {}	安裝 {}
+Update to {}	更新到 {}
+Folder	資料夾
+Free Space	可用空間
+Open Folder	開啟資料夾
 Uninstall	解除安裝
+Uninstall {}	解除安裝 {}
 Delete saves too	同時刪除存檔
+{} GB	{} GB
+{} MB	{} MB
+{} KB	{} KB
+{} per second	每秒 {}
+Update Automatically	自動更新
+Go Back to {}	退回到 {}
+The update didn't start. The version before is back.	更新未能啟動，已恢復到之前的版本。
+GitHub can't be reached.	無法連線到 GitHub。
+GitHub asks to wait a little.	GitHub 要求稍候片刻。
+GitHub asks to wait until {}.	GitHub 要求等到 {}。
+No download was found.	找不到下載。
+The disk is full.	磁碟已滿。
+{} more space is needed.	還需要 {} 的空間。
+The download isn't genuine. Nothing was changed.	下載的檔案未通過驗證，未做任何變更。
 The download is damaged. Nothing was changed.	下載的檔案已損毀，未做任何變更。
+The files can't be written there.	無法將檔案寫入該位置。
 Close the game first.	請先關閉遊戲。
+{} isn't in that folder.	該資料夾中沒有 {}。
 There are no saves.	沒有存檔。
+Close Steam first.	請先關閉 Steam。
+The backups' second copy can't be made.	無法建立第二份複本。
+That folder can't be used. Choose another one.	無法使用該資料夾，請選擇其他資料夾。
+The game can't be started.	無法啟動遊戲。
 The game stopped because of an error. The logs show what happened.	遊戲因錯誤而停止。原因請查看記錄檔。
 Back	返回
+Select	選擇
+Switch	切換
+Quit	結束
+Overview	概觀
 Settings	設定
+Achievements	成就
+More	更多
+Discord	Discord
+Report a Bug	回報問題
+Liked it? Star it on GitHub	喜歡嗎？在 GitHub 上給顆星吧
+Choose Game Folder	選擇遊戲資料夾
+Logs	記錄檔
 Open Logs	查看記錄檔
+Steam Shortcut	Steam 捷徑
+Prepared	已就緒
+Archive	封存檔
+A .zar file of the game takes a third less room.	遊戲的 .zar 檔案可節省三分之一的空間。
+Compress...	壓縮...
+Make an archive of the game? It needs about {}, and the folder stays as it is.	要製作遊戲的封存檔嗎？大約需要 {}，資料夾保持不變。
+Start	開始
+Making the archive, {} %	正在製作封存檔，{}%
+The archive is ready, {} instead of {}. Play from it from now on?	封存檔已完成，從 {2} 減少到 {1}。以後從它啟動遊戲嗎？
+Yes	是
+No	否
+Shaders and Logs	Shader 與記錄檔
+Move...	移動...
+Moving, {} %	正在移動，{}%
+Update Folder	更新資料夾
+Checking the game's files...	正在驗證遊戲檔案...
+The game folder isn't there.	找不到遊戲資料夾。
+Play Time	遊戲時間
+Not Played Yet	尚未遊玩
+Last played today	上次遊玩 今天
+Last played yesterday	上次遊玩 昨天
+Last played {}	上次遊玩 {}
+{} h	{} 小時
+{} min	{} 分鐘
+{} h {} min	{} 小時 {} 分鐘
+Under a minute	不到一分鐘
+New in {}	{} 的新內容
+Your Screenshots	你的螢幕截圖
+Screenshots you take while playing show up here.	遊玩時擷取的圖片會顯示在這裡。
+Next	下一個
+Previous	上一個
+Today	今天
+Yesterday	昨天
+{} {}	{2}{1}日
+{} {} {}	{3}年{2}{1}日
+January	1月
+February	2月
+March	3月
+April	4月
+May	5月
+June	6月
+July	7月
+August	8月
+September	9月
+October	10月
+November	11月
+December	12月
 Hidden Trophy	隱藏獎盃
+All Games	所有遊戲
+Enter...	輸入...
 Back Up Now	立即備份
 Backups	存檔備份
 There are no backups yet.	還沒有備份。
 Restore	還原
+Restore This Backup	還原此備份
 By Hand	手動
 While Playing	遊戲進行中
+Before an Update	更新前
 Before a Restore	還原前
 Before an Import	匯入前
+Second Copy	第二份複本
+Every backup is copied to this folder too, such as one of OneDrive or Dropbox.	每份備份也會複製到此資料夾，例如 OneDrive 或 Dropbox 的資料夾。
+None	無
+Second Key	第二個按鍵
+Reset Settings	重設設定
 Put all settings back to default?	要將所有設定還原為預設值嗎？
 Reset	重設
+Close the game to change these.	請關閉遊戲後再變更。
 Change	變更
 All saves are backed up.	所有存檔已備份。
+The backup is restored.	備份已還原。
+The game takes the saves in when you play.	開始遊戲時會匯入這些存檔。
 All settings are back to default.	所有設定皆已還原為預設值。
+They are in the new folder now.	已移到新資料夾。
+The saves are kept there now.	存檔現在儲存在那裡。
 Version {} is installed.	版本 {} 已安裝。
+It is in Steam now.	已加入 Steam。
+Look	外觀
+Dark	深色
+Light	淺色
+System Language	系統語言
+Library Folder	收藏庫資料夾
+While a Game Runs	遊戲執行時
+Minimize	最小化
+Stay Open	保持開啟
+Hide	隱藏
+Discord Status	Discord 狀態
+Big Screen	大螢幕
+Remove Everything	全部移除
+Remove Everything the Launcher Put on This PC	移除啟動器在此電腦上放置的所有內容
+Version	版本

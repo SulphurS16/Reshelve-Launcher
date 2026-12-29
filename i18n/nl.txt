@@ -221,6 +221,7 @@ Crouch (Cross)	Hurken (Kruisje)
 Throw (Square)	Gooien (Vierkantje)
 Pause / Back	Pauze / terug
 Options	Opties
+Free the Mouse	Muis vrijgeven
 Nearby Only	Dichtbij
 Everywhere	Overal
 Lens Flares	Lens Flares
@@ -352,33 +353,162 @@ Starts once in a window with default settings.	Start één keer in een venster m
 Desktop Shortcut	Snelkoppeling op bureaublad
 Start Menu Shortcut	Snelkoppeling in Startmenu
 Support	Steunen
+Library	Bibliotheek
+Open the Library	Bibliotheek openen
+Close the Library	Bibliotheek sluiten
 Play	Spelen
+Install	Installeren
 Update	Updaten
+Resume	Hervatten
+Coming Soon	Binnenkort
+Running	Actief
+Not Installed	Niet geïnstalleerd
+Update Available	Update beschikbaar
+Starting...	Starten...
+Downloading, {} %	Downloaden, {} %
 {} of {}	{} van {}
+Checking...	Controleren...
 Installing...	Installeren...
+Waiting for the game to close...	Wachten tot de game is afgesloten...
+Removing...	Verwijderen...
 Cancel	Annuleren
 Close	Sluiten
+Save	Opslaan
+Locate	Zoeken
+Install {}	{} installeren
+Update to {}	Updaten naar {}
+Folder	Map
+Free Space	Vrije ruimte
+Open Folder	Map openen
 Uninstall	De-installeren
+Uninstall {}	{} de-installeren
 Delete saves too	Ook saves verwijderen
+{} GB	{} GB
+{} MB	{} MB
+{} KB	{} KB
+{} per second	{} per seconde
+Update Automatically	Automatisch updaten
+Go Back to {}	Terug naar {}
+The update didn't start. The version before is back.	De update startte niet. De vorige versie is terug.
+GitHub can't be reached.	GitHub is niet bereikbaar.
+GitHub asks to wait a little.	GitHub vraagt om even te wachten.
+GitHub asks to wait until {}.	GitHub vraagt om te wachten tot {}.
+No download was found.	Er is geen download gevonden.
+The disk is full.	De schijf is vol.
+{} more space is needed.	Er is {} meer ruimte nodig.
+The download isn't genuine. Nothing was changed.	De download is niet echt. Er is niets gewijzigd.
 The download is damaged. Nothing was changed.	De download is beschadigd. Er is niets gewijzigd.
+The files can't be written there.	De bestanden kunnen daar niet worden opgeslagen.
 Close the game first.	Sluit eerst de game af.
+{} isn't in that folder.	{} staat niet in die map.
 There are no saves.	Er zijn geen saves.
+Close Steam first.	Sluit eerst Steam af.
+The backups' second copy can't be made.	De tweede kopie van de back-ups kan niet worden gemaakt.
+That folder can't be used. Choose another one.	Die map kan niet worden gebruikt. Kies een andere.
+The game can't be started.	De game kan niet worden gestart.
 The game stopped because of an error. The logs show what happened.	De game is gestopt door een fout. In de logs staat wat er is gebeurd.
 Back	Terug
+Select	Selecteren
+Switch	Wisselen
+Quit	Afsluiten
+Overview	Overzicht
 Settings	Instellingen
+Achievements	Prestaties
+More	Meer
+Discord	Discord
+Report a Bug	Bug melden
+Liked it? Star it on GitHub	Bevalt het? Geef een ster op GitHub
+Choose Game Folder	Gamemap kiezen
+Logs	Logs
 Open Logs	Logs openen
+Steam Shortcut	Snelkoppeling in Steam
+Prepared	Klaar
+Archive	Archief
+A .zar file of the game takes a third less room.	Een .zar-bestand van de game neemt een derde minder ruimte in.
+Compress...	Comprimeren...
+Make an archive of the game? It needs about {}, and the folder stays as it is.	Een archief van de game maken? Er is ongeveer {} voor nodig en de map blijft zoals die is.
+Start	Starten
+Making the archive, {} %	Archief maken, {} %
+The archive is ready, {} instead of {}. Play from it from now on?	Het archief is klaar, {} in plaats van {}. Voortaan daaruit spelen?
+Yes	Ja
+No	Nee
+Shaders and Logs	Shaders en logs
+Move...	Verplaatsen...
+Moving, {} %	Verplaatsen, {} %
+Update Folder	Updatemap
+Checking the game's files...	Gamebestanden controleren...
+The game folder isn't there.	De gamemap is er niet.
+Play Time	Speeltijd
+Not Played Yet	Nog niet gespeeld
+Last played today	Laatst gespeeld vandaag
+Last played yesterday	Laatst gespeeld gisteren
+Last played {}	Laatst gespeeld op {}
+{} h	{} u
+{} min	{} min
+{} h {} min	{} u {} min
+Under a minute	Minder dan een minuut
+New in {}	Nieuw in {}
+Your Screenshots	Jouw screenshots
+Screenshots you take while playing show up here.	Screenshots die je tijdens het spelen maakt, verschijnen hier.
+Next	Volgende
+Previous	Vorige
+Today	Vandaag
+Yesterday	Gisteren
+{} {}	{} {}
+{} {} {}	{} {} {}
+January	januari
+February	februari
+March	maart
+April	april
+May	mei
+June	juni
+July	juli
+August	augustus
+September	september
+October	oktober
+November	november
+December	december
 Hidden Trophy	Verborgen trofee
+All Games	Alle games
+Enter...	Invoeren...
 Back Up Now	Nu een back-up maken
 Backups	Back-ups van saves
 There are no backups yet.	Er zijn nog geen back-ups.
 Restore	Terugzetten
+Restore This Backup	Deze back-up terugzetten
 By Hand	Handmatig
 While Playing	Tijdens het spelen
+Before an Update	Vóór een update
 Before a Restore	Vóór het terugzetten
 Before an Import	Vóór het importeren
+Second Copy	Tweede kopie
+Every backup is copied to this folder too, such as one of OneDrive or Dropbox.	Elke back-up wordt ook naar deze map gekopieerd, zoals een map van OneDrive of Dropbox.
+None	Geen
+Second Key	Tweede toets
+Reset Settings	Instellingen resetten
 Put all settings back to default?	Alle instellingen terugzetten op standaard?
 Reset	Resetten
+Close the game to change these.	Sluit de game af om dit te wijzigen.
 Change	Wijzigen
 All saves are backed up.	Van alle opslag is een back-up gemaakt.
+The backup is restored.	De back-up is teruggezet.
+The game takes the saves in when you play.	De game neemt de saves over wanneer je speelt.
 All settings are back to default.	Alle instellingen staan weer op standaard.
+They are in the new folder now.	Ze staan nu in de nieuwe map.
+The saves are kept there now.	De saves staan nu daar.
 Version {} is installed.	Versie {} is geïnstalleerd.
+It is in Steam now.	De game staat nu in Steam.
+Look	Uiterlijk
+Dark	Donker
+Light	Licht
+System Language	Systeemtaal
+Library Folder	Bibliotheekmap
+While a Game Runs	Terwijl een game draait
+Minimize	Minimaliseren
+Stay Open	Open blijven
+Hide	Verbergen
+Discord Status	Discord-status
+Big Screen	Groot scherm
+Remove Everything	Alles verwijderen
+Remove Everything the Launcher Put on This PC	Alles verwijderen wat de launcher op deze pc heeft gezet
+Version	Versie

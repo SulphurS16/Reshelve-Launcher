@@ -17,6 +17,8 @@
 //! #! github 1.0.0                    the stand-in for GitHub, with this version of its fake port
 //! #! size 20000000                   the bytes of that port's download
 //! #! tell cut 2000000                something the stand-in does from the start (github.rs)
+//! #! own 0.9.0                       the launcher runs as a release of its own, and this version of it is at the
+//!                                    stand-in for GitHub
 //! #! with-game                       that port wants a game's folder, one with a game.txt and an update.txt
 //! #! made-up regaliant drive/game    a copy of a real port's game with nothing in it, that passes for one
 //! #! unzipped 1.0.0 downloads/Port   a copy of the fake port unzipped by hand
@@ -39,7 +41,8 @@
 //! In a script `{ago 3600}` is the time so many seconds ago, `{places}` the test folder, `{id}` the name
 //! of the launcher's own folders, and `{first game.txt}` the first line of a file in local/samples.
 //!
-//! A line `restart` closes the launcher and starts it again, with everything as it was left.
+//! A line `restart` closes the launcher and starts it again, with everything as it was left. With `restart dies`
+//! that start is meant to come to nothing.
 //!
 //! A run's folder holds `places` (everything the launcher thinks is the player's PC), `shots` (the
 //! pictures), `run.log` (each step) and `launcher.log`. A run that hangs is stopped after its time.
@@ -214,6 +217,9 @@ fn run(program: &Path, script: &Path, what: Option<&str>, text: &str) -> Result<
     let places = Places::test(ID, &places_root);
 
     // A line `restart` closes the launcher and starts it again in the same folder.
+    let text = text.replace("\nrestart dies\n", "\nrestart\n#! dies\n");
+    let own = Some(places_root.join("home").join(ID).join(format!("{ID}{}", std::env::consts::EXE_SUFFIX))).filter(|p| p.is_file());
+    let program = own.as_deref().unwrap_or(program);
     let parts: Vec<String> = text.split("\nrestart\n").map(str::to_owned).collect();
     for (i, part) in parts.iter().enumerate() {
         let out = if i == 0 { folder.clone() } else { folder.join(format!("part-{}", i + 1)) };
@@ -222,6 +228,25 @@ fn run(program: &Path, script: &Path, what: Option<&str>, text: &str) -> Result<
         let mut child = Command::new(program).args(&command).arg("--script").arg(&script).arg("--out").arg(&out).stdout(Stdio::null()).spawn().map_err(|e| format!("it could not be started: {e}"))?;
         let ended = wait(&mut child, Duration::from_secs(60 * minutes));
         _ = std::fs::copy(launcher_core::log::path(&places), out.join("launcher.log"));
+        if let Some(own) = own.as_deref().and_then(Path::parent) {
+            // Another version may have taken over, and goes on with the script or with one of its own.
+            let since = Instant::now();
+            while !launcher_core::platform::processes_in(own).is_empty() {
+                if since.elapsed() > Duration::from_secs(40) {
+                    return Err(format!("something still runs from {}", own.display()));
+                }
+                std::thread::sleep(Duration::from_millis(100));
+            }
+            if std::fs::read_to_string(out.join("run.log")).is_ok_and(|l| l.contains("FAILED")) {
+                return Err(format!("the other version failed, see {}", out.display()));
+            }
+        }
+        if part.starts_with("#! dies") {
+            if ended == Some(0) {
+                return Err(format!("it was to die, see {}", out.display()));
+            }
+            continue;
+        }
         match ended {
             Some(0) => {}
             Some(code) => return Err(format!("ended with {code}, see {}", out.display())),
@@ -254,20 +279,34 @@ fn prepare(text: &str, places_root: &Path, folder: Option<&Path>) -> Result<Vec<
     }
     if let (true, Some(folder)) = (packages, folder) {
         let (packages, nvidia) = finished()?;
-        let github = Github::start("0.0.0", Vec::new(), 0, packages, nvidia, &folder.join("github.log")).map_err(|e| e.to_string())?;
+        let github = Github::start("0.0.0", Vec::new(), 0, packages, nvidia, None, &folder.join("github.log")).map_err(|e| e.to_string())?;
         for (_, what) in asked.iter().filter(|(w, _)| *w == "tell") {
             github.tell(what)?;
         }
         command.extend(["--github".into(), github.base.clone().into()]);
     }
+    let launcher = || std::fs::read(project().join("target/debug").join(format!("launcher{}", std::env::consts::EXE_SUFFIX))).map_err(|e| e.to_string());
+    if first("own").is_some() {
+        for (name, bytes) in github::own_files("0.1.0", &launcher()?, false) {
+            let to = places_root.join("home").join(ID).join(name);
+            std::fs::create_dir_all(to.parent().unwrap()).and_then(|()| std::fs::write(&to, bytes)).map_err(|e| e.to_string())?;
+        }
+    }
     if let (Some(version), Some(folder)) = (first("github"), folder) {
         let nvidia = finished().ok().and_then(|(_, n)| n);
-        let github = Github::start(version, port()?, size, Vec::new(), nvidia, &folder.join("github.log")).map_err(|e| e.to_string())?;
+        let own = first("own").map(|v| launcher().map(|p| (v.to_owned(), p))).transpose()?;
+        if own.is_some() {
+            command.push("--own-key".into());
+        }
+        let github = Github::start(version, port()?, size, Vec::new(), nvidia, own, &folder.join("github.log")).map_err(|e| e.to_string())?;
         for (_, what) in asked.iter().filter(|(w, _)| *w == "tell") {
             github.tell(what)?;
         }
         let catalog = folder.join("catalog");
         github.write_catalog(&catalog, first("with-game").is_some()).map_err(|e| e.to_string())?;
+        if first("own").is_some() {
+            command.push(github.public_key().into());
+        }
         command.extend(["--github".into(), github.base.clone().into(), "--catalog".into(), catalog.into()]);
     }
     for (_, what) in asked.iter().filter(|(w, _)| *w == "unzipped") {

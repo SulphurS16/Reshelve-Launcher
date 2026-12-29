@@ -42,6 +42,8 @@ pub struct Settings {
     pub discord_status: bool,
     /// The launcher itself. Each game has its own.
     pub update_automatically: bool,
+    /// The version of the launcher the player went back from, which doesn't come again by itself.
+    pub declined: Option<String>,
     pub window: Option<WindowSize>,
     /// Whether the library is there beside a game's page.
     pub library_open: bool,
@@ -56,6 +58,7 @@ impl Default for Settings {
             while_playing: WhilePlaying::Minimize,
             discord_status: true,
             update_automatically: false,
+            declined: None,
             window: None,
             library_open: true,
         }
@@ -96,6 +99,7 @@ mod tests {
             while_playing: WhilePlaying::StayOpen,
             discord_status: false,
             update_automatically: true,
+            declined: Some("0.2.0".into()),
             window: Some(WindowSize { width: 1000.5, height: 700.0, maximized: true }),
             library_open: false,
         };

@@ -713,6 +713,11 @@ pub fn load_from(folder: &Path) -> std::io::Result<Vec<Port>> {
     Ok(ports)
 }
 
+/// An entry out of its text alone.
+pub(crate) fn one(id: &str, text: &str) -> Option<Port> {
+    entry(id, text, BTreeMap::new())
+}
+
 fn entry(id: &str, text: &str, files: BTreeMap<String, Cow<'static, [u8]>>) -> Option<Port> {
     match toml::from_str::<Port>(text) {
         Ok(p) => Some(Port { id: id.to_owned(), files: Arc::new(files), ..p }),

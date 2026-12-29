@@ -19,6 +19,8 @@
 //! slow 2000000         so many bytes a second
 //! limit                no more requests allowed
 //! gone                 nobody answers
+//! own-dead             the launcher's own next version ends at once
+//! own-dies             it begins to start and never comes up
 //! ```
 
 use std::collections::BTreeMap;
@@ -29,6 +31,7 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use ed25519_compact::KeyPair;
+use launcher_core::branding::{ID, NAME, REPOSITORY};
 use sha2::{Digest, Sha256};
 use zip::write::SimpleFileOptions;
 
@@ -44,6 +47,8 @@ struct Faults {
     limit: bool,
     gone: bool,
     none: bool,
+    own_dead: bool,
+    own_dies: bool,
 }
 
 /// A release that is finished and lies on this PC: its repository, the zip with its signature beside it,
@@ -79,6 +84,8 @@ pub struct Github {
     packages: Vec<Package>,
     /// The folder with NVIDIA's own files.
     nvidia: Option<PathBuf>,
+    /// The launcher's own next version, and its program.
+    own: Option<(String, Vec<u8>)>,
     /// Where it writes down what it is asked for.
     log: Mutex<std::fs::File>,
     state: Mutex<State>,
@@ -86,7 +93,7 @@ pub struct Github {
 
 impl Github {
     /// Starts it. `program` is the fake port's program, `size` the bytes to download besides.
-    pub fn start(version: &str, program: Vec<u8>, size: usize, packages: Vec<Package>, nvidia: Option<PathBuf>, log: &Path) -> std::io::Result<Arc<Github>> {
+    pub fn start(version: &str, program: Vec<u8>, size: usize, packages: Vec<Package>, nvidia: Option<PathBuf>, own: Option<(String, Vec<u8>)>, log: &Path) -> std::io::Result<Arc<Github>> {
         let listener = TcpListener::bind("127.0.0.1:0")?;
         let g = Arc::new(Github {
             base: format!("http://{}", listener.local_addr()?),
@@ -95,6 +102,7 @@ impl Github {
             size,
             packages,
             nvidia,
+            own,
             log: Mutex::new(std::fs::File::create(log)?),
             state: Mutex::new(State { version: version.to_owned(), faults: Faults::default(), made: BTreeMap::new(), cut_at: Vec::new(), requests: 0 }),
         });
@@ -108,11 +116,33 @@ impl Github {
         Ok(g)
     }
 
+    /// The public half of the key its releases are signed with.
+    pub fn public_key(&self) -> String {
+        self.key.pk.to_pem().lines().filter(|l| !l.starts_with("--")).collect()
+    }
+
+    /// The launcher's own next version, its zip and the signature.
+    fn own_release(&self, version: &str, program: &[u8], f: &Faults) -> Arc<(Vec<u8>, Vec<u8>)> {
+        let id = format!("own {version} {} {}", f.own_dead, f.own_dies);
+        if let Some(m) = self.state.lock().unwrap().made.get(&id) {
+            return m.clone();
+        }
+        let mut z = zip::ZipWriter::new(Cursor::new(Vec::new()));
+        for (name, bytes) in own_files(version, if f.own_dead { &self.program } else { program }, f.own_dies) {
+            z.start_file(name, SimpleFileOptions::default()).unwrap();
+            z.write_all(&bytes).unwrap();
+        }
+        let zip = z.finish().unwrap().into_inner();
+        let made = Arc::new((zip.clone(), self.key.sk.sign(&zip, None).to_vec()));
+        self.state.lock().unwrap().made.insert(id, made.clone());
+        made
+    }
+
     /// The fake port's entry, as the launcher's catalog holds the real ones.
     pub fn write_catalog(&self, folder: &Path, with_game: bool) -> std::io::Result<()> {
         std::fs::create_dir_all(folder.join("testport"))?;
         std::fs::write(folder.join("ports.toml"), "ports = [\"testport\"]\n")?;
-        let key: String = self.key.pk.to_pem().lines().filter(|l| !l.starts_with("--")).collect();
+        let key = self.public_key();
         let entry = include_str!("testport.toml").replace("SYSTEM", launcher_core::platform::SYSTEM).replace("PROGRAM", &program_name()).replace("KEY", &key);
         // Most runs do without a game's files, so the fake port only wants some when it is told so.
         let (check, files) = if with_game {
@@ -169,6 +199,8 @@ impl Github {
             "slow" => s.faults.slow = Some(number()?),
             "limit" => s.faults.limit = true,
             "gone" => s.faults.gone = true,
+            "own-dead" => s.faults.own_dead = true,
+            "own-dies" => s.faults.own_dies = true,
             _ => return Err(format!("{what}: no such thing")),
         }
         Ok(())
@@ -211,6 +243,19 @@ impl Github {
             }
             if path == "/repos/Test/Testport/releases/latest" {
                 self.latest(&mut to, &version, &faults, heads.get("if-none-match"))?;
+            } else if let Some((v, program)) = self.own.as_ref().filter(|_| path == format!("/repos/{REPOSITORY}/releases/latest") || path.contains(&format!("/{ID}-"))) {
+                let made = self.own_release(v, program, &faults);
+                let name = format!("{ID}-{v}.zip");
+                if path.starts_with("/repos/") {
+                    let body = format!(
+                        r###"{{"tag_name":"v{v}","body":"## Changes\n- What is new in {v}\n- More of it","assets":[{{"name":"{name}","size":{},"browser_download_url":"{base}/dl/{name}"}},{{"name":"{name}.sig","size":64,"browser_download_url":"{base}/dl/{name}.sig"}}]}}"###,
+                        made.0.len(),
+                        base = self.base,
+                    );
+                    answer(&mut to, "200 OK", &[("content-type", "application/json")], body.as_bytes())?;
+                } else if !self.file(&mut to, if path.ends_with(".sig") { &made.1 } else { &made.0 }, range.as_deref(), &faults)? {
+                    return Ok(());
+                }
             } else if let Some(p) = self.packages.iter().find(|p| path == format!("/repos/{}/releases/latest", p.repository)) {
                 self.package(&mut to, p, &faults)?;
             } else if let Some(name) = path.strip_prefix("/NVIDIA/").and_then(|p| p.rsplit('/').next()) {
@@ -323,6 +368,19 @@ impl Github {
         }
         Ok(true)
     }
+}
+
+/// The files of a release of the launcher itself. `version.txt` is what the program passes for in a test run, and
+/// with `dies.txt` it never comes up.
+pub fn own_files(version: &str, program: &[u8], dies: bool) -> Vec<(String, Vec<u8>)> {
+    let exe = format!("{ID}{}", std::env::consts::EXE_SUFFIX);
+    let mut files = vec![(exe, program.to_vec()), ("README.txt".into(), format!("{NAME} {version}\r\n").into_bytes()), ("version.txt".into(), version.as_bytes().to_vec())];
+    if dies {
+        files.push(("dies.txt".into(), b"x".to_vec()));
+    }
+    let list: String = files.iter().map(|(n, _)| format!("{n}\r\n")).chain(["files.txt\r\n".to_owned()]).collect();
+    files.push(("files.txt".into(), list.into_bytes()));
+    files
 }
 
 pub fn program_name() -> String {

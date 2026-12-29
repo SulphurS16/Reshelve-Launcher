@@ -27,6 +27,7 @@
 //!                          is the last one by name, such as a game's newest log. 2 seconds, or more
 //! no-file "home/a.txt"     nothing is there
 //! append "home/a.txt" "x"  adds a line to a file
+//! closes 30                the launcher closes by itself within so many seconds
 //! close-game               asks the running games to close, as their windows' close buttons do
 //! start "home/a.exe"        starts a program there, as if the player had started it elsewhere
 //! open-again "--play x"    starts the launcher once more on the same folder, which has to go by itself. With
@@ -392,6 +393,11 @@ impl Driver {
                 match done {
                     Ok(_) => self.next(),
                     Err(e) => self.fail(ctx, &format!("{}: {e}", program.display())),
+                }
+            }
+            "closes" => {
+                if waited > Duration::from_secs_f32(number(1).unwrap_or(30.0)) {
+                    self.fail(ctx, "it is still open");
                 }
             }
             "close-game" => {

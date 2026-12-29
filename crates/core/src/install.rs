@@ -98,6 +98,30 @@ impl Job<'_> {
 
     /// Downloads the release, checks it, and puts it into the folder in place of `now`.
     pub fn run(&self, folder: &Path, now: Option<&Installed>) -> Result<Installed, Trouble> {
+        // The folders that are only made now go again if it comes to nothing.
+        let made: Vec<PathBuf> = folder.ancestors().take_while(|f| !f.exists()).map(Path::to_path_buf).collect();
+        let done = self.prepare(folder).and_then(|set| {
+            wait_until_closed(folder, self.cancel, self.stage)?;
+            if now.is_some() {
+                (self.first)()?;
+            }
+            (self.stage)(Stage::Unpacking);
+            self.place(folder, now, set)
+        });
+        if done.is_err() {
+            _ = remove_folder(&folder.join(crate::swap::FOLDER).join("new"));
+            if !made.is_empty() {
+                Swap::in_folder(folder).remove();
+                for f in &made {
+                    _ = std::fs::remove_dir(f);
+                }
+            }
+        }
+        done
+    }
+
+    /// Downloads the release, checks it, and has its files ready in the folder, beside those that are there.
+    pub fn prepare(&self, folder: &Path) -> Result<Set, Trouble> {
         let release = self.port.here().ok_or(Trouble::NoRelease)?;
         (self.stage)(Stage::Starting);
         let unpacked = self.unpacked(release)?;
@@ -132,48 +156,31 @@ impl Job<'_> {
         log::info!("{} passed its checks", self.remote.zip.name);
 
         (self.stage)(Stage::Unpacking);
-        // The folders that are only made now go again if it comes to nothing.
-        let made: Vec<PathBuf> = folder.ancestors().take_while(|f| !f.exists()).map(Path::to_path_buf).collect();
-        let swap = Swap::in_folder(folder);
-        let work = || {
-            let new = swap.fresh()?;
+        let ready = || {
+            let new = Swap::in_folder(folder).fresh()?;
             let contents = package::unpack(&zip, &new, release, self.cancel, &mut |_, _| {})?;
             match package::version_in(&new, release) {
-                Some(v) if v == self.remote.version => {}
+                Some(v) if v == self.remote.version => Ok(Set { version: v, files: contents.names() }),
                 v => {
                     log::error!("the zip says it is {v:?}, the release {}", self.remote.version);
-                    return Err(Trouble::BadDownload);
+                    Err(Trouble::BadDownload)
                 }
             }
-            wait_until_closed(folder, self.cancel, self.stage)?;
-            if now.is_some() {
-                (self.first)()?;
-            }
-            let old = now.map(|n| Set { version: n.version.clone(), files: n.files.clone() });
-            let set = Set { version: self.remote.version.clone(), files: contents.names() };
-            swap.place(old.as_ref(), &set)?;
-            Ok(Installed { folder: folder.to_path_buf(), version: set.version, origin: now.map_or(Origin::Installed, |n| n.origin), files: set.files })
         };
-        let done = work();
-        match &done {
-            Ok(i) => {
-                log::info!("{} {} is in place", self.port.port, i.version);
+        ready().inspect_err(|e| {
+            if *e == Trouble::BadDownload {
                 download::forget(&zip);
             }
-            Err(e) => {
-                if *e == Trouble::BadDownload {
-                    download::forget(&zip);
-                }
-                _ = remove_folder(&folder.join(crate::swap::FOLDER).join("new"));
-                if !made.is_empty() {
-                    swap.remove();
-                    for f in &made {
-                        _ = std::fs::remove_dir(f);
-                    }
-                }
-            }
-        }
-        done
+        })
+    }
+
+    /// Puts files that are ready in place of those that are there.
+    pub fn place(&self, folder: &Path, now: Option<&Installed>, set: Set) -> Result<Installed, Trouble> {
+        let old = now.map(|n| Set { version: n.version.clone(), files: n.files.clone() });
+        Swap::in_folder(folder).place(old.as_ref(), &set)?;
+        log::info!("{} {} is in place", self.port.port, set.version);
+        download::forget(&self.zip_path());
+        Ok(Installed { folder: folder.to_path_buf(), version: set.version, origin: now.map_or(Origin::Installed, |n| n.origin), files: set.files })
     }
 }
 

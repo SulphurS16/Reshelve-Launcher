@@ -475,6 +475,7 @@ pub struct Window(HWND);
 /// ends.
 pub struct First {
     again: HANDLE,
+    place: HANDLE,
 }
 
 // A handle may be used from any thread.
@@ -487,7 +488,7 @@ pub fn be_first(name: &str) -> Option<First> {
         let again = CreateEventW(std::ptr::null(), 0, 0, wide(format!("Local\\{name}-again")).as_ptr());
         let place = CreateMutexW(std::ptr::null(), 0, wide(format!("Local\\{name}")).as_ptr());
         if place.is_null() || GetLastError() != ERROR_ALREADY_EXISTS {
-            return Some(First { again });
+            return Some(First { again, place });
         }
         // The player's click was for this one, which passes on the right to come to the front.
         AllowSetForegroundWindow(ASFW_ANY);
@@ -499,6 +500,11 @@ pub fn be_first(name: &str) -> Option<First> {
 }
 
 impl First {
+    /// Gives the place free for another one before this one ends.
+    pub fn leave(&self) {
+        unsafe { CloseHandle(self.place) };
+    }
+
     /// Waits until the launcher is opened again.
     pub fn opened_again(&self) -> bool {
         unsafe { WaitForSingleObject(self.again, INFINITE) == WAIT_OBJECT_0 }

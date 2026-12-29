@@ -25,11 +25,11 @@ use crate::pc_settings::{self, Pc, Values};
 use crate::saves::{self, Backup, Taken, Why};
 use crate::shots::{self, Shot};
 use crate::star::Star;
-use crate::swap::Swap;
+use crate::swap::{Set, Swap};
 use crate::times::Times;
 use crate::trouble::{Trouble, disk};
 use crate::version::Version;
-use crate::{archive, dlss, download, find, moving, package, shortcuts, text, trophies};
+use crate::{archive, branding, dlss, download, find, moving, own_update, package, shortcuts, text, trophies};
 
 /// How long Play waits for the word whether the shaders are made.
 const PATIENCE: Duration = Duration::from_secs(6);
@@ -116,8 +116,24 @@ pub enum Done {
     Updated(Version),
 }
 
+/// The launcher's own next version.
+#[derive(Clone, Debug, Default)]
+pub struct Next {
+    /// A newer release than this one, which can be put in its place.
+    pub newer: Option<Remote>,
+    pub working: Option<Working>,
+    pub trouble: Option<Trouble>,
+    /// Its files are ready and go in place when the launcher is closed.
+    pub ready: bool,
+    /// Another version is in place, and is to be started.
+    pub placed: bool,
+    /// The version the player can go back to.
+    pub before: Option<Version>,
+}
+
 #[derive(Clone, Debug, Default)]
 pub struct State {
+    pub next: Next,
     pub library: Library,
     /// The latest release of each port that has one the launcher can use.
     pub remotes: BTreeMap<String, Remote>,
@@ -165,6 +181,9 @@ impl State {
 struct Shared {
     places: Places,
     ports: Vec<Port>,
+    /// The launcher as a port of its own, for its updates, and the files of its next version.
+    own: Option<Port>,
+    own_ready: Mutex<Option<(Installed, Set)>>,
     net: Net,
     /// Held while GitHub is asked, so it is never asked twice at once.
     asking: Mutex<()>,
@@ -201,7 +220,7 @@ fn memory_path(places: &Places) -> PathBuf {
 
 impl Engine {
     /// Starts it all: puts right what broke off last time, shows what is known, then looks further.
-    pub fn start(places: Places, ports: Vec<Port>, net: Net, library_folder: PathBuf, test: Test, wake: impl Fn() + Send + Sync + 'static) -> Engine {
+    pub fn start(places: Places, ports: Vec<Port>, own: Option<Port>, net: Net, library_folder: PathBuf, test: Test, wake: impl Fn() + Send + Sync + 'static) -> Engine {
         let mut library = Library::load(&places);
         for (id, folder) in std::mem::take(&mut library.unfinished) {
             log::warn!("{id} was not finished last time");
@@ -221,6 +240,8 @@ impl Engine {
         let engine = Engine(Arc::new(Shared {
             places,
             ports,
+            own: own.filter(|p| own_update::installed(p).is_some()),
+            own_ready: Mutex::new(None),
             net,
             asking: Mutex::new(()),
             state: Mutex::new(Arc::new(State { library, times, ..State::default() })),
@@ -364,7 +385,13 @@ impl Engine {
         let kept = |p: &Port| memory.repositories.get(p.repository.as_ref()?).filter(|k| k.asked > 0);
         let remotes: BTreeMap<String, Remote> = self.0.ports.iter().filter_map(|p| Some((p.id.clone(), github::usable(p, kept(p)?)?))).collect();
         let unreleased = self.0.ports.iter().filter(|p| kept(p).is_some() && !remotes.contains_key(&p.id)).map(|p| p.id.clone()).collect();
-        self.change(|s| (s.remotes, s.unreleased) = (remotes, unreleased));
+        let this: Option<Version> = branding::version().parse().ok();
+        let newer = self.0.own.as_ref().and_then(|p| github::usable(p, memory.repositories.get(p.repository.as_ref()?)?)).filter(|r| this.is_some_and(|v| r.version > v));
+        let before = self.0.own.as_ref().and_then(own_update::installed).and_then(|i| Swap::in_folder(&i.folder).before()).map(|s| s.version);
+        self.change(|s| {
+            (s.remotes, s.unreleased) = (remotes, unreleased);
+            (s.next.newer, s.next.before) = (newer, before);
+        });
         let state = self.state();
         let parts = self.0.ports.iter().filter_map(|p| Some((p.id.clone(), self.part(&p.id, &state)?))).collect();
         self.change(|s| s.parts = parts);
@@ -392,7 +419,7 @@ impl Engine {
         let mut memory: Memory = read_own(&path);
         let mut went = Ok(());
         let time = jiff::Timestamp::now().as_second();
-        let repositories: BTreeSet<&String> = self.0.ports.iter().filter_map(|p| p.repository.as_ref()).filter(|r| only.is_none_or(|o| o == *r)).collect();
+        let repositories: BTreeSet<&String> = self.0.ports.iter().chain(&self.0.own).filter_map(|p| p.repository.as_ref()).filter(|r| only.is_none_or(|o| o == *r)).collect();
         for r in repositories {
             let kept = memory.repositories.entry(r.clone()).or_default();
             // A clock set back must not stop the asking for good.
@@ -538,6 +565,102 @@ impl Engine {
             e.well(Done::Updated(set.version));
             Ok(())
         });
+    }
+
+    /// Gets the launcher's own next version. `at_once`: it is put in place and started now. Otherwise it goes in
+    /// place when the launcher is closed.
+    pub fn update_own(&self, at_once: bool) {
+        let state = self.state();
+        let Some((port, remote)) = self.0.own.clone().zip(state.next.newer.clone()) else { return };
+        let Some(i) = own_update::installed(&port) else { return };
+        let cancel = Arc::new(AtomicBool::new(false));
+        let begun = self.change(|s| {
+            let free = s.next.working.is_none() && !s.next.placed;
+            if free {
+                s.next.trouble = None;
+                s.next.working = Some(Working { stage: Stage::Starting, speed: 0.0, cancel: cancel.clone() });
+            }
+            free
+        });
+        if !begun {
+            return;
+        }
+        let e = self.clone();
+        std::thread::spawn(move || {
+            let pace = Mutex::new(Pace::new());
+            let stage = |stage: Stage| {
+                if let Some(speed) = pace.lock().unwrap().take(stage) {
+                    e.change(|s| {
+                        if let Some(w) = &mut s.next.working {
+                            (w.stage, w.speed) = (stage, speed);
+                        }
+                    });
+                }
+            };
+            let job = Job { net: &e.0.net, places: &e.0.places, port: &port, remote: &remote, cancel: &cancel, stage: &stage, first: &|| Ok(()) };
+            let ready = e.0.own_ready.lock().unwrap().take().map(|(_, set)| set).filter(|s| s.version == remote.version);
+            let done = ready.map_or_else(|| job.prepare(&i.folder), Ok).and_then(|set| {
+                if at_once {
+                    return job.place(&i.folder, Some(&i), set).map(|_| ());
+                }
+                log::info!("{} is ready for when the launcher is closed", set.version);
+                *e.0.own_ready.lock().unwrap() = Some((i.clone(), set));
+                Ok(())
+            });
+            e.change(|s| {
+                s.next.working = None;
+                match done {
+                    Ok(()) => (s.next.placed, s.next.ready) = (at_once, !at_once),
+                    Err(Trouble::Cancelled) => {}
+                    Err(t) => {
+                        log::error!("the launcher can't be updated: {t}");
+                        s.next.trouble = Some(t);
+                    }
+                }
+            });
+        });
+    }
+
+    pub fn cancel_own(&self) {
+        if let Some(w) = &self.state().next.working {
+            w.cancel.store(true, Ordering::Relaxed);
+        }
+    }
+
+    pub fn dismiss_own(&self) {
+        self.change(|s| s.next.trouble = None);
+    }
+
+    /// Puts the launcher's version before in place, to be started.
+    pub fn own_back(&self) {
+        let Some(i) = self.0.own.as_ref().and_then(own_update::installed) else { return };
+        let done = Swap::in_folder(&i.folder).back();
+        self.change(|s| match done {
+            Ok(_) => s.next.placed = true,
+            Err(t) => s.next.trouble = Some(t),
+        });
+    }
+
+    /// The version that was put in place didn't come up, so this one is put back.
+    pub fn own_failed(&self) {
+        if let Some(f) = own_update::program().parent() {
+            _ = Swap::in_folder(f).back();
+        }
+        self.change(|s| {
+            s.next.placed = false;
+            s.next.trouble = Some(Trouble::CannotStart);
+        });
+    }
+
+    /// Puts a version that is ready in place, for the next start. When the launcher is closed.
+    pub fn place_own(&self) {
+        let Some((i, set)) = self.0.own_ready.lock().unwrap().take() else { return };
+        let version = set.version.clone();
+        let old = Set { version: i.version.clone(), files: i.files.clone() };
+        match Swap::in_folder(&i.folder).place(Some(&old), &set) {
+            Ok(()) => log::info!("{version} is in place for the next start"),
+            Err(t) => log::error!("the next version can't be put in place: {t}"),
+        }
     }
 
     /// Whether a port can be kept up to date without asking: only where its releases are signed.

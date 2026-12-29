@@ -13,7 +13,8 @@ use launcher_core::catalog::Port;
 use launcher_core::engine::{Engine, State, Test};
 use launcher_core::install::Stage;
 use launcher_core::net::Net;
-use launcher_core::platform::{self, Monitor, Places, Window};
+use launcher_core::own_update;
+use launcher_core::platform::{self, First, Monitor, Places, Window};
 use launcher_core::saves::Backup;
 use launcher_core::settings::{Settings, WhilePlaying, WindowSize};
 use launcher_core::shortcuts;
@@ -66,6 +67,8 @@ pub enum Ask {
     Key { id: String, control: usize, slot: Option<usize>, since: u64 },
     /// An archive of the game, in this folder.
     Pack { id: String, into: PathBuf },
+    /// The launcher's own next version, with what is new in it.
+    OwnUpdate,
     /// The archive is made, with its size and the folder's.
     PlayFrom { id: String, file: PathBuf, now: u64, before: u64 },
     TrophyKey { id: String },
@@ -185,10 +188,37 @@ pub struct App {
     window: Option<Window>,
     /// A test run's window stays behind every other one.
     behind: bool,
+    /// This launcher's place as the only one, which another version takes over after an update.
+    place: &'static First,
+    /// The other version is starting. Says whether it came up.
+    handing: Option<Receiver<bool>>,
+    /// The launcher's own next version was asked for by itself already.
+    fetched: bool,
+    /// The window has been drawn once.
+    seen: bool,
+}
+
+/// What the launcher starts with.
+pub struct Start {
+    pub places: Places,
+    pub settings: Settings,
+    pub ports: Vec<Port>,
+    pub own: Option<Port>,
+    pub net: Net,
+    /// More arguments for the games a test run starts.
+    pub with: Vec<String>,
+    pub wanted: Option<String>,
+    pub behind: bool,
+    pub first: &'static First,
 }
 
 impl App {
-    pub fn new(cc: &eframe::CreationContext, places: Places, settings: Settings, ports: Vec<Port>, net: Net, with: Vec<String>, wanted: Option<String>, behind: bool) -> App {
+    pub fn new(cc: &eframe::CreationContext, start: Start) -> App {
+        let Start { places, mut settings, ports, own, net, with, wanted, behind, first } = start;
+        if let Some(v) = own_update::failed(&places) {
+            settings.declined = Some(v);
+            settings.save(&places);
+        }
         theme::install_fonts(&cc.egui_ctx);
         text::choose(settings.language.as_deref());
         let window = raw_window(cc);
@@ -196,7 +226,7 @@ impl App {
             w.use_program_icon();
         }
         let wake = cc.egui_ctx.clone();
-        let engine = Engine::start(places.clone(), ports, net, settings.library(&places), Test { quiet: behind, args: with }, move || wake.request_repaint());
+        let engine = Engine::start(places.clone(), ports, own, net, settings.library(&places), Test { quiet: behind, args: with }, move || wake.request_repaint());
         let state = engine.state();
         let mut app = App {
             engine,
@@ -229,6 +259,10 @@ impl App {
             first: None,
             window,
             behind,
+            place: first,
+            handing: None,
+            fetched: false,
+            seen: false,
             places,
             settings,
         };
@@ -244,6 +278,43 @@ impl App {
             self.screen = Screen::Games;
             self.taken = Some(id.clone());
             self.wanted = Some(id);
+        }
+    }
+
+    /// The launcher's own next version: fetched by itself if the player wants that, and started once it is in
+    /// place.
+    fn next_version(&mut self, ctx: &Context) {
+        let next = &self.state.next;
+        if self.settings.update_automatically
+            && !self.fetched
+            && let Some(r) = &next.newer
+            && self.settings.declined.as_deref() != Some(r.version.to_string().as_str())
+        {
+            self.fetched = true;
+            self.engine.update_own(false);
+        }
+        if next.placed && self.handing.is_none() {
+            log::info!("another version is in place and starts");
+            self.save_settings();
+            let (give, coming) = channel();
+            let (engine, places, place, ctx) = (self.engine.clone(), self.places.clone(), self.place, ctx.clone());
+            std::thread::spawn(move || {
+                engine.finish();
+                _ = give.send(crate::handover::start_other(&places, place));
+                ctx.request_repaint();
+            });
+            self.handing = Some(coming);
+        }
+        match self.handing.as_ref().and_then(|h| h.try_recv().ok()) {
+            Some(true) => ctx.send_viewport_cmd(ViewportCommand::Close),
+            Some(false) => {
+                self.settings.declined = self.state.next.newer.as_ref().map(|r| r.version.to_string());
+                self.save_settings();
+                self.engine.own_failed();
+                own_update::up(&self.places);
+                self.handing = None;
+            }
+            None => {}
         }
     }
 
@@ -502,12 +573,16 @@ impl eframe::App for App {
             self.come_to_the_front(ctx);
         }
         self.play_wanted();
+        self.next_version(ctx);
     }
 
     fn ui(&mut self, ui: &mut Ui, _: &mut eframe::Frame) {
         let ctx = ui.ctx().clone();
         if self.behind && let Some(w) = &self.window {
             w.send_to_back();
+        }
+        if !std::mem::replace(&mut self.seen, true) {
+            own_update::up(&self.places);
         }
         self.art.take_in(&ctx);
         self.keys(&ctx);
@@ -557,10 +632,15 @@ impl eframe::App for App {
     }
 
     fn on_exit(&mut self) {
+        // What another version took over isn't this one's to change any more.
+        if self.handing.is_some() {
+            return log::info!("closed for the next version");
+        }
         if !self.behind {
             self.save_settings();
         }
         self.engine.finish();
+        self.engine.place_own();
         log::info!("closed");
     }
 }

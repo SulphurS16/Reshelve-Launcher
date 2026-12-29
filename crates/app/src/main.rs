@@ -8,6 +8,7 @@ mod dialogs;
 mod icon;
 #[cfg(feature = "driver")]
 mod driver;
+mod handover;
 mod icons;
 mod say;
 mod screens;
@@ -19,9 +20,10 @@ use std::process::ExitCode;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
-use launcher_core::branding::{ID, NAME};
-use launcher_core::catalog;
+use launcher_core::branding::{self, ID, NAME, UPDATE_KEY};
+use launcher_core::catalog::{self, Port};
 use launcher_core::net::Net;
+use launcher_core::own_update;
 use launcher_core::platform::{self, Places};
 use launcher_core::settings::Settings;
 use launcher_core::shortcuts;
@@ -40,6 +42,10 @@ struct Args {
     catalog: Option<PathBuf>,
     /// More arguments for the games a test run starts.
     with: Vec<String>,
+    /// Started by the version before this one, which is about to go.
+    updated: bool,
+    /// The public half of the key a test run's own releases are signed with.
+    own_key: Option<String>,
     /// The game to play at once, as the shortcuts say.
     play: Option<String>,
     /// Only saves the icon as a picture, for Discord and the like.
@@ -65,6 +71,9 @@ fn args() -> Result<Args, String> {
             Some("--github") => a.github = Some(path()?.to_string_lossy().into_owned()),
             #[cfg(feature = "driver")]
             Some("--with") => a.with = path()?.to_string_lossy().split('|').map(str::to_owned).collect(),
+            #[cfg(feature = "driver")]
+            Some("--own-key") => a.own_key = Some(path()?.to_string_lossy().into_owned()),
+            Some(handover::UPDATED) => a.updated = true,
             Some(shortcuts::PLAY) => a.play = Some(path()?.to_string_lossy().into_owned()),
             #[cfg(feature = "driver")]
             Some("--icon") => a.icon = Some(path()?),
@@ -95,6 +104,13 @@ fn places(a: &Args) -> Result<Places, String> {
 }
 
 fn main() -> ExitCode {
+    // Where the program is now. After an update another one is there.
+    let program = own_update::program();
+    if cfg!(feature = "driver")
+        && let Ok(v) = std::fs::read_to_string(program.with_file_name("version.txt"))
+    {
+        branding::pass_for(v.trim().to_owned());
+    }
     let given = args();
     if let Ok(Args { icon: Some(file), .. }) = &given {
         const SIZE: u32 = 512;
@@ -114,12 +130,33 @@ fn main() -> ExitCode {
         None => _ = shortcuts::take_wish(&places),
     }
     // Two at once would work in the same folders and take each other's files.
-    let Some(first) = platform::be_first(&format!("{ID}-{}", places.key())) else { return ExitCode::SUCCESS };
+    let name = format!("{ID}-{}", places.key());
+    let since = std::time::Instant::now();
+    let first = loop {
+        match platform::be_first(&name) {
+            Some(f) => break f,
+            // The version before this one needs a moment to go.
+            None if a.updated && since.elapsed().as_secs() < 15 => std::thread::sleep(std::time::Duration::from_millis(50)),
+            None => return ExitCode::SUCCESS,
+        }
+    };
     _ = shortcuts::take_wish(&places);
     launcher_core::log::start(&places);
+    let own = own_update::itself(a.own_key.as_deref().unwrap_or(UPDATE_KEY));
+    if own.is_some()
+        && !a.updated
+        && let Some(before) = own_update::went_wrong(&places)
+    {
+        first.leave();
+        _ = std::process::Command::new(before).args(std::env::args_os().skip(1)).spawn();
+        return ExitCode::SUCCESS;
+    }
     let settings = Settings::load(&places);
     let behind = a.script.is_some();
-    match run(&a, places, settings, behind, first) {
+    if cfg!(feature = "driver") && program.with_file_name("dies.txt").is_file() {
+        return ExitCode::from(9);
+    }
+    match run(&a, places, settings, own, behind, first) {
         Ok(()) => ExitCode::from(result()),
         Err(e) => {
             log::error!("the window could not be opened: {e}");
@@ -139,7 +176,7 @@ fn result() -> u8 {
     0
 }
 
-fn run(a: &Args, places: Places, settings: Settings, behind: bool, first: platform::First) -> Result<(), String> {
+fn run(a: &Args, places: Places, settings: Settings, own: Option<Port>, behind: bool, first: platform::First) -> Result<(), String> {
     let size = settings.window.filter(|_| !behind);
     let mut viewport = egui::ViewportBuilder::default()
         .with_title(NAME)
@@ -173,7 +210,7 @@ fn run(a: &Args, places: Places, settings: Settings, behind: bool, first: platfo
                 log::info!("drawing with {} through {:?}", i.name, i.backend);
             }
             // It stays the first for as long as the program runs.
-            let (first, ctx) = (Box::leak(Box::new(first)), cc.egui_ctx.clone());
+            let (first, ctx): (&'static platform::First, _) = (Box::leak(Box::new(first)), cc.egui_ctx.clone());
             std::thread::spawn(move || {
                 while first.opened_again() {
                     app::AGAIN.store(true, Ordering::Relaxed);
@@ -185,7 +222,7 @@ fn run(a: &Args, places: Places, settings: Settings, behind: bool, first: platfo
                 cc.egui_ctx.enable_accesskit();
                 cc.egui_ctx.add_plugin(driver::DriverPlugin(std::sync::Mutex::new(d)));
             }
-            Ok(Box::new(app::App::new(cc, places, settings, ports, net, with, play, behind)))
+            Ok(Box::new(app::App::new(cc, app::Start { places, settings, ports, own, net, with, wanted: play, behind, first })))
         }),
     )
     .map_err(|e| e.to_string())

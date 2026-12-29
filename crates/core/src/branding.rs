@@ -5,13 +5,22 @@ mod made {
     include!(concat!(env!("OUT_DIR"), "/made.rs"));
 }
 
-pub use made::{DISCORD_APP, ID, NAME, OLD_IDS, REPOSITORY};
+pub use made::{DISCORD_APP, ID, NAME, OLD_IDS, REPOSITORY, UPDATE_KEY};
 pub(crate) use made::{PORTS, WORDS};
 
+/// In a test run the same program can pass for another version.
+static OTHER: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+
+pub fn pass_for(version: String) {
+    _ = OTHER.set(version);
+}
+
 /// The launcher's own version.
-pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+pub fn version() -> &'static str {
+    OTHER.get().map_or(env!("CARGO_PKG_VERSION"), String::as_str)
+}
 
 /// What the launcher tells GitHub about itself, and nothing more.
 pub fn user_agent() -> String {
-    format!("{ID}/{VERSION}")
+    format!("{ID}/{}", version())
 }

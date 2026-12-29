@@ -45,7 +45,7 @@ pub fn set(places: &Places, port: &Port, on: On, there: bool, picture: Option<&[
     if let Some(f) = at.parent() {
         std::fs::create_dir_all(f)?;
     }
-    make_shortcut(&at, &std::env::current_exe()?, &format!("{PLAY} {}", port.id), Some(icon.as_path()).filter(|i| i.is_file()))
+    make_shortcut(&at, crate::own_update::program(), &format!("{PLAY} {}", port.id), Some(icon.as_path()).filter(|i| i.is_file()))
 }
 
 /// Takes away everything made for a port.

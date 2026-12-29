@@ -1,0 +1,29 @@
+# The launcher's own next version: what is new in it, one click, and it is the one that runs. Then back again.
+#! github 1.0.0
+#! own 0.9.0
+size 1200 780
+wait "Update to 0.9.0" 20
+shot waiting
+click "Update to 0.9.0"
+wait "What is new in 0.9.0"
+shot ask
+click "Update"
+closes 40
+restart
+size 1200 780
+wait "Test Game, Not Installed"
+file "home/Reshelve/README.txt" "Reshelve 0.9.0"
+file "local/{id}/up.txt" "0.9.0"
+never "Update to 0.9.0"
+click "Settings"
+wait "0.9.0"
+wait "Go Back to 0.1.0"
+shot settings
+click "Go Back to 0.1.0"
+closes 40
+restart
+size 1200 780
+wait "Update to 0.9.0" 20
+file "home/Reshelve/README.txt" "Reshelve 0.1.0"
+click "Settings"
+wait "0.1.0"

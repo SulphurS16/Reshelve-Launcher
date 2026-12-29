@@ -27,8 +27,18 @@ fn decimal(n: f64) -> String {
     if ["en", "ja", "ko", "zh-CN", "zh-TW", "es-419"].contains(&text::language()) { t.to_owned() } else { t.replace('.', ",") }
 }
 
+/// The same for the launcher's own update.
+pub fn own_trouble(t: &Trouble) -> String {
+    if *t == Trouble::CannotStart { tr("trouble-own-update") } else { general(t).unwrap_or_default() }
+}
+
 pub fn trouble(t: &Trouble, port: &Port) -> String {
-    match t {
+    general(t).unwrap_or_else(|| of_port(t, port))
+}
+
+/// What can go wrong with any download.
+fn general(t: &Trouble) -> Option<String> {
+    Some(match t {
         Trouble::Offline => tr("trouble-offline"),
         Trouble::Busy(None) => tr("trouble-busy"),
         Trouble::Busy(Some(until)) => match launcher_core::time_of_day(*until) {
@@ -42,6 +52,13 @@ pub fn trouble(t: &Trouble, port: &Port) -> String {
         Trouble::BadDownload => tr("trouble-bad-download"),
         Trouble::CannotWrite => tr("trouble-cannot-write"),
         Trouble::Running => tr("trouble-running"),
+        Trouble::Cancelled => String::new(),
+        _ => return None,
+    })
+}
+
+fn of_port(t: &Trouble, port: &Port) -> String {
+    match t {
         Trouble::NotThere => tr_with("trouble-not-there", &[("port", &port.port)]),
         // A copy may have a thousand files missing. The first few say enough.
         Trouble::Copy(said) => said.iter().take(4).map(|l| words::heard(l)).collect::<Vec<_>>().join(" "),
@@ -54,7 +71,7 @@ pub fn trouble(t: &Trouble, port: &Port) -> String {
         Trouble::BadPlace => tr("trouble-bad-place"),
         Trouble::NoKey => tr("trouble-no-key"),
         Trouble::OtherKey => tr("trouble-other-key"),
-        Trouble::Cancelled => String::new(),
+        _ => String::new(),
     }
 }
 

@@ -6,9 +6,9 @@ use egui::emath::easing::cubic_in_out;
 use egui::text::{LayoutJob, TextWrapping};
 use egui::{Align, Align2, Area, Color32, CornerRadius, FontId, Id, Layout, Modal, Painter, Pos2, Rect, Sense, Shadow, Stroke, Ui, UiBuilder, WidgetInfo, pos2, vec2};
 use launcher_core::catalog::Port;
-use launcher_core::text::tr;
+use launcher_core::text::{tr, tr_with};
 
-use crate::app::{App, Screen, Status, part, status_words};
+use crate::app::{App, Ask, Screen, Status, part, status_words};
 use crate::icons;
 use crate::say;
 use crate::theme::{bold, icon, medium, mix, p, regular};
@@ -86,7 +86,16 @@ fn list(app: &mut App, ui: &mut Ui, at: Rect, page: egui::Vec2) {
     });
 
     let settings = Rect::from_min_max(pos2(at.left() + 10.0, at.bottom() - 58.0), pos2(at.right() - 11.0, at.bottom() - 12.0));
-    let games = Rect::from_min_max(pos2(at.left() + 10.0, at.top() + 70.0), pos2(at.right() - 11.0, settings.top() - 8.0));
+    // Over the settings the launcher's own next version, while there is one.
+    let next = next_version(app);
+    let words = next.as_ref().map(|(says, _, bad)| {
+        let mut job = LayoutJob::simple(says.clone(), medium(15.0), if *bad { c.bad } else { c.text }, settings.width() - 64.0);
+        job.wrap.max_rows = if *bad { 4 } else { 1 };
+        ui.painter().layout_job(job)
+    });
+    let high = words.as_ref().map_or(0.0, |w| w.size().y + 27.0).max(settings.height());
+    let above = Rect::from_min_max(pos2(settings.left(), settings.top() - 4.0 - high), pos2(settings.right(), settings.top() - 4.0));
+    let games = Rect::from_min_max(pos2(at.left() + 10.0, at.top() + 70.0), pos2(at.right() - 11.0, if next.is_some() { above.top() } else { settings.top() } - 8.0));
     ui.scope_builder(UiBuilder::new().max_rect(games), |ui| {
         egui::ScrollArea::vertical().id_salt("games").auto_shrink(false).show(ui, |ui| {
             ui.spacing_mut().item_spacing.y = 4.0;
@@ -98,6 +107,32 @@ fn list(app: &mut App, ui: &mut Ui, at: Rect, page: egui::Vec2) {
             }
         });
     });
+
+    if let Some((says, part, bad)) = next {
+        let r = ui.interact(above, ui.scope_id().with("next-version"), Sense::click());
+        r.widget_info(|| WidgetInfo::labeled(Role::Button, true, &says));
+        let t = hover(&ui, &r);
+        let colour = if bad { c.bad } else { c.text };
+        ui.painter().rect_filled(above, ROUND, c.raised_hover.gamma_multiply(0.45 + 0.4 * t));
+        ui.painter().text(pos2(above.left() + 26.0, above.center().y), Align2::CENTER_CENTER, if bad { icons::WARNING } else { icons::UPDATE }, icon(22.0), colour);
+        if let Some(w) = words {
+            ui.painter().galley(pos2(above.left() + 52.0, above.center().y - w.size().y / 2.0), w, colour);
+        }
+        if let Some(f) = part {
+            progress(&ui, Rect::from_min_size(pos2(above.left() + 52.0, above.bottom() - 9.0), vec2(above.width() - 66.0, 3.0)), f);
+        }
+        focus_ring(&ui, &r, above, ROUND);
+        if r.clicked() {
+            if bad {
+                app.engine.dismiss_own();
+            } else if part.is_some() {
+                app.engine.cancel_own();
+            } else {
+                app.over = false;
+                app.ask = Some(Ask::OwnUpdate);
+            }
+        }
+    }
 
     let r = ui.interact(settings, ui.scope_id().with("settings"), Sense::click());
     r.widget_info(|| WidgetInfo::labeled(Role::Button, true, tr("settings")));
@@ -111,6 +146,24 @@ fn list(app: &mut App, ui: &mut Ui, at: Rect, page: egui::Vec2) {
         app.over = false;
         app.go(Screen::Settings);
     }
+}
+
+/// What is to be said of the launcher's own next version, how far it is, and whether something went wrong.
+/// Nothing while a game runs that was started here.
+#[expect(clippy::type_complexity)]
+fn next_version(app: &App) -> Option<(String, Option<Option<f32>>, bool)> {
+    let next = &app.state.next;
+    if let Some(t) = &next.trouble {
+        return Some((say::own_trouble(t), None, true));
+    }
+    if next.placed {
+        return Some((tr("unpacking"), Some(None), false));
+    }
+    if let Some(w) = &next.working {
+        return Some((status_words(&Status::Working(w.stage)), Some(part(&w.stage)), false));
+    }
+    let playing = app.state.running.values().any(Option::is_some);
+    next.newer.as_ref().filter(|_| !next.ready && !playing).map(|r| (tr_with("update-title", &[("version", &r.version.to_string())]), None, false))
 }
 
 fn game(app: &mut App, ui: &mut Ui, port: &Port, at: Rect, page: egui::Vec2) {

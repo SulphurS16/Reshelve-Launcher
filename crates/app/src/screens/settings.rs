@@ -1,8 +1,9 @@
 //! The launcher's own settings.
 
 use egui::{Ui, vec2};
+use launcher_core::branding;
 use launcher_core::settings::{Look, WhilePlaying};
-use launcher_core::text::{self, tr};
+use launcher_core::text::{self, tr, tr_with};
 
 use crate::app::App;
 use crate::icons;
@@ -66,4 +67,12 @@ fn rows(app: &mut App, ui: &mut Ui) {
     });
     row(ui, &tr("discord-status"), |ui| _ = switch(ui, &mut app.settings.discord_status, &tr("discord-status")));
     row(ui, &tr("update-automatically"), |ui| _ = switch(ui, &mut app.settings.update_automatically, &tr("update-automatically")));
+    row_of(ui, Said { name: &tr("version"), below: branding::version(), ..Said::default() }, 66.0, |ui| {
+        if let Some(v) = app.state.next.before.clone().filter(|_| app.state.next.working.is_none())
+            && Button::new(&tr_with("go-back", &[("version", &v.to_string())]), Kind::Plain).icon(icons::ARROW_BACK).show(ui).clicked()
+        {
+            app.settings.declined = Some(branding::version().to_owned());
+            app.engine.own_back();
+        }
+    });
 }

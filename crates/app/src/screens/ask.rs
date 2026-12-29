@@ -101,16 +101,24 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
         Ask::News { id } => {
             let Some(r) = app.state.remotes.get(&id) else { return app.ask = None };
             let lines = news::lines(&r.changes);
-            list(ctx, "news", &tr_with("new-in", &[("version", &r.version.to_string())]), |ui| {
-                for l in &lines {
-                    ui.horizontal_top(|ui| {
-                        let (dot, _) = ui.allocate_exact_size(vec2(8.0, 20.0), Sense::hover());
-                        ui.painter().circle_filled(dot.center(), 2.5, p().accent);
-                        ui.add(egui::Label::new(egui::RichText::new(l).font(regular(16.0)).color(p().text)).wrap().selectable(false));
-                    });
-                    ui.add_space(8.0);
-                }
-            })
+            list(ctx, "news", &tr_with("new-in", &[("version", &r.version.to_string())]), |ui| each_point(ui, &lines))
+        }
+        Ask::OwnUpdate => {
+            let Some(r) = app.state.next.newer.clone() else { return app.ask = None };
+            let mut go = false;
+            let close = dialog_of(ctx, "own-update", &tr_with("update-title", &[("version", &r.version.to_string())]), 600.0, |ui| {
+                points(ctx, ui, &news::lines(&r.changes));
+                ui.add_space(20.0);
+                buttons(ui, |ui| {
+                    let b = Button::new(&tr("update"), Kind::Main).icon(icons::UPDATE).show(ui);
+                    start_here(ui, &b);
+                    go = b.clicked();
+                });
+            });
+            if go {
+                app.engine.update_own(true);
+            }
+            close || go
         }
         Ask::Sessions { id } => {
             let sessions = app.state.times.sessions(&id).to_vec();
@@ -250,6 +258,27 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
     if close {
         app.ask = None;
     }
+}
+
+/// Lines with a dot before each.
+fn each_point(ui: &mut Ui, lines: &[String]) {
+    for l in lines {
+        ui.horizontal_top(|ui| {
+            let (dot, _) = ui.allocate_exact_size(vec2(8.0, 20.0), Sense::hover());
+            ui.painter().circle_filled(dot.center(), 2.5, p().accent);
+            ui.add(egui::Label::new(egui::RichText::new(l).font(regular(16.0)).color(p().text)).wrap().selectable(false));
+        });
+        ui.add_space(8.0);
+    }
+}
+
+/// The same in a dialog, as high as the window allows.
+fn points(ctx: &egui::Context, ui: &mut Ui, lines: &[String]) {
+    let most = (ctx.content_rect().height() - 260.0).max(160.0);
+    egui::ScrollArea::vertical().max_height(most).auto_shrink([false, true]).show(ui, |ui| {
+        ui.set_width(ui.available_width() - 14.0);
+        each_point(ui, lines);
+    });
 }
 
 /// A dialog that only shows something, which may be long.

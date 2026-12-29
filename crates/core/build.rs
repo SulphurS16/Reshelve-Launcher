@@ -10,6 +10,7 @@ struct Branding {
     name: String,
     id: String,
     repository: String,
+    update_key: String,
     discord_app: String,
     old_ids: Vec<String>,
 }
@@ -44,6 +45,7 @@ fn main() {
     w(format!("pub const NAME: &str = {:?};", b.name));
     w(format!("pub const ID: &str = {:?};", b.id));
     w(format!("pub const REPOSITORY: &str = {:?};", b.repository));
+    w(format!("pub const UPDATE_KEY: &str = {:?};", b.update_key));
     w(format!("pub const DISCORD_APP: &str = {:?};", b.discord_app));
     w(format!("pub const OLD_IDS: &[&str] = &{:?};", b.old_ids));
 

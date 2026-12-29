@@ -82,7 +82,7 @@ pub fn start(places: &Places) {
     if log::set_boxed_logger(Box::new(Logger { file: Mutex::new(file), start: Instant::now(), hide })).is_ok() {
         log::set_max_level(log::LevelFilter::Debug);
     }
-    log::info!("{} {} on {}", crate::branding::NAME, crate::branding::VERSION, launcher_platform::SYSTEM);
+    log::info!("{} {} on {}", crate::branding::NAME, crate::branding::version(), launcher_platform::SYSTEM);
 }
 
 #[cfg(test)]

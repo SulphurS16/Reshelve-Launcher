@@ -48,6 +48,7 @@ update-automatically = Update Automatically
 go-back = Go Back to {version}
 
 # What went wrong
+trouble-own-update = The update didn't start. The version before is back.
 trouble-offline = GitHub can't be reached.
 trouble-busy = GitHub asks to wait a little.
 trouble-busy-until = GitHub asks to wait until {time}.

@@ -7,8 +7,10 @@ name = "Reshelve"
 # Letters, digits and hyphens only.
 id = "Reshelve"
 
-# Where the launcher's own releases are, as owner/name on GitHub. Empty until there is one.
-repository = ""
+# Where the launcher's own releases are, as owner/name on GitHub, and the public half of the key they are signed
+# with. Without the key it doesn't look for updates of its own. The other half never goes into Git.
+repository = "SulphurS16/Reshelve"
+update_key = ""
 
 # The launcher's Discord app, from Discord's developer site. Empty until the owner has made it.
 discord_app = ""

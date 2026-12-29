@@ -151,7 +151,7 @@ pub fn message_box(title: &str, text: &str) {
 pub struct Window;
 
 /// The one launcher for its folders. A lock on a file, which the system lifts when the program ends.
-pub struct First(#[expect(dead_code, reason = "it is held, not read")] Option<std::fs::File>);
+pub struct First(Option<std::fs::File>);
 
 /// Takes that place under a name, unless there is one already.
 pub fn be_first(name: &str) -> Option<First> {
@@ -164,6 +164,13 @@ pub fn be_first(name: &str) -> Option<First> {
 }
 
 impl First {
+    /// Gives the place free for another one before this one ends.
+    pub fn leave(&self) {
+        if let Some(f) = &self.0 {
+            _ = f.unlock();
+        }
+    }
+
     /// Waits until the launcher is opened again. Coming to the front then is finished with these builds.
     pub fn opened_again(&self) -> bool {
         false

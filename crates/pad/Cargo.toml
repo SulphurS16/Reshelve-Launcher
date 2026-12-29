@@ -1,0 +1,20 @@
+[package]
+name = "launcher-pad"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+default = ["build-sdl"]
+# SDL is built from its own source into the program, which wants CMake (docs/building.md). Left out
+# where the code is only checked for another system.
+build-sdl = ["sdl3-sys/build-from-source-static"]
+
+[dependencies]
+sdl3-sys.workspace = true

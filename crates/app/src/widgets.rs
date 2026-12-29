@@ -429,6 +429,15 @@ pub fn tab(ui: &Ui, rect: Rect, name: &str, open: bool) -> Response {
 
 /// A line of a small menu, with something more about it on its right.
 pub fn menu_item(ui: &mut Ui, picture: &str, label: &str, more: &str, colour: Color32, start: bool) -> bool {
+    let r = menu_line(ui, picture, label, more, colour, start);
+    if r.clicked() {
+        ui.close();
+    }
+    r.clicked()
+}
+
+/// The same without closing what it is in.
+pub fn menu_line(ui: &mut Ui, picture: &str, label: &str, more: &str, colour: Color32, start: bool) -> Response {
     let (line, r) = ui.allocate_exact_size(vec2(ui.available_width(), 40.0), Sense::click());
     if start {
         r.request_focus();
@@ -440,10 +449,7 @@ pub fn menu_item(ui: &mut Ui, picture: &str, label: &str, more: &str, colour: Co
     ui.painter().text(pos2(line.left() + 42.0, line.center().y), Align2::LEFT_CENTER, label, regular(15.0), colour);
     ui.painter().text(pos2(line.right() - 12.0, line.center().y), Align2::RIGHT_CENTER, more, regular(14.0), p().dim);
     focus_ring(ui, &r, line.shrink(4.0), BUTTON_RADIUS - 6);
-    if r.clicked() {
-        ui.close();
-    }
-    r.clicked()
+    r
 }
 
 /// A card that can be pressed, in a place already chosen.

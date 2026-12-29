@@ -42,6 +42,8 @@ struct Args {
     catalog: Option<PathBuf>,
     /// More arguments for the games a test run starts.
     with: Vec<String>,
+    /// The whole screen and everything larger, for a TV.
+    big: bool,
     /// Started by the version before this one, which is about to go.
     updated: bool,
     /// The public half of the key a test run's own releases are signed with.
@@ -74,6 +76,7 @@ fn args() -> Result<Args, String> {
             #[cfg(feature = "driver")]
             Some("--own-key") => a.own_key = Some(path()?.to_string_lossy().into_owned()),
             Some(handover::UPDATED) => a.updated = true,
+            Some("--big-screen") => a.big = true,
             Some(shortcuts::PLAY) => a.play = Some(path()?.to_string_lossy().into_owned()),
             #[cfg(feature = "driver")]
             Some("--icon") => a.icon = Some(path()?),
@@ -201,6 +204,8 @@ fn run(a: &Args, places: Places, settings: Settings, own: Option<Port>, behind: 
         None => Net::new(),
     };
     let (with, play) = (a.with.clone(), a.play.clone());
+    // Steam says so when it starts something from its own big screen or on a Steam Deck.
+    let big = a.big || !behind && ["SteamTenfoot", "SteamDeck"].iter().any(|n| std::env::var(n).is_ok_and(|v| v == "1"));
     eframe::run_native(
         ID,
         options,
@@ -222,7 +227,7 @@ fn run(a: &Args, places: Places, settings: Settings, own: Option<Port>, behind: 
                 cc.egui_ctx.enable_accesskit();
                 cc.egui_ctx.add_plugin(driver::DriverPlugin(std::sync::Mutex::new(d)));
             }
-            Ok(Box::new(app::App::new(cc, app::Start { places, settings, ports, own, net, with, wanted: play, behind, first })))
+            Ok(Box::new(app::App::new(cc, app::Start { places, settings, ports, own, net, with, wanted: play, big, behind, first })))
         }),
     )
     .map_err(|e| e.to_string())

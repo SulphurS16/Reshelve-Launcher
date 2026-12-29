@@ -1,0 +1,61 @@
+# Everything by controller alone: the game's folder in the launcher's own window, a setting, the parts by the
+# shoulders, and Play by Start. The bar at the bottom says what the buttons do.
+#! github 1.0.0
+#! with-game
+#! unzipped 1.0.0 home/Games/Testport
+#! write drive/game/game.txt | x
+#! write drive/game/update.txt | x
+#! write home/Games/Testport/stay.txt | 2
+#! write roaming/{id}/settings.toml | while-playing = "stay-open"
+size 1200 780
+wait "Choose Game Folder" 20
+sleep 800
+pad Down
+sleep 300
+shot first
+pad Start
+wait "Select"
+shot folders
+# Out of the player's own folder and into the drive's.
+pad East
+wait "drive"
+pad Down Down Down Down
+pad South
+wait "game"
+pad Down
+pad South
+wait "*places/drive/game"
+shot inside
+pad Down
+shot at-the-buttons
+pad Right
+pad South
+wait "Game found, version 1.03"
+wait "Play"
+file "roaming/Testport/settings.txt" "game_folder = "
+pad RightShoulder
+wait "Reset Settings"
+shot settings
+pad RightTrigger
+wait "Window Mode"
+pad Down
+pad Down
+shot on-a-setting
+pad South
+wait "Windowed"
+pad Up
+pad South
+file "roaming/Testport/settings.txt" "window = 0"
+pad LeftTrigger
+wait "Shaders"
+pad LeftShoulder
+wait "Play Time, Not Played Yet"
+pad Start
+wait "Running"
+file "roaming/Testport/started.txt" "with []"
+# While the game runs the controller is the game's.
+pad RightShoulder
+sleep 600
+never "Reset Settings"
+gone "Running" 12
+wait "Play"

@@ -29,9 +29,9 @@ pub fn show(app: &mut App, ui: &mut Ui, port: &Port, status: &Status) {
         let import = tr(if port.console() == GameKind::Ps5 { "import-ps5" } else { "import-ps4" });
         if s.import.is_some()
             && Button::new(&import, Kind::Plain).icon(icons::IMPORT).enabled(!running).show(ui).clicked()
-            && let Some(folder) = crate::dialogs::folder(&app.places.downloads)
         {
-            app.engine.import(&port.id, &folder);
+            let id = port.id.clone();
+            crate::dialogs::folder(app, &app.places.downloads.clone(), move |app, folder| app.engine.import(&id, &folder));
         }
         let folder = launcher_core::saves::folder(s, at);
         if Button::new(&tr("open-folder"), Kind::Plain).icon(icons::FOLDER_OPEN).enabled(folder.is_dir()).show(ui).clicked() {
@@ -75,15 +75,14 @@ pub fn show(app: &mut App, ui: &mut Ui, port: &Port, status: &Status) {
 }
 
 /// The player's own folder for a second copy of every backup, such as one that a cloud takes along.
-fn second_copy(app: &App, ui: &mut Ui, port: &Port) {
-    let chosen = app.state.library.copies.get(&port.id);
-    let below = chosen.map_or_else(|| tr("none"), |f| f.display().to_string());
+fn second_copy(app: &mut App, ui: &mut Ui, port: &Port) {
+    let chosen = app.state.library.copies.get(&port.id).cloned();
+    let below = chosen.as_ref().map_or_else(|| tr("none"), |f| f.display().to_string());
     row_of(ui, Said { name: &tr("second-copy"), below: &below, hint: &tr("second-copy-hint"), ..Said::default() }, 66.0, |ui| {
         if Button::new(&tr(if chosen.is_some() { "change" } else { "choose" }), Kind::Plain).icon(icons::FOLDER_OPEN).show(ui).clicked() {
-            let from = chosen.cloned().or_else(|| app.places.clouds().into_iter().next()).unwrap_or_else(|| app.places.home.clone());
-            if let Some(to) = crate::dialogs::folder(&from) {
-                app.engine.set_copies(&port.id, Some(to));
-            }
+            let from = chosen.clone().or_else(|| app.places.clouds().into_iter().next()).unwrap_or_else(|| app.places.home.clone());
+            let id = port.id.clone();
+            crate::dialogs::folder(app, &from, move |app, to| app.engine.set_copies(&id, Some(to)));
         }
         if chosen.is_some() && Button::new(&tr("clear"), Kind::Quiet).show(ui).clicked() {
             app.engine.set_copies(&port.id, None);
@@ -92,7 +91,7 @@ fn second_copy(app: &App, ui: &mut Ui, port: &Port) {
 }
 
 /// Where the saves are kept, for ports that can keep them elsewhere.
-fn folder(app: &App, ui: &mut Ui, port: &Port, known: &Known, off: bool) {
+fn folder(app: &mut App, ui: &mut Ui, port: &Port, known: &Known, off: bool) {
     if port.keeps().is_none_or(|k| k.saves_setting.is_none()) {
         return;
     }
@@ -100,10 +99,9 @@ fn folder(app: &App, ui: &mut Ui, port: &Port, known: &Known, off: bool) {
     let below = moved.map_or_else(|| tr("default"), |f| f.display().to_string());
     row_of(ui, Said { name: &tr("save-folder"), below: &below, ..Said::default() }, 66.0, |ui| {
         ui.add_enabled_ui(!off, |ui| {
-            if Button::new(&tr("change"), Kind::Plain).icon(icons::FOLDER_OPEN).show(ui).clicked()
-                && let Some(to) = crate::dialogs::folder(moved.unwrap_or(&app.places.documents))
-            {
-                app.engine.move_saves(&port.id, Some(to));
+            if Button::new(&tr("change"), Kind::Plain).icon(icons::FOLDER_OPEN).show(ui).clicked() {
+                let (id, from) = (port.id.clone(), moved.unwrap_or(&app.places.documents).clone());
+                crate::dialogs::folder(app, &from, move |app, to| app.engine.move_saves(&id, Some(to)));
             }
             if moved.is_some() && Button::new(&tr("default"), Kind::Quiet).show(ui).clicked() {
                 app.engine.move_saves(&port.id, None);

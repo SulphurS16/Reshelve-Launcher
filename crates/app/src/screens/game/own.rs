@@ -57,12 +57,11 @@ pub fn game(app: &mut App, ui: &mut Ui, port: &Port, status: &Status, known: &Kn
 }
 
 /// Asks for the folder of a game's update that lies apart from the game.
-pub fn choose_update(app: &App, port: &Port) {
+pub fn choose_update(app: &mut App, port: &Port) {
     let from = app.state.known.get(&port.id).and_then(|k| k.apart.clone().or_else(|| k.own.path().map(Path::to_path_buf)));
     let from = from.and_then(|p| p.parent().map(Path::to_path_buf)).unwrap_or_else(|| app.places.home.clone());
-    if let Some(folder) = crate::dialogs::folder(&from) {
-        app.engine.choose_update(&port.id, Some(&folder));
-    }
+    let id = port.id.clone();
+    crate::dialogs::folder(app, &from, move |app, folder| app.engine.choose_update(&id, Some(&folder)));
 }
 
 /// The game's update where it lies apart, and the game as one file.
@@ -95,10 +94,9 @@ pub fn more_of_the_game(app: &mut App, ui: &mut Ui, port: &Port, status: &Status
                 return;
             }
             ui.add_enabled_ui(*status == Status::Ready, |ui| {
-                if Button::new(&tr("compress"), Kind::Plain).icon(icons::ARCHIVE).show(ui).clicked()
-                    && let Some(into) = crate::dialogs::folder(p.parent().unwrap_or(p))
-                {
-                    app.ask = Some(Ask::Pack { id: port.id.clone(), into });
+                if Button::new(&tr("compress"), Kind::Plain).icon(icons::ARCHIVE).show(ui).clicked() {
+                    let id = port.id.clone();
+                    crate::dialogs::folder(app, p.parent().unwrap_or(p), move |app, into| app.ask = Some(Ask::Pack { id, into }));
                 }
             });
         });
@@ -106,15 +104,14 @@ pub fn more_of_the_game(app: &mut App, ui: &mut Ui, port: &Port, status: &Status
 }
 
 /// Where the port has its shaders and logs, for ports that can have them on another drive.
-pub fn cache(app: &App, ui: &mut Ui, port: &Port, status: &Status, known: &Known) {
+pub fn cache(app: &mut App, ui: &mut Ui, port: &Port, status: &Status, known: &Known) {
     let Some(at) = known.at.as_ref().filter(|a| a.cache != a.player && port.keeps().is_some_and(|k| k.cache_moved.is_some())) else { return };
     let moved = usual_cache(port, &app.places).is_some_and(|u| u != at.cache);
     row_of(ui, Said { name: &tr("shaders-and-logs"), below: &at.cache.display().to_string(), ..Said::default() }, ROW, |ui| {
         ui.add_enabled_ui(*status == Status::Ready, |ui| {
-            if Button::new(&tr("move"), Kind::Plain).icon(icons::FOLDER_OPEN).show(ui).clicked()
-                && let Some(to) = crate::dialogs::folder(&at.cache)
-            {
-                app.engine.move_cache(&port.id, Some(to));
+            if Button::new(&tr("move"), Kind::Plain).icon(icons::FOLDER_OPEN).show(ui).clicked() {
+                let id = port.id.clone();
+                crate::dialogs::folder(app, &at.cache, move |app, to| app.engine.move_cache(&id, Some(to)));
             }
             if moved && Button::new(&tr("default"), Kind::Quiet).show(ui).clicked() {
                 app.engine.move_cache(&port.id, None);

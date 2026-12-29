@@ -19,6 +19,8 @@ use launcher_core::star::Star;
 use launcher_core::text::{tr, tr_with};
 use launcher_core::trouble::Trouble;
 
+use launcher_pad::Button as Press;
+
 use crate::app::{App, Ask, Status, part, status_words};
 use crate::art::{Use, shade, smooth};
 use crate::icons;
@@ -107,6 +109,7 @@ pub fn show(app: &mut App, ui: &mut Ui, id: &str) {
     if !tabs.contains(&app.tab) {
         app.tab = Tab::Overview;
     }
+    buttons(app, ui.ctx(), &port, &status, &tabs);
     let bar = if tabs.len() > 1 { BAR } else { 0.0 };
     let head = head(window.size(), &status, there);
 
@@ -167,6 +170,38 @@ pub fn show(app: &mut App, ui: &mut Ui, id: &str) {
     app.scrolled = (shown.state.clamped_offset().y, head - bar);
 }
 
+/// What a controller's other buttons do here.
+fn buttons(app: &mut App, ctx: &egui::Context, port: &Port, status: &Status, tabs: &[Tab]) {
+    for b in std::mem::take(&mut app.wishes) {
+        let step = |now: usize, all: usize, on: bool| if on { (now + 1) % all } else { (now + all - 1) % all };
+        match b {
+            Press::Start if *status == Status::Ready && ready(app, port) => app.engine.play(&port.id, false),
+            Press::Start if *status == Status::Ready => choose_game(app, port),
+            Press::Start if *status == Status::NotInstalled => app.ask_install(port),
+            Press::LeftShoulder | Press::RightShoulder if tabs.len() > 1 => {
+                let now = tabs.iter().position(|t| *t == app.tab).unwrap_or(0);
+                app.open_tab(tabs[step(now, tabs.len(), b == Press::RightShoulder)], ctx);
+                app.show_tab = true;
+            }
+            Press::LeftTrigger | Press::RightTrigger if app.tab == Tab::Settings => {
+                let all = settings::names(port);
+                let now = all.iter().position(|(id, _)| *id == app.page).unwrap_or(0);
+                app.page.clone_from(&all[step(now, all.len(), b == Press::RightTrigger)].0);
+                app.new_part(ctx);
+            }
+            Press::Back => {
+                let open = app.closed < 0.5;
+                if open { app.keep_library(false) } else { library::open(app, ctx) }
+            }
+            _ => {}
+        }
+    }
+    let by = std::mem::take(&mut app.pad_scroll);
+    if by != 0.0 {
+        app.scroll_to = Some((app.scrolled.0 + by * 22.0).max(0.0));
+    }
+}
+
 /// The names of the parts. Stuck to the top of the window it also has the way to the library and Play.
 #[expect(clippy::too_many_arguments)]
 fn parts(app: &mut App, ui: &mut Ui, port: &Port, status: &Status, tabs: &[Tab], at: Rect, edge: f32, stuck: bool) {
@@ -190,8 +225,13 @@ fn parts(app: &mut App, ui: &mut Ui, port: &Port, status: &Status, tabs: &[Tab],
         let wide = ui.painter().layout_no_wrap(name.clone(), medium(16.0), c.text).size().x;
         let place = Rect::from_min_size(pos2(x, at.top()), vec2(wide, at.height()));
         x += wide + 32.0;
-        if tab(ui, place, &name, *t == app.tab).clicked() && *t != app.tab {
+        let r = tab(ui, place, &name, *t == app.tab);
+        if r.clicked() && *t != app.tab {
             app.open_tab(*t, ui.ctx());
+        }
+        // Reached by the controller's shoulders, the way on is down from its name.
+        if *t == app.tab && std::mem::take(&mut app.show_tab) {
+            r.request_focus();
         }
     }
     let line = if stuck { at.x_range() } else { (at.left() + edge..=at.right() - edge).into() };
@@ -315,11 +355,13 @@ fn main_button(app: &mut App, ui: &mut Ui, port: &Port, status: &Status, big: bo
             if install.clicked() {
                 app.ask_install(port);
             }
-            if Button::new(&tr("locate"), Kind::Glass).icon(icons::FOLDER_OPEN).big().show(ui).clicked()
-                && let Some(folder) = crate::dialogs::folder(&app.settings.library(&app.places))
-                && let Err(t) = app.engine.locate(&port.id, &folder)
-            {
-                app.engine.fail(&port.id, t);
+            if Button::new(&tr("locate"), Kind::Glass).icon(icons::FOLDER_OPEN).big().show(ui).clicked() {
+                let id = port.id.clone();
+                crate::dialogs::folder(app, &app.settings.library(&app.places), move |app, folder| {
+                    if let Err(t) = app.engine.locate(&id, &folder) {
+                        app.engine.fail(&id, t);
+                    }
+                });
             }
             install
         }
@@ -337,14 +379,13 @@ fn main_button(app: &mut App, ui: &mut Ui, port: &Port, status: &Status, big: bo
     }
 }
 
-pub fn choose_game(app: &App, port: &Port) {
+pub fn choose_game(app: &mut App, port: &Port) {
     let from = match app.state.known.get(&port.id).map(|k| &k.own) {
         Some(Own::Here(p) | Own::Gone(p)) => p.clone(),
         _ => app.places.home.clone(),
     };
-    if let Some(folder) = crate::dialogs::folder(&from) {
-        app.engine.choose_game(&port.id, &folder);
-    }
+    let id = port.id.clone();
+    crate::dialogs::folder(app, &from, move |app, folder| app.engine.choose_game(&id, &folder));
 }
 
 /// Beside Play while a newer version waits. What is new in it stands on the page.

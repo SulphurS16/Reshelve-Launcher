@@ -55,16 +55,23 @@ fn rows(app: &mut App, ui: &mut Ui) {
     });
     let folder = app.settings.library(&app.places).display().to_string();
     row_of(ui, Said { name: &tr("library-folder"), below: &folder, ..Said::default() }, 66.0, |ui| {
-        if Button::new(&tr("change"), Kind::Plain).icon(icons::FOLDER_OPEN).show(ui).clicked()
-            && let Some(folder) = crate::dialogs::folder(&app.settings.library(&app.places))
-        {
-            app.settings.library_folder = Some(folder);
+        if Button::new(&tr("change"), Kind::Plain).icon(icons::FOLDER_OPEN).show(ui).clicked() {
+            crate::dialogs::folder(app, &app.settings.library(&app.places), |app, folder| {
+                app.settings.library_folder = Some(folder);
+                app.save_settings();
+            });
         }
     });
     row(ui, &tr("while-playing"), |ui| {
         let all = [(WhilePlaying::Minimize, tr("minimize")), (WhilePlaying::StayOpen, tr("stay-open")), (WhilePlaying::Hide, tr("hide"))];
         choices(ui, &mut app.settings.while_playing, &all, &tr("while-playing"));
     });
+    let mut big = app.big;
+    row(ui, &tr("big-screen"), |ui| _ = switch(ui, &mut big, &tr("big-screen")));
+    if big != app.big {
+        app.settings.big_screen = big;
+        app.set_big(ui.ctx(), big);
+    }
     row(ui, &tr("discord-status"), |ui| _ = switch(ui, &mut app.settings.discord_status, &tr("discord-status")));
     row(ui, &tr("update-automatically"), |ui| _ = switch(ui, &mut app.settings.update_automatically, &tr("update-automatically")));
     row_of(ui, Said { name: &tr("version"), below: branding::version(), ..Said::default() }, 66.0, |ui| {

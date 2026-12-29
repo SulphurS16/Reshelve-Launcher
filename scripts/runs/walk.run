@@ -1,0 +1,21 @@
+# Along the library by keyboard and by controller. Each game opens as it is reached.
+#! packages
+size 1200 780
+wait "Demon's Souls, Not Installed" 20
+sleep 500
+key ArrowDown
+chosen "Demon's Souls, Not Installed"
+key ArrowDown
+chosen "Shadow of the Colossus, Not Installed"
+key ArrowDown
+chosen "The Last Guardian, Not Installed"
+pad Down
+sleep 200
+chosen "inFAMOUS Second Son, Not Installed"
+pad Down
+sleep 200
+chosen "inFAMOUS First Light, Not Installed"
+pad Up Up
+sleep 300
+chosen "The Last Guardian, Not Installed"
+shot last

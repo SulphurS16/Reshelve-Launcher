@@ -86,6 +86,9 @@ fn list(app: &mut App, ui: &mut Ui, at: Rect, page: egui::Vec2) {
     });
 
     let settings = Rect::from_min_max(pos2(at.left() + 10.0, at.bottom() - 58.0), pos2(at.right() - 11.0, at.bottom() - 12.0));
+    // On the whole screen there is no other way out.
+    let quit = app.big.then_some(settings);
+    let settings = if app.big { settings.translate(vec2(0.0, -settings.height() - 2.0)) } else { settings };
     // Over the settings the launcher's own next version, while there is one.
     let next = next_version(app);
     let words = next.as_ref().map(|(says, _, bad)| {
@@ -134,18 +137,27 @@ fn list(app: &mut App, ui: &mut Ui, at: Rect, page: egui::Vec2) {
         }
     }
 
-    let r = ui.interact(settings, ui.scope_id().with("settings"), Sense::click());
-    r.widget_info(|| WidgetInfo::labeled(Role::Button, true, tr("settings")));
-    let t = hover(&ui, &r);
-    let colour = mix(c.dim, c.text, t);
-    ui.painter().rect_filled(settings, ROUND, c.raised_hover.gamma_multiply(0.7 * t));
-    ui.painter().text(pos2(settings.left() + 26.0, settings.center().y), Align2::CENTER_CENTER, icons::GEAR, icon(22.0), colour);
-    ui.painter().text(pos2(settings.left() + 52.0, settings.center().y), Align2::LEFT_CENTER, tr("settings"), medium(15.0), colour);
-    focus_ring(&ui, &r, settings, ROUND);
-    if r.clicked() {
+    if entry(&ui, settings, icons::GEAR, "settings") {
         app.over = false;
         app.go(Screen::Settings);
     }
+    if quit.is_some_and(|at| entry(&ui, at, icons::QUIT, "quit")) {
+        ui.ctx().send_viewport_cmd(egui::ViewportCommand::Close);
+    }
+}
+
+/// A line under the games. Says whether it was pressed.
+fn entry(ui: &Ui, at: Rect, picture: &str, name: &str) -> bool {
+    let c = p();
+    let r = ui.interact(at, ui.scope_id().with(name), Sense::click());
+    r.widget_info(|| WidgetInfo::labeled(Role::Button, true, tr(name)));
+    let t = hover(ui, &r);
+    let colour = mix(c.dim, c.text, t);
+    ui.painter().rect_filled(at, ROUND, c.raised_hover.gamma_multiply(0.7 * t));
+    ui.painter().text(pos2(at.left() + 26.0, at.center().y), Align2::CENTER_CENTER, picture, icon(22.0), colour);
+    ui.painter().text(pos2(at.left() + 52.0, at.center().y), Align2::LEFT_CENTER, tr(name), medium(15.0), colour);
+    focus_ring(ui, &r, at, ROUND);
+    r.clicked()
 }
 
 /// What is to be said of the launcher's own next version, how far it is, and whether something went wrong.
@@ -204,6 +216,19 @@ fn game(app: &mut App, ui: &mut Ui, port: &Port, at: Rect, page: egui::Vec2) {
         progress(ui, Rect::from_min_size(pos2(left, at.bottom() - 7.0), vec2(room, 3.0)), part(stage));
     }
     focus_ring(ui, &r, at, ROUND);
+    // Whether the keys have just come here. The window library moves the mark after everything is drawn, so
+    // it can't be asked.
+    let here = r.has_focus();
+    let came = ui.data_mut(|d| {
+        let last = d.get_temp_mut_or(Id::unique("walked-to"), Id::NULL);
+        let came = here && *last != r.id;
+        if here {
+            *last = r.id;
+        } else if *last == r.id {
+            *last = Id::NULL;
+        }
+        came
+    });
     if on {
         return;
     }
@@ -212,7 +237,7 @@ fn game(app: &mut App, ui: &mut Ui, port: &Port, at: Rect, page: egui::Vec2) {
         app.art.expect(ui.ctx(), port, super::game::picture(page, &status, app.state.installed(&port.id).is_some()));
     }
     // With the keys, moving along the list opens each one, as a click does.
-    if r.clicked() || (r.gained_focus() && keys_in_use(ui.ctx())) {
+    if r.clicked() || (came && keys_in_use(ui.ctx())) {
         app.choose(&port.id);
     }
 }

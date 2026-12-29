@@ -33,13 +33,7 @@ pub fn show(app: &mut App, ui: &mut Ui, port: &Port, status: &Status) {
     let (Some(s), Some(known)) = (&port.settings, app.state.known.get(&port.id).cloned()) else { return };
     app.look_at_pc(&port.id);
     app.devices.look(ui.ctx());
-    let mut all = vec![(GAME.to_owned(), say(GAME))];
-    for page in s.pages.iter().filter(|p| ![GAME, SAVES].contains(&p.name.as_str())) {
-        all.push((page.name.clone(), say(&page.name)));
-        if page.name == "Controls" && port.keys.is_some() {
-            all.push((KEYS.to_owned(), tr("key-bindings")));
-        }
-    }
+    let all = names(port);
     if !all.iter().any(|(id, _)| *id == app.page) {
         app.page = GAME.to_owned();
     }
@@ -83,6 +77,18 @@ pub fn show(app: &mut App, ui: &mut Ui, port: &Port, status: &Status) {
             app.ask = Some(Ask::Reset { id: port.id.clone() });
         }
     });
+}
+
+/// The names of a port's pages, each by the one it is known by and as the player reads it.
+pub fn names(port: &Port) -> Vec<(String, String)> {
+    let mut all = vec![(GAME.to_owned(), say(GAME))];
+    for page in port.settings.iter().flat_map(|s| &s.pages).filter(|p| ![GAME, SAVES].contains(&p.name.as_str())) {
+        all.push((page.name.clone(), say(&page.name)));
+        if page.name == "Controls" && port.keys.is_some() {
+            all.push((KEYS.to_owned(), tr("key-bindings")));
+        }
+    }
+    all
 }
 
 /// The settings of the page with the saves, for their part.

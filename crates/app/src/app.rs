@@ -19,8 +19,10 @@ use launcher_core::saves::Backup;
 use launcher_core::settings::{Settings, WhilePlaying, WindowSize};
 use launcher_core::shortcuts;
 use launcher_core::text::{self, tr, tr_with};
+use launcher_pad::{Button, Event, Family, Pads};
 
 use crate::art::{Art, smooth};
+use crate::dialogs::Browser;
 use crate::screens::game::Tab;
 use crate::{say, screens, theme, widgets};
 
@@ -196,6 +198,19 @@ pub struct App {
     handing: Option<Receiver<bool>>,
     /// The launcher's own next version was asked for by itself already.
     fetched: bool,
+    /// The controllers, whether one is in use, and what its buttons are called.
+    pads: Pads,
+    pub pad: bool,
+    pub family: Family,
+    /// Its buttons that the open page has to do something about, and how far its stick scrolled.
+    pub wishes: Vec<Button>,
+    pub pad_scroll: f32,
+    /// The open part's name takes the controller, once.
+    pub show_tab: bool,
+    /// The whole screen and everything larger, for a TV.
+    pub big: bool,
+    /// The launcher's own window for choosing a folder.
+    pub browser: Option<Browser>,
     /// The window has been drawn once.
     seen: bool,
     /// Everything was taken away, and the program's folder is shown for the rest.
@@ -212,13 +227,15 @@ pub struct Start {
     /// More arguments for the games a test run starts.
     pub with: Vec<String>,
     pub wanted: Option<String>,
+    /// For a TV from the start, as when Steam's Big Picture opens it.
+    pub big: bool,
     pub behind: bool,
     pub first: &'static First,
 }
 
 impl App {
     pub fn new(cc: &eframe::CreationContext, start: Start) -> App {
-        let Start { places, mut settings, ports, own, net, with, wanted, behind, first } = start;
+        let Start { places, mut settings, ports, own, net, with, wanted, big, behind, first } = start;
         if let Some(v) = own_update::failed(&places) {
             settings.declined = Some(v);
             settings.save(&places);
@@ -266,6 +283,17 @@ impl App {
             place: first,
             handing: None,
             fetched: false,
+            pads: Pads::start(behind, {
+                let ctx = cc.egui_ctx.clone();
+                move || ctx.request_repaint()
+            }),
+            pad: false,
+            family: Family::default(),
+            wishes: Vec::new(),
+            pad_scroll: 0.0,
+            show_tab: false,
+            big: false,
+            browser: None,
             seen: false,
             left_all: false,
             places,
@@ -273,6 +301,9 @@ impl App {
         };
         app.apply_look(&cc.egui_ctx);
         app.want(wanted);
+        if big || app.settings.big_screen {
+            app.set_big(&cc.egui_ctx, true);
+        }
         app
     }
 
@@ -340,6 +371,67 @@ impl App {
             w.colour_title_bar(theme::rgb(theme::p().ground), theme::rgb(theme::p().text));
         }
         ctx.send_viewport_cmd(egui::ViewportCommand::SetTheme(if theme::p().dark { egui::SystemTheme::Dark } else { egui::SystemTheme::Light }));
+    }
+
+    /// Has the whole screen and everything larger, or a window again.
+    pub fn set_big(&mut self, ctx: &Context, on: bool) {
+        self.big = on;
+        if !on {
+            ctx.set_zoom_factor(1.0);
+        }
+        if !self.behind {
+            ctx.send_viewport_cmd(ViewportCommand::Fullscreen(on));
+        }
+    }
+
+    /// On a big screen a page is as high as in a usual window, however many points the screen has.
+    fn zoom(&self, ctx: &Context) {
+        const HIGH: f32 = 720.0;
+        let now = ctx.zoom_factor();
+        let wanted = (ctx.content_rect().height() * now / HIGH).clamp(1.0, 4.0);
+        if self.big && (wanted - now).abs() > 0.01 {
+            ctx.set_zoom_factor(wanted);
+        }
+    }
+
+    /// What the controller's buttons are as keys, for everything that can be done by keyboard. The others wait
+    /// for the page that is open.
+    fn by_pad(&mut self) -> Vec<egui::Event> {
+        let mut out = Vec::new();
+        for e in self.pads.events().collect::<Vec<_>>() {
+            let b = match e {
+                Event::Family(f) => {
+                    self.family = f;
+                    continue;
+                }
+                Event::Scroll(by) => {
+                    self.pad_scroll += by;
+                    continue;
+                }
+                Event::Pressed(b) => b,
+            };
+            self.pad = true;
+            let key = match b {
+                Button::Up => Key::ArrowUp,
+                Button::Down => Key::ArrowDown,
+                Button::Left => Key::ArrowLeft,
+                Button::Right => Key::ArrowRight,
+                Button::South => Key::Enter,
+                Button::East => Key::Escape,
+                _ => {
+                    self.wishes.push(b);
+                    continue;
+                }
+            };
+            // A key for the game is waited for, and these aren't meant.
+            if matches!(self.ask, Some(Ask::Key { .. })) && b != Button::East {
+                continue;
+            }
+            for pressed in [true, false] {
+                out.push(egui::Event::Key { key, physical_key: Some(key), pressed, repeat: false, modifiers: egui::Modifiers::NONE });
+            }
+        }
+        out
     }
 
     pub fn save_settings(&self) {
@@ -527,8 +619,9 @@ impl App {
             }
         } else if mouse {
             widgets::set_keys_in_use(ctx, false);
+            self.pad = false;
         }
-        if back && self.ask.is_none() && !self.over && !egui::Popup::is_any_open(ctx) {
+        if back && self.ask.is_none() && self.browser.is_none() && !self.over && !egui::Popup::is_any_open(ctx) {
             // From a game the way back is to the library, which may be closed.
             if self.screen == Screen::Games && self.closed > 0.0 { screens::library::open(self, ctx) } else { self.back() }
         }
@@ -579,6 +672,8 @@ impl eframe::App for App {
         }
         self.play_wanted();
         self.next_version(ctx);
+        // A controller belongs to the game while one runs, and to other programs while they are in front.
+        self.pads.set_awake((self.in_front || self.behind) && self.state.running.is_empty());
         if self.state.gone && !std::mem::replace(&mut self.left_all, true) {
             // What is left is the program itself, which can't take itself away.
             if let Some(f) = own_update::program().parent() {
@@ -588,8 +683,16 @@ impl eframe::App for App {
         }
     }
 
+    fn raw_input_hook(&mut self, _: &Context, raw: &mut egui::RawInput) {
+        let events = self.by_pad();
+        #[cfg(feature = "driver")]
+        crate::driver::BY_PAD.lock().unwrap().extend(events.iter().cloned());
+        raw.events.extend(events);
+    }
+
     fn ui(&mut self, ui: &mut Ui, _: &mut eframe::Frame) {
         let ctx = ui.ctx().clone();
+        self.zoom(&ctx);
         if self.behind && let Some(w) = &self.window {
             w.send_to_back();
         }
@@ -599,6 +702,10 @@ impl eframe::App for App {
         self.art.take_in(&ctx);
         self.keys(&ctx);
         self.remember_window(&ctx);
+        #[cfg(feature = "driver")]
+        for b in crate::driver::PRESSES.lock().unwrap().drain(..) {
+            self.pads.press(b);
+        }
         #[cfg(feature = "driver")]
         if crate::driver::CLOSE_GAME.swap(false, std::sync::atomic::Ordering::Relaxed) {
             self.engine.ask_to_close();
@@ -620,9 +727,22 @@ impl eframe::App for App {
             } else {
                 self.left.clear();
             }
-            match self.screen.clone() {
-                Screen::Games => screens::library::show(self, ui),
-                Screen::Settings => screens::settings::show(self, ui),
+            let whole = ui.max_rect();
+            let bar = if self.pad { screens::hints::HIGH } else { 0.0 };
+            if self.ask.is_some() || self.browser.is_some() || self.screen == Screen::Settings {
+                // What only a game's page does isn't kept for it.
+                self.wishes.clear();
+            }
+            let page = whole.with_max_y(whole.bottom() - bar);
+            ui.scope_builder(egui::UiBuilder::new().max_rect(page), |ui| {
+                ui.set_clip_rect(page);
+                match self.screen.clone() {
+                    Screen::Games => screens::library::show(self, ui),
+                    Screen::Settings => screens::settings::show(self, ui),
+                }
+            });
+            if bar > 0.0 {
+                screens::hints::show(self, ui, whole.with_min_y(page.bottom()));
             }
             if std::mem::take(&mut self.leaving) {
                 self.left = ctx.graphics(|g| g.get(ui.layer_id()).map(|l| l.all_entries().cloned().collect())).unwrap_or_default();
@@ -631,6 +751,7 @@ impl eframe::App for App {
             }
         });
         screens::ask::show(self, &ctx);
+        screens::browse::show(self, &ctx);
         if let Some(text) = self.notices.front()
             && !widgets::notice(&ctx, text, self.since)
         {

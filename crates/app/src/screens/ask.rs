@@ -15,7 +15,7 @@ use crate::theme::{medium, p, regular};
 use crate::widgets::{Button, Kind, dialog, dialog_of, fact, field, icon_button_on_picture, switch, text, words as label};
 
 pub fn show(app: &mut App, ctx: &egui::Context) {
-    let Some(ask) = app.ask.clone() else { return };
+    let Some(ask) = app.ask.clone().filter(|_| app.browser.is_none()) else { return };
     let close = match ask {
         Ask::Install { id, folder } => {
             let Some(port) = app.engine.port(&id).cloned() else { return app.ask = None };
@@ -25,10 +25,9 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
                     ui.set_min_height(44.0);
                     label(ui, &tr("folder"), regular(15.0), p().dim);
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                        if Button::new(&tr("change"), Kind::Plain).icon(icons::FOLDER_OPEN).show(ui).clicked()
-                            && let Some(parent) = crate::dialogs::folder(&folder)
-                        {
-                            app.ask = Some(Ask::Install { id: id.clone(), folder: app.engine.folder_in(&port, &parent) });
+                        if Button::new(&tr("change"), Kind::Plain).icon(icons::FOLDER_OPEN).show(ui).clicked() {
+                            let (id, port) = (id.clone(), port.clone());
+                            crate::dialogs::folder(app, &folder, move |app, parent| app.ask = Some(Ask::Install { folder: app.engine.folder_in(&port, &parent), id }));
                         }
                         ui.add(egui::Label::new(egui::RichText::new(folder.display().to_string()).font(regular(15.0))).truncate().selectable(false));
                     });
@@ -201,6 +200,12 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
                 buttons(ui, |ui| go = Button::new(&tr("save"), Kind::Main).enabled(number().is_some()).show(ui).clicked());
             });
             go |= ctx.input(|i| i.key_pressed(Key::Enter));
+            // Up and down count too, so it can be done by controller.
+            let by = ctx.input(|i| i.num_presses(Key::ArrowUp) as f64 - i.num_presses(Key::ArrowDown) as f64);
+            if by != 0.0 {
+                let now = typed.trim().parse::<f64>().ok().or_else(|| pc_settings::shown_number(&row, app.state.known.get(&id).map(|k| &k.settings))).unwrap_or(own.range[0]);
+                typed = pc_settings::plain((now.round() + by).clamp(own.range[0], own.range[1]));
+            }
             let given = number().filter(|_| go).map(|n| pc_settings::plain(n.round()));
             app.typed = typed;
             if let Some(n) = &given {

@@ -10,14 +10,17 @@ publish.workspace = true
 [features]
 # Scripted runs: the driver that clicks through the real window, and the rule that a development
 # build only runs inside a test folder. A release is built without it.
-default = ["driver"]
+default = ["driver", "build-sdl"]
 driver = []
+# Controllers: SDL is built into the program (crates/pad).
+build-sdl = ["launcher-pad/build-sdl"]
 
 [lints]
 workspace = true
 
 [dependencies]
 launcher-core.workspace = true
+launcher-pad.workspace = true
 launcher-platform.workspace = true
 eframe.workspace = true
 egui.workspace = true

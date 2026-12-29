@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/app", "crates/core", "crates/platform", "crates/testkit"]
+members = ["crates/app", "crates/core", "crates/pad", "crates/platform", "crates/testkit"]
 default-members = ["crates/app"]
 
 [workspace.package]
@@ -13,6 +13,7 @@ publish = false
 
 [workspace.dependencies]
 launcher-core = { path = "crates/core" }
+launcher-pad = { path = "crates/pad", default-features = false }
 launcher-platform = { path = "crates/platform" }
 
 # The window and everything drawn in it
@@ -20,6 +21,9 @@ eframe = { version = "0.38.1", default-features = false, features = ["accesskit"
 egui = { version = "0.38.1", default-features = false, features = ["bytemuck"] }
 wgpu = { version = "31.0.1", default-features = false }
 image = { version = "0.25.10", default-features = false, features = ["png", "jpeg", "ico"] }
+
+# Controllers. Only that part of SDL is built.
+sdl3-sys = { version = "0.7.4", default-features = false, features = ["no-default-subsystems", "sdl-joystick", "sdl-hidapi"] }
 
 # Files, texts, languages
 serde = { version = "1.0.230", features = ["derive"] }

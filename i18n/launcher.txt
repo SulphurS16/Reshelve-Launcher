@@ -74,6 +74,9 @@ ended-error = The game stopped because of an error. The logs show what happened.
 
 # A game's page
 back = Back
+select = Select
+switch-parts = Switch
+quit = Quit
 overview = Overview
 settings = Settings
 saves = Saves

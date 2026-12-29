@@ -575,6 +575,13 @@ fn written(r: &Row, n: f64) -> String {
     plain(if r.share { n / 100.0 } else { n })
 }
 
+/// The number a row is at now, or the player's own that it had last, to begin with when they change it.
+pub fn shown_number(r: &Row, values: Option<&Values>) -> Option<f64> {
+    let values = values?;
+    let own = r.own.as_ref().and_then(|o| o.key.as_ref()).and_then(|k| values.get(k)).and_then(|v| v.parse().ok());
+    own.or_else(|| counted(r, values.get(r.id())?))
+}
+
 /// What a value is called.
 pub fn called(r: &Row, value: &str) -> String {
     if let Some((_, n)) = r.choices.iter().find(|c| c.0 == value) {

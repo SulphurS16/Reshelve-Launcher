@@ -13,6 +13,7 @@
 //! click "Settings" 2       with the mouse, the second one of that name from the top
 //! hover "Install"
 //! key Tab                  a key, by egui's names
+//! pad South                a button of a controller only this run has. More of them one after the other
 //! type "some text"
 //! scroll -300              the wheel, over the middle of the window
 //! expect "Light"           there right now
@@ -43,6 +44,7 @@ use std::sync::atomic::{AtomicBool, AtomicI32, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
+use launcher_pad::Button;
 use egui::accesskit::{Node, NodeId, Role, Toggled};
 use egui::{Context, Event, FullOutput, Key, Modifiers, MouseWheelSource, MouseWheelUnit, PointerButton, Pos2, RawInput, Rect, TouchPhase, ViewportCommand, pos2, vec2};
 
@@ -50,6 +52,15 @@ use egui::{Context, Event, FullOutput, Key, Modifiers, MouseWheelSource, MouseWh
 pub static RESULT: AtomicI32 = AtomicI32::new(0);
 /// Set when a script wants the running games closed.
 pub static CLOSE_GAME: AtomicBool = AtomicBool::new(false);
+
+/// Buttons a script wants pressed on its controller, and what came of them.
+pub static PRESSES: Mutex<Vec<Button>> = Mutex::new(Vec::new());
+pub static BY_PAD: Mutex<Vec<Event>> = Mutex::new(Vec::new());
+
+fn button(name: &str) -> Option<Button> {
+    use Button::*;
+    [Up, Down, Left, Right, South, East, West, North, LeftShoulder, RightShoulder, LeftTrigger, RightTrigger, Start, Back].into_iter().find(|b| format!("{b:?}") == name)
+}
 
 struct Step {
     line: usize,
@@ -266,13 +277,15 @@ impl Driver {
         match word(0) {
             "size" => {
                 let (w, h) = (number(1).unwrap_or(1200.0), number(2).unwrap_or(780.0));
-                if (self.screen.width() - w).abs() < 1.5 && (self.screen.height() - h).abs() < 1.5 {
+                // As large as on the player's screen, however large everything in it is.
+                let zoom = ctx.zoom_factor();
+                if (self.screen.width() * zoom - w).abs() < 2.0 && (self.screen.height() * zoom - h).abs() < 2.0 {
                     self.next();
                 } else if waited > Duration::from_secs(5) {
                     let is = self.screen.size();
                     self.fail(ctx, &format!("the window is {} by {}", is.x, is.y));
                 } else {
-                    ctx.send_viewport_cmd(ViewportCommand::InnerSize(vec2(w, h)));
+                    ctx.send_viewport_cmd(ViewportCommand::InnerSize(vec2(w, h) / zoom));
                     self.settle = 4;
                 }
             }
@@ -315,6 +328,16 @@ impl Driver {
                     self.settle = 4;
                 }
                 None => self.fail(ctx, "there is no such key"),
+            },
+            "pad" => match words[1..].iter().map(|w| button(w)).collect::<Option<Vec<_>>>() {
+                Some(all) => {
+                    let n = all.len() as u32;
+                    PRESSES.lock().unwrap().extend(all);
+                    self.next();
+                    // Each one is pressed and let go on the controller's own thread.
+                    self.settle = 12 * n + 6;
+                }
+                None => self.fail(ctx, "there is no such button"),
             },
             "type" => {
                 let text = word(1).to_owned();
@@ -549,6 +572,7 @@ impl egui::Plugin for DriverPlugin {
         if let Some(r) = input.screen_rect {
             d.screen = r;
         }
+        input.events.append(&mut BY_PAD.lock().unwrap());
         if let Some(events) = d.queue.pop_front() {
             input.events.extend(events);
         }

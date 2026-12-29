@@ -1,0 +1,28 @@
+# The big screen, as on a TV: everything larger, with the controller's buttons along the bottom. Never the whole
+# screen in a run.
+#! packages
+#! package iss home/Games/ISS-Port
+#! package sotc home/Games/SOTC-Port
+#! write roaming/ISS/settings.ini | [game]\nfolder = {first iss-game.txt}
+#! args --big-screen
+size 1920 1080
+wait "inFAMOUS Second Son, Ready" 20
+sleep 1500
+pad Down
+pad Down
+pad Down
+pad Down
+sleep 800
+chosen "inFAMOUS Second Son, Ready"
+shot library
+pad RightShoulder
+wait "Reset Settings"
+pad RightTrigger RightTrigger
+wait "Upscaling"
+pad Down Down Down
+shot settings
+pad East
+sleep 500
+shot back
+click "Quit"
+closes 10

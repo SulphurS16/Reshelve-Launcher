@@ -1,0 +1,21 @@
+# First Light's page alone, in three sizes and both looks.
+#! packages
+#! package ifl home/Games/IFL-Port
+#! write roaming/IFL/settings.ini | [game]\nfolder = {first ifl-game.txt}
+#! write roaming/{id}/library.toml | prepared = ["ifl"]
+size 1200 780
+wait "inFAMOUS First Light, Ready" 20
+click "inFAMOUS First Light, Ready"
+wait "Achievements, 0 of 25"
+sleep 1500
+shot usual
+size 1900 1080
+shot large
+size 760 520
+shot small
+size 1200 780
+click "Settings" 2
+click "Light"
+click "Back"
+wait "Achievements, 0 of 25"
+shot light

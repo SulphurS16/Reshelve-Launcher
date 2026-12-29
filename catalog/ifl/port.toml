@@ -9,7 +9,7 @@ support = "https://www.patreon.com/SulphurS16"
 
 # A real screenshot of the port, from its own runs.
 [art]
-picture = { file = "page.jpg", focus = [0.5, 0.4], small = [0.6, 0.42] }
+picture = { file = "page.jpg", focus = [0.48, 0.56], small = [0.57, 0.52] }
 ground = ["#3a1236", "#0b0610"]
 glow = "#ff5fd0"
 

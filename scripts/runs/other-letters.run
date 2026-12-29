@@ -1,0 +1,23 @@
+# A player whose folders have letters of other languages: installed, played, a shortcut and a backup.
+#! github 1.0.0
+#! write roaming/Testport/saves/1/save.dat | here
+size 1200 900
+wait "Test Game, Not Installed"
+click "Install"
+wait "Install Test Game"
+answer "drive/Spiele für Jürgen 日本 Ж"
+click "Change"
+wait "*日本 Ж/Testport"
+shot ask
+click "Install"
+wait "Play" 40
+file "drive/Spiele für Jürgen 日本 Ж/Testport/README.txt" "Testport 1.0.0"
+click "Play"
+wait "Play Time, *, Last played today" 40
+click "Settings"
+click "Desktop Shortcut"
+file "desktop/Test Game.lnk"
+click "Saves"
+click "Back Up Now"
+wait "All saves are backed up."
+shot backed-up

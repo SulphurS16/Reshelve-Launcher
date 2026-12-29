@@ -650,6 +650,19 @@ pub fn words(ui: &mut Ui, text: &str, font: egui::FontId, colour: Color32) -> Re
     ui.add(egui::Label::new(egui::RichText::new(text).font(font).color(colour)).selectable(false))
 }
 
+/// A folder on the rest of a line. Where that is too short for it, its beginning goes, as its end says more.
+pub fn folder(ui: &mut Ui, path: &std::path::Path, font: egui::FontId, colour: Color32) -> Response {
+    let whole = path.display().to_string();
+    let room = ui.available_width();
+    let fits = |t: &str| ui.painter().layout_no_wrap(t.to_owned(), font.clone(), colour).size().x <= room;
+    let sign = std::path::MAIN_SEPARATOR;
+    let short = |n: usize| whole.match_indices(['\\', '/']).nth(n).map(|(at, _)| format!("\u{2026}{sign}{}", &whole[at + 1..]));
+    let shown = if fits(&whole) { None } else { (0..).map_while(short).find(|t| fits(t)) };
+    let cut = shown.is_some();
+    let r = ui.add(egui::Label::new(egui::RichText::new(shown.unwrap_or_else(|| whole.clone())).font(font).color(colour)).truncate().selectable(false));
+    if cut { r.on_hover_text(whole) } else { r }
+}
+
 /// The same over as many lines as they need.
 pub fn text(ui: &mut Ui, text: &str, font: egui::FontId, colour: Color32) -> Response {
     ui.add(egui::Label::new(egui::RichText::new(text).font(font).color(colour)).wrap().selectable(false))

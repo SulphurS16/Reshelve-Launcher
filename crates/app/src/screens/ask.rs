@@ -29,7 +29,7 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
                             let (id, port) = (id.clone(), port.clone());
                             crate::dialogs::folder(app, &folder, move |app, parent| app.ask = Some(Ask::Install { folder: app.engine.folder_in(&port, &parent), id }));
                         }
-                        ui.add(egui::Label::new(egui::RichText::new(folder.display().to_string()).font(regular(15.0))).truncate().selectable(false));
+                        crate::widgets::folder(ui, &folder, regular(15.0), p().text);
                     });
                 });
                 // Both lines are always there, so nothing moves when an answer comes in.

@@ -1,0 +1,29 @@
+One launcher for my PC ports. It gets them from GitHub, keeps them up to date and plays them with your own copies of the games. Nothing of any game is included.
+
+## Changes
+
+@CHANGES@
+
+## Getting started
+
+1. Unzip `Reshelve-@VERSION@.zip` into a folder of its own.
+2. Start `Reshelve.exe`. If Windows says "Windows protected your PC", click **More info**, then **Run anyway**.
+3. Choose a game and click **Install**. Ports you have already are found where they are.
+4. Choose your game folder, click **Prepare Shaders** and wait until they are ready.
+5. Click **Play**.
+
+## Requirements
+
+- Windows 10, 64-bit, better Windows 11
+- Any graphics card with DirectX 12
+- What a game needs is on the page of its port
+
+## Community
+
+For news, help and more ports join the [Discord](https://discord.gg/rSr5JhxxtZ).
+
+The SHA-256 of the zip is `@ZIP@`
+
+<p align="center">
+  <a href="https://www.patreon.com/SulphurS16"><img src="https://img.shields.io/badge/Support-Patreon-FF424D?style=for-the-badge&logo=patreon&logoColor=white" alt="Support me on Patreon" height="48"></a>
+</p>

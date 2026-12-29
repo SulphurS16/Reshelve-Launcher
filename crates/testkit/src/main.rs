@@ -50,6 +50,7 @@
 
 mod discord;
 mod github;
+mod pack;
 
 use std::collections::VecDeque;
 use std::ffi::OsString;
@@ -88,8 +89,25 @@ fn main() -> ExitCode {
             }
         };
     }
+    let said = match all.iter().map(String::as_str).collect::<Vec<_>>().as_slice() {
+        ["key"] => Some(pack::key(&project()).map(|k| vec![format!("update_key = {k:?}")])),
+        ["pack", folder] => Some(pack::pack(&project(), Path::new(folder)).map(|made| made.iter().map(|p| p.display().to_string()).collect())),
+        _ => None,
+    };
+    if let Some(said) = said {
+        return match said {
+            Ok(lines) => {
+                println!("{}", lines.join("\n"));
+                ExitCode::SUCCESS
+            }
+            Err(e) => {
+                eprintln!("{e}");
+                ExitCode::from(1)
+            }
+        };
+    }
     if all.first().map(String::as_str) != Some("run") || scripts.is_empty() {
-        eprintln!("launcher-test run <script> [<script> ...] [--release] [--one]");
+        eprintln!("launcher-test run <script> [<script> ...] [--release] [--one]\nlauncher-test key\nlauncher-test pack <folder>");
         return ExitCode::from(2);
     }
     let program = project().join("target").join(if release { "release" } else { "debug" }).join(format!("launcher{}", std::env::consts::EXE_SUFFIX));

@@ -1,0 +1,45 @@
+Reshelve @VERSION@
+One launcher for SulphurS16's PC ports. It gets them from GitHub, keeps them up
+to date and plays them with your own copies of the games. Nothing of any game is
+included.
+
+
+START
+1. Unzip everything into a folder of its own, not into Program Files.
+2. Start Reshelve.exe.
+3. Choose a game and press Install.
+4. Choose your game folder, prepare the shaders and press Play.
+
+Windows may warn about an unknown program, as it does for every new one that
+isn't sold. Choose "More info" and "Run anyway".
+To check your download, compare its SHA-256 with the one on the release page.
+    certutil -hashfile Reshelve-@VERSION@.zip SHA256
+The SHA-256 of Reshelve.exe itself is
+    @PROGRAM@
+
+
+YOUR PC
+Windows 10 or 11, 64-bit
+Any graphics card with DirectX 12
+What a game needs is on the page of its port
+
+
+GOOD TO KNOW
+- Ports you unzipped yourself are found where they are. Where one isn't, press
+  Locate.
+- Updates come by themselves only where you say so, for each game and for the
+  launcher.
+- Everything works with a controller too. For a TV there is Big Screen in the
+  settings.
+- The launcher talks to GitHub, and to the Discord app on your PC while its
+  status is on. There is no account and nothing is collected.
+- Its settings and your play time are in %APPDATA%\Reshelve, its backups and logs
+  in %LOCALAPPDATA%\Reshelve. With a file named portable.txt beside Reshelve.exe
+  all of it is in the folder data there.
+- To update by hand, unzip the new version over the old one.
+- Remove Everything in the settings takes it off your PC, with all it put there.
+
+
+Reshelve is free software under the GNU GPL, version 3 or later. All licenses are in the folder
+licenses. Its source is at https://github.com/SulphurS16/Reshelve. It is not
+affiliated with the makers of the games.

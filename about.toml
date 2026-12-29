@@ -1,0 +1,21 @@
+# The license texts of the libraries for a release (cargo-about, docs/building.md). What may be used at all is in
+# deny.toml, and both have the same list.
+accepted = [
+    "MIT",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-3-Clause",
+    "BSD-2-Clause",
+    "BSL-1.0",
+    "ISC",
+    "Zlib",
+    "Unicode-3.0",
+    "CDLA-Permissive-2.0",
+    "MIT-0",
+    "0BSD",
+    "CC0-1.0",
+    "Unlicense",
+]
+targets = ["x86_64-pc-windows-msvc"]
+ignore-build-dependencies = true
+ignore-dev-dependencies = true

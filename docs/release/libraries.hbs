@@ -1,0 +1,12 @@
+The libraries Reshelve is built with, by their licenses. Each license stands after the libraries it is for.
+
+{{#each licenses}}
+--------------------------------------------------------------------------------
+{{name}}
+{{#each used_by}}
+  {{crate.name}} {{crate.version}}{{#if crate.repository}}, {{crate.repository}}{{/if}}
+{{/each}}
+
+{{{text}}}
+
+{{/each}}

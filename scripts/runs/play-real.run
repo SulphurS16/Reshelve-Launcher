@@ -16,6 +16,14 @@ click "{this}, Ready"
 answer "{first {that}-game.txt}"
 click "Choose Game Folder"
 wait "Prepare Shaders" 90
+# Another key for walking on, which the game has to take.
+click "Settings"
+click "Key Bindings"
+click "Move Forward"
+wait "Press the new key*"
+key I
+gone "Press the new key*"
+click "Overview"
 click "Prepare Shaders"
 wait "Preparing shaders, *" 30
 sleep 4000

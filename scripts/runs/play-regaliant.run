@@ -17,6 +17,13 @@ wait "Window Mode"
 click "Frame Rate Limit"
 click "30"
 file "roaming/Regaliant/pcsettings.txt" "Setting_PC_FrameLimit = 0"
+# Another key for walking on. The game takes the file whole or not at all.
+click "Key Bindings"
+click "Move Forward"
+wait "Press the new key*"
+key I
+gone "Press the new key*"
+file "roaming/Regaliant/controls.txt" "I = ls_up"
 click "Overview"
 wait "Play Time, Not Played Yet"
 click "Play"
@@ -24,12 +31,14 @@ wait "Play Anyway"
 click "Play Anyway"
 wait "Running"
 file "local/Regaliant/logs/*/dsport.log" "Frame Rate Limit 30 a second" 90
+file "local/Regaliant/logs/*/dsport.log" "keyboard and mouse layout from"
 shot running
 append "control.txt" "pcset Setting_PC_Bloom 0"
 file "roaming/Regaliant/pcsettings.txt" "Setting_PC_Bloom = 0" 90
 sleep 3000
 close-game
 gone "Running" 60
+file "roaming/Regaliant/controls.txt" "I = ls_up"
 wait "Play"
 never "Open Logs"
 wait "Play Time, *, Last played today"

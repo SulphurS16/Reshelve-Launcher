@@ -56,6 +56,10 @@ pub fn pack(project: &Path, to: &Path) -> Done<Vec<PathBuf>> {
         return Err("branding.toml has another key, so the launcher would refuse its own updates".into());
     }
     let program = read(&project.join("target/release").join(format!("launcher{}", std::env::consts::EXE_SUFFIX)))?;
+    // A new Windows doesn't have it, and the program wouldn't start there.
+    if program.windows(12).any(|w| w.eq_ignore_ascii_case(b"VCRUNTIME140")) {
+        return Err("the program needs Microsoft's Visual C++ runtime, build it with that inside".into());
+    }
     let changes = changes(&text(&project.join("CHANGELOG.md"))?, v)?;
 
     let docs = project.join("docs/release");

@@ -20,16 +20,22 @@ pub enum Trouble {
     Running,
     /// The folder doesn't hold the port.
     NotThere,
-    /// The folder doesn't hold a copy of the game the port can use.
-    Copy(crate::game_files::Wrong),
+    /// The folder doesn't hold a copy of the game the port can use. What is wrong, in the ports' words.
+    Copy(crate::game_files::Said),
     /// The game's program didn't start at all.
     CannotStart,
     /// The game stopped by itself with this code.
     Ended(u32),
     /// There is nothing to back up.
     NoSaves,
-    /// The folder holds no saves of the game.
+    /// The folder holds no saves of the game, or only ones that are still encrypted.
     NoSavesThere,
+    SavesLocked,
+    /// Every place for saves is taken.
+    SavesFull,
+    /// It is no trophy key, or not the one of this game's trophies.
+    NoKey,
+    OtherKey,
     Cancelled,
 }
 

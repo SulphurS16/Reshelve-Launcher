@@ -2,16 +2,16 @@
 #! github 1.0.0
 #! unzipped 1.0.0 far/away/from/everything/at all/Testport
 size 1200 780
-wait "Test Game, Not installed"
+wait "Test Game, Not Installed"
 answer "documents"
 click "Locate"
-wait "Testport isn't in that folder"
+wait "Testport isn't in that folder."
 shot wrong-folder
 answer "far/away/from"
 click "Locate"
 wait "Play"
-gone "Testport isn't in that folder"
+gone "Testport isn't in that folder."
 expect "Testport 1.0.0"
 click "More"
-click "Open folder"
+click "Open Folder"
 file "local/{id}/launcher.log" "at all"

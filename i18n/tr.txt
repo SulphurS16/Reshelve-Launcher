@@ -1,0 +1,384 @@
+Game	Oyun
+Language	Dil
+Automatic	Otomatik
+Subtitles	Altyazılar
+Same as Above	Üsttekiyle Aynı
+Voices	Sesler
+Display	Ekran
+Window Mode	Ekran Modu
+Windowed	Pencereli
+Borderless	Kenarlıksız
+Fullscreen	Tam Ekran
+Monitor	Monitör
+You have only one screen.	Sadece bir monitör bağlı.
+Resolution	Çözünürlük
+Refresh Rate	Yenileme Hızı
+Only used in Fullscreen.	Sadece Tam Ekran modunda kullanılır.
+Aspect Ratio	En boy oranı
+Frame Rate Limit	FPS Sınırı
+Match Screen	Ekranla Aynı
+Unlimited	Sınırsız
+Custom	Özel
+V-Sync	V-Sync
+Stops screen tearing. Off reacts fastest.	Ekran yırtılmasını önler. Kapalıyken gecikme en az olur.
+On	Açık
+Fast	Hızlı
+Off	Kapalı
+Frames In Between	Frames In Between
+Extra real frames drawn by the graphics card. Automatic adds them when it has power to spare.	Ekran kartının çizdiği fazladan gerçek kareler. Otomatik, kartın gücü yettiğinde bunları ekler.
+Frame Generation	Frame Generation
+Adds generated frames for a higher FPS. 3x and 4x need an RTX 50 card.	Daha yüksek FPS için üretilmiş kareler ekler. 3x ve 4x için RTX 50 kart gerekir.
+Low Latency	Low Latency
+Makes the game react faster to what you press.	Oyunun bastığın tuşlara daha hızlı tepki vermesini sağlar.
+Graphics	Grafik
+Upscaling	Upscaling
+Upscaling Quality	Upscaling Kalitesi
+Native AA renders at full resolution and looks best. Ultra Performance is fastest.	Native AA tam çözünürlükte çalışır ve en iyi görüntüyü verir. En hızlısı Ultra Performance.
+Native AA	Native AA
+Quality	Quality
+Balanced	Balanced
+Performance	Performance
+Ultra Performance	Ultra Performance
+Only used with Upscaling.	Sadece Upscaling açıkken kullanılır.
+Render Scale	Render Scale
+Visual Mode	Görsel mod
+{} % (Native)	%{} (Native)
+{} % (Supersampling)	%{} (Supersampling)
+Only used without Upscaling.	Sadece Upscaling kapalıyken kullanılır.
+DLSS Model	DLSS modeli
+The AI model DLSS uses. Default leaves the choice to NVIDIA.	DLSS'in kullandığı yapay zeka modeli. Varsayılan, seçimi NVIDIA'ya bırakır.
+Default	Varsayılan
+Only used with DLSS.	Sadece DLSS açıkken kullanılır.
+Anti-Aliasing	Anti-Aliasing
+Quality Preset	Grafik Ön Ayarı
+Low	Düşük
+Original (PS5)	Orijinal (PS5)
+High	Yüksek
+Max	Maksimum
+Texture Quality	Doku Kalitesi
+Low uses less VRAM.	Düşük ayar daha az VRAM kullanır.
+Texture Filtering	Doku Filtreleme
+Shadow Quality	Gölge Kalitesi
+Shadow Distance	Gölge Mesafesi
+{} % (Original)	%{} (Orijinal)
+Detail Distance	Detay Mesafesi
+Geometry Detail	Geometri ayrıntısı
+How finely stone and walls are shaped.	Taşların ve duvarların ne kadar ince işlendiği.
+Field of View	Görüş Alanı
+{} (Original)	{} (Orijinal)
+Camera Distance	Kamera Mesafesi
+Effects	Efektler
+Sharpening	Keskinleştirme
+Depth of Field	Alan Derinliği
+Bloom	Bloom
+Vignette	Vinyet
+Audio	Ses
+Audio Device	Ses Cihazı
+Speaker Setup	Hoparlör Düzeni
+Headphones	Kulaklık
+Stereo	Stereo
+5.1 Surround	5.1 Surround
+7.1 Surround	7.1 Surround
+Mute in Background	Arka Planda Sesi Kapat
+The game already pauses in the background.	Oyun arka planda zaten duraklatılıyor.
+Interface	Arayüz
+HUD Size	HUD Boyutu
+HUD Width	HUD Genişliği
+How far the HUD spreads out on an ultrawide screen.	Ultra geniş ekranda HUD'un yanlara ne kadar açılacağı.
+Full Width	Tam Genişlik
+Only used on an ultrawide screen.	Sadece ultra geniş ekranda kullanılır.
+HUD Edge Distance	HUD Kenar Boşluğu
+How far the HUD stays from the edges of the screen.	HUD'un ekran kenarlarına olan mesafesi.
+Menu Size	Menü Boyutu
+Performance Overlay	Performans Overlay'i
+FPS Only	Sadece FPS
+Detailed	Detaylı
+Skip Intro Logos	Açılış Logolarını Geç
+Pause in Background	Arka Planda Duraklat
+Controls	Kontroller
+Mouse Sensitivity	Fare Hassasiyeti
+Vertical Sensitivity	Dikey Hassasiyet
+Invert Mouse X	Fare X Eksenini Ters Çevir
+Invert Mouse Y	Fare Y Eksenini Ters Çevir
+Button Prompts	Tuş Simgeleri
+The buttons the game shows. Automatic follows what you play with.	Oyunda gösterilen tuşlar. Otomatik, kullandığın cihaza göre değişir.
+Keyboard & Mouse	Klavye ve Fare
+Saves	Kayıtlar
+Save Folder	Kayıt Klasörü
+Documents	Belgeler
+Saved Games Folder	Sistem Kayıt Klasörü
+Backups to Keep	Kayıt Yedekleri
+Move Forward	İleri Git
+Move Back	Geri Git
+Move Left	Sola Git
+Move Right	Sağa Git
+Walk	Yürü
+Roll, Dash	Yuvarlan, koş
+Attack	Saldır
+Strong Attack	Güçlü saldırı
+Guard	Savun
+Parry	Karşılama
+Two-Handed	İki elle
+Use Item	Eşya kullan
+Interact	Etkileşim
+Lock On	Hedefe kilitlen
+Left Stick Press	Sol Çubuğa Bas
+Tool Belt	Alet kemeri
+Touch Pad Right	Dokunmatik yüzey sağ
+Menu	Menü
+Next Spell	Sonraki büyü
+Next Item	Sonraki eşya
+Right Weapon	Sağ silah
+Left Weapon	Sol silah
+Camera Up	Kamera Yukarı
+Camera Down	Kamera Aşağı
+Camera Left	Kamera Sola
+Camera Right	Kamera Sağa
+D-pad Up	D-pad Yukarı
+D-pad Down	D-pad Aşağı
+D-pad Left	D-pad Sol
+D-pad Right	D-pad Sağ
+The game was closed by another program.	Oyunu başka bir program kapattı.
+The game was started the wrong way. Use the launcher.	Oyun yanlış şekilde başlatıldı. Launcher'ı kullan.
+The game's files are incomplete or damaged.	Oyun dosyaları eksik veya bozuk.
+The graphics driver stopped responding. Updating it may help.	Ekran kartı sürücüsü yanıt vermeyi bıraktı. Güncellemek işe yarayabilir.
+Your PC ran out of memory. Close other programs and try again.	PC'nin belleği yetmedi. Diğer programları kapatıp tekrar dene.
+Your processor is too old for the game.	İşlemcin bu oyun için çok eski.
+The game is already running.	Oyun zaten çalışıyor.
+Another program is blocking the game. Close overlays and try again.	Başka bir program oyunu engelliyor. Overlay'leri kapatıp tekrar dene.
+The game needs Vulkan 1.3. Updating your graphics driver may help.	Oyun Vulkan 1.3 gerektiriyor. Ekran kartı sürücünü güncellemek işe yarayabilir.
+The game couldn't start. The logs show what happened.	Oyun açılamadı. Nedenini loglarda görebilirsin.
+The game crashed. The logs show what happened.	Oyun çöktü. Nedenini loglarda görebilirsin.
+Turn on HDR in your system's display settings first.	Önce sisteminin ekran ayarlarından HDR'yi aç.
+HDR Brightness	HDR Parlaklığı
+Match Desktop	Masaüstüyle Aynı
+Only used with HDR.	Sadece HDR açıkken kullanılır.
+Original (PS4)	Orijinal (PS4)
+Foliage Distance	Bitki Örtüsü Uzaklığı
+Ray-Traced Shadows	Ray Tracing Gölgeleri
+This graphics card has no ray tracing.	Bu ekran kartı ray tracing desteklemiyor.
+Ray-Traced AO	Ray Tracing AO
+Motion Blur	Hareket Bulanıklığı
+Film Grain	Film Greni
+Volume	Ses Seviyesi
+Centered	Ortada
+Cutscene Bars	Sinematik Şeritleri
+Black bars in cutscenes. Automatic hides them on an ultrawide screen.	Sinematiklerdeki siyah şeritler. Otomatik, ultra geniş ekranda gizler.
+Vibration	Titreşim
+Stick Dead Zone	Çubuk Ölü Bölgesi
+How far a stick has to move before the game reacts.	Oyunun tepki vermesi için çubuğun ne kadar oynaması gerektiği.
+Jump, Confirm	Zıpla, Onayla
+Grab	Tutun
+Aim	Nişan Al
+Call and Ride Agro	Agro'yu Çağır ve Bin
+Roll, Back	Takla At, Geri
+Focus Camera	Kamera Odağı
+Look at Colossus	Devi Görüntüle
+Right Stick (Press)	Sağ Çubuğa Bas
+Left Stick (Press)	Sol Çubuğa Bas
+Put Weapon Away	Silahı Kaldır
+Bow	Yay
+Sword	Kılıç
+Pause, Back	Duraklat, Geri
+Pause Menu	Duraklatma Menüsü
+World Map	Dünya Haritası
+Photo Mode	Fotoğraf Modu
+Free Camera	Serbest Kamera
+Screenshot	Ekran Görüntüsü
+Share	Paylaş
+Touchpad	Dokunmatik Yüzey
+Paddle {}	Paddle {}
+The game's files weren't found.	Oyun dosyaları bulunamadı.
+The port needs Shadow of the Colossus with update 1.01.	Port için Shadow of the Colossus ve 1.01 güncellemesi gerekiyor.
+The port can't write to its folder. The disk may be full.	Port kendi klasörüne yazamıyor. Disk dolu olabilir.
+This version of the game isn't supported yet. Please report it.	Oyunun bu sürümü henüz desteklenmiyor. Lütfen bize bildir.
+Allow Overlays (Discord, Steam)	Overlaylere izin ver (Discord, Steam)
+Other programs may draw over the game. Turn it off if the game crashes.	Diğer programlar oyunun üzerine çizebilir. Oyun çökerse kapatın.
+{} nits (Original)	{} nits (Orijinal)
+Graphics Card	Ekran kartı
+Ambient Occlusion	Ambient Occlusion
+Half Resolution	Yarım çözünürlük
+Full Resolution	Tam çözünürlük
+Chromatic Aberration	Renk sapması
+Reflections	Yansımalar
+Volumetric Fog	Hacimsel sis
+Light Shafts	Işık huzmeleri
+Mouse Look	Fareyle bakış
+The mouse turns the camera.	Fare kamerayı döndürür.
+Extras	Ekstralar
+Trico's Drool	Trico'nun salyası
+Trico drools over the smell pots. Cut before release.	Trico koku küplerine salya akıtır. Çıkıştan önce kesildi.
+Cut Narration	Çıkarılmış anlatım
+Hints cut before release. They don't count for the hints trophy.	Çıkıştan önce kesilen ipuçları. İpucu kupasına sayılmaz.
+E3 Slow Motion	E3 ağır çekim
+The jump at the collapsing bridge slows down as in the E3 demo.	Çöken köprüdeki atlayış E3 demosundaki gibi yavaşlar.
+Trico Plays	Trico oynar
+Trico now and then sniffs and paws the boy. Cut before release.	Trico arada bir çocuğu koklar ve patiler. Çıkıştan önce kesildi.
+Walk (Hold)	Yürü (Basılı tut)
+Jump (Triangle)	Sıçra (Üçgen)
+Grab (Circle)	Tutun (Daire)
+Crouch (Cross)	Eğil (Çarpı)
+Throw (Square)	Fırlat (Kare)
+Pause / Back	Duraklat / Geri
+Options	Seçenekler
+Nearby Only	Yakın Mesafe
+Everywhere	Her Yerde
+Lens Flares	Mercek Parlaması
+Surround	Surround
+Main Attack	Ana Saldırı
+Zoom	Yaklaştır
+Heavy Attack	Ağır Saldırı
+Special Power	Özel Güç
+Jump	Sıçra
+Dash	Atılma
+Melee	Yakın Saldırı
+Karmic Actions	Karma Eylemleri
+Karmic Attack	Karma Saldırısı
+Scan	Çevreyi Tara
+The port needs inFAMOUS Second Son with update 1.07.	Port için inFAMOUS Second Son ve 1.07 güncellemesi gerekiyor.
+Controller Sounds	Kontrolcü Sesleri
+Plays the sounds meant for the PS4 controller's speaker.	PS4 kontrolcüsünün hoparlörü için yapılmış sesleri çalar.
+Stasis Attack	Stasis Saldırısı
+Melee Finisher	Yakın Dövüş Bitirişi
+Neon Singularity	Neon Tekilliği
+Ping	Tarama
+The port needs inFAMOUS First Light with update 1.04.	Port için inFAMOUS First Light ve 1.04 güncellemesi gerekiyor.
+Space	Boşluk
+Enter	Enter
+Backspace	Backspace
+Up Arrow	Yukarı Ok
+Down Arrow	Aşağı Ok
+Left Arrow	Sol Ok
+Right Arrow	Sağ Ok
+Shift	Shift
+Ctrl	Ctrl
+Alt	Alt
+Left Shift	Sol Shift
+Right Shift	Sağ Shift
+Left Ctrl	Sol Ctrl
+Right Ctrl	Sağ Ctrl
+Left Alt	Sol Alt
+Right Alt	Sağ Alt
+Insert	Insert
+Delete	Delete
+Home	Home
+End	End
+Page Up	Page Up
+Page Down	Page Down
+Caps Lock	Caps Lock
+Left Mouse Button	Sol Fare Tuşu
+Right Mouse Button	Sağ Fare Tuşu
+Middle Mouse Button	Orta Fare Tuşu
+Mouse Button 4	Fare Tuşu 4
+Mouse Button 5	Fare Tuşu 5
+Wheel Up	Tekerlek Yukarı
+Wheel Down	Tekerlek Aşağı
+Automatic ({})	Otomatik ({})
+Match Screen ({})	Ekranla Aynı ({})
+{} (Super Ultrawide)	{} (Süper Ultra Geniş)
+{} (Ultrawide)	{} (Ultra Geniş)
+{} (Custom)	{} (Özel)
+Numpad {}	Numpad {}
+The game isn't in this folder.	Oyun bu klasörde bulunamadı.
+This is {}. The port needs Demon's Souls.	Bu oyun {}. Port için Demon's Souls gerekiyor.
+This is {}. The port needs Shadow of the Colossus.	Bu oyun {}. Port için Shadow of the Colossus gerekiyor.
+This is {}. The port needs inFAMOUS Second Son.	Bu oyun {}. Port için inFAMOUS Second Son gerekiyor.
+This is {}. The port needs inFAMOUS First Light.	Bu oyun {}. Port için inFAMOUS First Light gerekiyor.
+This is {}. The port needs The Last Guardian.	Bu oyun {}. Port için The Last Guardian gerekiyor.
+Update {} is missing. Put it in the game's folder or beside it.	Güncelleme {} eksik. Oyunun klasörüne veya yanına koyun.
+Update {} is missing. Put it in a folder named {}.	{} güncellemesi eksik. {} adlı bir klasöre koy.
+The update is version {}. The port needs {}.	Güncelleme sürümü {}. Port için {} gerekiyor.
+{} is missing.	{} eksik.
+{} is damaged.	{} bozuk.
+{} is still encrypted. The port needs decrypted files.	{} hâlâ şifreli. Port için şifresi çözülmüş dosyalar gerekiyor.
+{} is untested but should work.	{} test edilmedi ama çalışması gerekir.
+{} files are missing.	{} dosya eksik.
+{} files are damaged.	{} dosya bozuk.
+{} is incomplete. Copy it again.	{} eksik. Yeniden kopyalayın.
+The archive can't be read. It may be damaged.	Arşiv okunamıyor. Hasarlı olabilir.
+There is no language file in {}, such as {}.	{} içinde {} gibi bir dil dosyası yok.
+Choose the folder that holds the game and its update.	Oyunun ve güncellemesinin bulunduğu klasörü seç.
+Game found, version {}	Oyun bulundu, sürüm {}
+DLC found. {}	DLC bulundu. {}
+Every file is intact.	Tüm dosyalar sağlam.
+Checking the game's files, {} %	Oyun dosyaları doğrulanıyor, %{}
+Check Files	Dosyaları Doğrula
+The logs list all of them.	Tam liste loglarda.
+Shaders	Shader'lar
+Not prepared yet, takes a few minutes	Henüz hazır değil, birkaç dakika sürer
+Preparing shaders, {} %	Shader'lar hazırlanıyor, %{}
+Ready	Hazır
+Ready, except for some shaders	Bazı shader'lar hazırlanamıyor
+Prepare Shaders	Shader'ları Hazırla
+The shaders are ready.	Shader'lar hazır.
+The shaders aren't prepared yet. The game may stutter without them.	Shader'lar henüz hazır değil. Böyle oynarsan oyun takılabilir.
+Play Anyway	Yine de Oyna
+Stop	Durdur
+Settings chosen for your {}.	Ayarlar {} ekran kartına göre seçildi.
+DLSS needs a file from NVIDIA. Download it now? By doing so you accept NVIDIA's license.	DLSS için NVIDIA'dan bir dosya gerekiyor. İndirilsin mi? İndirerek NVIDIA lisansını kabul edersin.
+Download	İndir
+License	Lisans
+Downloading DLSS, {} %	DLSS indiriliyor, %{}
+DLSS is ready.	DLSS hazır.
+Key Bindings	Tuş Atamaları
+Controller	Kontrolcü
+Press the new key for {}. Esc keeps {}.	{} için yeni tuşa bas. Esc tuşuna basarsan {} kalır.
+Reset Bindings	Tuşları Sıfırla
+All keys and buttons are back to default.	Tüm tuşlar varsayılana döndü.
+No Key	Tuş yok
+PS4 Trophy Key (optional)	PS4 kupa anahtarı (isteğe bağlı)
+Saved	Kaydedildi
+Clear	Temizle
+Shows the real names of the trophies. The key has 32 digits.	Kupaların gerçek adlarını gösterir. Anahtar 32 hanelidir.
+This isn't a trophy key. It has 32 digits from 0 to F.	Bu bir kupa anahtarı değil. Anahtar 0 ile F arasında 32 hanelidir.
+The trophy key doesn't fit this game's trophies.	Anahtar bu oyunun kupalarına uymuyor.
+The trophy key is saved.	Kupa anahtarı kaydedildi.
+Trophy {}	{}. Kupa
+Its name needs your PS4 trophy key.	Adı için PS4 kupa anahtarın gerekir.
+Import PS4 Save	PS4 Kaydı İçe Aktar
+Import PS5 Save	PS5 Kaydı İçe Aktar
+There is no PS4 save in that folder.	Bu klasörde PS4 kaydı yok.
+There is no PS5 save in that folder.	Bu klasörde PS5 kaydı yok.
+It is still encrypted or from another game.	Hâlâ şifreli ya da başka bir oyuna ait.
+All ten save slots are full.	On kayıt yuvasının hepsi dolu.
+{} saves are imported.	{} kayıt içe aktarıldı.
+Game Folder	Oyun Klasörü
+Choose...	Gözat...
+Open	Aç
+Custom...	Özel...
+Enter a number from {} to {}.	{} ile {} arasında bir sayı gir.
+Safe Mode	Güvenli Mod
+Starts once in a window with default settings.	Oyunu bir kez pencerede ve varsayılan ayarlarla açar.
+Desktop Shortcut	Masaüstü Kısayolu
+Start Menu Shortcut	Başlat Menüsü Kısayolu
+Support	Destekle
+Play	Oyna
+Update	Güncelle
+{} of {}	{} / {}
+Installing...	Kuruluyor...
+Cancel	İptal
+Close	Kapat
+Uninstall	Kaldır
+Delete saves too	Kayıtları da sil
+The download is damaged. Nothing was changed.	İndirilen dosya bozuk. Hiçbir şey değiştirilmedi.
+Close the game first.	Önce oyunu kapat.
+There are no saves.	Kayıt yok.
+The game stopped because of an error. The logs show what happened.	Oyun bir hata yüzünden durdu. Nedenini loglarda görebilirsin.
+Back	Geri
+Settings	Ayarlar
+Open Logs	Logları Aç
+Hidden Trophy	Gizli Kupa
+Back Up Now	Şimdi Yedekle
+Backups	Kayıt Yedekleri
+There are no backups yet.	Henüz yedek yok.
+Restore	Geri Yükle
+By Hand	Elle
+While Playing	Oynarken
+Before a Restore	Geri Yüklemeden Önce
+Before an Import	İçe Aktarmadan Önce
+Put all settings back to default?	Tüm ayarlar varsayılana döndürülsün mü?
+Reset	Sıfırla
+Change	Değiştir
+All saves are backed up.	Tüm kayıtlar yedeklendi.
+All settings are back to default.	Tüm ayarlar varsayılana döndü.
+Version {} is installed.	{} sürümü kuruldu.

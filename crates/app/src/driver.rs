@@ -77,6 +77,8 @@ pub struct Driver {
     queue: VecDeque<Vec<Event>>,
     /// Frames to let pass before the next step looks at the screen.
     settle: u32,
+    /// Where the thing to click was a frame ago. It is clicked once it stands still.
+    stood: Option<Rect>,
     shots: u32,
     shot: Option<Arc<AtomicBool>>,
     mouse: Pos2,
@@ -114,6 +116,7 @@ impl Driver {
             named: Vec::new(),
             queue: VecDeque::new(),
             settle: 3,
+            stood: None,
             shots: 0,
             shot: None,
             mouse: pos2(-10.0, -10.0),
@@ -176,6 +179,7 @@ impl Driver {
     fn next(&mut self) {
         self.steps.pop_front();
         self.entered = false;
+        self.stood = None;
         self.since = Instant::now();
         self.settle = 2;
     }
@@ -250,7 +254,8 @@ impl Driver {
         let word = |i: usize| words.get(i).map(String::as_str).unwrap_or("");
         let number = |i: usize| word(i).parse::<f32>().ok();
         if !self.entered {
-            self.entered = true;
+            // The first one waits for the window, which takes a while for a program Windows has never seen.
+            (self.entered, self.since) = (true, Instant::now());
             self.say(&words.join(" "));
         }
         let waited = self.since.elapsed();
@@ -285,6 +290,8 @@ impl Driver {
             "click" | "hover" => {
                 let n = number(2).map_or(1, |n| n as usize);
                 match self.find(word(1), n).map(|x| x.rect) {
+                    // Nobody hits what is still on its way.
+                    Some(r) if self.stood != Some(r) && waited < Duration::from_secs(5) => self.stood = Some(r),
                     Some(r) if self.screen.expand(1.0).contains(r.center()) => {
                         self.next();
                         if words[0] == "click" { self.click(r.center()) } else { self.move_to(r.center()) }

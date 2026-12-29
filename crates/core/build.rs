@@ -61,10 +61,14 @@ fn main() {
     }
     w("];".into());
 
-    w("pub(crate) const LANGUAGES: &[(&str, &str)] = &[".into());
-    for f in files(&root.join("i18n"), ".ftl") {
+    // Every text in the other languages. English the program has by itself.
+    w("pub(crate) const WORDS: &[(&str, &str)] = &[".into());
+    for f in files(&root.join("i18n"), ".txt") {
         read(&f);
-        w(format!("    ({:?}, include_str!({f:?})),", f.file_stem().unwrap().to_str().unwrap()));
+        let code = f.file_stem().unwrap().to_str().unwrap();
+        if !["en", "launcher"].contains(&code) {
+            w(format!("    ({code:?}, include_str!({f:?})),"));
+        }
     }
     w("];".into());
 

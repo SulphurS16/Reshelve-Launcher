@@ -7,7 +7,9 @@ use std::io;
 use std::path::{Path, PathBuf};
 
 use crate::catalog::{self, GameKind};
-use crate::game_files::{Files, Own};
+use crate::game_files::{Files, Own, parts};
+use crate::trophies;
+use crate::words::{fill, say};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Grade {
@@ -15,6 +17,18 @@ pub enum Grade {
     Gold,
     Silver,
     Bronze,
+}
+
+impl Grade {
+    /// By the letter the sets have for it.
+    pub fn read(letter: &str) -> Grade {
+        match letter {
+            "P" => Grade::Platinum,
+            "G" => Grade::Gold,
+            "S" => Grade::Silver,
+            _ => Grade::Bronze,
+        }
+    }
 }
 
 /// A piece of a file in the player's copy.
@@ -37,7 +51,8 @@ pub struct Achievement {
     pub id: u32,
     pub name: String,
     pub detail: String,
-    pub grade: Grade,
+    /// Not known of a PS4 game without the player's trophy key.
+    pub grade: Option<Grade>,
     /// The game keeps it secret until it is unlocked.
     pub hidden: bool,
     /// When it was unlocked, in seconds since 1970.
@@ -60,12 +75,13 @@ impl Achievements {
     pub fn newest_first(&self) -> Vec<&Achievement> {
         let mut all: Vec<&Achievement> = self.0.iter().collect();
         // Those unlocked in the same moment stay in order, the greater one first.
-        all.sort_by_key(|a| (a.at.is_none(), std::cmp::Reverse(a.at), a.at.map(|_| a.grade)));
+        all.sort_by_key(|a| (a.at.is_none(), std::cmp::Reverse(a.at), a.at.and(a.grade)));
         all
     }
 }
 
-/// The port's record: `trophy <number> <time>` and `stat <number> <value>`, a line each.
+/// The port's record: `trophy <number> <time>` and `stat <number> <value>`, a line each. Some ports write
+/// `<number> <time>`, or the number alone where the time isn't known.
 #[derive(Debug, Default, PartialEq)]
 struct Record {
     unlocked: BTreeMap<u32, i64>,
@@ -76,6 +92,11 @@ fn record(text: &str) -> Record {
     let mut r = Record::default();
     for l in text.lines() {
         let words: Vec<&str> = l.split_whitespace().collect();
+        match words[..] {
+            [id] => _ = id.parse().map(|id| r.unlocked.entry(id).or_insert(0)),
+            [id, at] if !matches!(id, "trophy" | "stat") => _ = id.parse().ok().zip(at.parse().ok()).map(|(id, at)| r.unlocked.insert(id, at)),
+            _ => {}
+        }
         if let [what, id, value] = words[..]
             && let (Ok(id), Ok(value)) = (id.parse(), value.parse())
         {
@@ -89,15 +110,65 @@ fn record(text: &str) -> Record {
     r
 }
 
+/// The port's record in its folders. `*` in its name stands for anything, such as a release's number, and
+/// the one written last counts.
+fn file_of(a: &catalog::Achievements, player: &Path, saves: &Path) -> PathBuf {
+    let path = match a.file.strip_prefix("{saves}/") {
+        Some(f) => saves.join(f),
+        None => player.join(&a.file),
+    };
+    if !a.file.contains('*') {
+        return path;
+    }
+    let pattern = [path.file_name().unwrap_or_default().to_string_lossy().into_owned()];
+    let found = std::fs::read_dir(path.parent().unwrap_or(player)).into_iter().flatten().flatten().filter(|e| crate::package::belongs(&pattern, &e.file_name().to_string_lossy()));
+    found.max_by_key(|e| e.metadata().and_then(|m| m.modified()).ok()).map_or(path, |e| e.path())
+}
+
 /// Everything about a game's achievements, with its texts in a language such as `de` or `pt-BR`.
-/// None while the player's copy isn't there to say what they are.
-pub fn read(a: &catalog::Achievements, player: &Path, own: &Own, language: &str) -> Option<Achievements> {
+/// None while the player's copy isn't there to say what they are. `key` opens the names of a PS4 game's.
+pub fn read(a: &catalog::Achievements, player: &Path, saves: &Path, own: &Own, key: Option<&trophies::Key>, language: &str) -> Option<Achievements> {
     let Own::Here(copy) = own else { return None };
-    let kept = record(&std::fs::read_to_string(player.join(&a.file)).unwrap_or_default());
+    let kept = record(&std::fs::read_to_string(file_of(a, player, saves)).unwrap_or_default());
     let set = match a.kind {
         GameKind::Ps5 => ps5(copy, &kept, language),
+        GameKind::Ps4 => ps4(copy, &kept, key, language),
     };
     set.inspect_err(|e| log::warn!("the achievements can't be read: {e}")).ok()
+}
+
+/// The set a PS4 game carries: plain pictures, and texts that open with the player's own trophy key. Without
+/// it the achievements have a number instead of a name.
+fn ps4(copy: &Path, kept: &Record, key: Option<&trophies::Key>, language: &str) -> io::Result<Achievements> {
+    let folders = parts(copy);
+    let home = folders.iter().find(|f| f.join(trophies::SET).is_file()).ok_or(io::ErrorKind::NotFound)?;
+    let set = std::fs::read(home.join(trophies::SET))?;
+    let entries = trophies::entries(&set).ok_or_else(|| io::Error::new(io::ErrorKind::InvalidData, "the set has no list"))?;
+    let about = key.and_then(|k| trophies::open(&set, &entries, &folders, k, language));
+    let pictures: BTreeMap<u32, (u64, usize)> = entries.iter().filter_map(|e| Some((e.name.strip_prefix("TROP")?.strip_suffix(".PNG")?.parse().ok()?, (e.from as u64, e.long)))).collect();
+    let ids: Vec<u32> = about.as_ref().map_or_else(|| pictures.keys().copied().collect(), |a| a.keys().copied().collect());
+    let all: Vec<Achievement> = ids
+        .into_iter()
+        .map(|id| {
+            let known = about.as_ref().and_then(|a| a.get(&id));
+            Achievement {
+                id,
+                name: known.map_or_else(|| fill("Trophy {}", &[&(id + 1).to_string()]), |k| k.name.clone()),
+                detail: known.map(|k| k.detail.clone()).unwrap_or_default(),
+                grade: known.map(|k| k.grade),
+                hidden: known.is_some_and(|k| k.hidden),
+                at: kept.unlocked.get(&id).copied(),
+                progress: None,
+                icon: pictures.get(&id).map(|(from, long)| Piece { copy: home.clone(), file: trophies::SET, from: *from, long: *long }),
+            }
+        })
+        .collect();
+    if all.is_empty() { Err(io::Error::new(io::ErrorKind::InvalidData, "the set is empty")) } else { Ok(Achievements(all)) }
+}
+
+/// What stands beside a name that isn't known.
+pub fn why_no_name() -> String {
+    say("Its name needs your PS4 trophy key.")
 }
 
 /// The set a PS5 game carries: an archive of two lists and a picture for each achievement.
@@ -148,12 +219,7 @@ fn ps5(copy: &Path, kept: &Record, language: &str) -> io::Result<Achievements> {
             id,
             name: name.to_owned(),
             detail: detail.to_owned(),
-            grade: match t["grade"].as_str() {
-                Some("P") => Grade::Platinum,
-                Some("G") => Grade::Gold,
-                Some("S") => Grade::Silver,
-                _ => Grade::Bronze,
-            },
+            grade: Some(Grade::read(t["grade"].as_str().unwrap_or(""))),
             hidden: t["hidden"].as_bool().unwrap_or(false),
             at: kept.unlocked.get(&id).copied(),
             progress,
@@ -203,6 +269,27 @@ pub mod tests {
     }
 
     #[test]
+    fn a_ps4_set_opens_with_the_players_key() {
+        let root = std::env::temp_dir().join(format!("launcher-trophies-{}", std::process::id()));
+        _ = std::fs::remove_dir_all(&root);
+        let (copy, saves) = (root.join("CUSA08809"), root.join("saves"));
+        std::fs::create_dir_all(copy.join("sce_sys/trophy")).unwrap();
+        std::fs::create_dir_all(&saves).unwrap();
+        let key = trophies::read_key("00112233 44556677 8899AABB CCDDEEFF").unwrap();
+        std::fs::write(copy.join(trophies::SET), trophies::tests::made_up_set(&key, "NPWR00007_00")).unwrap();
+        std::fs::write(saves.join("trophies-CUSA08809.txt"), "1 1797053486\n2\n").unwrap();
+        let a = catalog::Achievements { kind: GameKind::Ps4, file: "{saves}/trophies-*.txt".into(), key: Some("trophy-key.txt".into()) };
+        let own = Own::Here(copy);
+        let all = read(&a, &root, &saves, &own, None, "en").unwrap().0;
+        assert_eq!((all.len(), all[1].name.as_str(), all[1].at, all[2].at, all[1].grade), (3, "Trophy 1", Some(1_797_053_486), Some(0), None));
+        assert_eq!(all[1].icon.as_ref().unwrap().read().unwrap(), b"picture 1");
+        let all = read(&a, &root, &saves, &own, Some(&key), "de").unwrap().0;
+        assert_eq!((all[1].name.as_str(), all[1].detail.as_str(), all[1].grade, all[1].hidden, all[0].grade), ("Zweite & letzte", "Tu es", Some(Grade::Bronze), true, Some(Grade::Platinum)));
+        assert_eq!(read(&a, &root, &saves, &own, Some(&key), "ja").unwrap().0[1].name, "Second & last");
+        std::fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
     fn a_set_and_the_ports_record_fit_together() {
         let root = std::env::temp_dir().join(format!("launcher-achievements-{}", std::process::id()));
         let (copy, player) = (root.join("copy"), root.join("player"));
@@ -214,19 +301,20 @@ pub mod tests {
         let set = made_up_set(&[("tropconf.json", conf), ("tropmeta_en-US.json", english.as_bytes()), ("tropmeta_de-DE.json", german.as_bytes()), ("trop0001.png", b"a picture")]);
         std::fs::write(copy.join(PS5_SET), set).unwrap();
         std::fs::write(player.join("achievements.txt"), "# a remark\ntrophy 1 1797053486\ntrophy 3 1797053999\nstat 7 30\nstat nonsense\n").unwrap();
-        let a = catalog::Achievements { kind: GameKind::Ps5, file: "achievements.txt".into() };
+        let a = catalog::Achievements { kind: GameKind::Ps5, file: "achievements.txt".into(), key: None };
         let own = Own::Here(copy.clone());
-        let got = read(&a, &player, &own, "en").unwrap();
+        let read = |own: &Own, language: &str| read(&a, &player, &player, own, None, language);
+        let got = read(&own, "en").unwrap();
         assert_eq!((got.0.len(), got.unlocked()), (4, 2));
         assert_eq!(got.newest_first().iter().map(|x| x.id).collect::<Vec<_>>(), [3, 1, 0, 2]);
         assert_eq!((got.0[1].name.as_str(), got.0[1].hidden, got.0[1].at), ("The one", true, Some(1_797_053_486)));
-        assert_eq!((got.0[2].progress, got.0[2].grade), (Some((22, 22)), Grade::Gold));
+        assert_eq!((got.0[2].progress, got.0[2].grade), (Some((22, 22)), Some(Grade::Gold)));
         assert_eq!(got.0[1].icon.as_ref().unwrap().read().unwrap(), b"a picture");
-        assert_eq!(read(&a, &player, &own, "de").unwrap().0[0].name, "Die all");
-        assert_eq!(read(&a, &player, &own, "ja").unwrap().0[0].name, "The all");
-        assert_eq!(read(&a, &player, &Own::NotChosen, "en"), None);
+        assert_eq!(read(&own, "de").unwrap().0[0].name, "Die all");
+        assert_eq!(read(&own, "ja").unwrap().0[0].name, "The all");
+        assert_eq!(read(&Own::NotChosen, "en"), None);
         std::fs::write(copy.join(PS5_SET), b"too short").unwrap();
-        assert_eq!(read(&a, &player, &own, "en"), None);
+        assert_eq!(read(&own, "en"), None);
         std::fs::remove_dir_all(&root).unwrap();
         assert_eq!(nearest("pt-BR", &["en-US", "pt-PT", "pt-BR"]), Some("pt-BR"));
         assert_eq!(nearest("zh-TW", &["en-US", "zh-Hans", "zh-Hant"]), Some("zh-Hant"));

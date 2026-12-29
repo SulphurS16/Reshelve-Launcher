@@ -2,14 +2,16 @@
 
 use egui::{Align, Color32, Id, Key, Layout, Rect, Sense, Ui, UiBuilder, pos2, vec2};
 use launcher_core::text::{tr, tr_with};
-use launcher_core::{news, platform};
+use launcher_core::words::say;
+use launcher_core::{dlss, news, pc_settings, platform, trophies};
 
 use crate::app::{App, Ask};
 use crate::art::{self, Source, Use};
 use crate::icons;
 use crate::say;
+use crate::screens::game;
 use crate::theme::{medium, p, regular};
-use crate::widgets::{Button, Kind, dialog, dialog_of, fact, icon_button_on_picture, switch, words};
+use crate::widgets::{Button, Kind, dialog, dialog_of, fact, field, icon_button_on_picture, switch, text, words};
 
 pub fn show(app: &mut App, ctx: &egui::Context) {
     let Some(ask) = app.ask.clone() else { return };
@@ -85,7 +87,9 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
         Ask::Reset { id } => {
             let Some(port) = app.engine.port(&id).cloned() else { return app.ask = None };
             let mut go = false;
-            let close = dialog(ctx, "reset", &tr_with("reset-title", &[("game", &port.game)]), |ui| {
+            let close = dialog(ctx, "reset", &port.game, |ui| {
+                text(ui, &tr("reset-title"), regular(16.0), p().dim);
+                ui.add_space(24.0);
                 buttons(ui, |ui| go = Button::new(&tr("reset"), Kind::Danger).show(ui).clicked());
             });
             if go {
@@ -116,6 +120,91 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
             })
         }
         Ask::Look { id, at } => look(app, ctx, &id, at),
+        Ask::Prepare { id, safe } => {
+            let (mut prepare, mut play) = (false, false);
+            let close = dialog(ctx, "prepare", &tr("shaders"), |ui| {
+                text(ui, &tr("ask-prepare"), regular(16.0), p().dim);
+                ui.add_space(24.0);
+                buttons(ui, |ui| {
+                    let b = Button::new(&tr("prepare"), Kind::Main).icon(icons::LIGHTNING).show(ui);
+                    start_here(ui, &b);
+                    prepare = b.clicked();
+                    play = Button::new(&tr("play-anyway"), Kind::Plain).show(ui).clicked();
+                });
+            });
+            if prepare {
+                app.engine.prepare(&id);
+            } else if play {
+                app.engine.start_game(&id, safe, true);
+            }
+            close || prepare || play
+        }
+        Ask::Dlss { id, row, value } => {
+            let mut go = false;
+            let close = dialog(ctx, "dlss", "NVIDIA DLSS", |ui| {
+                text(ui, &tr("ask-dlss"), regular(16.0), p().dim);
+                ui.add_space(24.0);
+                buttons(ui, |ui| {
+                    let b = Button::new(&tr("download"), Kind::Main).icon(icons::DOWNLOAD).show(ui);
+                    start_here(ui, &b);
+                    go = b.clicked();
+                    if Button::new(&tr("license"), Kind::Plain).show(ui).clicked() {
+                        crate::open(dlss::LICENSE);
+                    }
+                });
+            });
+            if go {
+                app.engine.fetch_dlss(&id, &row, &value);
+            }
+            close || go
+        }
+        Ask::Number { id, row } => {
+            let Some(row) = app.engine.port(&id).and_then(|p| p.row(&row)).cloned() else { return app.ask = None };
+            let Some(own) = row.own.clone() else { return app.ask = None };
+            let mut go = false;
+            let number = || app.typed.trim().replace(',', ".").parse::<f64>().ok().filter(|n| (own.range[0]..=own.range[1]).contains(n));
+            let mut typed = app.typed.clone();
+            let close = dialog(ctx, "number", &say(&row.label), |ui| {
+                let r = field(ui, &mut typed, &say(&row.label), "");
+                start_here(ui, &r);
+                ui.add_space(10.0);
+                text(ui, &tr_with("enter-number", &[("from", &pc_settings::plain(own.range[0])), ("to", &pc_settings::plain(own.range[1]))]), regular(15.0), p().dim);
+                ui.add_space(24.0);
+                buttons(ui, |ui| go = Button::new(&tr("save"), Kind::Main).enabled(number().is_some()).show(ui).clicked());
+            });
+            go |= ctx.input(|i| i.key_pressed(Key::Enter));
+            let given = number().filter(|_| go).map(|n| pc_settings::plain(n.round()));
+            app.typed = typed;
+            if let Some(n) = &given {
+                match (&own.key, &own.choice) {
+                    (Some(key), Some(choice)) => {
+                        app.engine.set(&id, key, n);
+                        app.engine.set(&id, row.id(), choice);
+                    }
+                    _ => app.engine.set(&id, row.id(), n),
+                }
+            }
+            close || given.is_some()
+        }
+        Ask::Key { id, control, since } => game::keys::ask(app, ctx, &id, control, since),
+        Ask::TrophyKey { id } => {
+            let (mut go, mut typed) = (false, app.typed.clone());
+            let close = dialog(ctx, "trophy-key", &tr("trophy-key"), |ui| {
+                let r = field(ui, &mut typed, &tr("trophy-key"), "");
+                start_here(ui, &r);
+                ui.add_space(10.0);
+                text(ui, &tr("trophy-key-hint"), regular(15.0), p().dim);
+                ui.add_space(24.0);
+                buttons(ui, |ui| go = Button::new(&tr("save"), Kind::Main).enabled(trophies::read_key(&typed).is_some()).show(ui).clicked());
+            });
+            go |= ctx.input(|i| i.key_pressed(Key::Enter)) && !typed.trim().is_empty();
+            if go {
+                app.engine.give_key(&id, &typed);
+            }
+            // It isn't kept anywhere but in its own file.
+            app.typed = if go || close { String::new() } else { typed };
+            close || go
+        }
     };
     if close {
         app.ask = None;

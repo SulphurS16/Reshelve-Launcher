@@ -119,7 +119,11 @@ fn latest(app: &mut App, ui: &Ui, port: &Port, rect: Rect) {
     let Some(all) = app.state.known.get(&port.id).and_then(|k| k.achievements.clone()) else {
         card(ui, rect, &tr("achievements"), Sense::hover());
         title(ui, rect, &tr("achievements"));
-        return line(ui, rect.min + vec2(PAD, 50.0), rect.width() - 2.0 * PAD, &super::without_copy(app, port), regular(15.0), c.dim);
+        let mut job = LayoutJob::simple(super::without_copy(app, port), regular(15.0), c.dim, rect.width() - 2.0 * PAD);
+        job.wrap.max_rows = 3;
+        let words = ui.painter().layout_job(job);
+        ui.painter().galley(rect.min + vec2(PAD, 48.0), words, c.dim);
+        return;
     };
     let (some, count) = (all.unlocked(), all.0.len());
     let words = tr_with("some-of", &[("n", &some.to_string()), ("all", &count.to_string())]);

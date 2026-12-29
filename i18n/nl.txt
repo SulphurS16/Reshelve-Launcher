@@ -1,0 +1,384 @@
+Game	Game
+Language	Taal
+Automatic	Automatisch
+Subtitles	Ondertitels
+Same as Above	Als hierboven
+Voices	Stemmen
+Display	Beeld
+Window Mode	Weergavemodus
+Windowed	Venster
+Borderless	Randloos
+Fullscreen	Volledig scherm
+Monitor	Monitor
+You have only one screen.	Je hebt maar één scherm.
+Resolution	Resolutie
+Refresh Rate	Verversingssnelheid
+Only used in Fullscreen.	Werkt alleen in volledig scherm.
+Aspect Ratio	Beeldverhouding
+Frame Rate Limit	FPS-limiet
+Match Screen	Gelijk aan scherm
+Unlimited	Onbeperkt
+Custom	Aangepast
+V-Sync	V-Sync
+Stops screen tearing. Off reacts fastest.	Voorkomt screen tearing. Zonder V-Sync reageert de game het snelst.
+On	Aan
+Fast	Snel
+Off	Uit
+Frames In Between	Frames In Between
+Extra real frames drawn by the graphics card. Automatic adds them when it has power to spare.	Extra, echt gerenderde frames. Automatisch voegt ze toe als je videokaart ruimte over heeft.
+Frame Generation	Frame Generation
+Adds generated frames for a higher FPS. 3x and 4x need an RTX 50 card.	Voegt gegenereerde beelden toe voor meer FPS. 3x en 4x vragen een RTX 50-kaart.
+Low Latency	Low Latency
+Makes the game react faster to what you press.	De game reageert sneller op wat je indrukt.
+Graphics	Graphics
+Upscaling	Upscaling
+Upscaling Quality	Upscalingkwaliteit
+Native AA renders at full resolution and looks best. Ultra Performance is fastest.	Native AA rendert op volledige resolutie en is het mooist. Ultra Performance is het snelst.
+Native AA	Native AA
+Quality	Quality
+Balanced	Balanced
+Performance	Performance
+Ultra Performance	Ultra Performance
+Only used with Upscaling.	Werkt alleen met Upscaling.
+Render Scale	Render Scale
+Visual Mode	Visuele modus
+{} % (Native)	{} % (native)
+{} % (Supersampling)	{} % (supersampling)
+Only used without Upscaling.	Werkt alleen zonder Upscaling.
+DLSS Model	DLSS-model
+The AI model DLSS uses. Default leaves the choice to NVIDIA.	Het AI-model dat DLSS gebruikt. Standaard laat NVIDIA kiezen.
+Default	Standaard
+Only used with DLSS.	Werkt alleen met DLSS.
+Anti-Aliasing	Anti-Aliasing
+Quality Preset	Grafische kwaliteit
+Low	Laag
+Original (PS5)	Origineel (PS5)
+High	Hoog
+Max	Maximaal
+Texture Quality	Textuurkwaliteit
+Low uses less VRAM.	Laag gebruikt minder videogeheugen.
+Texture Filtering	Textuurfiltering
+Shadow Quality	Schaduwkwaliteit
+Shadow Distance	Schaduwafstand
+{} % (Original)	{} % (origineel)
+Detail Distance	Detailafstand
+Geometry Detail	Geometriedetail
+How finely stone and walls are shaped.	Hoe fijn steen en muren zijn gevormd.
+Field of View	Gezichtsveld
+{} (Original)	{} (origineel)
+Camera Distance	Camera-afstand
+Effects	Effecten
+Sharpening	Verscherping
+Depth of Field	Scherptediepte
+Bloom	Bloom
+Vignette	Vignette
+Audio	Audio
+Audio Device	Audioapparaat
+Speaker Setup	Speakers
+Headphones	Koptelefoon
+Stereo	Stereo
+5.1 Surround	5.1 Surround
+7.1 Surround	7.1 Surround
+Mute in Background	Dempen op de achtergrond
+The game already pauses in the background.	De game pauzeert toch al op de achtergrond.
+Interface	Interface
+HUD Size	HUD-grootte
+HUD Width	HUD-breedte
+How far the HUD spreads out on an ultrawide screen.	Hoe ver de HUD uit elkaar staat op een ultrawide scherm.
+Full Width	Volledige breedte
+Only used on an ultrawide screen.	Werkt alleen op een ultrawide scherm.
+HUD Edge Distance	HUD-marge
+How far the HUD stays from the edges of the screen.	Hoe ver de HUD van de schermrand af staat.
+Menu Size	Menugrootte
+Performance Overlay	Prestatie-overlay
+FPS Only	Alleen FPS
+Detailed	Uitgebreid
+Skip Intro Logos	Intrologo's overslaan
+Pause in Background	Pauzeren op de achtergrond
+Controls	Besturing
+Mouse Sensitivity	Muisgevoeligheid
+Vertical Sensitivity	Verticale gevoeligheid
+Invert Mouse X	X-as van muis omkeren
+Invert Mouse Y	Y-as van muis omkeren
+Button Prompts	Knopiconen
+The buttons the game shows. Automatic follows what you play with.	Welke knoppen de game toont. Automatisch volgt waarmee je speelt.
+Keyboard & Mouse	Toetsenbord & muis
+Saves	Saves
+Save Folder	Opslagmap
+Documents	Documenten
+Saved Games Folder	Systeemmap voor saves
+Backups to Keep	Back-ups van saves
+Move Forward	Vooruit
+Move Back	Achteruit
+Move Left	Naar links
+Move Right	Naar rechts
+Walk	Lopen
+Roll, Dash	Rollen, sprinten
+Attack	Aanvallen
+Strong Attack	Zware aanval
+Guard	Blokkeren
+Parry	Pareren
+Two-Handed	Tweehandig
+Use Item	Voorwerp gebruiken
+Interact	Interactie
+Lock On	Doel vastzetten
+Left Stick Press	Linkerstick (indrukken)
+Tool Belt	Gereedschapsriem
+Touch Pad Right	Touchpad rechts
+Menu	Menu
+Next Spell	Volgende spreuk
+Next Item	Volgend voorwerp
+Right Weapon	Rechterwapen
+Left Weapon	Linkerwapen
+Camera Up	Camera omhoog
+Camera Down	Camera omlaag
+Camera Left	Camera links
+Camera Right	Camera rechts
+D-pad Up	D-pad omhoog
+D-pad Down	D-pad omlaag
+D-pad Left	D-pad links
+D-pad Right	D-pad rechts
+The game was closed by another program.	De game is door een ander programma afgesloten.
+The game was started the wrong way. Use the launcher.	De game is verkeerd gestart. Gebruik de launcher.
+The game's files are incomplete or damaged.	De gamebestanden zijn onvolledig of beschadigd.
+The graphics driver stopped responding. Updating it may help.	De driver van je videokaart reageert niet meer. Updaten kan helpen.
+Your PC ran out of memory. Close other programs and try again.	Je pc heeft te weinig vrij geheugen. Sluit andere programma's af en probeer het opnieuw.
+Your processor is too old for the game.	Je processor is te oud voor de game.
+The game is already running.	De game draait al.
+Another program is blocking the game. Close overlays and try again.	Een ander programma blokkeert de game. Sluit overlays af en probeer het opnieuw.
+The game needs Vulkan 1.3. Updating your graphics driver may help.	De game heeft Vulkan 1.3 nodig. De driver van je videokaart updaten kan helpen.
+The game couldn't start. The logs show what happened.	De game kon niet starten. In de logs staat wat er is gebeurd.
+The game crashed. The logs show what happened.	De game is gecrasht. In de logs staat wat er is gebeurd.
+Turn on HDR in your system's display settings first.	Zet HDR eerst aan in de beeldscherminstellingen van je systeem.
+HDR Brightness	HDR-helderheid
+Match Desktop	Gelijk aan bureaublad
+Only used with HDR.	Werkt alleen met HDR.
+Original (PS4)	Origineel (PS4)
+Foliage Distance	Begroeiingsafstand
+Ray-Traced Shadows	Ray-traced schaduwen
+This graphics card has no ray tracing.	Je videokaart ondersteunt geen ray tracing.
+Ray-Traced AO	Ray-traced AO
+Motion Blur	Motion Blur
+Film Grain	Filmkorrel
+Volume	Volume
+Centered	Gecentreerd
+Cutscene Bars	Balken in cutscenes
+Black bars in cutscenes. Automatic hides them on an ultrawide screen.	Zwarte balken in cutscenes. Automatisch verbergt ze op een ultrawide scherm.
+Vibration	Trilling
+Stick Dead Zone	Dode zone van de sticks
+How far a stick has to move before the game reacts.	Hoe ver een stick moet bewegen voordat het spel reageert.
+Jump, Confirm	Springen, bevestigen
+Grab	Vastgrijpen
+Aim	Richten
+Call and Ride Agro	Agro roepen en berijden
+Roll, Back	Duikrol, terug
+Focus Camera	Camera focussen
+Look at Colossus	Colossus bekijken
+Right Stick (Press)	Rechterstick (indrukken)
+Left Stick (Press)	Linkerstick (indrukken)
+Put Weapon Away	Wapen opbergen
+Bow	Boog
+Sword	Zwaard
+Pause, Back	Pauze, terug
+Pause Menu	Pauzemenu
+World Map	Kaart
+Photo Mode	Fotomodus
+Free Camera	Vrije camera
+Screenshot	Schermafdruk
+Share	Delen
+Touchpad	Touchpad
+Paddle {}	Paddle {}
+The game's files weren't found.	De gamebestanden zijn niet gevonden.
+The port needs Shadow of the Colossus with update 1.01.	De pc-port heeft Shadow of the Colossus met update 1.01 nodig.
+The port can't write to its folder. The disk may be full.	De pc-port kan niet naar zijn eigen map schrijven. Misschien is de schijf vol.
+This version of the game isn't supported yet. Please report it.	Deze versie van de game wordt nog niet ondersteund. Meld het alsjeblieft.
+Allow Overlays (Discord, Steam)	Overlays toestaan (Discord, Steam)
+Other programs may draw over the game. Turn it off if the game crashes.	Andere programma's mogen over het spel tekenen. Zet het uit als het spel crasht.
+{} nits (Original)	{} nits (origineel)
+Graphics Card	Grafische kaart
+Ambient Occlusion	Ambient Occlusion
+Half Resolution	Halve resolutie
+Full Resolution	Volledige resolutie
+Chromatic Aberration	Chromatische aberratie
+Reflections	Reflecties
+Volumetric Fog	Volumetrische mist
+Light Shafts	Lichtstralen
+Mouse Look	Rondkijken met de muis
+The mouse turns the camera.	De muis draait de camera.
+Extras	Extra's
+Trico's Drool	Trico's kwijl
+Trico drools over the smell pots. Cut before release.	Trico kwijlt bij de geurpotten. Geschrapt voor de release.
+Cut Narration	Geschrapte vertelling
+Hints cut before release. They don't count for the hints trophy.	Hints die voor de release zijn geschrapt. Ze tellen niet mee voor de hintstrofee.
+E3 Slow Motion	E3-slowmotion
+The jump at the collapsing bridge slows down as in the E3 demo.	De sprong bij de instortende brug vertraagt zoals in de E3-demo.
+Trico Plays	Trico speelt
+Trico now and then sniffs and paws the boy. Cut before release.	Trico besnuffelt en tikt de jongen af en toe aan. Geschrapt voor de release.
+Walk (Hold)	Lopen (Ingedrukt)
+Jump (Triangle)	Springen (Driehoekje)
+Grab (Circle)	Vastgrijpen (Rondje)
+Crouch (Cross)	Hurken (Kruisje)
+Throw (Square)	Gooien (Vierkantje)
+Pause / Back	Pauze / terug
+Options	Opties
+Nearby Only	Dichtbij
+Everywhere	Overal
+Lens Flares	Lens Flares
+Surround	Surround
+Main Attack	Voornaamste aanval
+Zoom	Zoomen
+Heavy Attack	Zware aanval
+Special Power	Speciale kracht
+Jump	Springen
+Dash	Sprinten
+Melee	Mêlee
+Karmic Actions	Karma-acties
+Karmic Attack	Karma-aanval
+Scan	Omgeving scannen
+The port needs inFAMOUS Second Son with update 1.07.	De pc-port heeft inFAMOUS Second Son met update 1.07 nodig.
+Controller Sounds	Controllergeluiden
+Plays the sounds meant for the PS4 controller's speaker.	Speelt de geluiden af die voor de luidspreker van de PS4-controller bedoeld zijn.
+Stasis Attack	Stasisaanval
+Melee Finisher	Afmaker van dichtbij
+Neon Singularity	Neonsingulariteit
+Ping	Peiling
+The port needs inFAMOUS First Light with update 1.04.	De pc-port heeft inFAMOUS First Light met update 1.04 nodig.
+Space	Spatie
+Enter	Enter
+Backspace	Backspace
+Up Arrow	Pijl omhoog
+Down Arrow	Pijl omlaag
+Left Arrow	Pijl links
+Right Arrow	Pijl rechts
+Shift	Shift
+Ctrl	Ctrl
+Alt	Alt
+Left Shift	Linker Shift
+Right Shift	Rechter Shift
+Left Ctrl	Linker Ctrl
+Right Ctrl	Rechter Ctrl
+Left Alt	Linker Alt
+Right Alt	Rechter Alt
+Insert	Insert
+Delete	Delete
+Home	Home
+End	End
+Page Up	Page Up
+Page Down	Page Down
+Caps Lock	Caps Lock
+Left Mouse Button	Linkermuisknop
+Right Mouse Button	Rechtermuisknop
+Middle Mouse Button	Middelste muisknop
+Mouse Button 4	Muisknop 4
+Mouse Button 5	Muisknop 5
+Wheel Up	Muiswiel omhoog
+Wheel Down	Muiswiel omlaag
+Automatic ({})	Automatisch ({})
+Match Screen ({})	Gelijk aan scherm ({})
+{} (Super Ultrawide)	{} (super ultrawide)
+{} (Ultrawide)	{} (ultrawide)
+{} (Custom)	{} (aangepast)
+Numpad {}	Numpad {}
+The game isn't in this folder.	De game staat niet in deze map.
+This is {}. The port needs Demon's Souls.	Dit is {}. De pc-port heeft Demon's Souls nodig.
+This is {}. The port needs Shadow of the Colossus.	Dit is {}. De pc-port heeft Shadow of the Colossus nodig.
+This is {}. The port needs inFAMOUS Second Son.	Dit is {}. De pc-port heeft inFAMOUS Second Son nodig.
+This is {}. The port needs inFAMOUS First Light.	Dit is {}. De pc-port heeft inFAMOUS First Light nodig.
+This is {}. The port needs The Last Guardian.	Dit is {}. De pc-port heeft The Last Guardian nodig.
+Update {} is missing. Put it in the game's folder or beside it.	Update {} ontbreekt. Zet hem in de map van het spel of ernaast.
+Update {} is missing. Put it in a folder named {}.	Update {} ontbreekt. Zet hem in een map met de naam {}.
+The update is version {}. The port needs {}.	De update is versie {}. De pc-port heeft {} nodig.
+{} is missing.	{} ontbreekt.
+{} is damaged.	{} is beschadigd.
+{} is still encrypted. The port needs decrypted files.	{} is nog versleuteld. De pc-port heeft ontsleutelde bestanden nodig.
+{} is untested but should work.	{} is niet getest, maar zou moeten werken.
+{} files are missing.	{} bestanden ontbreken.
+{} files are damaged.	{} bestanden zijn beschadigd.
+{} is incomplete. Copy it again.	{} is niet compleet. Kopieer het opnieuw.
+The archive can't be read. It may be damaged.	Het archief kan niet worden gelezen. Het is misschien beschadigd.
+There is no language file in {}, such as {}.	Er is geen taalbestand in {}, zoals {}.
+Choose the folder that holds the game and its update.	Kies de map met de game en de update.
+Game found, version {}	Game gevonden, versie {}
+DLC found. {}	DLC gevonden. {}
+Every file is intact.	Alle bestanden zijn in orde.
+Checking the game's files, {} %	Gamebestanden controleren, {} %
+Check Files	Bestanden controleren
+The logs list all of them.	De volledige lijst staat in de logs.
+Shaders	Shaders
+Not prepared yet, takes a few minutes	Nog niet klaar, duurt een paar minuten
+Preparing shaders, {} %	Shaders voorbereiden, {} %
+Ready	Klaar
+Ready, except for some shaders	Klaar, op een paar shaders na
+Prepare Shaders	Shaders voorbereiden
+The shaders are ready.	De shaders zijn klaar.
+The shaders aren't prepared yet. The game may stutter without them.	De shaders zijn nog niet voorbereid. Daardoor kan de game haperen.
+Play Anyway	Toch spelen
+Stop	Stoppen
+Settings chosen for your {}.	Instellingen gekozen voor je {}.
+DLSS needs a file from NVIDIA. Download it now? By doing so you accept NVIDIA's license.	DLSS heeft een bestand van NVIDIA nodig. Nu downloaden? Daarmee accepteer je NVIDIA's licentie.
+Download	Downloaden
+License	Licentie
+Downloading DLSS, {} %	DLSS downloaden, {} %
+DLSS is ready.	DLSS is klaar.
+Key Bindings	Toetsindeling
+Controller	Controller
+Press the new key for {}. Esc keeps {}.	Druk op de nieuwe toets voor {}. Met Esc blijft het {}.
+Reset Bindings	Indeling resetten
+All keys and buttons are back to default.	Alle toetsen en knoppen staan weer op standaard.
+No Key	Geen toets
+PS4 Trophy Key (optional)	PS4-trofeesleutel (optioneel)
+Saved	Opgeslagen
+Clear	Wissen
+Shows the real names of the trophies. The key has 32 digits.	Toont de echte namen van de trofeeën. De sleutel heeft 32 tekens.
+This isn't a trophy key. It has 32 digits from 0 to F.	Dit is geen trofeesleutel. Die heeft 32 tekens van 0 tot F.
+The trophy key doesn't fit this game's trophies.	De sleutel past niet bij de trofeeën van dit spel.
+The trophy key is saved.	De trofeesleutel is opgeslagen.
+Trophy {}	Trofee {}
+Its name needs your PS4 trophy key.	De naam vraagt je PS4-trofeesleutel.
+Import PS4 Save	PS4-save importeren
+Import PS5 Save	PS5-save importeren
+There is no PS4 save in that folder.	Er staat geen PS4-save in die map.
+There is no PS5 save in that folder.	Er staat geen PS5-save in die map.
+It is still encrypted or from another game.	Hij is nog versleuteld of hoort bij een andere game.
+All ten save slots are full.	Alle tien saveslots zijn vol.
+{} saves are imported.	{} saves zijn geïmporteerd.
+Game Folder	Gamemap
+Choose...	Bladeren...
+Open	Openen
+Custom...	Aangepast...
+Enter a number from {} to {}.	Voer een getal van {} tot {} in.
+Safe Mode	Veilige modus
+Starts once in a window with default settings.	Start één keer in een venster met standaardinstellingen.
+Desktop Shortcut	Snelkoppeling op bureaublad
+Start Menu Shortcut	Snelkoppeling in Startmenu
+Support	Steunen
+Play	Spelen
+Update	Updaten
+{} of {}	{} van {}
+Installing...	Installeren...
+Cancel	Annuleren
+Close	Sluiten
+Uninstall	De-installeren
+Delete saves too	Ook saves verwijderen
+The download is damaged. Nothing was changed.	De download is beschadigd. Er is niets gewijzigd.
+Close the game first.	Sluit eerst de game af.
+There are no saves.	Er zijn geen saves.
+The game stopped because of an error. The logs show what happened.	De game is gestopt door een fout. In de logs staat wat er is gebeurd.
+Back	Terug
+Settings	Instellingen
+Open Logs	Logs openen
+Hidden Trophy	Verborgen trofee
+Back Up Now	Nu een back-up maken
+Backups	Back-ups van saves
+There are no backups yet.	Er zijn nog geen back-ups.
+Restore	Terugzetten
+By Hand	Handmatig
+While Playing	Tijdens het spelen
+Before a Restore	Vóór het terugzetten
+Before an Import	Vóór het importeren
+Put all settings back to default?	Alle instellingen terugzetten op standaard?
+Reset	Resetten
+Change	Wijzigen
+All saves are backed up.	Van alle opslag is een back-up gemaakt.
+All settings are back to default.	Alle instellingen staan weer op standaard.
+Version {} is installed.	Versie {} is geïnstalleerd.

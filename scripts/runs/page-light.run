@@ -1,5 +1,5 @@
 # The same page in the light look, and in small and large windows.
-#! release Regaliant-0.2.3.zip home/Games/Regaliant
+#! package regaliant home/Games/Regaliant
 #! sample regaliant | roaming/Regaliant
 #! sample screenshots | videos/NVIDIA/Regaliant
 #! write roaming/Regaliant/game.txt | {first regaliant-game.txt}
@@ -7,7 +7,7 @@
 #! write roaming/{id}/play-time.toml | games.regaliant = [{ start = {ago 180000}, seconds = 21600 }, { start = {ago 20000}, seconds = 9300 }]\nstars.regaliant.asks = true
 size 1200 780
 wait "Demon's Souls, Ready" 20
-wait "New in 0.2.3" 20
+wait "New in 0.3.0" 20
 wait "Achievements, 17 of 37"
 wait "Liked it? Star it on GitHub" 5
 shot overview
@@ -16,7 +16,9 @@ wait "Uninstall"
 shot more
 key Escape
 click "Settings"
-wait "Window mode"
+wait "Game Folder"
+click "Graphics"
+wait "Upscaling"
 shot settings
 scroll -700
 shot settings-down
@@ -24,9 +26,9 @@ click "Achievements"
 wait "17 of 37"
 shot achievements
 click "Saves"
-wait "Back up now"
+wait "Back Up Now"
 shot saves
-click "Shadow of the Colossus, Coming"
+click "Shadow of the Colossus, Coming Soon"
 wait "SOTC-Port *"
 shot coming
 click "Demon's Souls, Ready"
@@ -37,7 +39,9 @@ shot small
 scroll -320
 shot small-down
 click "Settings"
-wait "Window mode"
+wait "Game Folder"
+click "Graphics"
+wait "Upscaling"
 shot small-settings
 size 1900 1150
 click "Overview"

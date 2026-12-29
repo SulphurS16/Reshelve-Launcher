@@ -1,0 +1,61 @@
+# The shaders are made only when the player presses Prepare Shaders, or Play and then says so. The game never
+# starts by itself after it. Stopped on the way, what is made stays, and a crash on the way goes on.
+#! github 1.0.0
+#! unzipped 1.0.0 home/Games/Testport
+#! write home/Games/Testport/unprepared.txt | 0
+#! write home/Games/Testport/stay.txt | 1
+#! write roaming/{id}/settings.toml | while-playing = "stay-open"
+size 1200 780
+wait "Test Game, Ready" 20
+wait "Prepare Shaders"
+shot page
+click "Play"
+wait "The shaders aren't prepared yet. The game may stutter without them."
+shot ask
+click "Cancel"
+gone "Play Anyway"
+no-file "roaming/Testport/started.txt"
+click "Play"
+wait "Play Anyway"
+click "Prepare Shaders"
+wait "Preparing shaders, *"
+wait "Stop"
+sleep 700
+shot preparing
+click "Stop"
+wait "Play"
+wait "Prepare Shaders"
+file "home/Games/Testport/unprepared.txt"
+no-file "roaming/Testport/started.txt"
+# It goes on where it was, over a crash.
+append "home/Games/Testport/crash-at.txt" "35"
+click "Settings"
+wait "Not prepared yet, takes a few minutes"
+click "Prepare Shaders" 2
+wait "Preparing shaders, 7*"
+wait "The shaders are ready." 20
+no-file "home/Games/Testport/unprepared.txt"
+no-file "home/Games/Testport/crash-at.txt"
+wait "Ready"
+never "Prepare Shaders"
+shot ready
+no-file "roaming/Testport/started.txt"
+click "Play"
+wait "Running"
+file "roaming/Testport/started.txt" "with [] quiet yes"
+gone "Running" 12
+# Without them, when the player wants it so.
+append "home/Games/Testport/unprepared.txt" "3"
+sleep 500
+click "More"
+click "Safe Mode"
+wait "Play Anyway"
+click "Play Anyway"
+wait "Running"
+file "roaming/Testport/started.txt" "with [--safe --unprepared] quiet yes"
+gone "Running" 12
+click "Play"
+click "Play Anyway"
+wait "Running"
+file "roaming/Testport/started.txt" "with [--unprepared] quiet yes"
+gone "Running" 12

@@ -1,0 +1,384 @@
+Game	Spel
+Language	Språk
+Automatic	Automatisk
+Subtitles	Undertexter
+Same as Above	Som ovan
+Voices	Röster
+Display	Skärm
+Window Mode	Skärmläge
+Windowed	Fönster
+Borderless	Kantlöst fönster
+Fullscreen	Helskärm
+Monitor	Bildskärm
+You have only one screen.	Du har bara en skärm.
+Resolution	Upplösning
+Refresh Rate	Uppdateringsfrekvens
+Only used in Fullscreen.	Fungerar bara i helskärm.
+Aspect Ratio	Bildförhållande
+Frame Rate Limit	FPS-gräns
+Match Screen	Som skärmen
+Unlimited	Obegränsad
+Custom	Anpassad
+V-Sync	V-Sync
+Stops screen tearing. Off reacts fastest.	Förhindrar screen tearing. Utan V-Sync reagerar spelet snabbast.
+On	På
+Fast	Snabb
+Off	Av
+Frames In Between	Frames In Between
+Extra real frames drawn by the graphics card. Automatic adds them when it has power to spare.	Extra, äkta bildrutor. Automatisk lägger till dem när grafikkortet har kraft över.
+Frame Generation	Frame Generation
+Adds generated frames for a higher FPS. 3x and 4x need an RTX 50 card.	Lägger till genererade bilder för högre FPS. 3x och 4x kräver ett RTX 50-kort.
+Low Latency	Low Latency
+Makes the game react faster to what you press.	Spelet reagerar snabbare när du trycker.
+Graphics	Grafik
+Upscaling	Upscaling
+Upscaling Quality	Upscaling-kvalitet
+Native AA renders at full resolution and looks best. Ultra Performance is fastest.	Native AA renderar i full upplösning och är snyggast. Ultra Performance är snabbast.
+Native AA	Native AA
+Quality	Quality
+Balanced	Balanced
+Performance	Performance
+Ultra Performance	Ultra Performance
+Only used with Upscaling.	Fungerar bara med Upscaling.
+Render Scale	Render Scale
+Visual Mode	Visuellt läge
+{} % (Native)	{} % (native)
+{} % (Supersampling)	{} % (supersampling)
+Only used without Upscaling.	Fungerar bara utan Upscaling.
+DLSS Model	DLSS-modell
+The AI model DLSS uses. Default leaves the choice to NVIDIA.	AI-modellen som DLSS använder. Standard låter NVIDIA välja.
+Default	Standard
+Only used with DLSS.	Fungerar bara med DLSS.
+Anti-Aliasing	Anti-Aliasing
+Quality Preset	Grafikkvalitet
+Low	Låg
+Original (PS5)	Original (PS5)
+High	Hög
+Max	Max
+Texture Quality	Texturkvalitet
+Low uses less VRAM.	Låg använder mindre grafikminne.
+Texture Filtering	Texturfiltrering
+Shadow Quality	Skuggkvalitet
+Shadow Distance	Skuggavstånd
+{} % (Original)	{} % (original)
+Detail Distance	Detaljavstånd
+Geometry Detail	Geometridetaljer
+How finely stone and walls are shaped.	Hur fint sten och murar är formade.
+Field of View	Synfält
+{} (Original)	{} (original)
+Camera Distance	Kameraavstånd
+Effects	Effekter
+Sharpening	Skärpa
+Depth of Field	Skärpedjup
+Bloom	Bloom
+Vignette	Vinjettering
+Audio	Ljud
+Audio Device	Ljudenhet
+Speaker Setup	Högtalare
+Headphones	Hörlurar
+Stereo	Stereo
+5.1 Surround	5.1 Surround
+7.1 Surround	7.1 Surround
+Mute in Background	Tyst i bakgrunden
+The game already pauses in the background.	Spelet pausas ändå i bakgrunden.
+Interface	Gränssnitt
+HUD Size	HUD-storlek
+HUD Width	HUD-bredd
+How far the HUD spreads out on an ultrawide screen.	Hur brett spelets HUD sprids ut på en ultrawide-skärm.
+Full Width	Full bredd
+Only used on an ultrawide screen.	Fungerar bara på en ultrawide-skärm.
+HUD Edge Distance	HUD-marginal
+How far the HUD stays from the edges of the screen.	Avståndet mellan HUD och skärmens kanter.
+Menu Size	Menystorlek
+Performance Overlay	Prestanda-overlay
+FPS Only	Bara FPS
+Detailed	Detaljerad
+Skip Intro Logos	Hoppa över introloggor
+Pause in Background	Pausa i bakgrunden
+Controls	Kontroller
+Mouse Sensitivity	Muskänslighet
+Vertical Sensitivity	Vertikal känslighet
+Invert Mouse X	Invertera musens X-axel
+Invert Mouse Y	Invertera musens Y-axel
+Button Prompts	Knappikoner
+The buttons the game shows. Automatic follows what you play with.	Knapparna som spelet visar. Automatisk följer det du spelar med.
+Keyboard & Mouse	Tangentbord och mus
+Saves	Sparfiler
+Save Folder	Sparmapp
+Documents	Dokument
+Saved Games Folder	Systemets mapp för sparfiler
+Backups to Keep	Backup av sparfiler
+Move Forward	Gå framåt
+Move Back	Gå bakåt
+Move Left	Gå åt vänster
+Move Right	Gå åt höger
+Walk	Gå
+Roll, Dash	Rulla, rusa
+Attack	Attackera
+Strong Attack	Kraftig attack
+Guard	Gard
+Parry	Parera
+Two-Handed	Tvåhands
+Use Item	Använd föremål
+Interact	Interagera
+Lock On	Lås mål
+Left Stick Press	Vänster spak (tryck in)
+Tool Belt	Verktygsbälte
+Touch Pad Right	Pekplatta, höger
+Menu	Meny
+Next Spell	Nästa besvärjelse
+Next Item	Nästa föremål
+Right Weapon	Höger vapen
+Left Weapon	Vänster vapen
+Camera Up	Kamera upp
+Camera Down	Kamera ner
+Camera Left	Kamera vänster
+Camera Right	Kamera höger
+D-pad Up	Styrkors upp
+D-pad Down	Styrkors ner
+D-pad Left	Styrkors vänster
+D-pad Right	Styrkors höger
+The game was closed by another program.	Spelet stängdes av ett annat program.
+The game was started the wrong way. Use the launcher.	Spelet startades på fel sätt. Använd launchern.
+The game's files are incomplete or damaged.	Spelfilerna är ofullständiga eller skadade.
+The graphics driver stopped responding. Updating it may help.	Grafikdrivrutinen slutade svara. En uppdatering kan hjälpa.
+Your PC ran out of memory. Close other programs and try again.	Datorn fick slut på minne. Stäng andra program och försök igen.
+Your processor is too old for the game.	Din processor är för gammal för spelet.
+The game is already running.	Spelet är redan igång.
+Another program is blocking the game. Close overlays and try again.	Ett annat program blockerar spelet. Stäng overlays och försök igen.
+The game needs Vulkan 1.3. Updating your graphics driver may help.	Spelet behöver Vulkan 1.3. En nyare grafikdrivrutin kan hjälpa.
+The game couldn't start. The logs show what happened.	Spelet kunde inte starta. Loggarna visar vad som hände.
+The game crashed. The logs show what happened.	Spelet kraschade. Loggarna visar vad som hände.
+Turn on HDR in your system's display settings first.	Slå först på HDR i systemets bildskärmsinställningar.
+HDR Brightness	HDR-ljusstyrka
+Match Desktop	Som skrivbordet
+Only used with HDR.	Fungerar bara med HDR.
+Original (PS4)	Original (PS4)
+Foliage Distance	Vegetationsavstånd
+Ray-Traced Shadows	Ray-traced skuggor
+This graphics card has no ray tracing.	Ditt grafikkort saknar stöd för ray tracing.
+Ray-Traced AO	Ray-traced AO
+Motion Blur	Rörelseoskärpa
+Film Grain	Filmkorn
+Volume	Volym
+Centered	Centrerad
+Cutscene Bars	Svarta fält i filmsekvenser
+Black bars in cutscenes. Automatic hides them on an ultrawide screen.	Svarta fält i filmsekvenser. Automatisk döljer dem på en ultrawide-skärm.
+Vibration	Vibration
+Stick Dead Zone	Dödzon för spakar
+How far a stick has to move before the game reacts.	Hur långt en spak måste röras innan spelet reagerar.
+Jump, Confirm	Hoppa, bekräfta
+Grab	Greppa
+Aim	Sikta
+Call and Ride Agro	Kalla på Agro och rid
+Roll, Back	Rulla, tillbaka
+Focus Camera	Kamerafokus
+Look at Colossus	Titta på kolossen
+Right Stick (Press)	Höger spak (tryck in)
+Left Stick (Press)	Vänster spak (tryck in)
+Put Weapon Away	Lägg undan vapnet
+Bow	Pilbåge
+Sword	Svärd
+Pause, Back	Paus, tillbaka
+Pause Menu	Pausmeny
+World Map	Världskarta
+Photo Mode	Fotoläge
+Free Camera	Fri kamera
+Screenshot	Skärmbild
+Share	Dela
+Touchpad	Styrplatta
+Paddle {}	Paddle {}
+The game's files weren't found.	Spelfilerna hittades inte.
+The port needs Shadow of the Colossus with update 1.01.	PC-porten behöver Shadow of the Colossus med uppdatering 1.01.
+The port can't write to its folder. The disk may be full.	PC-porten kan inte skriva till sin egen mapp. Disken kan vara full.
+This version of the game isn't supported yet. Please report it.	Den här utgåvan av spelet stöds inte än. Rapportera det gärna.
+Allow Overlays (Discord, Steam)	Tillåt overlays (Discord, Steam)
+Other programs may draw over the game. Turn it off if the game crashes.	Andra program får rita över spelet. Stäng av om spelet kraschar.
+{} nits (Original)	{} nits (original)
+Graphics Card	Grafikkort
+Ambient Occlusion	Ambient Occlusion
+Half Resolution	Halv upplösning
+Full Resolution	Full upplösning
+Chromatic Aberration	Kromatisk aberration
+Reflections	Speglingar
+Volumetric Fog	Volymetrisk dimma
+Light Shafts	Ljusstrålar
+Mouse Look	Se med musen
+The mouse turns the camera.	Musen vrider kameran.
+Extras	Extra
+Trico's Drool	Tricos dregel
+Trico drools over the smell pots. Cut before release.	Trico dreglar över doftkrukorna. Borttaget före lanseringen.
+Cut Narration	Borttagen berättelse
+Hints cut before release. They don't count for the hints trophy.	Tips som togs bort före lanseringen. De räknas inte för tipstrofén.
+E3 Slow Motion	E3-slowmotion
+The jump at the collapsing bridge slows down as in the E3 demo.	Hoppet vid bron som rasar saktas ner som i E3-demot.
+Trico Plays	Trico leker
+Trico now and then sniffs and paws the boy. Cut before release.	Trico nosar och puffar på pojken ibland. Borttaget före lanseringen.
+Walk (Hold)	Gå (Håll)
+Jump (Triangle)	Hoppa (Triangel)
+Grab (Circle)	Greppa (Cirkel)
+Crouch (Cross)	Huka dig (Kryss)
+Throw (Square)	Kasta (Fyrkant)
+Pause / Back	Paus / tillbaka
+Options	Alternativ
+Nearby Only	Nära
+Everywhere	Överallt
+Lens Flares	Lens Flares
+Surround	Surround
+Main Attack	Normal attack
+Zoom	Zooma
+Heavy Attack	Kraftfull attack
+Special Power	Specialkraft
+Jump	Hoppa
+Dash	Språng
+Melee	Närstrid
+Karmic Actions	Karmagärningar
+Karmic Attack	Karmaattack
+Scan	Skanna omgivningen
+The port needs inFAMOUS Second Son with update 1.07.	PC-porten behöver inFAMOUS Second Son med uppdatering 1.07.
+Controller Sounds	Kontrollerljud
+Plays the sounds meant for the PS4 controller's speaker.	Spelar upp ljuden som hör till PS4-kontrollens högtalare.
+Stasis Attack	Stasattack
+Melee Finisher	Närstridsavslut
+Neon Singularity	Neonsingularitet
+Ping	Pejling
+The port needs inFAMOUS First Light with update 1.04.	PC-porten behöver inFAMOUS First Light med uppdatering 1.04.
+Space	Mellanslag
+Enter	Enter
+Backspace	Backsteg
+Up Arrow	Uppåtpil
+Down Arrow	Nedåtpil
+Left Arrow	Vänsterpil
+Right Arrow	Högerpil
+Shift	Shift
+Ctrl	Ctrl
+Alt	Alt
+Left Shift	Vänster Shift
+Right Shift	Höger Shift
+Left Ctrl	Vänster Ctrl
+Right Ctrl	Höger Ctrl
+Left Alt	Vänster Alt
+Right Alt	Alt Gr
+Insert	Insert
+Delete	Delete
+Home	Home
+End	End
+Page Up	Page Up
+Page Down	Page Down
+Caps Lock	Caps Lock
+Left Mouse Button	Vänster musknapp
+Right Mouse Button	Höger musknapp
+Middle Mouse Button	Mittre musknapp
+Mouse Button 4	Musknapp 4
+Mouse Button 5	Musknapp 5
+Wheel Up	Mushjul upp
+Wheel Down	Mushjul ner
+Automatic ({})	Automatisk ({})
+Match Screen ({})	Som skärmen ({})
+{} (Super Ultrawide)	{} (super ultrawide)
+{} (Ultrawide)	{} (ultrawide)
+{} (Custom)	{} (anpassad)
+Numpad {}	Numpad {}
+The game isn't in this folder.	Spelet finns inte i den här mappen.
+This is {}. The port needs Demon's Souls.	Det här är {}. PC-porten behöver Demon's Souls.
+This is {}. The port needs Shadow of the Colossus.	Det här är {}. PC-porten behöver Shadow of the Colossus.
+This is {}. The port needs inFAMOUS Second Son.	Det här är {}. PC-porten behöver inFAMOUS Second Son.
+This is {}. The port needs inFAMOUS First Light.	Det här är {}. PC-porten behöver inFAMOUS First Light.
+This is {}. The port needs The Last Guardian.	Det här är {}. PC-porten behöver The Last Guardian.
+Update {} is missing. Put it in the game's folder or beside it.	Uppdatering {} saknas. Lägg den i spelets mapp eller bredvid.
+Update {} is missing. Put it in a folder named {}.	Uppdatering {} saknas. Lägg den i en mapp som heter {}.
+The update is version {}. The port needs {}.	Uppdateringen är version {}. PC-porten behöver {}.
+{} is missing.	{} saknas.
+{} is damaged.	{} är skadad.
+{} is still encrypted. The port needs decrypted files.	{} är fortfarande krypterad. PC-porten behöver dekrypterade filer.
+{} is untested but should work.	{} är inte testad men borde fungera.
+{} files are missing.	{} filer saknas.
+{} files are damaged.	{} filer är skadade.
+{} is incomplete. Copy it again.	{} är ofullständig. Kopiera den igen.
+The archive can't be read. It may be damaged.	Arkivet kan inte läsas. Det kan vara skadat.
+There is no language file in {}, such as {}.	Det finns ingen språkfil i {}, till exempel {}.
+Choose the folder that holds the game and its update.	Välj mappen med spelet och uppdateringen.
+Game found, version {}	Spelet hittades, version {}
+DLC found. {}	DLC hittades. {}
+Every file is intact.	Alla filer är hela.
+Checking the game's files, {} %	Kontrollerar spelfilerna, {} %
+Check Files	Kontrollera filer
+The logs list all of them.	Hela listan finns i loggarna.
+Shaders	Shaders
+Not prepared yet, takes a few minutes	Inte klara än, tar några minuter
+Preparing shaders, {} %	Förbereder shaders, {} %
+Ready	Klara
+Ready, except for some shaders	Klara, förutom några få shaders
+Prepare Shaders	Förbered shaders
+The shaders are ready.	Alla shaders är klara.
+The shaders aren't prepared yet. The game may stutter without them.	Shaders är inte förberedda än. Utan dem kan spelet hacka.
+Play Anyway	Spela ändå
+Stop	Stoppa
+Settings chosen for your {}.	Inställningar valda för ditt {}.
+DLSS needs a file from NVIDIA. Download it now? By doing so you accept NVIDIA's license.	DLSS behöver en fil från NVIDIA. Vill du ladda ner den nu? Då godkänner du NVIDIAs licens.
+Download	Ladda ner
+License	Licens
+Downloading DLSS, {} %	Laddar ner DLSS, {} %
+DLSS is ready.	DLSS är klart.
+Key Bindings	Tangenter och knappar
+Controller	Handkontroll
+Press the new key for {}. Esc keeps {}.	Tryck på den nya tangenten för {}. Esc behåller {}.
+Reset Bindings	Återställ till standard
+All keys and buttons are back to default.	Alla tangenter och knappar är återställda.
+No Key	Ingen tangent
+PS4 Trophy Key (optional)	PS4-trofényckel (valfritt)
+Saved	Sparad
+Clear	Rensa
+Shows the real names of the trophies. The key has 32 digits.	Visar troféernas riktiga namn. Nyckeln har 32 tecken.
+This isn't a trophy key. It has 32 digits from 0 to F.	Det här är ingen trofényckel. Den har 32 tecken från 0 till F.
+The trophy key doesn't fit this game's trophies.	Nyckeln passar inte till det här spelets troféer.
+The trophy key is saved.	Trofényckeln är sparad.
+Trophy {}	Trofé {}
+Its name needs your PS4 trophy key.	Namnet kräver din PS4-trofényckel.
+Import PS4 Save	Importera PS4-sparfil
+Import PS5 Save	Importera PS5-sparfil
+There is no PS4 save in that folder.	Det finns ingen PS4-sparfil i den mappen.
+There is no PS5 save in that folder.	Det finns ingen PS5-sparfil i den mappen.
+It is still encrypted or from another game.	Den är fortfarande krypterad eller från ett annat spel.
+All ten save slots are full.	Alla tio sparplatser är upptagna.
+{} saves are imported.	{} sparfiler har importerats.
+Game Folder	Spelmapp
+Choose...	Bläddra...
+Open	Öppna
+Custom...	Anpassad...
+Enter a number from {} to {}.	Ange ett tal från {} till {}.
+Safe Mode	Felsäkert läge
+Starts once in a window with default settings.	Startar en gång i ett fönster med standardinställningar.
+Desktop Shortcut	Genväg på skrivbordet
+Start Menu Shortcut	Genväg i Start-menyn
+Support	Stöd
+Play	Spela
+Update	Uppdatera
+{} of {}	{} av {}
+Installing...	Installerar...
+Cancel	Avbryt
+Close	Stäng
+Uninstall	Avinstallera
+Delete saves too	Radera även sparfiler
+The download is damaged. Nothing was changed.	Nedladdningen är skadad. Inget har ändrats.
+Close the game first.	Stäng spelet först.
+There are no saves.	Det finns inga sparfiler.
+The game stopped because of an error. The logs show what happened.	Spelet stoppades av ett fel. Loggarna visar vad som hände.
+Back	Tillbaka
+Settings	Inställningar
+Open Logs	Öppna loggar
+Hidden Trophy	Dold trofé
+Back Up Now	Säkerhetskopiera nu
+Backups	Backup av sparfiler
+There are no backups yet.	Det finns inga backuper än.
+Restore	Återställ
+By Hand	Manuellt
+While Playing	Under spel
+Before a Restore	Före återställning
+Before an Import	Före import
+Put all settings back to default?	Återställa alla inställningar till standard?
+Reset	Återställ
+Change	Ändra
+All saves are backed up.	Alla sparfiler är säkerhetskopierade.
+All settings are back to default.	Alla inställningar är återställda.
+Version {} is installed.	Version {} är installerad.

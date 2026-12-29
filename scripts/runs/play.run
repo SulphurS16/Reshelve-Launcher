@@ -17,38 +17,39 @@ file "local/{id}/launcher.log" "opened again"
 file "roaming/Testport/started.txt" "with [] quiet yes"
 # The first one of that name is a part of the page.
 click "Settings" 2
-click "Stay open"
-chosen "Stay open"
+click "Stay Open"
+chosen "Stay Open"
 click "Back"
-wait "Play time, Under a minute, Last played today"
+wait "Play Time, Under a minute, Last played today"
 click "Settings"
-wait "Window mode"
+click "Display"
+wait "Window Mode"
 expect "Fullscreen"
 shot changed-by-the-game
 click "Play"
 wait "Running"
-wait "Close the game to change these"
+wait "Close the game to change these."
 shot running
 gone "Running" 12
-gone "Close the game to change these"
+gone "Close the game to change these."
 # An error, said in the player's words, with the way to the logs.
 append "home/Games/Testport/end.txt" "7"
 append "local/Testport/logs/20261219-100000/port.log" "x"
 click "Play"
-wait "The PC ran out of memory" 12
+wait "Your PC ran out of memory. Close other programs and try again." 12
 shot stopped
-click "Open logs"
+click "Open Logs"
 file "local/{id}/launcher.log" "open "
 file "local/{id}/launcher.log" "20261219-100000"
 click "Close"
-gone "The PC ran out of memory"
+gone "Your PC ran out of memory. Close other programs and try again."
 click "More"
-click "Play in safe mode"
+click "Safe Mode"
 wait "Running"
-wait "The PC ran out of memory" 12
+wait "Your PC ran out of memory. Close other programs and try again." 12
 file "roaming/Testport/started.txt" "with [--safe] quiet yes"
 click "Overview"
-click "Play time, *"
+click "Play Time, *"
 wait "Close"
 shot four-sessions
 key Escape

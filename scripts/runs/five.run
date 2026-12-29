@@ -1,0 +1,48 @@
+# The five ports from their finished packages, one after the other: the page, every page of its settings, its
+# keys and its saves. Nothing is started but the ports' own answers. Wants local/packages.
+#! packages
+#! package regaliant home/Games/Regaliant
+#! package sotc home/Games/SOTC-Port
+#! package tlg home/Games/TLG-Port
+#! package iss home/Games/ISS-Port
+#! package ifl home/Games/IFL-Port
+#! each Demon's Souls | Regaliant 0.3.0
+#! each Shadow of the Colossus | SOTC-Port 0.1.0
+#! each The Last Guardian | TLG-Port 0.9.0
+#! each inFAMOUS Second Son | ISS-Port 0.1.0
+#! each inFAMOUS First Light | IFL-Port 0.1.0
+size 1200 1000
+wait "{this}, Ready" 20
+click "{this}, Ready"
+wait "{that}"
+wait "New in *" 20
+expect "Support"
+shot page
+click "Settings"
+wait "Game Folder"
+sleep 2500
+shot game
+click "Display"
+wait "Frame Rate Limit"
+shot display
+click "Graphics"
+wait "Quality Preset"
+shot graphics
+click "Effects"
+wait "Sharpening"
+shot effects
+click "Audio"
+wait "Speaker Setup"
+shot audio
+click "Interface"
+wait "HUD Size"
+shot interface
+click "Controls"
+wait "Button Prompts"
+shot controls
+click "Key Bindings"
+wait "Reset Bindings"
+shot keys
+click "Saves"
+wait "Back Up Now"
+shot saves

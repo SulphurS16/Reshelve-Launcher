@@ -1,24 +1,30 @@
 //! Numbers, times and troubles in the player's words.
 
 use launcher_core::achievements::Grade;
-use launcher_core::catalog::Port;
+use launcher_core::catalog::{GameKind, Port};
 use launcher_core::engine::Done;
-use launcher_core::game_files::Wrong;
-use launcher_core::pc_settings::is_text;
 use launcher_core::saves::Why;
-use launcher_core::text::{tr, tr_with};
+use launcher_core::text::{self, tr, tr_with};
 use launcher_core::trouble::Trouble;
+use launcher_core::words;
 
 pub fn size(bytes: u64) -> String {
     let mb = bytes as f64 / f64::from(1 << 20);
     if mb >= 1000.0 {
         let gb = mb / 1024.0;
-        tr_with("gigabytes", &[("n", &if gb >= 100.0 { format!("{gb:.0}") } else { format!("{gb:.1}") })])
+        tr_with("gigabytes", &[("n", &if gb >= 100.0 { format!("{gb:.0}") } else { decimal(gb) })])
     } else if mb < 0.95 {
         tr_with("kilobytes", &[("n", &format!("{:.0}", (mb * 1024.0).max(1.0)))])
     } else {
         tr_with("megabytes", &[("n", &format!("{:.0}", mb.max(1.0)))])
     }
+}
+
+/// A number with one place behind the point, if it says anything, and the point as the language has it.
+fn decimal(n: f64) -> String {
+    let t = format!("{n:.1}");
+    let t = t.strip_suffix(".0").unwrap_or(&t);
+    if ["en", "ja", "ko", "zh-CN", "zh-TW", "es-419"].contains(&text::language()) { t.to_owned() } else { t.replace('.', ",") }
 }
 
 pub fn trouble(t: &Trouble, port: &Port) -> String {
@@ -37,25 +43,35 @@ pub fn trouble(t: &Trouble, port: &Port) -> String {
         Trouble::CannotWrite => tr("trouble-cannot-write"),
         Trouble::Running => tr("trouble-running"),
         Trouble::NotThere => tr_with("trouble-not-there", &[("port", &port.port)]),
-        Trouble::Copy(Wrong::NotThere) => tr_with("copy-not-there", &[("game", &port.game)]),
-        Trouble::Copy(Wrong::OtherGame) => tr("copy-other-game"),
-        Trouble::Copy(Wrong::OtherVersion) => tr("copy-other-version"),
-        Trouble::Copy(Wrong::NotWhole) => tr("copy-not-whole"),
-        Trouble::Copy(Wrong::Locked) => tr("copy-locked"),
+        // A copy may have a thousand files missing. The first few say enough.
+        Trouble::Copy(said) => said.iter().take(4).map(|l| words::heard(l)).collect::<Vec<_>>().join(" "),
         Trouble::CannotStart => tr("cannot-start"),
-        Trouble::Ended(code) => tr(port.starts().and_then(|s| s.ends.get(&code.to_string())).map_or("ended-error", String::as_str)),
+        Trouble::Ended(code) => port.starts().and_then(|s| s.ends.get(&code.to_string())).map_or_else(|| tr("ended-error"), |e| words::say(e)),
         Trouble::NoSaves => tr("trouble-no-saves"),
-        Trouble::NoSavesThere => tr("trouble-no-saves-there"),
+        Trouble::NoSavesThere => tr(if port.console() == GameKind::Ps5 { "trouble-no-saves-ps5" } else { "trouble-no-saves-ps4" }),
+        Trouble::SavesLocked => tr("trouble-saves-locked"),
+        Trouble::SavesFull => tr("trouble-saves-full"),
+        Trouble::NoKey => tr("trouble-no-key"),
+        Trouble::OtherKey => tr("trouble-other-key"),
         Trouble::Cancelled => String::new(),
     }
 }
 
-pub fn done(d: Done) -> String {
+pub fn done(d: &Done) -> String {
     tr(match d {
         Done::BackedUp => "done-backed-up",
         Done::Restored => "done-restored",
         Done::SettingsReset => "done-settings-reset",
+        Done::KeysReset => "done-keys-reset",
         Done::ImportWaits => "done-import-waits",
+        Done::Imported(n) => return tr_with("done-imported", &[("n", &n.to_string())]),
+        Done::SavesMoved => "done-saves-moved",
+        Done::GameFound(version) => return tr_with("game-found", &[("version", version)]),
+        Done::GameWhole => "done-game-whole",
+        Done::ShadersReady => "done-shaders-ready",
+        Done::DlssReady => "done-dlss-ready",
+        Done::Suited(card) => return tr_with("done-suited", &[("card", card)]),
+        Done::KeyKept => "done-key-kept",
     })
 }
 
@@ -111,13 +127,9 @@ pub fn last_played(seconds: i64) -> String {
     }
 }
 
-/// A choice of a game's setting, which is a name in the language files or shown as it is.
-pub fn choice(word: &str) -> String {
-    if is_text(word) { tr(&format!("pc-choice-{word}")) } else { word.to_owned() }
-}
-
-/// The colour of a cup, for the two looks.
-pub fn cup(g: Grade, dark: bool) -> egui::Color32 {
+/// The colour of a cup, for the two looks. A plain one where its kind isn't known.
+pub fn cup(g: Option<Grade>, dark: bool) -> egui::Color32 {
+    let Some(g) = g else { return crate::theme::p().dim };
     let (on_dark, on_light) = match g {
         Grade::Platinum => ((150, 203, 238), (46, 118, 168)),
         Grade::Gold => ((240, 196, 92), (163, 112, 4)),

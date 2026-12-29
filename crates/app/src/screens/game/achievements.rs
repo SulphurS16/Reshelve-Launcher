@@ -6,11 +6,11 @@ use launcher_core::catalog::Port;
 use launcher_core::text::{tr, tr_with};
 
 use super::overview::icon;
-use crate::app::App;
+use crate::app::{App, Ask};
 use crate::icons;
 use crate::say;
 use crate::theme::{bold, icon_full, medium, p, regular};
-use crate::widgets::progress;
+use crate::widgets::{Button, Kind, progress, words};
 
 const ROW: f32 = 86.0;
 const GAP: f32 = 40.0;
@@ -23,13 +23,25 @@ pub fn show(app: &mut App, ui: &mut Ui, port: &Port) {
     let width = ui.available_width();
     let (some, count) = (all.unlocked(), all.0.len());
     let (head, r) = ui.allocate_exact_size(vec2(width, 40.0), Sense::hover());
-    let words = tr_with("some-of", &[("n", &some.to_string()), ("all", &count.to_string())]);
-    r.widget_info(|| egui::WidgetInfo::labeled(egui::accesskit::Role::Label, true, &words));
-    let galley = ui.painter().layout_no_wrap(words.clone(), bold(22.0), c.text);
+    let said = tr_with("some-of", &[("n", &some.to_string()), ("all", &count.to_string())]);
+    r.widget_info(|| egui::WidgetInfo::labeled(egui::accesskit::Role::Label, true, &said));
+    let galley = ui.painter().layout_no_wrap(said.clone(), bold(22.0), c.text);
     let end = head.left() + galley.size().x;
     ui.painter().galley(pos2(head.left(), head.center().y - galley.size().y / 2.0), galley, c.text);
     progress(ui, Rect::from_min_max(pos2(end + 22.0, head.center().y - 4.0), pos2(head.right(), head.center().y + 4.0)), Some(some as f32 / count.max(1) as f32));
     ui.add_space(14.0);
+    if super::takes_key(port) && !app.state.known.get(&port.id).is_some_and(|k| k.key) {
+        // Without the key they are only numbers, so this is the place to give it.
+        ui.horizontal(|ui| {
+            ui.set_min_height(40.0);
+            words(ui, &tr("trophy-key-hint"), regular(15.0), c.dim);
+            if Button::new(&tr("enter"), Kind::Plain).icon(icons::KEY).show(ui).clicked() {
+                app.typed.clear();
+                app.ask = Some(Ask::TrophyKey { id: port.id.clone() });
+            }
+        });
+        ui.add_space(8.0);
+    }
 
     let across = if width >= 860.0 { 2 } else { 1 };
     let wide = (width - GAP * (across - 1) as f32) / across as f32;

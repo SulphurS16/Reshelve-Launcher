@@ -155,7 +155,7 @@ fn game(app: &mut App, ui: &mut Ui, port: &Port, at: Rect, page: egui::Vec2) {
     }
     if r.hovered() || r.has_focus() {
         // Its page is likely next, so its picture is fetched already.
-        app.art.expect(ui.ctx(), port, super::game::picture(page, &status));
+        app.art.expect(ui.ctx(), port, super::game::picture(page, &status, app.state.installed(&port.id).is_some()));
     }
     // With the keys, moving along the list opens each one, as a click does.
     if r.clicked() || (r.gained_focus() && keys_in_use(ui.ctx())) {

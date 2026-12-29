@@ -6,8 +6,8 @@ use launcher_core::text::{self, tr};
 
 use crate::app::App;
 use crate::icons;
-use crate::theme::{EDGE, bold, p, regular};
-use crate::widgets::{Button, Kind, choices, icon_button, pick, row, switch, words};
+use crate::theme::{EDGE, bold, p};
+use crate::widgets::{Button, Kind, Said, choices, icon_button, pick, row, row_of, switch, words};
 
 pub fn show(app: &mut App, ui: &mut Ui) {
     let width = ui.available_width();
@@ -49,17 +49,16 @@ fn rows(app: &mut App, ui: &mut Ui) {
     });
     row(ui, &tr("language"), |ui| {
         let mut all = vec![(None, tr("system-language"))];
-        all.extend(text::languages().into_iter().map(|(code, name)| (Some(code.to_owned()), name)));
+        all.extend(text::languages().map(|(code, name)| (Some(code.to_owned()), name.to_owned())));
         pick(ui, &mut app.settings.language, &all, &tr("language"), 240.0);
     });
-    row(ui, &tr("library-folder"), |ui| {
+    let folder = app.settings.library(&app.places).display().to_string();
+    row_of(ui, Said { name: &tr("library-folder"), below: &folder, ..Said::default() }, 66.0, |ui| {
         if Button::new(&tr("change"), Kind::Plain).icon(icons::FOLDER_OPEN).show(ui).clicked()
             && let Some(folder) = crate::dialogs::folder(&app.settings.library(&app.places))
         {
             app.settings.library_folder = Some(folder);
         }
-        let folder = app.settings.library(&app.places);
-        ui.add(egui::Label::new(egui::RichText::new(folder.display().to_string()).font(regular(15.0)).color(p().dim)).truncate());
     });
     row(ui, &tr("while-playing"), |ui| {
         let all = [(WhilePlaying::Minimize, tr("minimize")), (WhilePlaying::StayOpen, tr("stay-open")), (WhilePlaying::Hide, tr("hide"))];

@@ -1,29 +1,67 @@
-# A game's settings, changed here and written into its own file, with everything else in it as it was.
+# A game's settings, changed here and written into its own file, with everything else in it as it was. What
+# this PC can't do isn't offered, and what does nothing says why.
 #! github 1.0.0
 #! unzipped 1.0.0 home/Games/Testport
 #! write roaming/Testport/settings.txt | # mine\nwindow = 1\nunknown = here\n
 size 1200 780
 wait "Test Game, Ready" 20
 click "Settings"
-wait "Window mode"
+wait "Shaders"
+shot game
+click "Display"
+wait "Window Mode"
 expect "Borderless"
-chosen "Bloom"
-click "Bloom"
-file "roaming/Testport/settings.txt" "bloom = 0"
-click "Window mode"
+expect "Only used in Fullscreen."
+click "Window Mode"
 shot list
 click "Windowed"
 file "roaming/Testport/settings.txt" "window = 0"
 file "roaming/Testport/settings.txt" "unknown = here"
 file "roaming/Testport/settings.txt" "# mine"
-click "Mouse sensitivity"
+hover "V-Sync"
+wait "Stops screen tearing. Off reacts fastest."
+shot hint
+# A number of the player's own.
+click "Frame Rate Limit"
+click "Custom..."
+wait "Enter a number from 20 to 1000."
+type "7"
+sleep 300
+shot number
+key Enter
+file "roaming/Testport/settings.txt" "unknown = here"
+no-file "roaming/Testport/settings.txt.bak"
+type "3"
+click "Save"
+gone "Enter a number from 20 to 1000."
+file "roaming/Testport/settings.txt" "limit = 73"
+wait "73 (Custom)"
+shot own-number
+click "Graphics"
+wait "Bloom"
+expect "This graphics card has no ray tracing."
+chosen "Bloom"
+click "Bloom"
+file "roaming/Testport/settings.txt" "bloom = 0"
+click "Upscaling"
+wait "NVIDIA DLSS"
+expect "AMD FSR"
+never "Intel XeSS"
+shot upscaling
+key Escape
+expect "90"
+click "Field of View"
+file "roaming/Testport/settings.txt" "fov = "
+click "Controls"
+click "Mouse Sensitivity"
 file "roaming/Testport/settings.txt" "mouse = "
 shot changed
-click "Reset settings"
-wait "Reset the settings of Test Game"
+click "Reset Settings"
+wait "Put all settings back to default?"
 shot ask
 click "Reset"
-wait "Settings reset"
+wait "All settings are back to default."
+click "Graphics"
 chosen "Bloom"
 file "roaming/Testport/settings.txt.bak" "unknown = here"
 no-file "roaming/Testport/settings.txt"

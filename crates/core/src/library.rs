@@ -1,6 +1,6 @@
 //! Which ports are on the player's PC, where, and what the launcher put there.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
 
 use launcher_platform::Places;
@@ -36,6 +36,8 @@ pub struct Library {
     /// Installs and updates going on, by port, with their folder. One still here at the next start
     /// broke off.
     pub unfinished: BTreeMap<String, PathBuf>,
+    /// The ports whose shaders were all made when they were last asked.
+    pub prepared: BTreeSet<String>,
 }
 
 pub fn path(places: &Places) -> PathBuf {

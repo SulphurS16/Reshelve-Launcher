@@ -2,7 +2,8 @@
 //! while the launcher watches, broken and false ones, a connection that breaks off.
 //!
 //! It serves one port, "Testport", made up here: a small program, a README with its version, and some
-//! bytes to download. Its releases are signed with a key made for the run.
+//! bytes to download. Its releases are signed with a key made for the run. It can serve the real ports'
+//! finished packages too, from where they are on this PC (`Package`), before they are on GitHub.
 //!
 //! `GET /tell/<what>` changes it while it runs:
 //! ```text
@@ -23,7 +24,7 @@
 use std::collections::BTreeMap;
 use std::io::{BufRead, BufReader, Cursor, Write};
 use std::net::{TcpListener, TcpStream};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
@@ -45,6 +46,21 @@ struct Faults {
     none: bool,
 }
 
+/// A release that is finished and lies on this PC: its repository, the zip with its signature beside it,
+/// and the text of its page.
+#[derive(Clone)]
+pub struct Package {
+    pub repository: String,
+    pub zip: PathBuf,
+    pub page: PathBuf,
+}
+
+impl Package {
+    fn name(&self) -> String {
+        self.zip.file_name().unwrap_or_default().to_string_lossy().into_owned()
+    }
+}
+
 struct State {
     version: String,
     faults: Faults,
@@ -60,18 +76,26 @@ pub struct Github {
     key: KeyPair,
     program: Vec<u8>,
     size: usize,
+    packages: Vec<Package>,
+    /// The folder with NVIDIA's own files.
+    nvidia: Option<PathBuf>,
+    /// Where it writes down what it is asked for.
+    log: Mutex<std::fs::File>,
     state: Mutex<State>,
 }
 
 impl Github {
     /// Starts it. `program` is the fake port's program, `size` the bytes to download besides.
-    pub fn start(version: &str, program: Vec<u8>, size: usize) -> std::io::Result<Arc<Github>> {
+    pub fn start(version: &str, program: Vec<u8>, size: usize, packages: Vec<Package>, nvidia: Option<PathBuf>, log: &Path) -> std::io::Result<Arc<Github>> {
         let listener = TcpListener::bind("127.0.0.1:0")?;
         let g = Arc::new(Github {
             base: format!("http://{}", listener.local_addr()?),
             key: KeyPair::generate(),
             program,
             size,
+            packages,
+            nvidia,
+            log: Mutex::new(std::fs::File::create(log)?),
             state: Mutex::new(State { version: version.to_owned(), faults: Faults::default(), made: BTreeMap::new(), cut_at: Vec::new(), requests: 0 }),
         });
         let me = g.clone();
@@ -89,57 +113,7 @@ impl Github {
         std::fs::create_dir_all(folder.join("testport"))?;
         std::fs::write(folder.join("ports.toml"), "ports = [\"testport\"]\n")?;
         let key: String = self.key.pk.to_pem().lines().filter(|l| !l.starts_with("--")).collect();
-        let entry = format!(
-            r##"game = "Test Game"
-port = "Testport"
-repository = "Test/Testport"
-[art]
-ground = ["#2b1638", "#0a060d"]
-glow = "#a45bd6"
-[release.{system}]
-tag = "v{{version}}"
-zip = "Testport-{{version}}.zip"
-signature = "Testport-{{version}}.zip.sig"
-public_key = "{key}"
-program = "{program}"
-version_file = "README.txt"
-version_line = "Testport {{version}}"
-required = ["{program}", "README.txt"]
-players = ["portable.txt", "user/", "parts/mine.dll"]
-own = ["{program}", "README.txt", "parts/a.bin", "parts/b.bin", "parts/old.bin", "parts/new.bin"]
-[places.{system}]
-player = "{{roaming}}/Testport"
-cache = "{{local}}/Testport"
-logs = "logs"
-portable = {{ file = "portable.txt", folder = "{{folder}}/user" }}
-settings = ["settings.txt"]
-saves = ["saves"]
-caches = ["logs"]
-never = ["*.zar"]
-[start.{system}]
-safe-mode = "--safe"
-quiet = {{ TESTPORT_QUIET = "yes" }}
-ends = {{ 7 = "ended-memory" }}
-[saves]
-folder = "saves"
-also = ["settings.txt"]
-[settings]
-file = "settings.txt"
-reset = ["settings.txt"]
-[[settings.groups]]
-name = "graphics"
-rows = [
-    {{ name = "window-mode", key = "window", choices = ["windowed", "borderless", "fullscreen"] }},
-    {{ name = "bloom", kind = "switch", key = "bloom", default = "1" }},
-    {{ name = "sharpening", key = "sharp", choices = ["off", "50%", "100%"] }},
-]
-[[settings.groups]]
-name = "controls"
-rows = [{{ name = "mouse-sensitivity", kind = "number", key = "mouse", range = [0.1, 3.0, 0.1], default = "1" }}]
-"##,
-            system = launcher_core::platform::SYSTEM,
-            program = program_name(),
-        );
+        let entry = include_str!("testport.toml").replace("SYSTEM", launcher_core::platform::SYSTEM).replace("PROGRAM", &program_name()).replace("KEY", &key);
         std::fs::write(folder.join("testport/port.toml"), entry)
     }
 
@@ -164,6 +138,10 @@ rows = [{{ name = "mouse-sensitivity", kind = "number", key = "mouse", range = [
         let made = Arc::new((zip, signature));
         self.state.lock().unwrap().made.insert(id, made.clone());
         made
+    }
+
+    fn note(&self, what: &str) {
+        _ = writeln!(self.log.lock().unwrap(), "{what}");
     }
 
     /// Does what `/tell/` asks for.
@@ -220,16 +198,31 @@ rows = [{{ name = "mouse-sensitivity", kind = "number", key = "mouse", range = [
                 (s.version.clone(), s.faults.clone(), s.requests)
             };
             let range = heads.get("range").cloned();
-            println!("          github {n}: {path}{}", range.as_ref().map(|r| format!(" ({r})")).unwrap_or_default());
+            self.note(&format!("{n}: {path}{}", range.as_ref().map(|r| format!(" ({r})")).unwrap_or_default()));
             if faults.gone {
                 return Ok(());
             }
             if path == "/repos/Test/Testport/releases/latest" {
                 self.latest(&mut to, &version, &faults, heads.get("if-none-match"))?;
+            } else if let Some(p) = self.packages.iter().find(|p| path == format!("/repos/{}/releases/latest", p.repository)) {
+                self.package(&mut to, p, &faults)?;
+            } else if let Some(name) = path.strip_prefix("/NVIDIA/").and_then(|p| p.rsplit('/').next()) {
+                match self.nvidia.as_ref().and_then(|f| std::fs::read(f.join(name)).ok()) {
+                    Some(bytes) if !self.file(&mut to, &bytes, range.as_deref(), &faults)? => return Ok(()),
+                    Some(_) => {}
+                    None => answer(&mut to, "404 Not Found", &[], b"")?,
+                }
             } else if let Some(name) = path.strip_prefix("/dl/") {
                 // As GitHub does, the file itself is somewhere else.
                 answer(&mut to, "302 Found", &[("location", &format!("{}/file/{name}?signed=1", self.base))], b"")?;
             } else if let Some(name) = path.strip_prefix("/file/").map(|p| p.split('?').next().unwrap_or(p)) {
+                if let Some(p) = self.packages.iter().find(|p| p.name() == name.trim_end_matches(".sig")) {
+                    let bytes = std::fs::read(p.zip.with_file_name(name))?;
+                    if !self.file(&mut to, &bytes, range.as_deref(), &faults)? {
+                        return Ok(());
+                    }
+                    continue;
+                }
                 let wanted = name.trim_start_matches("Testport-").trim_end_matches(".sig").trim_end_matches(".zip").to_owned();
                 let made = self.release(&wanted, &faults);
                 let bytes = if name.ends_with(".sig") { &made.1 } else { &made.0 };
@@ -268,6 +261,31 @@ rows = [{{ name = "mouse-sensitivity", kind = "number", key = "mouse", range = [
         answer(to, "200 OK", &[("etag", &etag), ("content-type", "application/json")], body.as_bytes())
     }
 
+    /// GitHub's answer about a package, as if it were published.
+    fn package(&self, to: &mut TcpStream, p: &Package, f: &Faults) -> std::io::Result<()> {
+        let (zip, signature) = (std::fs::read(&p.zip)?, std::fs::metadata(p.zip.with_extension("zip.sig"))?.len());
+        let sum: String = Sha256::digest(&zip).iter().map(|b| format!("{b:02x}")).collect();
+        let name = p.name();
+        let version = name.trim_end_matches(".zip").rsplit('-').next().unwrap_or_default();
+        let page: String = std::fs::read_to_string(&p.page)?.chars().flat_map(|c| match c {
+            '"' => vec!['\\', '"'],
+            '\\' => vec!['\\', '\\'],
+            '\n' => vec!['\\', 'n'],
+            '\r' => vec![],
+            '\t' => vec![' '],
+            c => vec![c],
+        }).collect();
+        if f.limit || f.none {
+            return answer(to, "404 Not Found", &[], b"{}");
+        }
+        let body = format!(
+            r###"{{"id":1,"name":"{version}","tag_name":"v{version}","draft":false,"prerelease":false,"published_at":"2026-12-29T10:00:00Z","body":"{page}","assets":[{{"name":"{name}","state":"uploaded","size":{},"browser_download_url":"{base}/dl/{name}","digest":"sha256:{sum}"}},{{"name":"{name}.sig","state":"uploaded","size":{signature},"browser_download_url":"{base}/dl/{name}.sig"}}]}}"###,
+            zip.len(),
+            base = self.base,
+        );
+        answer(to, "200 OK", &[("etag", &format!("\"{}\"", &sum[..16])), ("content-type", "application/json")], body.as_bytes())
+    }
+
     /// Sends a file or a piece of it. False when the connection was broken off on purpose.
     fn file(&self, to: &mut TcpStream, bytes: &[u8], range: Option<&str>, f: &Faults) -> std::io::Result<bool> {
         let whole = bytes.len();
@@ -286,7 +304,7 @@ rows = [{{ name = "mouse-sensitivity", kind = "number", key = "mouse", range = [
         for piece in part.chunks(32 << 10) {
             if cut.is_some_and(|c| sent >= c) {
                 self.state.lock().unwrap().cut_at.push(start);
-                println!("          github: broke off after {sent} bytes");
+                self.note(&format!("broke off after {sent} bytes"));
                 return Ok(false);
             }
             to.write_all(piece)?;

@@ -229,7 +229,8 @@ pub fn version_in(folder: &Path, release: &Release) -> Option<Version> {
     let mut start = Vec::new();
     File::open(folder.join(&release.version_file)).ok()?.take(4096).read_to_end(&mut start).ok()?;
     let text = String::from_utf8_lossy(&start);
-    from_pattern(&release.version_line, text.trim_start_matches('\u{feff}').lines().next()?, false)
+    let line = text.trim_start_matches('\u{feff}').lines().next()?;
+    std::iter::once(&release.version_line).chain(&release.version_lines_before).find_map(|l| from_pattern(l, line, false))
 }
 
 #[cfg(test)]

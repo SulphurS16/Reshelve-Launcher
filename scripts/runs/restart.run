@@ -3,7 +3,7 @@
 #! size 24000000
 #! tell slow 6000000
 size 1200 780
-wait "Test Game, Not installed"
+wait "Test Game, Not Installed"
 click "Settings"
 click "Light"
 chosen "Light"
@@ -15,10 +15,10 @@ click "Install"
 wait "Install Test Game"
 wait "*drive/Other/Testport"
 click "Install"
-wait "Downloading 3*" 20
+wait "Downloading, 3*" 20
 restart
 size 1200 780
-wait "Test Game, Not installed"
+wait "Test Game, Not Installed"
 shot light-again
 sleep 500
 idle 3000

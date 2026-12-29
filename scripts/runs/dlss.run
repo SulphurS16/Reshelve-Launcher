@@ -1,0 +1,44 @@
+# DLSS needs a file of NVIDIA's, which comes from NVIDIA once the player accepts its license.
+#! github 1.0.0
+#! tell slow 40000000
+#! unzipped 1.0.0 home/Games/Testport
+size 1200 780
+wait "Test Game, Ready" 20
+click "Settings"
+click "Graphics"
+click "Upscaling"
+click "NVIDIA DLSS"
+wait "DLSS needs a file from NVIDIA*"
+shot ask
+click "License"
+file "local/{id}/launcher.log" "open https://github.com/NVIDIA/DLSS/"
+click "Cancel"
+gone "DLSS needs a file from NVIDIA*"
+no-file "roaming/Testport/settings.txt"
+click "Upscaling"
+click "NVIDIA DLSS"
+wait "DLSS needs a file from NVIDIA*"
+click "Download"
+wait "Downloading DLSS, *"
+shot downloading
+click "Stop"
+wait "Play"
+no-file "roaming/Testport/settings.txt"
+no-file "local/Testport/upscalers/nvngx_dlss.dll"
+click "Upscaling"
+click "NVIDIA DLSS"
+wait "Download"
+click "Download"
+wait "DLSS is ready." 30
+file "local/Testport/upscalers/nvngx_dlss.dll"
+file "roaming/Testport/settings.txt" "upscaling = dlss"
+wait "NVIDIA DLSS"
+shot ready
+# Once it is there, nothing is asked.
+click "Upscaling"
+click "Off"
+file "roaming/Testport/settings.txt" "upscaling = off"
+click "Upscaling"
+click "NVIDIA DLSS"
+file "roaming/Testport/settings.txt" "upscaling = dlss"
+never "DLSS needs a file from NVIDIA*"

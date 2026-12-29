@@ -1,0 +1,384 @@
+Game	Jogo
+Language	Idioma
+Automatic	Automático
+Subtitles	Legendas
+Same as Above	Igual à de cima
+Voices	Vozes
+Display	Ecrã
+Window Mode	Modo de ecrã
+Windowed	Janela
+Borderless	Janela sem margens
+Fullscreen	Ecrã inteiro
+Monitor	Monitor
+You have only one screen.	Só há um monitor ligado ao PC.
+Resolution	Resolução
+Refresh Rate	Taxa de atualização
+Only used in Fullscreen.	Só funciona em ecrã inteiro.
+Aspect Ratio	Proporção da imagem
+Frame Rate Limit	Limite de FPS
+Match Screen	Igual ao monitor
+Unlimited	Sem limite
+Custom	Personalizada
+V-Sync	V-Sync
+Stops screen tearing. Off reacts fastest.	Evita cortes na imagem (tearing). Desligado, o jogo reage mais depressa.
+On	Ligado
+Fast	Rápido
+Off	Desligado
+Frames In Between	Frames In Between
+Extra real frames drawn by the graphics card. Automatic adds them when it has power to spare.	Frames extra reais, renderizados pela placa gráfica. No modo automático, entram quando há folga.
+Frame Generation	Frame Generation
+Adds generated frames for a higher FPS. 3x and 4x need an RTX 50 card.	Acrescenta fotogramas gerados para mais FPS. 3x e 4x precisam de uma placa RTX 50.
+Low Latency	Low Latency
+Makes the game react faster to what you press.	O jogo reage mais depressa ao que fazes.
+Graphics	Gráficos
+Upscaling	Upscaling
+Upscaling Quality	Qualidade do upscaling
+Native AA renders at full resolution and looks best. Ultra Performance is fastest.	Native AA usa a resolução total e tem a melhor imagem. Ultra Performance é o mais rápido.
+Native AA	Native AA
+Quality	Quality
+Balanced	Balanced
+Performance	Performance
+Ultra Performance	Ultra Performance
+Only used with Upscaling.	Só funciona com upscaling.
+Render Scale	Render Scale
+Visual Mode	Modo visual
+{} % (Native)	{} % (nativa)
+{} % (Supersampling)	{} % (supersampling)
+Only used without Upscaling.	Só funciona sem upscaling.
+DLSS Model	Modelo DLSS
+The AI model DLSS uses. Default leaves the choice to NVIDIA.	O modelo de IA que o DLSS usa. Predefinido deixa a escolha à NVIDIA.
+Default	Predefinição
+Only used with DLSS.	Só funciona com DLSS.
+Anti-Aliasing	Anti-Aliasing
+Quality Preset	Qualidade gráfica
+Low	Baixa
+Original (PS5)	Original (PS5)
+High	Alta
+Max	Máxima
+Texture Quality	Qualidade das texturas
+Low uses less VRAM.	A qualidade baixa usa menos memória gráfica.
+Texture Filtering	Filtragem de texturas
+Shadow Quality	Qualidade das sombras
+Shadow Distance	Distância das sombras
+{} % (Original)	{} % (PS4)
+Detail Distance	Distância dos detalhes
+Geometry Detail	Detalhe da geometria
+How finely stone and walls are shaped.	Quão finas são a pedra e as paredes.
+Field of View	Campo de visão
+{} (Original)	{} (PS4)
+Camera Distance	Distância da câmara
+Effects	Efeitos
+Sharpening	Nitidez
+Depth of Field	Profundidade de campo
+Bloom	Bloom
+Vignette	Vinheta
+Audio	Áudio
+Audio Device	Dispositivo de áudio
+Speaker Setup	Colunas
+Headphones	Auscultadores
+Stereo	Estéreo
+5.1 Surround	5.1 Surround
+7.1 Surround	7.1 Surround
+Mute in Background	Silenciar em segundo plano
+The game already pauses in the background.	Em segundo plano, o jogo já fica em pausa.
+Interface	Interface
+HUD Size	Tamanho do HUD
+HUD Width	Largura do HUD
+How far the HUD spreads out on an ultrawide screen.	Define até onde o HUD se estende num ecrã ultrawide.
+Full Width	Largura total
+Only used on an ultrawide screen.	Só funciona em ecrãs ultrawide.
+HUD Edge Distance	Margem do HUD
+How far the HUD stays from the edges of the screen.	Distância entre o HUD e os limites do ecrã.
+Menu Size	Tamanho dos menus
+Performance Overlay	Overlay de desempenho
+FPS Only	Só FPS
+Detailed	Detalhado
+Skip Intro Logos	Saltar logótipos iniciais
+Pause in Background	Pausar em segundo plano
+Controls	Controlos
+Mouse Sensitivity	Sensibilidade do rato
+Vertical Sensitivity	Sensibilidade vertical
+Invert Mouse X	Inverter eixo X do rato
+Invert Mouse Y	Inverter eixo Y do rato
+Button Prompts	Ícones dos botões
+The buttons the game shows. Automatic follows what you play with.	Os botões que o jogo mostra. No modo automático, adaptam-se ao que estás a usar.
+Keyboard & Mouse	Teclado e rato
+Saves	Saves
+Save Folder	Pasta dos saves
+Documents	Documentos
+Saved Games Folder	Pasta do sistema
+Backups to Keep	Backups dos saves
+Move Forward	Mover para a frente
+Move Back	Mover para trás
+Move Left	Mover para a esquerda
+Move Right	Mover para a direita
+Walk	Andar
+Roll, Dash	Rolar, correr
+Attack	Atacar
+Strong Attack	Ataque forte
+Guard	Defesa
+Parry	Aparar
+Two-Handed	Duas mãos
+Use Item	Usar item
+Interact	Interagir
+Lock On	Fixar alvo
+Left Stick Press	Premir manípulo esquerdo
+Tool Belt	Cinto
+Touch Pad Right	Touchpad direito
+Menu	Menu
+Next Spell	Feitiço seguinte
+Next Item	Item seguinte
+Right Weapon	Arma direita
+Left Weapon	Arma esquerda
+Camera Up	Câmara para cima
+Camera Down	Câmara para baixo
+Camera Left	Câmara para a esquerda
+Camera Right	Câmara para a direita
+D-pad Up	D-pad para cima
+D-pad Down	D-pad para baixo
+D-pad Left	D-pad para a esquerda
+D-pad Right	D-pad para a direita
+The game was closed by another program.	O jogo foi fechado por outro programa.
+The game was started the wrong way. Use the launcher.	O jogo foi aberto da forma errada. Usa o launcher.
+The game's files are incomplete or damaged.	Os ficheiros do jogo estão incompletos ou corrompidos.
+The graphics driver stopped responding. Updating it may help.	O driver da placa gráfica deixou de responder. Experimenta atualizá-lo.
+Your PC ran out of memory. Close other programs and try again.	O PC ficou sem memória. Fecha outros programas e tenta de novo.
+Your processor is too old for the game.	O teu processador é demasiado antigo para o jogo.
+The game is already running.	O jogo já está aberto.
+Another program is blocking the game. Close overlays and try again.	Outro programa está a bloquear o jogo. Fecha os overlays e tenta de novo.
+The game needs Vulkan 1.3. Updating your graphics driver may help.	O jogo precisa do Vulkan 1.3. Experimenta atualizar o driver da placa gráfica.
+The game couldn't start. The logs show what happened.	O jogo não arrancou. Os logs mostram o que aconteceu.
+The game crashed. The logs show what happened.	O jogo crashou. Os logs mostram o que aconteceu.
+Turn on HDR in your system's display settings first.	Liga primeiro o HDR nas definições de ecrã do sistema.
+HDR Brightness	Brilho do HDR
+Match Desktop	Igual ao ambiente de trabalho
+Only used with HDR.	Só funciona com HDR.
+Original (PS4)	Original (PS4)
+Foliage Distance	Distância da vegetação
+Ray-Traced Shadows	Sombras com ray tracing
+This graphics card has no ray tracing.	Esta placa gráfica não suporta ray tracing.
+Ray-Traced AO	AO com ray tracing
+Motion Blur	Motion Blur
+Film Grain	Grão de película
+Volume	Volume
+Centered	Centrado
+Cutscene Bars	Barras nas cutscenes
+Black bars in cutscenes. Automatic hides them on an ultrawide screen.	Barras pretas nas cutscenes. Automático esconde-as em ecrãs ultrawide.
+Vibration	Vibração
+Stick Dead Zone	Zona morta dos manípulos
+How far a stick has to move before the game reacts.	Quanto é preciso mover um manípulo para o jogo reagir.
+Jump, Confirm	Saltar, confirmar
+Grab	Agarrar
+Aim	Apontar
+Call and Ride Agro	Chamar e montar Agro
+Roll, Back	Rebolar, retroceder
+Focus Camera	Foco da câmara
+Look at Colossus	Ver colosso
+Right Stick (Press)	Premir manípulo direito
+Left Stick (Press)	Premir manípulo esquerdo
+Put Weapon Away	Guardar arma
+Bow	Arco
+Sword	Espada
+Pause, Back	Pausa, retroceder
+Pause Menu	Menu de pausa
+World Map	Mapa do mundo
+Photo Mode	Modo Fotografia
+Free Camera	Câmara livre
+Screenshot	Captura de ecrã
+Share	Partilhar
+Touchpad	Painel tátil
+Paddle {}	Paddle {}
+The game's files weren't found.	Os ficheiros do jogo não foram encontrados.
+The port needs Shadow of the Colossus with update 1.01.	O port precisa do Shadow of the Colossus com a atualização 1.01.
+The port can't write to its folder. The disk may be full.	O port não consegue escrever na própria pasta. O disco pode estar cheio.
+This version of the game isn't supported yet. Please report it.	Esta edição do jogo ainda não é suportada. Avisa-nos, por favor.
+Allow Overlays (Discord, Steam)	Permitir overlays (Discord, Steam)
+Other programs may draw over the game. Turn it off if the game crashes.	Outros programas podem desenhar sobre o jogo. Desligue se o jogo falhar.
+{} nits (Original)	{} nits (PS4)
+Graphics Card	Placa gráfica
+Ambient Occlusion	Ambient Occlusion
+Half Resolution	Metade da resolução
+Full Resolution	Resolução total
+Chromatic Aberration	Aberração cromática
+Reflections	Reflexos
+Volumetric Fog	Nevoeiro volumétrico
+Light Shafts	Raios de luz
+Mouse Look	Olhar com o rato
+The mouse turns the camera.	O rato roda a câmara.
+Extras	Extras
+Trico's Drool	Baba do Trico
+Trico drools over the smell pots. Cut before release.	O Trico baba-se com os potes de cheiro. Cortado antes do lançamento.
+Cut Narration	Narração cortada
+Hints cut before release. They don't count for the hints trophy.	Dicas cortadas antes do lançamento. Não contam para o troféu das dicas.
+E3 Slow Motion	Câmara lenta da E3
+The jump at the collapsing bridge slows down as in the E3 demo.	O salto na ponte que desaba abranda como na demo da E3.
+Trico Plays	Trico brinca
+Trico now and then sniffs and paws the boy. Cut before release.	O Trico cheira e toca no rapaz de vez em quando. Cortado antes do lançamento.
+Walk (Hold)	Andar (Manter)
+Jump (Triangle)	Saltar (Triângulo)
+Grab (Circle)	Agarrar (Círculo)
+Crouch (Cross)	Agachar (X)
+Throw (Square)	Atirar (Quadrado)
+Pause / Back	Pausa / retroceder
+Options	Opções
+Nearby Only	Só ao perto
+Everywhere	Em todo o lado
+Lens Flares	Reflexos da lente
+Surround	Surround
+Main Attack	Ataque principal
+Zoom	Zoom
+Heavy Attack	Ataque poderoso
+Special Power	Poder especial
+Jump	Saltar
+Dash	Investida
+Melee	Ataque corpo-a-corpo
+Karmic Actions	Ações de Karma
+Karmic Attack	Ataque de Karma
+Scan	Analisar área
+The port needs inFAMOUS Second Son with update 1.07.	O port precisa do inFAMOUS Second Son com a atualização 1.07.
+Controller Sounds	Sons do comando
+Plays the sounds meant for the PS4 controller's speaker.	Reproduz os sons destinados ao altifalante do comando da PS4.
+Stasis Attack	Ataque de estase
+Melee Finisher	Golpe final corpo a corpo
+Neon Singularity	Singularidade de néon
+Ping	Deteção
+The port needs inFAMOUS First Light with update 1.04.	O port precisa do inFAMOUS First Light com a atualização 1.04.
+Space	Espaço
+Enter	Enter
+Backspace	Backspace
+Up Arrow	Seta para cima
+Down Arrow	Seta para baixo
+Left Arrow	Seta esquerda
+Right Arrow	Seta direita
+Shift	Shift
+Ctrl	Ctrl
+Alt	Alt
+Left Shift	Shift esquerdo
+Right Shift	Shift direito
+Left Ctrl	Ctrl esquerdo
+Right Ctrl	Ctrl direito
+Left Alt	Alt esquerdo
+Right Alt	Alt direito
+Insert	Insert
+Delete	Delete
+Home	Home
+End	End
+Page Up	Page Up
+Page Down	Page Down
+Caps Lock	Caps Lock
+Left Mouse Button	Botão esquerdo do rato
+Right Mouse Button	Botão direito do rato
+Middle Mouse Button	Botão do meio do rato
+Mouse Button 4	Botão 4 do rato
+Mouse Button 5	Botão 5 do rato
+Wheel Up	Scroll para cima
+Wheel Down	Scroll para baixo
+Automatic ({})	Automático ({})
+Match Screen ({})	Igual ao monitor ({})
+{} (Super Ultrawide)	{} (super ultrawide)
+{} (Ultrawide)	{} (ultrawide)
+{} (Custom)	{} (personalizado)
+Numpad {}	Num {}
+The game isn't in this folder.	O jogo não está nesta pasta.
+This is {}. The port needs Demon's Souls.	Este jogo é {}. O port precisa do Demon's Souls.
+This is {}. The port needs Shadow of the Colossus.	Este jogo é {}. O port precisa do Shadow of the Colossus.
+This is {}. The port needs inFAMOUS Second Son.	Este jogo é {}. O port precisa do inFAMOUS Second Son.
+This is {}. The port needs inFAMOUS First Light.	Este jogo é {}. O port precisa do inFAMOUS First Light.
+This is {}. The port needs The Last Guardian.	Este jogo é {}. O port precisa do The Last Guardian.
+Update {} is missing. Put it in the game's folder or beside it.	Falta a atualização {}. Coloque-a na pasta do jogo ou ao lado.
+Update {} is missing. Put it in a folder named {}.	Falta a atualização {}. Coloca-a numa pasta chamada {}.
+The update is version {}. The port needs {}.	A atualização é a versão {}. O port precisa da {}.
+{} is missing.	{} não foi encontrado.
+{} is damaged.	{} está corrompido.
+{} is still encrypted. The port needs decrypted files.	{} ainda está encriptado. O port precisa de ficheiros desencriptados.
+{} is untested but should work.	{} não foi testado, mas deve funcionar.
+{} files are missing.	Faltam {} ficheiros.
+{} files are damaged.	{} ficheiros estão corrompidos.
+{} is incomplete. Copy it again.	{} está incompleto. Copie-o de novo.
+The archive can't be read. It may be damaged.	Não é possível ler o arquivo. Pode estar danificado.
+There is no language file in {}, such as {}.	Não há nenhum ficheiro de idioma em {}, como {}.
+Choose the folder that holds the game and its update.	Escolhe a pasta com o jogo e a atualização.
+Game found, version {}	Jogo encontrado, versão {}
+DLC found. {}	DLC encontrado. {}
+Every file is intact.	Todos os ficheiros estão intactos.
+Checking the game's files, {} %	A verificar os ficheiros do jogo, {} %
+Check Files	Verificar ficheiros
+The logs list all of them.	A lista completa está nos logs.
+Shaders	Shaders
+Not prepared yet, takes a few minutes	Por preparar, demora alguns minutos
+Preparing shaders, {} %	A preparar os shaders, {} %
+Ready	Prontos
+Ready, except for some shaders	Nem todos os shaders ficaram prontos
+Prepare Shaders	Preparar shaders
+The shaders are ready.	Os shaders estão prontos.
+The shaders aren't prepared yet. The game may stutter without them.	Os shaders ainda não estão prontos. Sem eles, o jogo pode engasgar.
+Play Anyway	Jogar mesmo assim
+Stop	Parar
+Settings chosen for your {}.	Definições escolhidas para a tua {}.
+DLSS needs a file from NVIDIA. Download it now? By doing so you accept NVIDIA's license.	O DLSS precisa de um ficheiro da NVIDIA. Transferir agora? Ao fazê-lo, aceitas a licença da NVIDIA.
+Download	Transferir
+License	Licença
+Downloading DLSS, {} %	A transferir o DLSS, {} %
+DLSS is ready.	O DLSS está pronto.
+Key Bindings	Teclas e botões
+Controller	Comando
+Press the new key for {}. Esc keeps {}.	Prime a nova tecla para "{}". Esc mantém {}.
+Reset Bindings	Repor teclas e botões
+All keys and buttons are back to default.	Todas as teclas e botões foram repostos.
+No Key	Nenhuma tecla
+PS4 Trophy Key (optional)	Chave de troféus da PS4 (opcional)
+Saved	Guardada
+Clear	Limpar
+Shows the real names of the trophies. The key has 32 digits.	Mostra os nomes reais dos troféus. A chave tem 32 dígitos.
+This isn't a trophy key. It has 32 digits from 0 to F.	Esta não é uma chave de troféus. Tem 32 dígitos de 0 a F.
+The trophy key doesn't fit this game's trophies.	A chave não serve para os troféus deste jogo.
+The trophy key is saved.	A chave de troféus está guardada.
+Trophy {}	Troféu {}
+Its name needs your PS4 trophy key.	O nome precisa da chave de troféus da PS4.
+Import PS4 Save	Importar save da PS4
+Import PS5 Save	Importar save da PS5
+There is no PS4 save in that folder.	Não há nenhum save da PS4 nessa pasta.
+There is no PS5 save in that folder.	Não há nenhum save da PS5 nessa pasta.
+It is still encrypted or from another game.	Ainda está encriptado ou é de outro jogo.
+All ten save slots are full.	Os dez slots de save estão ocupados.
+{} saves are imported.	{} saves importados.
+Game Folder	Pasta do jogo
+Choose...	Escolher...
+Open	Abrir
+Custom...	Personalizado...
+Enter a number from {} to {}.	Introduz um número de {} a {}.
+Safe Mode	Modo de segurança
+Starts once in a window with default settings.	Abre o jogo uma vez em janela, com as predefinições.
+Desktop Shortcut	Atalho no ambiente de trabalho
+Start Menu Shortcut	Atalho no menu Iniciar
+Support	Apoiar
+Play	Jogar
+Update	Atualizar
+{} of {}	{} de {}
+Installing...	A instalar...
+Cancel	Cancelar
+Close	Fechar
+Uninstall	Desinstalar
+Delete saves too	Eliminar também os saves
+The download is damaged. Nothing was changed.	O ficheiro transferido está corrompido. Nada foi alterado.
+Close the game first.	Fecha primeiro o jogo.
+There are no saves.	Nenhum save encontrado.
+The game stopped because of an error. The logs show what happened.	O jogo parou devido a um erro. Os logs mostram o que aconteceu.
+Back	Retroceder
+Settings	Definições
+Open Logs	Abrir logs
+Hidden Trophy	Troféu oculto
+Back Up Now	Fazer cópia agora
+Backups	Backups dos saves
+There are no backups yet.	Ainda não há backups.
+Restore	Restaurar
+By Hand	Manual
+While Playing	Durante o jogo
+Before a Restore	Antes de repor
+Before an Import	Antes de importar
+Put all settings back to default?	Repor todas as definições?
+Reset	Repor
+Change	Alterar
+All saves are backed up.	Foi feita uma cópia de todas as gravações.
+All settings are back to default.	Todas as definições foram repostas.
+Version {} is installed.	A versão {} foi instalada.

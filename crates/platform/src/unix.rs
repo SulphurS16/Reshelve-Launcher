@@ -95,6 +95,17 @@ pub fn monitors() -> Vec<Monitor> {
     Vec::new()
 }
 
+pub fn graphics_cards() -> Vec<String> {
+    Vec::new()
+}
+
+/// A helper program without a window of its own. There is nothing to do for that here.
+pub fn unseen(_command: &mut Command) {}
+
+pub fn let_in_front(_id: u32) {}
+
+pub fn keep_awake(_on: bool) {}
+
 /// The same for sound devices.
 pub fn sound_devices() -> Vec<(String, String)> {
     Vec::new()
@@ -108,6 +119,16 @@ pub fn ask_to_close(id: u32) {
 /// Programs the player has started before. Nothing to ask on these systems.
 pub fn started_programs() -> Vec<PathBuf> {
     Vec::new()
+}
+
+/// The key held down on the number pad. Not known here yet.
+pub fn number_pad() -> Option<u8> {
+    None
+}
+
+/// What stands on the player's own keyboard where an American one has this letter. Not known here yet.
+pub fn sign_on(_: char) -> Option<char> {
+    None
 }
 
 pub fn message_box(title: &str, text: &str) {

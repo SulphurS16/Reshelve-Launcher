@@ -1,130 +1,208 @@
-//! Every PC setting the port has, read from and written to the files the game itself uses. They can't
-//! be changed while the game runs, because it writes the files from its own memory.
+//! Every PC setting the port has, read from and written to the files the game itself uses, on the pages
+//! the port's own launcher has. Most games write the files from their own memory, so their settings
+//! can't be changed while they run.
 
-use egui::{Align, Layout, Rect, Sense, Ui, UiBuilder, vec2};
-use launcher_core::catalog::{Group, Kind, Port, Row};
-use launcher_core::pc_settings::{Values, rows};
-use launcher_core::platform::Monitor;
+use egui::{Rect, Sense, Ui, UiBuilder, vec2};
+use launcher_core::catalog::{Kind, Need, Port, Row, Settings};
+use launcher_core::engine::Known;
+use launcher_core::pc_settings::Here;
 use launcher_core::text::tr;
+use launcher_core::words::{fill, say};
 
+use super::{keys, own};
 use crate::app::{App, Ask, Status};
-use crate::say;
-use crate::theme::{medium, p};
-use crate::widgets::{self, Button, pick, row_of, slider, switch, words};
+use crate::widgets::{self, Button, Said, pages, pick, row_of, steps, switch};
 
-const HEAD: f32 = 42.0;
-const ROW: f32 = 52.0;
-const AFTER: f32 = 26.0;
-const GAP: f32 = 48.0;
+const ROW: f32 = 54.0;
+const GAP: f32 = 56.0;
+/// The page with what the game needs, and the one with its keys.
+const GAME: &str = "Game";
+const KEYS: &str = "Key Bindings";
+/// The page whose settings are in the part with the saves.
+const SAVES: &str = "Saves";
+/// Stands for a number the player still has to write.
+const OWN: &str = "\u{1}";
+
+/// What the player did.
+enum Change {
+    Set(String, String),
+    Ask(Ask),
+}
 
 pub fn show(app: &mut App, ui: &mut Ui, port: &Port, status: &Status) {
     let (Some(s), Some(known)) = (&port.settings, app.state.known.get(&port.id).cloned()) else { return };
-    let Some(folder) = app.state.installed(&port.id).map(|i| i.folder.clone()) else { return };
-    let running = *status == Status::Running;
-    if running {
-        super::nothing(ui, &tr("close-game-first"));
-        ui.add_space(18.0);
+    app.look_at_pc(&port.id);
+    app.devices.look(ui.ctx());
+    let mut all = vec![(GAME.to_owned(), say(GAME))];
+    for page in s.pages.iter().filter(|p| ![GAME, SAVES].contains(&p.name.as_str())) {
+        all.push((page.name.clone(), say(&page.name)));
+        if page.name == "Controls" && port.keys.is_some() {
+            all.push((KEYS.to_owned(), tr("key-bindings")));
+        }
     }
-    if rows(s).any(|r| matches!(r.kind, Kind::Monitor | Kind::Resolution | Kind::RefreshRate | Kind::SoundDevice)) {
-        app.devices.look(ui.ctx());
+    if !all.iter().any(|(id, _)| *id == app.page) {
+        app.page = GAME.to_owned();
     }
-    // Rows for something the player doesn't have aren't there at all.
-    let test = app.places.test_root.is_some();
-    let seen = |g: &Group| g.rows.iter().filter(|r| !(r.outside && test) && r.only_with.as_ref().is_none_or(|f| folder.join(f).is_file())).cloned().collect::<Vec<Row>>();
-    let groups: Vec<(String, Vec<Row>)> = s.groups.iter().map(|g| (g.name.clone(), seen(g))).filter(|(_, r)| !r.is_empty()).collect();
+    if pages(ui, &mut app.page, &all) {
+        app.new_part(ui.ctx());
+    }
+    ui.add_space(16.0);
 
-    // In two columns where there is room, each group in the one that is shorter so far.
-    let width = ui.available_width();
-    let across = if width >= 900.0 { 2 } else { 1 };
-    let wide = if across == 2 { (width - GAP) / 2.0 } else { width.min(760.0) };
-    let top = ui.cursor().min;
-    let mut ends = vec![0.0f32; across];
-    let mut new: Vec<(String, String)> = Vec::new();
-    for (name, rows) in &groups {
-        let column = if across == 2 && ends[1] < ends[0] { 1 } else { 0 };
-        let height = HEAD + rows.len() as f32 * ROW;
-        let at = Rect::from_min_size(top + vec2(column as f32 * (wide + GAP), ends[column]), vec2(wide, height));
-        ends[column] += height + AFTER;
-        ui.new_child(UiBuilder::new().max_rect(at).id_salt(name)).scope(|ui| {
-            if running {
-                ui.disable();
-            }
+    let off = *status == Status::Running && !s.live;
+    if off {
+        super::nothing(ui, &tr("close-game-first"));
+        ui.add_space(12.0);
+    }
+    if app.page == KEYS {
+        return keys::show(app, ui, port, &known, off);
+    }
+    if app.page == GAME {
+        ui.scope(|ui| {
+            ui.set_width(ui.available_width().min(900.0));
             ui.spacing_mut().item_spacing.y = 0.0;
-            ui.allocate_ui_with_layout(vec2(wide, HEAD), Layout::left_to_right(Align::Center), |ui| {
-                ui.set_min_size(vec2(wide, HEAD));
-                words(ui, &tr(&format!("pc-group-{name}")), medium(15.0), p().dim)
-            });
-            for r in rows {
-                let label = tr(&format!("pc-{}", r.name));
-                row_of(ui, &label, ROW, |ui| {
-                    if let Some(v) = control(app, ui, r, &label, &known.settings, &folder, (wide * 0.46).clamp(170.0, 260.0)) {
-                        new.push((r.name.clone(), v));
-                    }
-                });
-            }
+            own::game(app, ui, port, status, &known);
         });
     }
-    for (row, value) in new {
-        app.engine.set(&port.id, &row, &value);
+    let rows = s.pages.iter().find(|p| p.name == app.page).map(|p| p.rows.clone()).unwrap_or_default();
+    list(app, ui, port, &known, &rows, off);
+    if app.page == GAME {
+        ui.scope(|ui| {
+            ui.set_width(ui.available_width().min(900.0));
+            ui.spacing_mut().item_spacing.y = 0.0;
+            own::shaders(app, ui, port, status, &known);
+            own::trophy_key(app, ui, port, &known);
+        });
     }
-    ui.allocate_rect(Rect::from_min_size(top, vec2(width, ends.iter().copied().fold(0.0, f32::max) - AFTER)), Sense::hover());
     ui.add_space(24.0);
-    if !running && Button::new(&tr("reset-settings"), widgets::Kind::Plain).show(ui).clicked() {
-        app.ask = Some(Ask::Reset { id: port.id.clone() });
+    ui.add_enabled_ui(*status != Status::Running, |ui| {
+        if Button::new(&tr("reset-settings"), widgets::Kind::Plain).show(ui).clicked() {
+            app.ask = Some(Ask::Reset { id: port.id.clone() });
+        }
+    });
+}
+
+/// The settings of the page with the saves, for their part.
+pub fn saves(app: &mut App, ui: &mut Ui, port: &Port, known: &Known, off: bool) {
+    app.look_at_pc(&port.id);
+    let rows = port.settings.iter().flat_map(|s| &s.pages).find(|p| p.name == SAVES).map(|p| p.rows.clone()).unwrap_or_default();
+    list(app, ui, port, known, &rows, off);
+}
+
+/// Settings below each other, in two columns where there are many and the window is wide.
+fn list(app: &mut App, ui: &mut Ui, port: &Port, known: &Known, rows: &[Row], off: bool) {
+    let Some(s) = &port.settings else { return };
+    let mut new: Vec<Change> = Vec::new();
+    {
+        // What leads to the player's own big folders isn't there in a test folder.
+        let test = app.places.test_root.is_some();
+        let files = |f: &[String]| f.iter().any(|f| known.files.contains(f));
+        let here = |r: &Row| {
+            let missing = known.missing.get(r.id()).cloned().unwrap_or_default();
+            move |_: &launcher_core::catalog::There, v: &str| Some(!missing.iter().any(|m| m == v))
+        };
+        let look = |r: &Row, what: &mut dyn FnMut(&Here)| {
+            let there = here(r);
+            what(&Here { values: &known.settings, pc: &known.pc, monitors: &app.devices.monitors, sounds: &app.devices.sounds, files: &files, there: &there });
+        };
+        let seen: Vec<&Row> = rows
+            .iter()
+            .filter(|r| {
+                let mut shows = false;
+                look(r, &mut |h| shows = h.shows(s, r));
+                shows && !(r.outside && test)
+            })
+            .collect();
+        let width = ui.available_width();
+        let across = if width >= 1060.0 && seen.len() > 4 { 2 } else { 1 };
+        let wide = if across == 2 { (width - GAP) / 2.0 } else { width.min(900.0) };
+        let each = seen.len().div_ceil(across);
+        let (all, _) = ui.allocate_exact_size(vec2(width, each as f32 * ROW), Sense::hover());
+        for (column, part) in seen.chunks(each.max(1)).enumerate() {
+            let at = Rect::from_min_size(all.min + vec2(column as f32 * (wide + GAP), 0.0), vec2(wide, all.height()));
+            ui.new_child(UiBuilder::new().max_rect(at).id_salt(("settings", column))).scope(|ui| {
+                ui.spacing_mut().item_spacing.y = 0.0;
+                if off {
+                    ui.disable();
+                }
+                for r in part {
+                    look(r, &mut |h| {
+                        let (name, idle) = (say(&r.label), h.idle(s, r));
+                        let hint = r.hint.as_ref().map(|t| say(t)).unwrap_or_default();
+                        let said = Said { name: &name, below: idle.as_deref().unwrap_or_default(), hint: &hint, idle: idle.is_some() };
+                        row_of(ui, said, ROW, |ui| new.extend(control(ui, port, s, r, h, known, &name, (wide * 0.46).clamp(180.0, 270.0))));
+                    });
+                }
+            });
+        }
+    }
+    for c in new {
+        match c {
+            Change::Set(row, value) => app.engine.set(&port.id, &row, &value),
+            Change::Ask(a) => {
+                app.typed.clear();
+                app.ask = Some(a);
+            }
+        }
     }
 }
 
-/// A row's own control. Gives what the file should hold when the player changed it.
-fn control(app: &App, ui: &mut Ui, r: &Row, label: &str, values: &Values, folder: &std::path::Path, width: f32) -> Option<String> {
-    let now = values.get(&r.name).cloned().unwrap_or_else(|| r.default.clone());
-    let mut all: Vec<(String, String)> = match r.kind {
-        Kind::Switch => {
-            let mut on = now == "1";
-            return switch(ui, &mut on, label).changed().then(|| if on { "1".into() } else { "0".into() });
-        }
-        Kind::Number => {
-            let value = now.parse().or_else(|_| r.default.parse()).unwrap_or(0.0);
-            return slider(ui, value, r.range?, label, width).map(widgets::number);
-        }
-        Kind::Choice | Kind::Preset => {
-            let there = |c: &String| r.needs.get(c).is_none_or(|f| folder.join(f).is_file());
-            r.choices.iter().enumerate().filter(|(i, c)| there(c) || r.value(*i) == now).map(|(i, c)| (r.value(i), say::choice(c))).collect()
-        }
-        Kind::Monitor => {
-            let m = &app.devices.monitors;
-            // The main one is written as nothing, so the game follows when the player makes another one the main one.
-            m.iter().enumerate().map(|(i, m)| if i == 0 { (String::new(), m.name.clone()) } else { (m.id.clone(), m.name.clone()) }).collect()
-        }
-        Kind::Resolution => {
-            let mut all = vec![(String::new(), tr("pc-choice-desktop"))];
-            for (w, h, _) in monitor(app, values).map(|m| m.modes.as_slice()).unwrap_or_default() {
-                let one = (format!("{w}x{h}"), format!("{w} \u{d7} {h}"));
-                if !all.contains(&one) {
-                    all.push(one);
-                }
+/// A row's own control. Gives what the player did with it.
+#[expect(clippy::too_many_arguments)]
+fn control(ui: &mut Ui, port: &Port, s: &Settings, r: &Row, here: &Here, known: &Known, name: &str, width: f32) -> Option<Change> {
+    let now = here.values.get(r.id()).cloned().unwrap_or_else(|| r.default.clone());
+    if r.kind == Kind::Switch {
+        let (off, on) = r.off_and_on();
+        let mut is = now == on;
+        return switch(ui, &mut is, name).changed().then(|| Change::Set(r.id().to_owned(), if is { on } else { off }.to_owned()));
+    }
+    let mut all = here.offers(s, r);
+    if let Some(o) = &r.own {
+        if let Some(c) = &o.choice {
+            // One of the choices stands for the player's own number. It says which one that is.
+            all.retain(|(v, _)| v != c || now == *c);
+            if let Some((_, n)) = all.iter_mut().find(|(v, _)| v == c) {
+                let number = o.key.as_ref().and_then(|k| here.values.get(k)).unwrap_or(&o.default);
+                *n = fill("{} (Custom)", &[number]);
             }
-            all
         }
-        Kind::RefreshRate => {
-            let mut rates: Vec<u32> = monitor(app, values).map(|m| m.modes.iter().map(|(_, _, hz)| *hz).collect()).unwrap_or_default();
-            rates.sort_by(|a, b| b.cmp(a));
-            rates.dedup();
-            std::iter::once(("0".to_owned(), tr("pc-choice-automatic"))).chain(rates.iter().map(|hz| (hz.to_string(), format!("{hz} Hz")))).collect()
-        }
-        Kind::SoundDevice => std::iter::once((String::new(), tr("pc-choice-system"))).chain(app.devices.sounds.iter().cloned()).collect(),
-    };
-    if !all.iter().any(|(v, _)| *v == now) {
-        // Something this PC doesn't have now, or a newer version of the port knows. It stays chosen.
-        let shown = if r.kind == Kind::Monitor && now.is_empty() { tr("pc-choice-main-monitor") } else { now.trim_start_matches(r"\\.\").to_owned() };
-        all.push((now.clone(), shown));
+        all.push((OWN.to_owned(), tr("custom")));
+    }
+    if let Some(at) = all.iter().position(|(v, _)| *v == now).filter(|_| matches!(r.kind, Kind::Number | Kind::Choice) && line_up(&all)) {
+        let names: Vec<String> = all.iter().map(|(_, n)| n.clone()).collect();
+        return steps(ui, at, &names, name, width).map(|n| Change::Set(r.id().to_owned(), all[n].0.clone()));
     }
     let mut value = now;
-    pick(ui, &mut value, &all, label, width).then_some(value)
+    if !pick(ui, &mut value, &all, name, width) {
+        return None;
+    }
+    let id = port.id.clone();
+    let row = r.id().to_owned();
+    Some(if value == OWN {
+        Change::Ask(Ask::Number { id, row })
+    } else if r.needs.get(&value) == Some(&Need::Dlss) && port.dlss.is_some() && !known.dlss {
+        Change::Ask(Ask::Dlss { id, row, value })
+    } else {
+        Change::Set(row, value)
+    })
 }
 
-/// The monitor the game is set to, which decides what it can show.
-fn monitor<'a>(app: &'a App, values: &Values) -> Option<&'a Monitor> {
-    let all = &app.devices.monitors;
-    let id = values.get("monitor").map_or("", String::as_str);
-    all.iter().find(|m| m.id == id).or_else(|| all.first())
+/// Whether these are many numbers from the least to the most, which are quicker to choose on a line.
+fn line_up(all: &[(String, String)]) -> bool {
+    let number = |t: &str| t.split(|c: char| !c.is_ascii_digit() && c != '.').next().and_then(|n| n.parse::<f64>().ok());
+    let numbers: Vec<Option<f64>> = all.iter().map(|(_, n)| number(n)).collect();
+    all.len() >= 10 && numbers.windows(2).all(|w| matches!((w[0], w[1]), (Some(a), Some(b)) if a < b))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_many_rising_numbers_make_a_line() {
+        let of = |l: &[&str]| line_up(&l.iter().map(|t| (String::new(), (*t).to_owned())).collect::<Vec<_>>());
+        let ten = ["50 %", "60 %", "70 %", "80 %", "90 %", "100 % (Original)", "110 %", "120 %", "130 %", "140 %"];
+        assert!(of(&ten) && of(&["0.1", "0.2", "0.3", "0.4", "0.5", "0.6", "0.7", "0.8", "0.9", "1"]));
+        let falling: Vec<&str> = ten.iter().rev().copied().collect();
+        assert!(!of(&ten[..9]) && !of(&falling) && !of(&[&ten[..], &["Unlimited"]].concat()));
+    }
 }

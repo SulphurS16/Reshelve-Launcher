@@ -3,14 +3,16 @@
 //! one, where it would turn grey on the way.
 
 mod achievements;
+pub mod keys;
 mod overview;
+mod own;
 mod saves;
 mod settings;
 
 use std::time::Duration;
 
 use egui::{Align, Color32, Id, Layout, Rect, Sense, Stroke, Ui, UiBuilder, pos2, vec2};
-use launcher_core::catalog::Port;
+use launcher_core::catalog::{GameKind, Port};
 use launcher_core::game_files::Own;
 use launcher_core::install::{Stage, last_log};
 use launcher_core::star::Star;
@@ -23,7 +25,7 @@ use crate::icons;
 use crate::say;
 use crate::screens::library;
 use crate::theme::{EDGE, ON_PICTURE, bold, icon_full, medium, p, regular};
-use crate::widgets::{Button, Kind, icon_button, menu, menu_item, progress, tab, words};
+use crate::widgets::{Button, Kind, icon_button, menu, menu_item, progress, tab, text, words};
 
 /// The parts of a page.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -71,13 +73,13 @@ fn edge(window: f32) -> f32 {
     ((window - WIDEST) / 2.0).max(EDGE)
 }
 
-/// How high the top of a page is, with the line of the parts' names.
-fn head(window: egui::Vec2, status: &Status) -> f32 {
+/// How high the top of a page is, with the line of the parts' names. `there`: the port is installed.
+fn head(window: egui::Vec2, status: &Status, there: bool) -> f32 {
     let high = window.y;
     match status {
         // There is nothing else to show yet, so the picture has it all.
         Status::Coming => high,
-        Status::Ready | Status::Running => {
+        _ if there => {
             // What the overview leaves over, so all of it fits into the window where that can be.
             let left = high - ABOVE - overview::height(window.x - 2.0 * edge(window.x)) - BELOW;
             left.clamp(high * 0.42, high * 0.6).clamp(290.0, 760.0).round()
@@ -87,14 +89,18 @@ fn head(window: egui::Vec2, status: &Status) -> f32 {
 }
 
 /// The size its picture will have in a window of this size, near enough to fetch it ahead.
-pub fn picture(window: egui::Vec2, status: &Status) -> egui::Vec2 {
-    vec2(window.x, head(window, status) + if p().dark && *status != Status::Coming { SPILL } else { 0.0 })
+pub fn picture(window: egui::Vec2, status: &Status, there: bool) -> egui::Vec2 {
+    vec2(window.x, head(window, status, there) + if p().dark && *status != Status::Coming { SPILL } else { 0.0 })
 }
 
 pub fn show(app: &mut App, ui: &mut Ui, id: &str) {
     let Some(port) = app.engine.port(id).cloned() else { return };
     let status = app.status(&port);
-    let there = matches!(status, Status::Ready | Status::Running);
+    let there = app.state.installed(id).is_some();
+    if matches!(status, Status::Ready) && ready(app, &port) && !app.state.shaders.contains_key(id) && app.state.known.contains_key(id) {
+        // Asking makes nothing. It says whether there is something to prepare.
+        app.engine.look_at_shaders(id);
+    }
     let window = ui.max_rect();
     let edge = edge(window.width());
     let tabs = if there { Tab::all(&port) } else { Vec::new() };
@@ -102,7 +108,7 @@ pub fn show(app: &mut App, ui: &mut Ui, id: &str) {
         app.tab = Tab::Overview;
     }
     let bar = if tabs.len() > 1 { BAR } else { 0.0 };
-    let head = head(window.size(), &status);
+    let head = head(window.size(), &status, there);
 
     let mut area = egui::ScrollArea::vertical().id_salt(("page", id)).auto_shrink(false);
     if let Some(y) = app.scroll_to.take() {
@@ -247,6 +253,7 @@ fn header(app: &mut App, ui: &mut Ui, port: &Port, status: &Status, rect: Rect, 
         ui.scope_builder(UiBuilder::new().max_rect(at).layout(Layout::left_to_right(Align::Center)), |ui| {
             ui.spacing_mut().item_spacing.x = 10.0;
             main_button(app, ui, port, status, true);
+            prepare_button(app, ui, port, status);
             links(app, ui, port, status);
             if app.state.installed(&port.id).is_some() {
                 more(app, ui, port, status);
@@ -270,8 +277,10 @@ fn main_button(app: &mut App, ui: &mut Ui, port: &Port, status: &Status, big: bo
     let ready = ready(app, port);
     let main = match status {
         Status::Ready if ready => {
-            let play = button(&tr("play"), Kind::Main, icons::PLAY, ui);
-            if play.clicked() {
+            // It takes a moment until the port has said whether its shaders are made.
+            let waits = app.state.pressed.contains_key(&port.id);
+            let play = button(&tr(if waits { "starting" } else { "play" }), Kind::Main, icons::PLAY, ui);
+            if play.clicked() && !waits {
                 app.engine.play(&port.id, false);
             }
             play
@@ -313,7 +322,7 @@ fn main_button(app: &mut App, ui: &mut Ui, port: &Port, status: &Status, big: bo
             }
             install
         }
-        Status::Working(Stage::Downloading(..) | Stage::Starting | Stage::Checking) => {
+        Status::Working(Stage::Downloading(..) | Stage::Starting | Stage::Checking | Stage::CheckingGame | Stage::Preparing(_) | Stage::FetchingDlss(..)) => {
             let stop = button(&tr("stop"), Kind::Glass, "", ui);
             if stop.clicked() {
                 app.engine.cancel(&port.id);
@@ -337,9 +346,19 @@ pub fn choose_game(app: &App, port: &Port) {
     }
 }
 
-/// GitHub, Discord, and a place to report a bug.
+/// Beside Play while the shaders aren't made and there is room. Play asks about them anyway.
+fn prepare_button(app: &App, ui: &mut Ui, port: &Port, status: &Status) {
+    let words = tr("prepare");
+    let b = Button::new(&words, Kind::Glass).icon(icons::LIGHTNING).big();
+    let after = 5.0 * (50.0 + ui.spacing().item_spacing.x);
+    if *status == Status::Ready && ready(app, port) && app.engine.unprepared(&port.id) && b.size(ui).x + after <= ui.available_width() && b.show(ui).clicked() {
+        app.engine.prepare(&port.id);
+    }
+}
+
+/// GitHub, Discord, a way to support the ports, and a place to report a bug.
 fn links(app: &App, ui: &mut Ui, port: &Port, status: &Status) {
-    let pages = [(port.discord.clone(), tr("discord"), icons::DISCORD), (port.new_issue_page(), tr("report-a-bug"), icons::BUG)];
+    let pages = [(port.discord.clone(), tr("discord"), icons::DISCORD), (port.support.clone(), tr("support"), icons::HEART), (port.new_issue_page(), tr("report-a-bug"), icons::BUG)];
     if let Some(page) = port.github_page() {
         let more = usize::from(app.state.installed(&port.id).is_some());
         github(app, ui, port, status, &page, more + pages.iter().filter(|(page, ..)| page.is_some()).count());
@@ -402,9 +421,6 @@ fn more(app: &mut App, ui: &mut Ui, port: &Port, status: &Status) {
         if menu_item(ui, icons::FOLDER_OPEN, &tr("open-folder"), &size, c.text, start) {
             crate::open_folder(&i.folder);
         }
-        if port.game_files.is_some() && menu_item(ui, icons::DISC, &tr("game-folder"), "", c.text, false) {
-            choose_game(app, port);
-        }
         if let Some(logs) = known.at.as_ref().and_then(|a| a.logs.as_ref())
             && menu_item(ui, icons::LOGS, &tr("logs"), "", c.text, false)
         {
@@ -436,7 +452,9 @@ fn working(app: &App, ui: &mut Ui, port: &Port, stage: &Stage) {
     ui.add_space(12.0);
     ui.horizontal(|ui| {
         words(ui, &status_words(&Status::Working(*stage)), medium(15.0), c.text);
-        if let Stage::Downloading(done, all) = stage {
+        if let Stage::Downloading(done, all) | Stage::FetchingDlss(done, all) = stage
+            && *all > 0
+        {
             let mut more = tr_with("downloaded", &[("done", &say::size(*done)), ("total", &say::size(*all))]);
             let speed = app.state.jobs.get(&port.id).map_or(0.0, |j| j.speed);
             if speed > 0.0 {
@@ -450,21 +468,37 @@ fn working(app: &App, ui: &mut Ui, port: &Port, stage: &Stage) {
 
 fn trouble(app: &mut App, ui: &mut Ui, port: &Port, t: &Trouble) {
     let c = p();
+    // The buttons come right behind the words, which go on below where they are many.
+    let says = say::trouble(t, port);
+    let logs = matches!(t, Trouble::Ended(_) | Trouble::CannotStart).then(|| app.state.known.get(&port.id)?.at.as_ref()?.logs.clone()).flatten();
+    let (open, close) = (tr("open-logs"), tr("close"));
+    let (open, close) = (Button::new(&open, Kind::Plain).icon(icons::LOGS), Button::new(&close, Kind::Quiet));
+    let gap = ui.spacing().item_spacing.x;
+    let after = close.size(ui).x + gap + if logs.is_some() { open.size(ui).x + gap } else { 0.0 };
     ui.horizontal(|ui| {
         ui.set_min_height(38.0);
         words(ui, icons::WARNING, icon_full(20.0), c.bad);
-        words(ui, &say::trouble(t, port), medium(16.0), c.text);
-        if matches!(t, Trouble::Ended(_) | Trouble::CannotStart)
-            && let Some(logs) = app.state.known.get(&port.id).and_then(|k| k.at.as_ref()?.logs.clone())
-            && Button::new(&tr("open-logs"), Kind::Plain).icon(icons::LOGS).show(ui).clicked()
+        let room = (ui.available_width() - after - gap).max(200.0);
+        let wide = ui.painter().layout_no_wrap(says.clone(), medium(16.0), c.text).size().x;
+        ui.scope(|ui| {
+            ui.set_max_width(room.min(wide + 1.0));
+            text(ui, &says, medium(16.0), c.text);
+        });
+        if let Some(logs) = logs
+            && open.show(ui).clicked()
         {
             open_logs(&last_log(&logs));
         }
-        if Button::new(&tr("close"), Kind::Quiet).show(ui).clicked() {
+        if close.show(ui).clicked() {
             app.engine.dismiss(&port.id);
         }
     });
     ui.add_space(20.0);
+}
+
+/// Whether the names of a game's trophies are locked with a key only the player has.
+pub fn takes_key(port: &Port) -> bool {
+    port.achievements.is_some() && port.console() == GameKind::Ps4
 }
 
 /// Why a part has nothing to show without the player's copy of the game.

@@ -1,7 +1,7 @@
 # The real Regaliant, started from its page with the player's own copy of the game, silent and behind
 # every other window. A setting changed here reaches the game, one changed in the game shows here, and
 # the time is counted. Wants local/samples. Not while somebody plays or measures on this PC.
-#! release Regaliant-0.2.3.zip home/Games/Regaliant
+#! package regaliant home/Games/Regaliant
 #! minutes 6
 #! write roaming/Regaliant/game.txt | {first regaliant-game.txt}
 #! write roaming/{id}/settings.toml | while-playing = "stay-open"
@@ -9,12 +9,12 @@
 size 1200 780
 wait "Demon's Souls, Ready" 20
 click "Settings"
-wait "Window mode"
+wait "Window Mode"
 click "Frame rate limit"
 click "30 FPS"
 file "roaming/Regaliant/pcsettings.txt" "Setting_PC_FrameRateLimit = 0"
 click "Overview"
-wait "Play time, Not played yet"
+wait "Play Time, Not played yet"
 click "Play"
 wait "Running"
 file "local/Regaliant/logs/*/dsport.log" "pc settings: " 60
@@ -26,8 +26,8 @@ sleep 3000
 close-game
 gone "Running" 60
 wait "Play"
-never "Open logs"
-wait "Play time, *, Last played today"
+never "Open Logs"
+wait "Play Time, *, Last played today"
 shot played
 click "Settings"
 wait "30 FPS"

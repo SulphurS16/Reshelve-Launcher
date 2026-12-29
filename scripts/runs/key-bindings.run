@@ -1,0 +1,54 @@
+# Every key and button of a game: another key by pressing it, another button from a list, none at all, and all
+# of them as they come.
+#! github 1.0.0
+#! unzipped 1.0.0 home/Games/Testport
+#! write roaming/Testport/keys.txt | # mine\n
+size 1200 780
+wait "Test Game, Ready" 20
+click "Settings"
+click "Key Bindings"
+wait "Move Forward"
+expect "Keyboard & Mouse"
+expect "Controller"
+expect "Left Mouse Button, F"
+shot keys
+click "Jump"
+wait "Press the new key for Jump. Esc keeps Space."
+shot ask
+key J
+gone "Press the new key*"
+file "roaming/Testport/keys.txt" "key_jump = J"
+file "roaming/Testport/keys.txt" "# mine"
+wait "J"
+# Escape keeps what there is, a key another control had goes to this one.
+click "Jump"
+wait "Press the new key*"
+key Escape
+gone "Press the new key*"
+click "Jump"
+wait "Press the new key*"
+key F
+file "roaming/Testport/keys.txt" "key_jump = F"
+file "roaming/Testport/keys.txt" "key_attack = MouseLeft"
+click "Jump"
+wait "Press the new key*"
+key ShiftLeft
+file "roaming/Testport/keys.txt" "key_jump = LShift"
+wait "Left Shift"
+click "Move Forward"
+wait "Press the new key*"
+click "No Key"
+file "roaming/Testport/keys.txt" "key_forward = none"
+wait "No Key"
+shot changed
+click "Jump, Controller"
+wait "B"
+shot buttons
+# The first one is what another control has.
+click "X" 2
+file "roaming/Testport/keys.txt" "pad_jump = X"
+file "roaming/Testport/keys.txt" "pad_attack = A"
+click "Reset Bindings"
+wait "All keys and buttons are back to default."
+wait "Left Mouse Button, F"
+shot reset

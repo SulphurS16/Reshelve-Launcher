@@ -1,0 +1,40 @@
+# Each of the five with the player's own copy of its game. The port's own program says whether it can use it, what
+# this PC can do and whether the shaders are made. Nothing is made and no game starts. Wants local/packages
+# and local/samples.
+#! packages
+#! package {that} home/Games/{that}
+#! each Demon's Souls | regaliant
+#! each Shadow of the Colossus | sotc
+#! each The Last Guardian | tlg
+#! each inFAMOUS Second Son | iss
+#! each inFAMOUS First Light | ifl
+size 1200 1000
+wait "{this}, Ready" 20
+click "{this}, Ready"
+answer "{first {that}-game.txt}"
+click "Choose Game Folder"
+wait "Play" 90
+wait "Prepare Shaders"
+sleep 2500
+shot found
+click "Settings"
+wait "Not prepared yet, takes a few minutes" 30
+shot game
+click "Language"
+shot languages
+key Escape
+click "Display"
+wait "Low Latency"
+scroll -400
+click "Low Latency"
+shot low-latency
+key Escape
+scroll 900
+click "Graphics"
+wait "Upscaling"
+click "Upscaling"
+shot upscaling
+key Escape
+click "Achievements"
+wait "0 of *"
+shot achievements

@@ -1,0 +1,384 @@
+Game	ゲーム
+Language	言語
+Automatic	自動
+Subtitles	字幕
+Same as Above	上と同じ
+Voices	音声
+Display	ディスプレイ
+Window Mode	画面モード
+Windowed	ウィンドウ
+Borderless	ボーダーレス
+Fullscreen	フルスクリーン
+Monitor	モニター
+You have only one screen.	モニターが1台しかありません。
+Resolution	解像度
+Refresh Rate	リフレッシュレート
+Only used in Fullscreen.	フルスクリーンでのみ有効です。
+Aspect Ratio	アスペクト比
+Frame Rate Limit	FPS制限
+Match Screen	モニターに合わせる
+Unlimited	無制限
+Custom	カスタム
+V-Sync	V-Sync
+Stops screen tearing. Off reacts fastest.	ティアリングを防ぎます。OFFが最も低遅延です。
+On	ON
+Fast	高速
+Off	OFF
+Frames In Between	Frames In Between
+Extra real frames drawn by the graphics card. Automatic adds them when it has power to spare.	GPUが実際に描画する追加フレームです。「自動」は余裕があるときだけ追加します。
+Frame Generation	Frame Generation
+Adds generated frames for a higher FPS. 3x and 4x need an RTX 50 card.	生成したフレームを加えてFPSを上げます。3xと4xにはRTX 50シリーズが必要です。
+Low Latency	Low Latency
+Makes the game react faster to what you press.	操作に対するゲームの反応を速くします。
+Graphics	グラフィック
+Upscaling	Upscaling
+Upscaling Quality	Upscaling品質
+Native AA renders at full resolution and looks best. Ultra Performance is fastest.	Native AAはフル解像度で描画し、最も高画質です。Ultra Performanceは最も高速です。
+Native AA	Native AA
+Quality	Quality
+Balanced	Balanced
+Performance	Performance
+Ultra Performance	Ultra Performance
+Only used with Upscaling.	Upscaling使用時のみ有効です。
+Render Scale	Render Scale
+Visual Mode	ビジュアルモード
+{} % (Native)	{}% (ネイティブ)
+{} % (Supersampling)	{}% (スーパーサンプリング)
+Only used without Upscaling.	Upscalingを使用しないときのみ有効です。
+DLSS Model	DLSSモデル
+The AI model DLSS uses. Default leaves the choice to NVIDIA.	DLSSが使うAIモデルです。デフォルトではNVIDIAに任せます。
+Default	デフォルト
+Only used with DLSS.	DLSSがONのときのみ有効です。
+Anti-Aliasing	Anti-Aliasing
+Quality Preset	画質プリセット
+Low	低
+Original (PS5)	標準 (PS5)
+High	高
+Max	最高
+Texture Quality	テクスチャ品質
+Low uses less VRAM.	「低」にするとVRAMの使用量が減ります。
+Texture Filtering	テクスチャフィルタリング
+Shadow Quality	シャドウ品質
+Shadow Distance	シャドウ距離
+{} % (Original)	{}% (標準)
+Detail Distance	ディテール距離
+Geometry Detail	ジオメトリの細かさ
+How finely stone and walls are shaped.	石や壁の形の細かさです。
+Field of View	視野角 (FOV)
+{} (Original)	{} (標準)
+Camera Distance	カメラ距離
+Effects	エフェクト
+Sharpening	シャープネス
+Depth of Field	被写界深度
+Bloom	ブルーム
+Vignette	ビネット
+Audio	サウンド
+Audio Device	出力デバイス
+Speaker Setup	スピーカー設定
+Headphones	ヘッドホン
+Stereo	ステレオ
+5.1 Surround	5.1 サラウンド
+7.1 Surround	7.1 サラウンド
+Mute in Background	非アクティブ時にミュート
+The game already pauses in the background.	非アクティブ時はゲームが一時停止します。
+Interface	UI
+HUD Size	HUDサイズ
+HUD Width	HUDの幅
+How far the HUD spreads out on an ultrawide screen.	ウルトラワイドモニターでのHUDの横幅を調整します。
+Full Width	画面全体
+Only used on an ultrawide screen.	ウルトラワイドモニターでのみ有効です。
+HUD Edge Distance	HUDの余白
+How far the HUD stays from the edges of the screen.	画面の端とHUDの間隔を調整します。
+Menu Size	メニューサイズ
+Performance Overlay	パフォーマンスOverlay
+FPS Only	FPSのみ
+Detailed	詳細
+Skip Intro Logos	起動ロゴをスキップ
+Pause in Background	非アクティブ時に一時停止
+Controls	操作設定
+Mouse Sensitivity	マウス感度
+Vertical Sensitivity	垂直感度
+Invert Mouse X	マウスX軸反転
+Invert Mouse Y	マウスY軸反転
+Button Prompts	ボタンアイコン
+The buttons the game shows. Automatic follows what you play with.	ゲーム内のボタン表示を選びます。「自動」は使用中の機器に合わせます。
+Keyboard & Mouse	キーボードとマウス
+Saves	セーブデータ
+Save Folder	保存先フォルダー
+Documents	ドキュメント
+Saved Games Folder	OS標準のフォルダー
+Backups to Keep	バックアップ
+Move Forward	前進
+Move Back	後退
+Move Left	左移動
+Move Right	右移動
+Walk	歩く
+Roll, Dash	ローリング、ダッシュ
+Attack	攻撃
+Strong Attack	強攻撃
+Guard	ガード
+Parry	パリィ
+Two-Handed	両手持ち
+Use Item	アイテムを使う
+Interact	インタラクト
+Lock On	ロックオン
+Left Stick Press	左スティック押し込み
+Tool Belt	ツールベルト
+Touch Pad Right	タッチパッド右
+Menu	メニュー
+Next Spell	次の魔法
+Next Item	次のアイテム
+Right Weapon	右手武器
+Left Weapon	左手武器
+Camera Up	カメラ上
+Camera Down	カメラ下
+Camera Left	カメラ左
+Camera Right	カメラ右
+D-pad Up	方向キー上
+D-pad Down	方向キー下
+D-pad Left	方向キー左
+D-pad Right	方向キー右
+The game was closed by another program.	別のプログラムがゲームを終了させました。
+The game was started the wrong way. Use the launcher.	ゲームの起動方法が正しくありません。ランチャーから起動してください。
+The game's files are incomplete or damaged.	ゲームのファイルが不足しているか、破損しています。
+The graphics driver stopped responding. Updating it may help.	GPUドライバーが応答を停止しました。ドライバーの更新をお試しください。
+Your PC ran out of memory. Close other programs and try again.	PCのメモリが不足しています。他のプログラムを閉じてもう一度お試しください。
+Your processor is too old for the game.	お使いのCPUは古いため、このゲームを実行できません。
+The game is already running.	ゲームはすでに起動しています。
+Another program is blocking the game. Close overlays and try again.	別のプログラムがゲームを妨げています。Overlayを閉じてもう一度お試しください。
+The game needs Vulkan 1.3. Updating your graphics driver may help.	Vulkan 1.3が必要です。GPUドライバーの更新をお試しください。
+The game couldn't start. The logs show what happened.	ゲームを起動できませんでした。詳細はログをご確認ください。
+The game crashed. The logs show what happened.	ゲームがクラッシュしました。詳細はログをご確認ください。
+Turn on HDR in your system's display settings first.	先にOSのディスプレイ設定でHDRをONにしてください。
+HDR Brightness	HDRの明るさ
+Match Desktop	デスクトップに合わせる
+Only used with HDR.	HDRがONのときのみ有効です。
+Original (PS4)	標準 (PS4)
+Foliage Distance	草木の描画距離
+Ray-Traced Shadows	Ray Tracing シャドウ
+This graphics card has no ray tracing.	このGPUはRay Tracingに対応していません。
+Ray-Traced AO	Ray Tracing AO
+Motion Blur	モーションブラー
+Film Grain	フィルムグレイン
+Volume	音量
+Centered	中央寄せ
+Cutscene Bars	ムービーの黒帯
+Black bars in cutscenes. Automatic hides them on an ultrawide screen.	ムービーの上下の黒帯です。自動はウルトラワイドモニターで非表示にします。
+Vibration	振動
+Stick Dead Zone	スティックのデッドゾーン
+How far a stick has to move before the game reacts.	スティックをどこまで倒すとゲームが反応するかです。
+Jump, Confirm	ジャンプ、決定
+Grab	つかまる
+Aim	照準
+Call and Ride Agro	アグロを呼ぶ、乗る
+Roll, Back	前転避け、戻る
+Focus Camera	カメラリセット
+Look at Colossus	巨像注視
+Right Stick (Press)	右スティック押し込み
+Left Stick (Press)	左スティック押し込み
+Put Weapon Away	武器をしまう
+Bow	弓
+Sword	剣
+Pause, Back	ポーズ、戻る
+Pause Menu	ポーズメニュー
+World Map	ワールドマップ
+Photo Mode	フォトモード
+Free Camera	フリーカメラ
+Screenshot	スクリーンショット
+Share	シェアボタン
+Touchpad	タッチパッド
+Paddle {}	Paddle {}
+The game's files weren't found.	ゲームのファイルが見つかりません。
+The port needs Shadow of the Colossus with update 1.01.	Shadow of the Colossusとアップデート1.01が必要です。
+The port can't write to its folder. The disk may be full.	PC版のフォルダーに書き込めません。ディスクの空き容量をご確認ください。
+This version of the game isn't supported yet. Please report it.	このバージョンにはまだ対応していません。ご報告をお願いします。
+Allow Overlays (Discord, Steam)	オーバーレイを許可 (Discord、Steam)
+Other programs may draw over the game. Turn it off if the game crashes.	他のプログラムがゲームの上に表示できます。ゲームが落ちるときはオフにしてください。
+{} nits (Original)	{} nits (標準)
+Graphics Card	グラフィックスカード
+Ambient Occlusion	Ambient Occlusion
+Half Resolution	ハーフ解像度
+Full Resolution	フル解像度
+Chromatic Aberration	色収差
+Reflections	反射
+Volumetric Fog	ボリュメトリックフォグ
+Light Shafts	光の筋
+Mouse Look	マウス視点
+The mouse turns the camera.	マウスでカメラを動かします。
+Extras	エクストラ
+Trico's Drool	トリコのよだれ
+Trico drools over the smell pots. Cut before release.	トリコが匂いの壺によだれを垂らします。発売前にカットされました。
+Cut Narration	カットされたナレーション
+Hints cut before release. They don't count for the hints trophy.	発売前にカットされたヒントです。ヒントのトロフィーには数えられません。
+E3 Slow Motion	E3版スローモーション
+The jump at the collapsing bridge slows down as in the E3 demo.	崩れる橋でのジャンプがE3デモのようにスローになります。
+Trico Plays	トリコが遊ぶ
+Trico now and then sniffs and paws the boy. Cut before release.	トリコがときどき少年の匂いを嗅いだり前足で触れたりします。発売前にカットされました。
+Walk (Hold)	歩く (長押し)
+Jump (Triangle)	ジャンプ (△ボタン)
+Grab (Circle)	つかまる (○ボタン)
+Crouch (Cross)	しゃがむ (×ボタン)
+Throw (Square)	投げる (□ボタン)
+Pause / Back	ポーズ / 戻る
+Options	オプション
+Nearby Only	近くのみ
+Everywhere	全体
+Lens Flares	レンズフレア
+Surround	サラウンド
+Main Attack	メインアタック
+Zoom	ズーム
+Heavy Attack	ヘビーアタック
+Special Power	スペシャルパワー
+Jump	ジャンプ
+Dash	ダッシュ
+Melee	近接攻撃
+Karmic Actions	カルマアクション
+Karmic Attack	必殺技
+Scan	スキャン
+The port needs inFAMOUS Second Son with update 1.07.	inFAMOUS Second Sonとアップデート1.07が必要です。
+Controller Sounds	コントローラーの音
+Plays the sounds meant for the PS4 controller's speaker.	PS4コントローラーのスピーカー用の音を再生します。
+Stasis Attack	ステイシス攻撃
+Melee Finisher	近接フィニッシュ
+Neon Singularity	ネオンシンギュラリティ
+Ping	探知
+The port needs inFAMOUS First Light with update 1.04.	inFAMOUS First Lightとアップデート1.04が必要です。
+Space	スペース
+Enter	Enter
+Backspace	Backspace
+Up Arrow	↑キー
+Down Arrow	↓キー
+Left Arrow	←キー
+Right Arrow	→キー
+Shift	Shift
+Ctrl	Ctrl
+Alt	Alt
+Left Shift	左Shift
+Right Shift	右Shift
+Left Ctrl	左Ctrl
+Right Ctrl	右Ctrl
+Left Alt	左Alt
+Right Alt	右Alt
+Insert	Insert
+Delete	Delete
+Home	Home
+End	End
+Page Up	Page Up
+Page Down	Page Down
+Caps Lock	Caps Lock
+Left Mouse Button	マウス左ボタン
+Right Mouse Button	マウス右ボタン
+Middle Mouse Button	マウス中ボタン
+Mouse Button 4	マウスボタン4
+Mouse Button 5	マウスボタン5
+Wheel Up	ホイール上
+Wheel Down	ホイール下
+Automatic ({})	自動 ({})
+Match Screen ({})	モニターに合わせる ({})
+{} (Super Ultrawide)	{} (スーパーワイド)
+{} (Ultrawide)	{} (ウルトラワイド)
+{} (Custom)	{} (カスタム)
+Numpad {}	テンキー{}
+The game isn't in this folder.	このフォルダーにゲームがありません。
+This is {}. The port needs Demon's Souls.	これは{}です。Demon's Soulsが必要です。
+This is {}. The port needs Shadow of the Colossus.	これは{}です。Shadow of the Colossusが必要です。
+This is {}. The port needs inFAMOUS Second Son.	これは{}です。inFAMOUS Second Sonが必要です。
+This is {}. The port needs inFAMOUS First Light.	これは{}です。inFAMOUS First Lightが必要です。
+This is {}. The port needs The Last Guardian.	これは{}です。The Last Guardianが必要です。
+Update {} is missing. Put it in the game's folder or beside it.	アップデート{}がありません。ゲームのフォルダーか、その隣に置いてください。
+Update {} is missing. Put it in a folder named {}.	アップデート{}がありません。「{}」という名前のフォルダーに入れてください。
+The update is version {}. The port needs {}.	アップデートのバージョンは{}です。{}が必要です。
+{} is missing.	{}がありません。
+{} is damaged.	{}が破損しています。
+{} is still encrypted. The port needs decrypted files.	{}は暗号化されたままです。復号済みのファイルが必要です。
+{} is untested but should work.	{}は動作未確認ですが、問題なく動くはずです。
+{} files are missing.	{}個のファイルがありません。
+{} files are damaged.	{}個のファイルが破損しています。
+{} is incomplete. Copy it again.	{}が不完全です。もう一度コピーしてください。
+The archive can't be read. It may be damaged.	アーカイブを読み込めません。破損している可能性があります。
+There is no language file in {}, such as {}.	{}に{}などの言語ファイルがありません。
+Choose the folder that holds the game and its update.	ゲーム本体とアップデートが入ったフォルダーを選んでください。
+Game found, version {}	ゲームが見つかりました (バージョン {})
+DLC found. {}	DLCが見つかりました。{}
+Every file is intact.	すべてのファイルは正常です。
+Checking the game's files, {} %	ゲームファイルを確認中 ({} %)
+Check Files	ファイルを確認
+The logs list all of them.	すべてのファイル名はログで確認できます。
+Shaders	Shader
+Not prepared yet, takes a few minutes	未準備 (数分かかります)
+Preparing shaders, {} %	Shaderを準備中 ({} %)
+Ready	準備完了
+Ready, except for some shaders	一部のShaderは準備できません
+Prepare Shaders	Shaderを準備
+The shaders are ready.	Shaderの準備ができました。
+The shaders aren't prepared yet. The game may stutter without them.	Shaderの準備がまだです。準備しないと、ゲームがカクつくことがあります。
+Play Anyway	このままプレイ
+Stop	中止
+Settings chosen for your {}.	{}に合わせて設定しました。
+DLSS needs a file from NVIDIA. Download it now? By doing so you accept NVIDIA's license.	DLSSにはNVIDIAのファイルが必要です。NVIDIAのライセンスに同意してダウンロードしますか？
+Download	ダウンロード
+License	ライセンス
+Downloading DLSS, {} %	DLSSをダウンロード中 ({} %)
+DLSS is ready.	DLSSの準備ができました。
+Key Bindings	キーコンフィグ
+Controller	コントローラー
+Press the new key for {}. Esc keeps {}.	「{}」に割り当てるキーを押してください。Escで{}のままにします。
+Reset Bindings	割り当てをリセット
+All keys and buttons are back to default.	すべてのキーとボタンをデフォルトに戻しました。
+No Key	キーなし
+PS4 Trophy Key (optional)	PS4トロフィーキー（任意）
+Saved	保存済み
+Clear	消去
+Shows the real names of the trophies. The key has 32 digits.	トロフィーの本当の名前を表示します。キーは32桁です。
+This isn't a trophy key. It has 32 digits from 0 to F.	トロフィーキーではありません。キーは0からFの32桁です。
+The trophy key doesn't fit this game's trophies.	このキーはこのゲームのトロフィーに合いません。
+The trophy key is saved.	トロフィーキーを保存しました。
+Trophy {}	トロフィー{}
+Its name needs your PS4 trophy key.	名前の表示にはPS4のトロフィーキーが必要です。
+Import PS4 Save	PS4セーブの取り込み
+Import PS5 Save	PS5セーブの取り込み
+There is no PS4 save in that folder.	そのフォルダーにPS4セーブデータがありません。
+There is no PS5 save in that folder.	そのフォルダーにPS5セーブデータがありません。
+It is still encrypted or from another game.	暗号化されたままか、別のゲームのデータです。
+All ten save slots are full.	10個のセーブスロットがすべて埋まっています。
+{} saves are imported.	{}個のセーブデータを取り込みました。
+Game Folder	ゲームフォルダー
+Choose...	参照...
+Open	開く
+Custom...	カスタム...
+Enter a number from {} to {}.	{}から{}までの数値を入力してください。
+Safe Mode	セーフモード
+Starts once in a window with default settings.	デフォルト設定のウィンドウ表示で、一度だけ起動します。
+Desktop Shortcut	デスクトップにショートカットを作成
+Start Menu Shortcut	スタートメニューに追加
+Support	支援する
+Play	プレイ
+Update	アップデート
+{} of {}	{} / {}
+Installing...	インストール中...
+Cancel	キャンセル
+Close	閉じる
+Uninstall	アンインストール
+Delete saves too	セーブデータも削除する
+The download is damaged. Nothing was changed.	ダウンロードしたファイルが破損しています。変更はされていません。
+Close the game first.	先にゲームを終了してください。
+There are no saves.	セーブデータがありません。
+The game stopped because of an error. The logs show what happened.	エラーが発生し、ゲームが停止しました。詳細はログをご確認ください。
+Back	戻る
+Settings	設定
+Open Logs	ログを開く
+Hidden Trophy	隠しトロフィー
+Back Up Now	今すぐバックアップ
+Backups	バックアップ
+There are no backups yet.	バックアップはまだありません。
+Restore	復元
+By Hand	手動
+While Playing	プレイ中
+Before a Restore	復元前
+Before an Import	取り込み前
+Put all settings back to default?	すべての設定をデフォルトに戻しますか？
+Reset	リセット
+Change	変更
+All saves are backed up.	すべてのセーブをバックアップしました。
+All settings are back to default.	すべての設定をデフォルトに戻しました。
+Version {} is installed.	バージョン{}をインストールしました。

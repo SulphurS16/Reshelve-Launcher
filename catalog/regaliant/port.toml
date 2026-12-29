@@ -5,11 +5,11 @@ port = "Regaliant"
 also-called = ["Demon Souls"]
 repository = "SulphurS16/Regaliant"
 discord = "https://discord.gg/rSr5JhxxtZ"
+support = "https://www.patreon.com/SulphurS16"
 
-# Real screenshots of the port, the owner's own. The first is the top of its page.
+# A real screenshot of the port, the owner's own.
 [art]
 picture = { file = "page.jpg", focus = [0.62, 0.22] }
-logo = "logo.png"
 ground = ["#101a33", "#05070d"]
 glow = "#3f7be0"
 
@@ -24,13 +24,7 @@ version_file = "README.txt"
 version_line = "Regaliant {version}"
 required = ["regaliant.exe", "README.txt"]
 # The player's own files in the port's folder. Never written, moved or removed by the launcher.
-players = [
-    "portable.txt",
-    "user/",
-    "upscalers/nvngx_dlss.dll",
-    "upscalers/nvngx_dlssg.dll",
-    "upscalers/NvLowLatencyVk.dll",
-]
+players = ["portable.txt", "user/", "upscalers/nvngx_dlss.dll", "upscalers/nvngx_dlssg.dll", "upscalers/NvLowLatencyVk.dll"]
 # Folders of the port's own launcher's updates, left alone.
 leave = [".regaliant-*"]
 # Every file its releases have had. Only these are ever replaced or removed in a copy the player unzipped.
@@ -38,6 +32,7 @@ own = [
     "regaliant.exe",
     "regaliant-launcher.exe",
     "README.txt",
+    "SDL3.dll",
     "upscalers/amd_fidelityfx_framegeneration_vk.dll",
     "upscalers/amd_fidelityfx_loader_vk.dll",
     "upscalers/amd_fidelityfx_upscaler_vk.dll",
@@ -62,45 +57,39 @@ logs = "logs"
 portable = { file = "portable.txt", folder = "{folder}/user" }
 cache-moved = { file = "cache-folder.txt", key = "folder", folder = "{path}/Regaliant" }
 # What an uninstall removes of the player folder: the settings, and the saves only when asked.
-settings = ["pcsettings.txt*", "display.txt*", "controls.txt*", "audio-device.txt*", "diagnostics.txt", "launch.txt", "game.txt", "cache-folder.txt"]
+settings = ["pcsettings.txt*", "display.txt*", "controls.txt*", "audio-device.txt*", "diagnostics.txt", "launch.txt", "game.txt", "cache-folder.txt", "shortcuts.txt", "launcher.log*", "upscalers"]
 saves = ["saves", "save-backups", "PS5 Saves*", "achievements.txt", "save-folder.txt"]
 saves-file = "save-folder.txt"
 # What it removes of the cache folder.
-caches = [
-    "logs",
-    "runs",
-    "shaders*",
-    "translations",
-    "pipelines",
-    "prepare",
-    "runtime",
-    "update",
-    "native-prep",
-    "native-store",
-    "native-translations",
-    "native-pipelines.bin",
-    "shader-specs.txt",
-    "prepared.txt",
-    "running.txt",
-    "safe-mode-display.txt",
-    "streamline-*.txt",
-]
+caches = ["logs", "runs", "shaders*", "translations", "pipelines", "prepare", "runtime", "update", "native-prep", "native-store", "native-translations", "native-pipelines.bin", "shader-specs.txt", "shader-progress.*", "prepared.txt", "running.txt", "safe-mode-display.txt", "streamline-*.txt"]
 # Never removed, wherever it lies, and neither is a folder that holds one. The player's game and add-ons.
 never = ["*.zar", "eboot.bin", "Add-ons"]
 
 [start.windows]
 safe-mode = "--safe-mode"
+unprepared = "--at-once"
 # Only in the launcher's own test runs: no sound, behind every other window, never fullscreen.
 quiet = { DS_SILENT = "1", DS_WINDOW_BEHIND = "1", DS_WINDOW_STAY = "1" }
 # What is said when it ends with one of these codes. Any other one just stopped with an error.
-ends = { 3 = "ended-files", 5 = "ended-graphics", 7 = "ended-memory", 8 = "ended-processor", 9 = "ended-running", 11 = "ended-driver" }
+ends = { 1 = "The game was closed by another program.", 2 = "The game was started the wrong way. Use the launcher.", 3 = "The game's files are incomplete or damaged.", 5 = "The graphics driver stopped responding. Updating it may help.", 7 = "Your PC ran out of memory. Close other programs and try again.", 8 = "Your processor is too old for the game.", 9 = "The game is already running.", 10 = "Another program is blocking the game. Close overlays and try again.", 11 = "The game needs Vulkan 1.3. Updating your graphics driver may help.", 54530 = "The game couldn't start. The logs show what happened.", 54529 = "The game crashed. The logs show what happened." }
+
+[asks.windows.shaders]
+made = ["--check"]
+says = "prepared = all"
+make = ["--prepare", "--progress", "{progress}"]
+progress = "shader-progress.txt"
+gives-up = [1, 4, 9]
 
 # The player's own copy of the game. The port opens its own launcher when this isn't set, so Play
 # waits for it.
 [game-files]
-kind = "ps5"
 record = "game.txt"
-ids = ["PPSA01341", "PPSA01342"]
+version = "1.07"
+
+[game-files.rules]
+kind = "ps5"
+ids = ["PPSA01341", "PPSA01342", "PPSA01339", "PPSA01340", "PPSA01888"]
+tried = ["PPSA01341", "PPSA01342"]
 version = "01.007.000"
 programs = ["eboot.bin", "sce_module/libc.prx", "sce_module/libSceNpCppWebApi.prx"]
 folders = ["cp11demonssouls", "levels", "sound", "text", "textures", "ui", "movies", "characters"]
@@ -109,77 +98,150 @@ folders = ["cp11demonssouls", "levels", "sound", "text", "textures", "ui", "movi
 kind = "ps5"
 file = "achievements.txt"
 
+[dlss]
+folder = "{player}/upscalers"
+beside = "upscalers"
+files = ["nvngx_dlss.dll", "nvngx_dlssg.dll"]
+
 [saves]
 folder = "saves"
 also = ["achievements.txt", "pcsettings.txt", "display.txt", "controls.txt", "audio-device.txt"]
 own-backups = { at = "save-backups/{user}/{title}/{save}/{stamp}", of = "{user}/{title}/{save}" }
-import = { folder = "PS5 Saves", key = "Setting_PC_ImportSaves", value = "1", saves = ["SAVEDATA*", "sdimg_SAVEDATA*"], holds = "USR-DATA" }
+import = { holds = "USR-DATA", saves = ["SAVEDATA*", "sdimg_SAVEDATA*"], waits = { folder = "PS5 Saves", key = "Setting_PC_ImportSaves", value = "1" } }
 
-# Every PC setting it has, with the values its file holds.
+# Every PC setting it has, named and worded as in its own launcher.
 [settings]
 file = "pcsettings.txt"
+older = "regaliant"
 reset = ["pcsettings.txt", "display.txt", "controls.txt", "audio-device.txt"]
+keeps = ["Setting_PC_SaveFolder", "Setting_PC_SaveBackups", "Setting_PC_Language", "Setting_PC_Subtitles", "Setting_PC_Voices"]
 
-[[settings.groups]]
-name = "display"
+[[settings.pages]]
+name = "Game"
 rows = [
-    { name = "window-mode", key = "Setting_PC_WindowMode", choices = ["windowed", "borderless", "fullscreen"] },
-    { name = "monitor", kind = "monitor", file = "display.txt", key = "monitor", default = "" },
-    { name = "resolution", kind = "resolution", file = "display.txt", key = "resolution", default = "" },
-    { name = "refresh-rate", kind = "refresh-rate", file = "display.txt", key = "refresh" },
-    { name = "aspect-ratio", key = "Setting_PC_AspectRatio", choices = ["automatic", "16:9", "16:10", "21:9", "32:9"], default = "1" },
-    { name = "frame-rate-limit", key = "Setting_PC_FrameRateLimit", choices = ["30 FPS", "60 FPS", "uncapped"], default = "1" },
-    { name = "hdr", key = "Setting_PC_HdrOutput", choices = ["automatic", "off"] },
+    { label = "Language", key = "Setting_PC_Language", default = "0", choices = [["0", "Automatic"], ["9", "English"], ["10", "English (UK)"], ["14", "Deutsch"], ["12", "Français"], ["18", "Italiano"], ["27", "Español (España)"], ["28", "Español (Latinoamérica)"], ["23", "Português (Portugal)"], ["25", "Português (Brasil)"], ["8", "Nederlands"], ["7", "Dansk"], ["11", "Suomi"], ["21", "Norsk"], ["29", "Svenska"], ["22", "Polski"], ["30", "Türkçe"], ["26", "Русский"], ["1", "العربية"], ["31", "ไทย"], ["19", "日本語"], ["20", "한국어"], ["2", "繁體中文"], ["3", "简体中文"]], there = { at = "text/common/_cmn/ui.{}.ctxt", names = { 9 = "en", 10 = "en-gb", 14 = "de", 12 = "fr", 18 = "it", 27 = "es", 28 = "es-419", 23 = "pt", 25 = "pt-br", 8 = "nl", 7 = "da", 11 = "fi", 21 = "no", 29 = "sv", 22 = "pl", 30 = "tr", 26 = "ru", 1 = "ar", 31 = "th", 19 = "ja", 20 = "ko", 2 = "zh", 3 = "zh-mo" } } },
+    { label = "Subtitles", key = "Setting_PC_Subtitles", default = "0", choices = [["0", "Same as Above"], ["9", "English"], ["10", "English (UK)"], ["14", "Deutsch"], ["12", "Français"], ["18", "Italiano"], ["27", "Español (España)"], ["28", "Español (Latinoamérica)"], ["23", "Português (Portugal)"], ["25", "Português (Brasil)"], ["8", "Nederlands"], ["7", "Dansk"], ["11", "Suomi"], ["21", "Norsk"], ["29", "Svenska"], ["22", "Polski"], ["30", "Türkçe"], ["26", "Русский"], ["1", "العربية"], ["31", "ไทย"], ["19", "日本語"], ["20", "한국어"], ["2", "繁體中文"], ["3", "简体中文"]], there = { at = "text/common/_cmn/ui.{}.ctxt", names = { 9 = "en", 10 = "en-gb", 14 = "de", 12 = "fr", 18 = "it", 27 = "es", 28 = "es-419", 23 = "pt", 25 = "pt-br", 8 = "nl", 7 = "da", 11 = "fi", 21 = "no", 29 = "sv", 22 = "pl", 30 = "tr", 26 = "ru", 1 = "ar", 31 = "th", 19 = "ja", 20 = "ko", 2 = "zh", 3 = "zh-mo" } } },
+    { label = "Voices", key = "Setting_PC_Voices", default = "0", choices = [["0", "Same as Above"], ["9", "English"], ["14", "Deutsch"], ["12", "Français"], ["18", "Italiano"], ["27", "Español (España)"], ["28", "Español (Latinoamérica)"], ["25", "Português (Brasil)"], ["19", "日本語"]], there = { at = "sound/streams/02_dialogue/{}", names = { 9 = "en", 14 = "de", 12 = "fr", 18 = "it", 27 = "es", 28 = "la", 25 = "br", 19 = "jp" } } },
 ]
 
-[[settings.groups]]
-name = "graphics"
+[[settings.pages]]
+name = "Display"
 rows = [
-    { name = "quality-preset", kind = "preset", choices = ["custom", "low", "medium", "high", "ultra"], sets = { low = { Setting_PC_RenderScale = "3", Setting_PC_GeometryDetail = "1", Setting_PC_ShadowDistance = "3", Setting_PC_TextureFiltering = "0" }, medium = { Setting_PC_RenderScale = "5", Setting_PC_GeometryDetail = "2", Setting_PC_ShadowDistance = "2", Setting_PC_TextureFiltering = "0" }, high = { Setting_PC_RenderScale = "0", Setting_PC_GeometryDetail = "0", Setting_PC_ShadowDistance = "0", Setting_PC_TextureFiltering = "0" }, ultra = { Setting_PC_RenderScale = "6", Setting_PC_GeometryDetail = "5", Setting_PC_ShadowDistance = "0", Setting_PC_TextureFiltering = "2" } } },
-    { name = "render-scale", key = "Setting_PC_RenderScale", choices = ["visual-mode", "50%", "60%", "67%", "75%", "85%", "100%", "125%", "150%", "200%"] },
-    { name = "anti-aliasing", key = "Setting_PC_AntiAliasing", choices = ["TAA", "off", "DLSS", "FSR", "XeSS"], needs = { DLSS = "upscalers/nvngx_dlss.dll" } },
-    { name = "upscaling", key = "Setting_PC_UpscaleMode", choices = ["native", "quality", "balanced", "performance", "ultra-performance"], default = "1" },
-    { name = "dlss-model", key = "Setting_PC_DlssModel", choices = ["default", "J", "K", "L", "M"], only-with = "upscalers/nvngx_dlss.dll" },
-    { name = "frame-generation", key = "Setting_PC_FrameGeneration", choices = ["off", "2x", "3x", "4x"] },
-    { name = "geometry-detail", key = "Setting_PC_GeometryDetail", choices = ["visual-mode", "low", "standard", "high", "very-high", "ultra"] },
-    { name = "shadow-distance", key = "Setting_PC_ShadowDistance", choices = ["full", "60 m", "40 m", "25 m"] },
-    { name = "texture-filtering", key = "Setting_PC_TextureFiltering", choices = ["original", "8x", "16x"] },
-    { name = "texture-detail", key = "Setting_PC_TextureDetail", choices = ["automatic", "full", "reduced"] },
-    { name = "sharpening", key = "Setting_PC_Sharpness", choices = ["off", "25%", "50%", "75%", "100%"] },
-    { name = "motion-blur", key = "Setting_PC_MouseMotionBlur", choices = ["original", "reduced", "off"], default = "2" },
-    { name = "bloom", kind = "switch", key = "Setting_PC_Bloom", default = "1" },
-    { name = "vignette", kind = "switch", key = "Setting_PC_Vignette", default = "1" },
+    { label = "Window Mode", key = "Setting_PC_WindowMode", choices = [["0", "Windowed"], ["1", "Borderless"], ["2", "Fullscreen"]], default = "1" },
+    { label = "Monitor", key = "monitor", kind = "monitor", by = "id", file = "display.txt", idle = [{ lacks = "screens", says = "You have only one screen." }], clears = ["resolution", "refresh"] },
+    { label = "Resolution", key = "resolution", kind = "resolution", file = "display.txt" },
+    { label = "Refresh Rate", key = "refresh", kind = "refresh-rate", file = "display.txt", default = "0", idle = [{ key = "Setting_PC_WindowMode", not = ["2"], says = "Only used in Fullscreen." }] },
+    { label = "Aspect Ratio", key = "Setting_PC_AspectRatio", choices = [["0", "Automatic"], ["1", "16:9"], ["2", "16:10"], ["3", "21:9"], ["4", "32:9"]], default = "0" },
+    { label = "Frame Rate Limit", key = "Setting_PC_FrameLimit", choices = [["0", "30"], ["1", "60"], ["2", "90"], ["3", "120"], ["4", "144"], ["5", "165"], ["6", "240"], ["7", "Match Screen"], ["8", "Unlimited"], ["9", "Custom"]], default = "7", own = { range = [30, 500], choice = "9", key = "Setting_PC_FrameLimitNumber", default = "100" } },
+    { label = "V-Sync", key = "Setting_PC_VSync", choices = [["0", "On"], ["1", "Fast"], ["2", "Off"]], default = "2", hint = "Stops screen tearing. Off reacts fastest." },
+    { label = "Frames In Between", key = "Setting_PC_InBetweenFrames", choices = [["0", "Off"], ["1", "Automatic"], ["2", "2x"], ["3", "3x"], ["4", "4x"]], default = "1", hint = "Extra real frames drawn by the graphics card. Automatic adds them when it has power to spare." },
+    { label = "Frame Generation", key = "Setting_PC_FrameGeneration", choices = [["0", "Off"], ["1", "2x"], ["2", "3x"], ["3", "4x"]], default = "0", hint = "Adds generated frames for a higher FPS. 3x and 4x need an RTX 50 card.", only = { files = ["upscalers/nvngx_dlssg.dll", "upscalers/amd_fidelityfx_framegeneration_vk.dll"] } },
+    { label = "Low Latency", key = "Setting_PC_LowLatency", choices = [["0", "Off"], ["1", "On"], ["2", "NVIDIA Reflex"], ["3", "Reflex + Boost"]], default = "1", needs = { 2 = "reflex", 3 = "reflex" }, hint = "Makes the game react faster to what you press." },
 ]
 
-[[settings.groups]]
-name = "hud"
+[[settings.pages]]
+name = "Graphics"
 rows = [
-    { name = "hud-size", key = "Setting_PC_UiSize", choices = ["100%", "90%", "80%", "70%"] },
-    { name = "hud-margin", key = "Setting_PC_HudMargin", choices = ["none", "5%", "10%", "15%", "20%"] },
-    { name = "hud-area", key = "Setting_PC_HudArea", choices = ["full-width", "16:9", "21:9"] },
-    { name = "performance-overlay", key = "Setting_PC_PerfOverlay", choices = ["off", "frame-rate", "full"] },
+    { label = "Upscaling", key = "Setting_PC_Upscaling", choices = [["0", "Off"], ["2", "NVIDIA DLSS"], ["3", "AMD FSR"], ["4", "Intel XeSS"]], default = "0", needs = { 2 = "dlss", 3 = "fsr", 4 = "xess" } },
+    { label = "Upscaling Quality", key = "Setting_PC_UpscalingQuality", choices = [["0", "Native AA"], ["1", "Quality"], ["2", "Balanced"], ["3", "Performance"], ["4", "Ultra Performance"]], default = "1", idle = [{ key = "Setting_PC_Upscaling", is = ["0"], says = "Only used with Upscaling." }], hint = "Native AA renders at full resolution and looks best. Ultra Performance is fastest." },
+    { label = "Render Scale", key = "Setting_PC_Scale", kind = "number", default = "100", offers = [200, 150, 125, 100, 90, 80, 70, 60, 50, 33], unit = " %", named = { 100 = "100 % (Native)", 200 = "200 % (Supersampling)" }, choices = [["0", "Visual Mode"]], idle = [{ key = "Setting_PC_Upscaling", not = ["0"], says = "Only used without Upscaling." }] },
+    { label = "DLSS Model", key = "Setting_PC_DlssModel", choices = [["0", "Default"], ["1", "J"], ["2", "K"], ["3", "L"], ["4", "M"]], default = "0", only = "dlss", idle = [{ key = "Setting_PC_Upscaling", not = ["2"], says = "Only used with DLSS." }], hint = "The AI model DLSS uses. Default leaves the choice to NVIDIA." },
+    { label = "Anti-Aliasing", key = "Setting_PC_Smoothing", kind = "switch", choices = [["0", "Off"], ["1", "On"]], default = "1", idle = [{ key = "Setting_PC_Upscaling", not = ["0"], says = "Only used without Upscaling." }] },
+    { label = "Quality Preset", kind = "preset", choices = [["low", "Low"], ["ps5", "Original (PS5)"], ["high", "High"], ["max", "Max"]], sets = { low = { Setting_PC_TextureFiltering = "0", Setting_PC_ShadowQuality = "1", Setting_PC_ShadowDistance = "2", Setting_PC_DetailDistance = "75", Setting_PC_GeometryDetail = "1" }, ps5 = { Setting_PC_TextureFiltering = "0", Setting_PC_ShadowQuality = "0", Setting_PC_ShadowDistance = "0", Setting_PC_DetailDistance = "100", Setting_PC_GeometryDetail = "0" }, high = { Setting_PC_TextureFiltering = "2", Setting_PC_ShadowQuality = "2", Setting_PC_ShadowDistance = "0", Setting_PC_DetailDistance = "100", Setting_PC_GeometryDetail = "4" }, max = { Setting_PC_TextureFiltering = "2", Setting_PC_ShadowQuality = "3", Setting_PC_ShadowDistance = "5", Setting_PC_DetailDistance = "200", Setting_PC_GeometryDetail = "5" } } },
+    { label = "Texture Quality", key = "Setting_PC_TextureDetail", choices = [["0", "Automatic"], ["2", "Low"], ["1", "Original (PS5)"]], default = "0", hint = "Low uses less VRAM." },
+    { label = "Texture Filtering", key = "Setting_PC_TextureFiltering", choices = [["0", "Original (PS5)"], ["3", "4x"], ["1", "8x"], ["2", "16x"]], default = "0" },
+    { label = "Shadow Quality", key = "Setting_PC_ShadowQuality", choices = [["1", "Low"], ["0", "Original (PS5)"], ["2", "High"], ["3", "Max"]], default = "0" },
+    { label = "Shadow Distance", key = "Setting_PC_ShadowDistance", choices = [["3", "25 %"], ["2", "50 %"], ["1", "75 %"], ["0", "100 % (Original)"], ["4", "150 %"], ["5", "200 %"], ["6", "250 %"], ["7", "300 %"]], default = "0" },
+    { label = "Detail Distance", key = "Setting_PC_DetailDistance", kind = "number", default = "100", offers = [50, 75, 100, 150, 200, 250, 300], unit = " %", named = { 100 = "100 % (Original)" } },
+    { label = "Geometry Detail", key = "Setting_PC_GeometryDetail", choices = [["1", "Low"], ["0", "Original (PS5)"], ["4", "High"], ["5", "Max"]], default = "0", hint = "How finely stone and walls are shaped." },
+    { label = "Field of View", key = "Setting_PC_FieldOfView", choices = [["9", "60"], ["10", "65"], ["0", "70 (Original)"], ["1", "75"], ["2", "80"], ["3", "85"], ["4", "90"], ["5", "95"], ["6", "100"], ["7", "105"], ["8", "110"]], default = "0" },
+    { label = "Camera Distance", key = "Setting_PC_CameraDistance", choices = [["8", "50 %"], ["9", "60 %"], ["1", "75 %"], ["2", "90 %"], ["0", "100 % (Original)"], ["3", "110 %"], ["4", "125 %"], ["5", "150 %"], ["6", "175 %"], ["7", "200 %"]], default = "0" },
 ]
 
-[[settings.groups]]
-name = "controls"
+[[settings.pages]]
+name = "Effects"
 rows = [
-    { name = "mouse-sensitivity", kind = "number", key = "Setting_PC_MouseSensitivity", range = [0.1, 3.0, 0.05], default = "1" },
-    { name = "invert-mouse", kind = "switch", key = "Setting_PC_InvertMouseY" },
-    { name = "button-prompts", key = "Setting_PC_ButtonPrompts", choices = ["automatic", "PlayStation", "Xbox", "keyboard"] },
+    { label = "Sharpening", key = "Setting_PC_Sharpness", choices = [["0", "Off"], ["1", "25 %"], ["2", "50 %"], ["3", "75 %"], ["4", "100 %"]], default = "0" },
+    { label = "Depth of Field", key = "Setting_PC_DepthOfField", kind = "switch", choices = [["0", "Off"], ["1", "On"]], default = "1" },
+    { label = "Bloom", key = "Setting_PC_Bloom", kind = "switch", choices = [["0", "Off"], ["1", "On"]], default = "1" },
+    { label = "Vignette", key = "Setting_PC_Vignette", kind = "switch", choices = [["0", "Off"], ["1", "On"]], default = "1" },
 ]
 
-[[settings.groups]]
-name = "sound"
+[[settings.pages]]
+name = "Audio"
 rows = [
-    { name = "sound-output", key = "Setting_PC_AudioOutput", choices = ["automatic", "headphones", "stereo-speakers", "5.1", "7.1", "Windows Sonic / Atmos"] },
-    { name = "sound-device", kind = "sound-device", file = "audio-device.txt", default = "" },
-    { name = "pad-speaker", kind = "switch", key = "Setting_PC_PadSpeaker" },
+    { label = "Audio Device", kind = "sound-device", by = "id", file = "audio-device.txt" },
+    { label = "Speaker Setup", key = "Setting_PC_AudioOutput", choices = [["0", "Automatic"], ["1", "Headphones"], ["2", "Stereo"], ["3", "5.1 Surround"], ["4", "7.1 Surround"], ["5", "Sonic / Atmos"]], default = "0" },
+    { label = "Mute in Background", key = "Setting_PC_MuteBackground", kind = "switch", choices = [["0", "Off"], ["1", "On"]], default = "0", idle = [{ key = "Setting_PC_PauseBackground", is = ["1"], says = "The game already pauses in the background." }] },
 ]
 
-[[settings.groups]]
-name = "game"
+[[settings.pages]]
+name = "Interface"
 rows = [
-    { name = "skip-intro", kind = "switch", key = "Setting_PC_SkipIntro" },
-    { name = "language-region", key = "Setting_PC_LanguageRegion", choices = ["original", "americas", "europe", "japan", "asia"] },
-    { name = "save-folder", key = "Setting_PC_SaveFolder", choices = ["standard", "documents", "saved-games"], outside = true },
+    { label = "HUD Size", key = "Setting_PC_HudSize", choices = [["5", "50 %"], ["4", "60 %"], ["3", "70 %"], ["2", "80 %"], ["1", "90 %"], ["0", "100 %"]], default = "0" },
+    { label = "HUD Width", key = "Setting_PC_HudArea", choices = [["1", "16:9"], ["2", "21:9"], ["0", "Full Width"]], default = "0", idle = [{ lacks = "wide", says = "Only used on an ultrawide screen." }], hint = "How far the HUD spreads out on an ultrawide screen." },
+    { label = "HUD Edge Distance", key = "Setting_PC_HudMargin", choices = [["0", "0 %"], ["1", "5 %"], ["2", "10 %"], ["3", "15 %"], ["4", "20 %"]], default = "0", hint = "How far the HUD stays from the edges of the screen." },
+    { label = "Menu Size", key = "Setting_PC_UiSize", choices = [["3", "70 %"], ["2", "80 %"], ["1", "90 %"], ["0", "100 %"]], default = "0" },
+    { label = "Performance Overlay", key = "Setting_PC_PerfOverlay", choices = [["0", "Off"], ["1", "FPS Only"], ["2", "Detailed"]], default = "0" },
+    { label = "Skip Intro Logos", key = "Setting_PC_SkipIntro", kind = "switch", choices = [["0", "Off"], ["1", "On"]], default = "0" },
+    { label = "Pause in Background", key = "Setting_PC_PauseBackground", kind = "switch", choices = [["0", "Off"], ["1", "On"]], default = "0" },
+]
+
+[[settings.pages]]
+name = "Controls"
+rows = [
+    { label = "Mouse Sensitivity", key = "Setting_PC_MouseSensitivity", kind = "number", default = "1", share = true, offers = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 175, 200, 250, 300, 400, 500], unit = " %" },
+    { label = "Vertical Sensitivity", key = "Setting_PC_MouseSensitivityUpDown", kind = "number", default = "0", choices = [["0", "Same as Above"]], offers = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 175, 200, 250, 300, 400, 500], unit = " %" },
+    { label = "Invert Mouse X", key = "Setting_PC_InvertMouseX", kind = "switch", choices = [["0", "Off"], ["1", "On"]], default = "0" },
+    { label = "Invert Mouse Y", key = "Setting_PC_InvertMouseY", kind = "switch", choices = [["0", "Off"], ["1", "On"]], default = "0" },
+    { label = "Button Prompts", key = "Setting_PC_ButtonPrompts", choices = [["0", "Automatic"], ["3", "Keyboard & Mouse"], ["2", "Xbox"], ["1", "PlayStation"]], default = "0", hint = "The buttons the game shows. Automatic follows what you play with." },
+]
+
+[[settings.pages]]
+name = "Saves"
+rows = [
+    { label = "Save Folder", key = "Setting_PC_SaveFolder", choices = [["0", "Default"], ["1", "Documents"], ["2", "Saved Games Folder"]], default = "0", outside = true },
+    { label = "Backups to Keep", key = "Setting_PC_SaveBackups", kind = "number", default = "20", offers = [5, 10, 20, 50, 100] },
+]
+
+[keys]
+kind = "inputs"
+file = "controls.txt"
+names = "regaliant"
+pad = [["PadA", "A"], ["PadB", "B"], ["PadX", "X"], ["PadY", "Y"], ["PadLB", "LB"], ["PadRB", "RB"], ["PadLT", "LT"], ["PadRT", "RT"], ["PadLS", "LS"], ["PadRS", "RS"], ["PadView", "View"], ["PadMenu", "Menu"], ["PadUp", "D-pad Up"], ["PadDown", "D-pad Down"], ["PadLeft", "D-pad Left"], ["PadRight", "D-pad Right"]]
+head = """
+# The keys and buttons of Regaliant. The launcher and the game's menu write this file.
+# Delete it to get the default ones back.
+mouse_look = 1
+mouse_look_raw = 1
+mouse_sensitivity = 1.0
+mouse_invert_y = 0
+"""
+controls = [
+    { id = "ls_up", label = "Move Forward", keys = "W" },
+    { id = "ls_down", label = "Move Back", keys = "S" },
+    { id = "ls_left", label = "Move Left", keys = "A" },
+    { id = "ls_right", label = "Move Right", keys = "D" },
+    { id = "walk", label = "Walk", keys = "LAlt" },
+    { id = "circle", label = "Roll, Dash", keys = "Space, Backspace", pad = "PadB" },
+    { id = "r1", label = "Attack", keys = "Mouse1, Shift+Right", pad = "PadRB" },
+    { id = "r2", label = "Strong Attack", keys = "Shift+Mouse1", pad = "PadRT" },
+    { id = "l1", label = "Guard", keys = "Mouse2, Shift+Left", pad = "PadLB" },
+    { id = "l2", label = "Parry", keys = "LCtrl", pad = "PadLT" },
+    { id = "triangle", label = "Two-Handed", keys = "F", pad = "PadY" },
+    { id = "square", label = "Use Item", keys = "R", pad = "PadX" },
+    { id = "cross", label = "Interact", keys = "E, Enter", pad = "PadA" },
+    { id = "r3", label = "Lock On", keys = "Q, Mouse3", pad = "PadRS" },
+    { id = "l3", label = "Left Stick Press", pad = "PadLS" },
+    { id = "touchpad", label = "Tool Belt", keys = "G", pad = "PadView" },
+    { id = "touchpad_r", label = "Touch Pad Right" },
+    { id = "options", label = "Menu", keys = "Esc", pad = "PadMenu" },
+    { id = "up", label = "Next Spell", keys = "Up, WheelUp", pad = "PadUp" },
+    { id = "down", label = "Next Item", keys = "Down, WheelDown", pad = "PadDown" },
+    { id = "right", label = "Right Weapon", keys = "Right, Shift+WheelUp", pad = "PadRight" },
+    { id = "left", label = "Left Weapon", keys = "Left, Shift+WheelDown", pad = "PadLeft" },
+    { id = "rs_up", label = "Camera Up", keys = "I" },
+    { id = "rs_down", label = "Camera Down", keys = "K" },
+    { id = "rs_left", label = "Camera Left", keys = "J" },
+    { id = "rs_right", label = "Camera Right", keys = "L" },
 ]

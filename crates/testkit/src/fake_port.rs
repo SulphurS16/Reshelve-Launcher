@@ -2,15 +2,64 @@
 //! `stay.txt` beside it says, and ends with the code `end.txt` says. Before that it writes what
 //! `does.txt` says into its player folder, as a game writes its settings, a line `file | words // more words`
 //! for each, and how it was started into `started.txt` there.
+//!
+//! It answers what the real ones answer: `--this-pc` writes what this PC can do, `--prepared` says whether
+//! its shaders are made, which they are unless `unprepared.txt` is beside it, and `--prepare` makes them.
+//! That file holds how many are made already. With `crash-at.txt` it breaks off once at that number.
+
+use std::io::Read as _;
+use std::path::PathBuf;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::Duration;
+
+/// How many shaders there are.
+const ALL: u32 = 50;
 
 fn main() {
-    let folder = std::env::current_exe().ok().and_then(|p| p.parent().map(std::path::PathBuf::from)).unwrap_or_default();
+    let folder = std::env::current_exe().ok().and_then(|p| p.parent().map(PathBuf::from)).unwrap_or_default();
     let number = |name: &str| std::fs::read_to_string(folder.join(name)).ok().and_then(|t| t.trim().parse::<f64>().ok()).unwrap_or(0.0);
-    let player = std::env::var_os("APPDATA").map(|a| std::path::PathBuf::from(a).join("Testport")).unwrap_or_else(|| folder.clone());
+    let own = |name: &str| std::env::var_os(name).map(|a| PathBuf::from(a).join("Testport")).unwrap_or_else(|| folder.clone());
+    let (player, cache) = (own("APPDATA"), own("LOCALAPPDATA"));
     _ = std::fs::create_dir_all(&player);
     let args: Vec<String> = std::env::args().skip(1).collect();
+    let asked = |a: &str| args.iter().any(|x| x == a);
+    let left = folder.join("unprepared.txt");
+    if asked("--this-pc") {
+        _ = std::fs::create_dir_all(&cache);
+        _ = std::fs::write(cache.join("this-pc.txt"), "dlss = file\nfsr = on\nxess = off\nrays = off\nreflex = on\nantilag = off\ncard = Test Card\n");
+        return;
+    }
+    if asked("--prepared") {
+        println!("{}", if left.is_file() { format!("{} {ALL}", number("unprepared.txt")) } else { "ready".into() });
+        return;
+    }
+    if asked("--prepare") {
+        // Closing its input stops it, as with the real ones.
+        let stop = Arc::new(AtomicBool::new(false));
+        let s = stop.clone();
+        std::thread::spawn(move || {
+            _ = std::io::stdin().read_to_end(&mut Vec::new());
+            s.store(true, Ordering::Relaxed);
+        });
+        for n in number("unprepared.txt") as u32..=ALL {
+            if stop.load(Ordering::Relaxed) {
+                return;
+            }
+            println!("{n} {ALL}");
+            _ = std::fs::write(&left, n.to_string());
+            if n > 0 && number("crash-at.txt") as u32 == n {
+                _ = std::fs::remove_file(folder.join("crash-at.txt"));
+                std::process::exit(3);
+            }
+            std::thread::sleep(Duration::from_millis(50));
+        }
+        _ = std::fs::remove_file(&left);
+        println!("ready");
+        return;
+    }
     _ = std::fs::write(player.join("started.txt"), format!("with [{}] quiet {}", args.join(" "), std::env::var("TESTPORT_QUIET").unwrap_or_default()));
-    std::thread::sleep(std::time::Duration::from_secs_f64(number("stay.txt").clamp(0.0, 600.0)));
+    std::thread::sleep(Duration::from_secs_f64(number("stay.txt").clamp(0.0, 600.0)));
     for line in std::fs::read_to_string(folder.join("does.txt")).unwrap_or_default().lines() {
         if let Some((file, words)) = line.split_once(" | ") {
             let to = player.join(file);

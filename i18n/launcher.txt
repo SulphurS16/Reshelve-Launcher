@@ -1,0 +1,226 @@
+# The launcher's own texts by the names the program has for them, in English. The other languages have them by
+# the English, in <language>.txt.
+# Short and plain, no colons and no semicolons, no descriptions. Names of buttons and the like have large first
+# letters, as in the ports' own launchers. A sentence is one, with its full stop.
+
+# The library
+library = Library
+open-library = Open the Library
+close-library = Close the Library
+play = Play
+install = Install
+update = Update
+resume = Resume
+coming = Coming Soon
+ready = Ready
+running = Running
+not-installed = Not Installed
+update-waiting = Update Available
+
+# Getting a port
+starting = Starting...
+downloading = Downloading, {percent} %
+downloaded = {done} of {total}
+checking = Checking...
+unpacking = Installing...
+removing = Removing...
+stop = Stop
+cancel = Cancel
+close = Close
+save = Save
+locate = Locate
+install-title = Install {game}
+update-title = Update to {version}
+folder = Folder
+download-size = Download
+free-space = Free Space
+open = Open
+open-folder = Open Folder
+uninstall = Uninstall
+uninstall-title = Uninstall {port}
+remove-saves-too = Delete saves too
+gigabytes = {n} GB
+megabytes = {n} MB
+kilobytes = {n} KB
+a-second = {size} per second
+update-automatically = Update Automatically
+go-back = Go Back to {version}
+
+# What went wrong
+trouble-offline = GitHub can't be reached.
+trouble-busy = GitHub asks to wait a little.
+trouble-busy-until = GitHub asks to wait until {time}.
+trouble-no-release = No download was found.
+trouble-no-space = The disk is full.
+trouble-no-space-by = {size} more space is needed.
+trouble-not-genuine = The download isn't genuine. Nothing was changed.
+trouble-bad-download = The download is damaged. Nothing was changed.
+trouble-cannot-write = The files can't be written there.
+trouble-running = Close the game first.
+trouble-not-there = {port} isn't in that folder.
+trouble-no-saves = There are no saves.
+trouble-no-saves-ps4 = There is no PS4 save in that folder.
+trouble-no-saves-ps5 = There is no PS5 save in that folder.
+trouble-saves-locked = It is still encrypted or from another game.
+trouble-saves-full = All ten save slots are full.
+trouble-no-key = This isn't a trophy key. It has 32 digits from 0 to F.
+trouble-other-key = The trophy key doesn't fit this game's trophies.
+cannot-start = The game can't be started.
+ended-error = The game stopped because of an error. The logs show what happened.
+
+# A game's page
+back = Back
+overview = Overview
+settings = Settings
+saves = Saves
+achievements = Achievements
+more = More
+discord = Discord
+support = Support
+report-a-bug = Report a Bug
+ask-for-a-star = Liked it? Star it on GitHub
+choose-game-folder = Choose Game Folder
+game-folder = Game Folder
+check-files = Check Files
+logs = Logs
+open-logs = Open Logs
+safe-mode = Safe Mode
+desktop-shortcut = Desktop Shortcut
+menu-shortcut = Start Menu Shortcut
+add-to-steam = Add to Steam
+
+# Preparing the shaders
+shaders = Shaders
+prepare = Prepare Shaders
+play-anyway = Play Anyway
+not-prepared = Not prepared yet, takes a few minutes
+nearly-prepared = Ready, except for some shaders
+preparing = Preparing shaders, {percent} %
+ask-prepare = The shaders aren't prepared yet. The game may stutter without them.
+
+# DLSS
+ask-dlss = DLSS needs a file from NVIDIA. Download it now? By doing so you accept NVIDIA's license.
+download = Download
+license = License
+fetching-dlss = Downloading DLSS, {percent} %
+
+# The player's copy of the game
+checking-game = Checking the game's files...
+game-found = Game found, version {version}
+needs-game-folder = Choose the folder that holds the game and its update.
+game-folder-gone = The game folder isn't there.
+
+# Its overview
+play-time = Play Time
+not-played = Not Played Yet
+last-played-today = Last played today
+last-played-yesterday = Last played yesterday
+last-played-on = Last played {day}
+hours = {n} h
+minutes = {n} min
+hours-and-minutes = {h} h {m} min
+under-a-minute = Under a minute
+some-of = {n} of {all}
+new-in = New in {version}
+your-screenshots = Your Screenshots
+no-screenshots = Screenshots you take while playing show up here.
+next = Next
+previous = Previous
+
+# Days
+today = Today
+yesterday = Yesterday
+day-and-month = {day} {month}
+day-month-year = {day} {month} {year}
+month-1 = January
+month-2 = February
+month-3 = March
+month-4 = April
+month-5 = May
+month-6 = June
+month-7 = July
+month-8 = August
+month-9 = September
+month-10 = October
+month-11 = November
+month-12 = December
+
+# Its achievements
+hidden-achievement = Hidden Trophy
+all-games = All Games
+trophy-key = PS4 Trophy Key (optional)
+trophy-key-hint = Shows the real names of the trophies. The key has 32 digits.
+saved = Saved
+clear = Clear
+enter = Enter...
+
+# Its saves
+back-up-now = Back Up Now
+backups = Backups
+no-backups = There are no backups yet.
+import-ps4 = Import PS4 Save
+import-ps5 = Import PS5 Save
+save-folder = Save Folder
+default = Default
+restore = Restore
+restore-title = Restore This Backup
+why-by-hand = By Hand
+why-by-game = While Playing
+why-before-update = Before an Update
+why-before-restore = Before a Restore
+why-before-import = Before an Import
+second-copy = Second Copy
+second-copy-hint = Every backup is copied to this folder too, such as one of OneDrive or Dropbox.
+none = None
+
+# Its settings
+key-bindings = Key Bindings
+keyboard-and-mouse = Keyboard & Mouse
+controller = Controller
+press-new-key = Press the new key for {name}. Esc keeps {now}.
+no-key = No Key
+reset-keys = Reset Bindings
+custom = Custom...
+enter-number = Enter a number from {from} to {to}.
+reset-settings = Reset Settings
+reset-title = Put all settings back to default?
+reset = Reset
+close-game-first = Close the game to change these.
+change = Change
+choose = Choose...
+
+# Something that went well
+done-backed-up = All saves are backed up.
+done-restored = The backup is restored.
+done-import-waits = The game takes the saves in when you play.
+done-imported = {n} saves are imported.
+done-settings-reset = All settings are back to default.
+done-keys-reset = All keys and buttons are back to default.
+done-saves-moved = The saves are kept there now.
+done-game-whole = Every file is intact.
+done-shaders-ready = The shaders are ready.
+done-dlss-ready = DLSS is ready.
+done-suited = Settings chosen for your {card}.
+done-key-kept = The trophy key is saved.
+done-updated = Version {version} is installed.
+done-shortcut = The shortcut is there.
+done-steam = It is in Steam now. Start Steam again to see it.
+
+# The launcher's own settings
+look = Look
+dark = Dark
+light = Light
+language = Language
+system-language = System Language
+library-folder = Library Folder
+while-playing = While a Game Runs
+minimize = Minimize
+stay-open = Stay Open
+hide = Hide
+discord-status = Discord Status
+big-screen = Big Screen
+on = On
+off = Off
+remove-everything = Remove Everything
+remove-everything-title = Remove Everything the Launcher Put on This PC
+version = Version

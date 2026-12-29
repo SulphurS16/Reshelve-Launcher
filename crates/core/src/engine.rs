@@ -12,21 +12,26 @@ use std::time::{Duration, Instant};
 use launcher_platform::Places;
 
 use crate::achievements::{self, Achievements};
-use crate::catalog::Port;
+use crate::asks::{Made, Program};
+use crate::catalog::{Need, Port};
 use crate::files::{read_own, size_of, write_own};
 use crate::game_files::{self, Own};
 use crate::github::{self, Memory, Remote};
 use crate::install::{self, Job, Stage, Where};
+use crate::keys::{self, Bound, Hand};
 use crate::library::{Installed, Library, Origin};
 use crate::net::Net;
-use crate::pc_settings::{self, Values};
-use crate::saves::{self, Backup, Why};
+use crate::pc_settings::{self, Pc, Values};
+use crate::saves::{self, Backup, Taken, Why};
 use crate::shots::{self, Shot};
 use crate::star::Star;
 use crate::swap::Swap;
 use crate::times::Times;
 use crate::trouble::{Trouble, disk};
-use crate::{download, find, package, text};
+use crate::{dlss, download, find, package, text, trophies};
+
+/// How long Play waits for the word whether the shaders are made.
+const PATIENCE: Duration = Duration::from_secs(6);
 
 /// GitHub is asked at most once an hour, and while the launcher stays open every four.
 const FRESH: i64 = 3600;
@@ -45,9 +50,21 @@ pub struct Working {
 #[derive(Clone, Debug, Default)]
 pub struct Known {
     pub at: Option<Where>,
-    /// The player's own copy of the game.
+    /// The player's own copy of the game, and what the port says of it besides that it can be used.
     pub own: Own,
+    pub said: Vec<String>,
     pub settings: Values,
+    pub keys: Bound,
+    /// What this PC can do, as far as the port has looked.
+    pub pc: Arc<Pc>,
+    /// NVIDIA's files for DLSS are there.
+    pub dlss: bool,
+    /// Of the files some settings need, those that are there.
+    pub files: BTreeSet<String>,
+    /// The choices the player's copy of the game doesn't have, such as languages, by row.
+    pub missing: BTreeMap<String, Vec<String>>,
+    /// The player has given their trophy key.
+    pub key: bool,
     pub achievements: Option<Achievements>,
     /// Whether there are saves.
     pub saves: bool,
@@ -55,14 +72,38 @@ pub struct Known {
     pub shots: Vec<Shot>,
 }
 
+/// Whether a game's shaders are made for the player's graphics card.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Shaders {
+    /// Nobody has asked yet, or the port has nothing to prepare.
+    #[default]
+    Unknown,
+    Asking,
+    Missing,
+    Ready,
+    /// All that can be made. The game makes the rest while it runs.
+    Nearly,
+}
+
 /// Something that went well and is worth a word.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Done {
     BackedUp,
     Restored,
     SettingsReset,
+    KeysReset,
     /// The port takes the saves in when it starts next.
     ImportWaits,
+    Imported(usize),
+    SavesMoved,
+    /// The player's copy of the game is right, in this version, or whole down to the last byte.
+    GameFound(String),
+    GameWhole,
+    ShadersReady,
+    DlssReady,
+    /// Settings were chosen for this graphics card.
+    Suited(String),
+    KeyKept,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -80,10 +121,17 @@ pub struct State {
     pub looking: bool,
     /// Games running now, and since when. A game the player started elsewhere has no time.
     pub running: BTreeMap<String, Option<i64>>,
+    pub shaders: BTreeMap<String, Shaders>,
+    /// Play was pressed for these before it was known whether their shaders are made.
+    pub pressed: BTreeMap<String, bool>,
+    /// The launcher asks whether to prepare the shaders first, for one start in safe mode or not.
+    pub ask_first: Option<(String, bool)>,
+    /// GitHub has nothing for these ports yet.
+    pub unreleased: BTreeSet<String>,
     pub times: Times,
     pub known: BTreeMap<String, Arc<Known>>,
-    /// The last thing that went well, with a number that grows.
-    pub done: Option<(u64, Done)>,
+    /// The last few things that went well, each with a number that grows.
+    pub done: Vec<(u64, Done)>,
 }
 
 impl State {
@@ -294,8 +342,10 @@ impl Engine {
     }
 
     fn remember(&self, memory: &Memory) {
-        let remotes = self.0.ports.iter().filter_map(|p| Some((p.id.clone(), github::usable(p, memory.repositories.get(p.repository.as_ref()?)?)?))).collect();
-        self.change(|s| s.remotes = remotes);
+        let kept = |p: &Port| memory.repositories.get(p.repository.as_ref()?).filter(|k| k.asked > 0);
+        let remotes: BTreeMap<String, Remote> = self.0.ports.iter().filter_map(|p| Some((p.id.clone(), github::usable(p, kept(p)?)?))).collect();
+        let unreleased = self.0.ports.iter().filter(|p| kept(p).is_some() && !remotes.contains_key(&p.id)).map(|p| p.id.clone()).collect();
+        self.change(|s| (s.remotes, s.unreleased) = (remotes, unreleased));
         let state = self.state();
         let parts = self.0.ports.iter().filter_map(|p| Some((p.id.clone(), self.part(&p.id, &state)?))).collect();
         self.change(|s| s.parts = parts);
@@ -443,6 +493,8 @@ impl Engine {
                 match done {
                     Ok(()) => {
                         s.library.ports.remove(&port.id);
+                        s.library.prepared.remove(&port.id);
+                        s.shaders.remove(&port.id);
                         s.known.remove(&port.id);
                     }
                     Err(t) => {
@@ -465,7 +517,12 @@ impl Engine {
     }
 
     fn at(&self, port: &Port, i: &Installed) -> Option<Where> {
-        Some(install::places_of(port.keeps()?, &self.0.places, &i.folder))
+        install::places_of(port, &self.0.places, &i.folder)
+    }
+
+    /// The port's own program, to be asked something.
+    fn program<'a>(&'a self, port: &'a Port, i: &'a Installed, at: &'a Where) -> Program<'a> {
+        Program { port, folder: &i.folder, at, places: &self.0.places, quiet: self.0.test.quiet }
     }
 
     /// The port, where it is, and where it keeps its things.
@@ -485,13 +542,24 @@ impl Engine {
         self.later(move |e| {
             let Some((port, i, at)) = e.there(&name) else { return };
             saves::settle(&port, &at);
-            let own = game_files::now(port.game_files.as_ref(), &at.player);
+            let own = game_files::now(&port, &at.player);
             let settings = pc_settings::read(&port, &at.player);
+            let bound = keys::read(&port, &at.player);
             let backups = saves::list(&port, &e.0.places, &at);
             let any = port.saves.as_ref().is_some_and(|s| saves::any(s, &at));
-            e.learn(&name, |k| (k.at, k.own, k.settings, k.backups, k.saves) = (Some(at.clone()), own.clone(), settings, backups, any));
-            let all = port.achievements.as_ref().and_then(|a| achievements::read(a, &at.player, &own, text::language()));
-            e.learn(&name, |k| k.achievements = all);
+            let dlss = port.dlss.as_ref().is_some_and(|d| dlss::ready(d, &at, &i.folder));
+            let files = needed(&port, &i, &at);
+            e.learn(&name, |k| {
+                if k.own != own {
+                    (k.said, k.missing) = Default::default();
+                }
+                (k.at, k.own, k.settings, k.keys, k.backups, k.saves, k.dlss, k.files) = (Some(at.clone()), own.clone(), settings, bound, backups, any, dlss, files);
+            });
+            let key = port.achievements.as_ref().and_then(|a| e.trophy_key(a, &at));
+            let saved = port.saves.as_ref().map_or_else(|| at.player.clone(), |s| saves::folder(s, &at));
+            let all = port.achievements.as_ref().and_then(|a| achievements::read(a, &at.player, &saved, &own, key.as_ref(), text::language()));
+            let missing = missing(&port, &own);
+            e.learn(&name, |k| (k.achievements, k.missing, k.key) = (all, missing, key.is_some()));
             // The player's pictures can be many and on a slow drive, so nothing waits for them.
             let e = e.clone();
             std::thread::spawn(move || {
@@ -503,7 +571,13 @@ impl Engine {
     }
 
     fn well(&self, what: Done) {
-        self.change(|s| s.done = Some((s.done.map_or(0, |(n, _)| n) + 1, what)));
+        self.change(|s| {
+            let next = s.done.last().map_or(0, |(n, _)| *n) + 1;
+            s.done.push((next, what));
+            if s.done.len() > 4 {
+                s.done.remove(0);
+            }
+        });
     }
 
     /// Says what went wrong with something a player asked for.
@@ -525,27 +599,317 @@ impl Engine {
         let (name, chosen) = (id.to_owned(), chosen.to_path_buf());
         self.dismiss(id);
         self.later(move |e| {
-            let Some((port, _, at)) = e.there(&name) else { return };
-            let Some(g) = &port.game_files else { return };
-            match game_files::check(g, &chosen) {
-                Ok(copy) => match game_files::choose(g, &at.player, &copy) {
-                    Ok(()) => e.look_into(&name),
-                    Err(x) => e.badly(&name, "the game folder can't be written down", &x),
-                },
-                Err(w) => e.fail(&name, Trouble::Copy(w)),
+            let Some((port, i, at)) = e.there(&name) else { return };
+            let Some(g) = port.game_files.clone() else { return };
+            let program = e.program(&port, &i, &at);
+            let checked = match (&g.rules, program.check(&chosen, false, &AtomicBool::new(false))) {
+                (_, Some(a)) if a.fine() => Ok((chosen.clone(), notes(&a.lines))),
+                (_, Some(a)) => Err(if a.lines.is_empty() { vec!["The game's files are incomplete or damaged.".to_owned()] } else { a.lines }),
+                (Some(r), None) => game_files::check(&port.game, &g.version, r, &chosen),
+                (None, None) => Ok((chosen.clone(), Vec::new())),
+            };
+            let copy = match checked {
+                Ok((copy, said)) => {
+                    e.learn(&name, |k| k.said = said);
+                    copy
+                }
+                Err(w) => return e.fail(&name, Trouble::Copy(w)),
+            };
+            // Some ports keep the game's folder with their settings, and a file without what suits this PC
+            // would keep them from choosing that themselves.
+            e.suit(&port, &i, &at);
+            match game_files::choose(&port, &at.player, &copy) {
+                Ok(()) => e.well(Done::GameFound(g.version.clone())),
+                Err(x) => return e.badly(&name, "the game folder can't be written down", &x),
+            }
+            e.look_into(&name);
+            e.look_at_shaders(&name);
+        });
+    }
+
+    /// Writes the settings that suit this PC where there are none yet, as the port's own launcher does.
+    fn suit(&self, port: &Port, i: &Installed, at: &Where) {
+        let Some(s) = port.settings.as_ref().filter(|s| !at.player.join(&s.file).exists() || only_kept(port, at)) else { return };
+        let program = self.program(port, i, at);
+        let pc = Arc::new(program.pc());
+        self.learn(&port.id, |k| k.pc = pc.clone());
+        let Some((set, card)) = program.suits(&pc) else { return };
+        let set: Vec<(&str, &str)> = set.iter().map(|(k, v)| (k.as_str(), v.as_str())).collect();
+        log::info!("{} settings suit this PC, {} of them", port.port, set.len());
+        if let Err(x) = pc_settings::put(port, &at.player.join(&s.file), &set) {
+            return self.badly(&port.id, "the first settings can't be written", &x);
+        }
+        if !card.is_empty() {
+            self.well(Done::Suited(card));
+        }
+    }
+
+    /// Looks what this PC can do, for the settings that depend on it. The port's program says it, once.
+    pub fn look_at_pc(&self, id: &str) {
+        let name = id.to_owned();
+        if self.state().known.get(id).is_some_and(|k| k.pc.known) {
+            return;
+        }
+        self.later(move |e| {
+            if e.state().known.get(&name).is_some_and(|k| k.pc.known) || e.state().running.contains_key(&name) {
+                return;
+            }
+            let Some((port, i, at)) = e.there(&name) else { return };
+            let pc = Arc::new(e.program(&port, &i, &at).pc());
+            e.learn(&name, |k| k.pc = pc);
+        });
+    }
+
+    /// Reads every byte of the player's copy of the game, which takes its time.
+    pub fn check_game(&self, id: &str) {
+        self.long_work(id, Stage::CheckingGame, |e, port, i, at, cancel| {
+            let Own::Here(copy) = game_files::now(port, &at.player) else { return Err(Trouble::NotThere) };
+            let answer = e.program(port, i, at).check(&copy, true, cancel);
+            if cancel.load(Ordering::Relaxed) {
+                return Err(Trouble::Cancelled);
+            }
+            match answer {
+                Some(a) if a.fine() => {
+                    e.well(Done::GameWhole);
+                    Ok(())
+                }
+                Some(a) => Err(Trouble::Copy(a.lines)),
+                None => Err(Trouble::NotThere),
             }
         });
     }
 
+    /// Something that takes minutes beside the window, one at a time for each port.
+    fn long_work(&self, id: &str, stage: Stage, what: impl FnOnce(&Engine, &Port, &Installed, &Where, &AtomicBool) -> Result<(), Trouble> + Send + 'static) {
+        let Some((port, i, at)) = self.there(id) else { return };
+        let cancel = Arc::new(AtomicBool::new(false));
+        let begun = self.change(|s| {
+            let free = !s.jobs.contains_key(id) && !s.running.contains_key(id);
+            if free {
+                s.troubles.remove(id);
+                s.jobs.insert(id.to_owned(), Working { stage, speed: 0.0, cancel: cancel.clone() });
+            }
+            free
+        });
+        if !begun {
+            return;
+        }
+        let e = self.clone();
+        std::thread::spawn(move || {
+            let done = what(&e, &port, &i, &at, &cancel);
+            e.change(|s| {
+                s.jobs.remove(&port.id);
+                match done {
+                    Ok(()) | Err(Trouble::Cancelled) => {}
+                    Err(t) => {
+                        log::error!("{}: {t}", port.port);
+                        s.troubles.insert(port.id.clone(), t);
+                    }
+                }
+            });
+            e.look_into(&port.id);
+        });
+    }
+
+    fn stage(&self, id: &str, stage: Stage) {
+        self.change(|s| {
+            if let Some(j) = s.jobs.get_mut(id) {
+                j.stage = stage;
+            }
+        });
+    }
+
+    /// Asks whether a game's shaders are made. Nothing is made by asking.
+    pub fn look_at_shaders(&self, id: &str) {
+        let state = self.state();
+        let has = self.port(id).and_then(Port::asks).is_some_and(|a| a.shaders.is_some());
+        if !has || state.running.contains_key(id) || state.jobs.contains_key(id) || !state.known.get(id).is_some_and(|k| k.own.ready()) || state.shaders.get(id) == Some(&Shaders::Asking) {
+            return;
+        }
+        self.change(|s| _ = s.shaders.insert(id.to_owned(), Shaders::Asking));
+        let (e, id) = (self.clone(), id.to_owned());
+        std::thread::spawn(move || {
+            let made = e.there(&id).and_then(|(port, i, at)| e.program(&port, &i, &at).is_made());
+            log::info!("{id}'s shaders are {}", match made { Some(true) => "made", Some(false) => "not made yet", None => "not known" });
+            e.keep_shaders(&id, match made {
+                Some(true) => Shaders::Ready,
+                Some(false) => Shaders::Missing,
+                // Nothing keeps the player from playing.
+                None => Shaders::Nearly,
+            });
+            if let Some(safe) = e.change(|s| s.pressed.remove(&id)) {
+                e.play(&id, safe);
+            }
+        });
+    }
+
+    /// Notes how a game's shaders are, for the next start of the launcher too.
+    fn keep_shaders(&self, id: &str, now: Shaders) {
+        let changed = self.change(|s| {
+            s.shaders.insert(id.to_owned(), now);
+            if now == Shaders::Missing { s.library.prepared.remove(id) } else { s.library.prepared.insert(id.to_owned()) }
+        });
+        if changed {
+            self.save();
+        }
+    }
+
+    /// Whether a game's shaders wait to be made, as far as is known. Until it has been asked, it is as it was.
+    pub fn unprepared(&self, id: &str) -> bool {
+        let state = self.state();
+        match state.shaders.get(id).copied().unwrap_or_default() {
+            Shaders::Missing => true,
+            Shaders::Ready | Shaders::Nearly => false,
+            Shaders::Unknown | Shaders::Asking => self.port(id).and_then(Port::asks).is_some_and(|a| a.shaders.is_some()) && !state.library.prepared.contains(id),
+        }
+    }
+
+    /// Makes a game's shaders for this graphics card. Only the player has that begun, and the game doesn't
+    /// start by itself afterwards.
+    pub fn prepare(&self, id: &str) {
+        self.long_work(id, Stage::Preparing(0.0), |e, port, i, at, cancel| {
+            let made = e.program(port, i, at).make(cancel, &|f| e.stage(&port.id, Stage::Preparing(f)));
+            log::info!("{}'s shaders: {made:?}", port.port);
+            let now = match made {
+                Made::All => Shaders::Ready,
+                Made::Nearly => Shaders::Nearly,
+                Made::Stopped | Made::Cannot(_) => Shaders::Missing,
+            };
+            e.keep_shaders(&port.id, now);
+            match made {
+                Made::All => e.well(Done::ShadersReady),
+                Made::Cannot(code) => return Err(Trouble::Ended(code)),
+                _ => {}
+            }
+            Ok(())
+        });
+    }
+
+    /// Fetches NVIDIA's files for DLSS and then switches it on, which is why the player asked.
+    pub fn fetch_dlss(&self, id: &str, row: &str, value: &str) {
+        let (row, value) = (row.to_owned(), value.to_owned());
+        self.long_work(id, Stage::FetchingDlss(0, 0), move |e, port, i, at, cancel| {
+            let last = Mutex::new(Instant::now());
+            dlss::fetch(&e.0.net, port, at, &i.folder, cancel, &|n, of| {
+                let mut last = last.lock().unwrap();
+                if last.elapsed() > Duration::from_millis(100) || n == of {
+                    *last = Instant::now();
+                    e.stage(&port.id, Stage::FetchingDlss(n, of));
+                }
+            })?;
+            e.set(&port.id, &row, &value);
+            e.well(Done::DlssReady);
+            Ok(())
+        });
+    }
+
+    /// Where the launcher keeps the player's trophy key for ports that have no place for it.
+    fn own_key(&self) -> PathBuf {
+        self.0.places.own_config.join("trophy-key.txt")
+    }
+
+    /// A PS4's key opens every PS4 game's trophies, so one given for one of them counts for all.
+    fn trophy_key(&self, a: &crate::catalog::Achievements, at: &Where) -> Option<trophies::Key> {
+        a.key.as_ref().and_then(|k| trophies::load(&at.player.join(k))).or_else(|| trophies::load(&self.own_key()))
+    }
+
+    /// Takes the player's trophy key once it opens the names of this game's trophies.
+    pub fn give_key(&self, id: &str, text: &str) {
+        self.dismiss(id);
+        let Some(key) = trophies::read_key(text) else { return self.fail(id, Trouble::NoKey) };
+        let name = id.to_owned();
+        self.later(move |e| {
+            let Some((port, _, at)) = e.there(&name) else { return };
+            if let Own::Here(copy) = game_files::now(&port, &at.player)
+                && trophies::fits(&game_files::parts(&copy), &key) == Some(false)
+            {
+                return e.fail(&name, Trouble::OtherKey);
+            }
+            let theirs = port.achievements.as_ref().and_then(|a| a.key.as_ref()).map(|k| at.player.join(k));
+            let kept = std::iter::once(e.own_key()).chain(theirs).try_for_each(|p| trophies::keep(&p, &key));
+            match kept {
+                Ok(()) => e.well(Done::KeyKept),
+                Err(x) => e.badly(&name, "the trophy key can't be kept", &x),
+            }
+            e.look_into(&name);
+        });
+    }
+
+    /// Forgets the player's trophy key, wherever it is.
+    pub fn forget_key(&self, id: &str) {
+        let name = id.to_owned();
+        self.later(move |e| {
+            let Some((port, _, at)) = e.there(&name) else { return };
+            let theirs = port.achievements.as_ref().and_then(|a| a.key.as_ref()).map(|k| at.player.join(k));
+            for p in std::iter::once(e.own_key()).chain(theirs) {
+                _ = std::fs::remove_file(p);
+            }
+            e.look_into(&name);
+        });
+    }
+
+    /// Gives a control another key or button, or none.
+    pub fn bind(&self, id: &str, control: usize, hand: Hand, input: Option<String>) {
+        if !self.may_change(id) {
+            return;
+        }
+        let name = id.to_owned();
+        self.later(move |e| {
+            let Some((port, _, at)) = e.there(&name) else { return };
+            if let Err(x) = keys::give(&port, &at.player, control, hand, input.as_deref()) {
+                e.badly(&name, "the key can't be written", &x);
+            }
+            let now = keys::read(&port, &at.player);
+            e.learn(&name, |k| k.keys = now);
+        });
+    }
+
+    pub fn reset_keys(&self, id: &str) {
+        if !self.may_change(id) {
+            return;
+        }
+        let name = id.to_owned();
+        self.later(move |e| {
+            let Some((port, _, at)) = e.there(&name) else { return };
+            match keys::reset(&port, &at.player) {
+                Ok(()) => e.well(Done::KeysReset),
+                Err(x) => e.badly(&name, "the keys can't be reset", &x),
+            }
+            e.look_into(&name);
+        });
+    }
+
+    /// Keeps the saves in another folder from now on, or in the usual one again.
+    pub fn move_saves(&self, id: &str, to: Option<PathBuf>) {
+        if !self.closed(id) {
+            return;
+        }
+        let name = id.to_owned();
+        self.later(move |e| {
+            let Some((port, i, at)) = e.there(&name) else { return };
+            match saves::move_to(&port, &e.0.places, &at, &i.folder, to.as_deref()) {
+                Ok(()) => e.well(Done::SavesMoved),
+                Err(x) => e.badly(&name, "the saves can't be kept there", &x),
+            }
+            e.look_into(&name);
+        });
+    }
+
+    /// Whether settings and keys may be changed now. Some games take changes while they run.
+    fn may_change(&self, id: &str) -> bool {
+        self.port(id).and_then(|p| p.settings.as_ref()).is_some_and(|s| s.live) || self.closed(id)
+    }
+
     /// Changes one of the game's settings in its own file. The page shows it at once.
     pub fn set(&self, id: &str, row: &str, value: &str) {
-        if !self.closed(id) {
+        if !self.may_change(id) {
             return;
         }
         let (name, row, value) = (id.to_owned(), row.to_owned(), value.to_owned());
         self.learn(id, |k| _ = k.settings.insert(row.clone(), value.clone()));
         self.later(move |e| {
-            let Some((port, _, at)) = e.there(&name) else { return };
+            let Some((port, i, at)) = e.there(&name) else { return };
+            e.suit(&port, &i, &at);
             log::info!("{} {row} is {value} now", port.port);
             if let Err(x) = pc_settings::write(&port, &at.player, &row, &value) {
                 e.badly(&name, "the setting can't be written", &x);
@@ -565,9 +929,13 @@ impl Engine {
         }
         let name = id.to_owned();
         self.later(move |e| {
-            let Some((port, _, at)) = e.there(&name) else { return };
+            let Some((port, i, at)) = e.there(&name) else { return };
             match pc_settings::reset(&port, &at.player) {
-                Ok(_) => e.well(Done::SettingsReset),
+                Ok(_) => {
+                    // What suits this PC is chosen anew.
+                    e.suit(&port, &i, &at);
+                    e.well(Done::SettingsReset);
+                }
                 Err(x) => e.badly(&name, "the settings can't be reset", &x),
             }
             e.look_into(&name);
@@ -615,16 +983,52 @@ impl Engine {
         self.later(move |e| {
             let Some((port, _, at)) = e.there(&name) else { return };
             match saves::import(&port, &e.0.places, &at, &chosen) {
-                Ok(0) => e.fail(&name, Trouble::NoSavesThere),
-                Ok(_) => e.well(Done::ImportWaits),
+                Ok(Taken::None) => e.fail(&name, Trouble::NoSavesThere),
+                Ok(Taken::Locked) => e.fail(&name, Trouble::SavesLocked),
+                Ok(Taken::Full) => e.fail(&name, Trouble::SavesFull),
+                Ok(Taken::Waiting(_)) => e.well(Done::ImportWaits),
+                Ok(Taken::In(n)) => e.well(Done::Imported(n)),
                 Err(x) => e.badly(&name, "the saves can't be taken in", &x),
             }
             e.look_into(&name);
         });
     }
 
-    /// Starts the game, `safe` for once without the player's settings.
+    /// Play was pressed. Where the shaders aren't made yet, the launcher asks first. `safe` is one start
+    /// without the player's settings.
     pub fn play(&self, id: &str, safe: bool) {
+        let state = self.state();
+        if state.running.contains_key(id) || !state.known.get(id).is_some_and(|k| k.own.ready()) {
+            return;
+        }
+        let has = self.port(id).and_then(Port::asks).is_some_and(|a| a.shaders.is_some());
+        match state.shaders.get(id).copied().unwrap_or_default() {
+            _ if !has => self.start_game(id, safe, false),
+            Shaders::Ready => self.start_game(id, safe, false),
+            Shaders::Nearly => self.start_game(id, safe, true),
+            Shaders::Missing => self.change(|s| s.ask_first = Some((id.to_owned(), safe))),
+            Shaders::Unknown | Shaders::Asking => {
+                self.change(|s| _ = s.pressed.insert(id.to_owned(), safe));
+                self.look_at_shaders(id);
+                // A graphics driver that doesn't answer keeps nobody from playing.
+                let (e, id) = (self.clone(), id.to_owned());
+                std::thread::spawn(move || {
+                    std::thread::sleep(PATIENCE);
+                    if let Some(safe) = e.change(|s| s.pressed.remove(&id)) {
+                        e.change(|s| s.ask_first = Some((id, safe)));
+                    }
+                });
+            }
+        }
+    }
+
+    /// The question about the shaders has its answer.
+    pub fn answered(&self) {
+        self.change(|s| s.ask_first = None);
+    }
+
+    /// Starts the game now, `at_once` though its shaders aren't all made.
+    pub fn start_game(&self, id: &str, safe: bool, at_once: bool) {
         let Some((port, i, _)) = self.there(id) else { return };
         let (Some(release), state) = (port.here(), self.state()) else { return };
         if state.running.contains_key(id) || state.jobs.contains_key(id) || !state.known.get(id).is_some_and(|k| k.own.ready()) {
@@ -633,20 +1037,23 @@ impl Engine {
         self.dismiss(id);
         let start = port.starts().cloned().unwrap_or_default();
         let mut c = Command::new(i.folder.join(&release.program));
-        c.current_dir(&i.folder).args(&start.args).args(start.safe_mode.iter().filter(|_| safe)).args(&self.0.test.args);
+        c.current_dir(&i.folder).args(&start.args).args(start.safe_mode.iter().filter(|_| safe)).args(start.unprepared.iter().filter(|_| at_once)).args(&self.0.test.args);
         c.stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
         // In a test folder its own folders are there too.
         c.envs(self.0.places.for_started_programs());
         if self.0.test.quiet {
-            c.envs(&start.quiet);
+            c.envs(&start.quiet).args(&start.quiet_args);
         }
         match c.spawn() {
             Ok(child) => {
+                launcher_platform::let_in_front(child.id());
                 log::info!("{} {} runs{}", port.port, i.version, if safe { " in safe mode" } else { "" });
                 let began = crate::now();
                 self.change(|s| {
                     s.running.insert(id.to_owned(), Some(began));
                     s.times.going(id, began, began);
+                    // A driver may be new after it, and more is made while it runs.
+                    s.shaders.remove(id);
                 });
                 self.keep_times();
                 let (e, id) = (self.clone(), id.to_owned());
@@ -679,6 +1086,14 @@ impl Engine {
             std::thread::sleep(Duration::from_millis(200));
         };
         log::info!("the game ended with {ended:?}");
+        if ended.is_some() && ended == self.port(id).and_then(Port::starts).and_then(|s| s.again) {
+            // It starts itself again in another process, which is waited for like one started elsewhere.
+            let since = Instant::now();
+            while !self.started_elsewhere(id) && since.elapsed() < Duration::from_secs(60) {
+                std::thread::sleep(Duration::from_millis(200));
+            }
+            return self.wait_for(id);
+        }
         self.over(id, began, crate::now(), ended);
     }
 
@@ -697,6 +1112,7 @@ impl Engine {
         self.keep_times();
         // It may have changed its settings, saves and achievements.
         self.look_into(id);
+        self.look_at_shaders(id);
     }
 
     /// Sessions that were going on when the launcher was closed. A game that still runs is watched
@@ -737,7 +1153,8 @@ impl Engine {
     pub fn find_running(&self) {
         self.later(|e| {
             let state = e.state();
-            for id in state.library.ports.keys().filter(|id| !state.running.contains_key(*id)) {
+            // A port that prepares its shaders has its program running too.
+            for id in state.library.ports.keys().filter(|id| !state.running.contains_key(*id) && !state.jobs.contains_key(*id) && state.shaders.get(*id) != Some(&Shaders::Asking)) {
                 if e.started_elsewhere(id) {
                     log::info!("{id} runs, started elsewhere");
                     e.change(|s| _ = s.running.insert(id.clone(), None));
@@ -804,6 +1221,33 @@ impl Engine {
             self.keep_times();
         }
     }
+}
+
+/// What a port's program says of a copy it can use, without the line that says so.
+fn notes(lines: &[String]) -> Vec<String> {
+    lines.iter().filter(|l| l.contains("untested")).cloned().collect()
+}
+
+/// Whether a port's settings hold nothing but what a reset leaves in them.
+fn only_kept(port: &Port, at: &Where) -> bool {
+    let Some(s) = &port.settings else { return false };
+    let text = std::fs::read_to_string(at.player.join(&s.file)).unwrap_or_default();
+    let said: Vec<&str> = text.lines().filter_map(|l| l.split_once('=')).map(|(k, _)| k.trim()).collect();
+    said.iter().all(|k| s.keeps.iter().any(|o| o.rsplit('.').next().is_some_and(|o| o.eq_ignore_ascii_case(k))))
+}
+
+/// Of the files a port's settings need, those that are there, in its folder or among NVIDIA's own.
+fn needed(port: &Port, i: &Installed, at: &Where) -> BTreeSet<String> {
+    let needs = port.settings.iter().flat_map(|s| pc_settings::rows(s)).flat_map(|r| r.needs.values().chain(&r.only).chain(r.idle.iter().filter_map(|i| i.lacks.as_ref())));
+    let files = needs.filter_map(|n| if let Need::Files(f) = n { Some(f) } else { None }).flatten();
+    let nvidia = |f: &str| port.dlss.as_ref().is_some_and(|d| dlss::has(d, at, &i.folder, f.rsplit('/').next().unwrap_or(f)));
+    files.filter(|f| i.folder.join(f).is_file() || nvidia(f)).cloned().collect()
+}
+
+/// What the player's copy doesn't have of a game's choices.
+fn missing(port: &Port, own: &Own) -> BTreeMap<String, Vec<String>> {
+    let rows = port.settings.iter().flat_map(|s| pc_settings::rows(s)).filter_map(|r| Some((r, r.there.as_ref()?)));
+    rows.map(|(r, t)| (r.id().to_owned(), r.choices.iter().filter(|(v, _)| (*v != r.default || t.names.contains_key(v)) && game_files::has(own, t, v) == Some(false)).map(|(v, _)| v.clone()).collect())).collect()
 }
 
 /// Passes on a stage when it is new, and a download's progress ten times a second, with its speed

@@ -1,0 +1,232 @@
+# TLG-Port, the port of The Last Guardian.
+
+game = "The Last Guardian"
+port = "TLG-Port"
+repository = "SulphurS16/TLG-Port"
+discord = "https://discord.gg/rSr5JhxxtZ"
+support = "https://www.patreon.com/SulphurS16"
+
+# A real screenshot of the port, from its own runs.
+[art]
+picture = { file = "page.jpg", focus = [0.5, 0.5], small = [0.47, 0.45] }
+ground = ["#20302c", "#080d0c"]
+glow = "#8fd0b4"
+
+[release.windows]
+tag = "v{version}"
+zip = "TLG-Port-{version}.zip"
+signature = "TLG-Port-{version}.zip.sig"
+public_key = "MCowBQYDK2VwAyEAvomuV89wvXmPl7f3WBtMTiErZ22cR1tNvTQHI+bHLOg="
+program = "tlg.exe"
+# The first line of this file in the zip starts with this, so the version inside is known for sure.
+version_file = "README.txt"
+version_line = "The Last Guardian PC Port {version}"
+required = ["tlg.exe", "README.txt", "files.txt"]
+list = "files.txt"
+# The player's own files in the port's folder. Never written, moved or removed by the launcher.
+players = ["portable.txt", "user/", "upscalers/nvngx_dlss.dll"]
+# What the port's own launcher keeps there for its updates.
+leave = [".update"]
+# How the releases before 0.9.0 began that line, and the files they had. They had no list of them.
+version_lines_before = ["The Last Guardian - unofficial PC port {version}"]
+own = ["tlg.exe", "tlg-launcher.exe", "tlg-prep.exe", "README.txt", "LICENSE.txt", "THIRD_PARTY.md", "THIRD_PARTY_NOTICES.txt", "SDL3.dll", "tlg-release.txt", "upscalers/amd_fidelityfx_loader_vk.dll", "upscalers/amd_fidelityfx_upscaler_vk.dll", "upscalers/libxess.dll", "upscalers/fidelityfx.license.md", "upscalers/libxess.license.txt", "upscalers/libxess.third-party-programs.txt", "upscalers/sl.common.dll", "upscalers/sl.dlss.dll", "upscalers/sl.interposer.dll", "upscalers/streamline.3rd-party-licenses.md", "upscalers/streamline.license.txt"]
+
+[places.windows]
+player = "{roaming}/TLG"
+cache = "{local}/TLG"
+logs = "logs"
+portable = { file = "portable.txt", folder = "{folder}/user" }
+saves-setting = { key = "save_folder", usual = "default", folder = "{path}" }
+settings = ["settings.txt*", "input.txt*", "settings-backups", "trophy-key.txt", "shortcuts.txt"]
+saves = ["saves", "save-backups"]
+caches = ["logs", "programs", "runtime", "upscalers", "last-run.txt", "last-run-behind.txt", "this-pc.txt", "pipeline-cache.bin", "translation-cache.bin"]
+# Never removed, wherever it lies, and neither is a folder that holds one.
+never = ["eboot.bin", "*.psarc", "*.pkg", "game"]
+
+[start.windows]
+args = ["--from-launcher"]
+safe-mode = "--safe"
+# Only in the launcher's own test runs, silent and behind every other window.
+quiet = { TLG_BEHIND = "1" }
+quiet-args = ["--behind", "--no-dialogs"]
+# The game starts itself again after its ending.
+again = 75
+# What is said when it ends with one of these codes. Any other one just stopped with an error.
+ends = { 1 = "The game needs Vulkan 1.3. Updating your graphics driver may help.", 2 = "The game was started the wrong way. Use the launcher.", 3 = "The game's files are incomplete or damaged.", 4 = "Another program is blocking the game. Close overlays and try again.", 5 = "The game is already running.", 47873 = "The game crashed. The logs show what happened.", 47891 = "Your PC ran out of memory. Close other programs and try again.", 47892 = "Your processor is too old for the game.", 47904 = "The graphics driver stopped responding. Updating it may help." }
+
+[asks.windows]
+check = ["--check-game", "{game}"]
+pc = ["--this-pc"]
+pc-file = "this-pc.txt"
+suits = { word = "first", with = { auto_settings = "done" } }
+
+[asks.windows.shaders]
+made = ["--prepared"]
+says = "ready"
+make = ["--prepare"]
+gives-up = [1, 3, 5, 47892]
+
+[game-files]
+setting = "game_dir"
+version = "1.03"
+
+[achievements]
+kind = "ps4"
+file = "{saves}/trophies-*.txt"
+key = "trophy-key.txt"
+
+[dlss]
+folder = "{cache}/upscalers"
+beside = "upscalers"
+files = ["nvngx_dlss.dll"]
+
+[saves]
+folder = "saves"
+also = ["settings.txt", "input.txt"]
+own-backups = { at = "save-backups/{stamp}/sdmemory", of = "1/{title}/sdmemory", at-home = true }
+import = { holds = "memory.dat", long = 1048576, begins = [1048568, 1048568], to = "1/{title}/sdmemory", title = "CUSA03627", alone = true }
+
+# Every PC setting it has, named and worded as in its own launcher.
+[settings]
+file = "settings.txt"
+first-counts = true
+reset = ["settings.txt", "input.txt"]
+keeps = ["game_dir", "update_dir", "save_folder", "save_backups", "language", "check_updates", "auto_settings"]
+
+[[settings.pages]]
+name = "Game"
+rows = [
+    { label = "Language", key = "language", default = "english", choices = [["english", "English"], ["spanish", "Español"], ["french", "Français"], ["portuguese", "Português"], ["german", "Deutsch"], ["italian", "Italiano"], ["dutch", "Nederlands"], ["russian", "Русский"], ["polish", "Polski"], ["finnish", "Suomi"], ["swedish", "Svenska"], ["danish", "Dansk"], ["norwegian", "Norsk"], ["turkish", "Türkçe"], ["arabic", "العربية"], ["japanese", "日本語"], ["korean", "한국어"], ["chinese-traditional", "繁體中文"], ["chinese-simplified", "简体中文"]], there = { at = "trico_{}.psarc", names = { english = "enu|ene|ena", spanish = "esl|ess", french = "frc|frf", portuguese = "ptb|ptp", german = "ger", italian = "ita", dutch = "dut", russian = "rus", polish = "pol", finnish = "fin", swedish = "swe", danish = "dan", norwegian = "nor", turkish = "tur", arabic = "ara", japanese = "jpn", korean = "kor", chinese-traditional = "zht", chinese-simplified = "zhc" } } },
+    { label = "Allow Overlays (Discord, Steam)", key = "overlays", kind = "switch", default = "on", hint = "Other programs may draw over the game. Turn it off if the game crashes." },
+]
+
+[[settings.pages]]
+name = "Display"
+rows = [
+    { label = "Window Mode", key = "display_mode", default = "borderless", choices = [["windowed", "Windowed"], ["borderless", "Borderless"], ["fullscreen", "Fullscreen"]] },
+    { label = "Monitor", key = "monitor", kind = "monitor", by = "id", default = "primary", idle = [{ lacks = "screens", says = "You have only one screen." }], clears = ["resolution", "refresh_rate"] },
+    { label = "Resolution", key = "resolution", kind = "resolution", default = "display", usual = true, clears = ["refresh_rate"] },
+    { label = "Refresh Rate", key = "refresh_rate", kind = "refresh-rate", default = "desktop", idle = [{ key = "display_mode", not = ["fullscreen"], says = "Only used in Fullscreen." }] },
+    { label = "Frame Rate Limit", key = "frame_cap", kind = "frame-rate", default = "display", offers = [60, 90, 120, 144, 165, 240], choices = [["game", "30"], ["display", "Match Screen"], ["off", "Unlimited"]], own = { range = [20, 1000] } },
+    { label = "V-Sync", key = "vsync", default = "off", choices = [["on", "On"], ["fast", "Fast"], ["off", "Off"]], hint = "Stops screen tearing. Off reacts fastest." },
+    { label = "Frames In Between", key = "frames_between", default = "auto", choices = [["off", "Off"], ["auto", "Automatic"], ["2x", "2x"], ["3x", "3x"], ["4x", "4x"]], hint = "Extra real frames drawn by the graphics card. Automatic adds them when it has power to spare." },
+    { label = "Low Latency", key = "low_latency", default = "on", choices = [["off", "Off"], ["on", "On"], ["reflex", "NVIDIA Reflex"], ["boost", "Reflex + Boost"], ["antilag", "AMD Anti-Lag 2"]], needs = { reflex = "reflex", boost = "reflex", antilag = "anti-lag" }, hint = "Makes the game react faster to what you press." },
+    { label = "HDR", key = "hdr", kind = "switch", default = "on", idle = [{ lacks = "hdr", says = "Turn on HDR in your system's display settings first." }] },
+    { label = "HDR Brightness", key = "hdr_white", kind = "number", default = "300", choices = [["0", "Match Desktop"]], offers = [100, 150, 200, 250, 300, 400, 500], unit = " nits", named = { 300 = "300 nits (Original)" }, idle = [{ lacks = "hdr", says = "Turn on HDR in your system's display settings first." }, { key = "hdr", is = ["off"], says = "Only used with HDR." }] },
+    { label = "Graphics Card", key = "gpu", default = "auto", choices = [["auto", "Automatic"]], only = "cards" },
+]
+
+[[settings.pages]]
+name = "Graphics"
+rows = [
+    { label = "Upscaling", key = "upscaler", default = "off", choices = [["off", "Off"], ["dlss", "NVIDIA DLSS"], ["fsr", "AMD FSR"], ["xess", "Intel XeSS"]], needs = { dlss = "dlss", fsr = "fsr", xess = "xess" } },
+    { label = "Upscaling Quality", key = "upscaling_quality", default = "quality", choices = [["native", "Native AA"], ["quality", "Quality"], ["balanced", "Balanced"], ["performance", "Performance"], ["ultra_performance", "Ultra Performance"]], idle = [{ key = "upscaler", is = ["off"], says = "Only used with Upscaling." }], hint = "Native AA renders at full resolution and looks best. Ultra Performance is fastest." },
+    { label = "Render Scale", key = "render_scale", kind = "number", default = "100", offers = [200, 150, 125, 100, 90, 80, 70, 60, 50, 33], unit = " %", named = { 100 = "100 % (Native)", 200 = "200 % (Supersampling)" }, idle = [{ key = "upscaler", not = ["off"], says = "Only used without Upscaling." }] },
+    { label = "Quality Preset", kind = "preset", choices = [["low", "Low"], ["ps4", "Original (PS4)"], ["high", "High"], ["max", "Max"]], sets = { low = { texture_filtering = "4x", shadows = "low", detail_distance = "75", ambient_occlusion = "off", reflections = "off" }, ps4 = { texture_filtering = "4x", shadows = "ps4", detail_distance = "100", ambient_occlusion = "half", reflections = "on" }, high = { texture_filtering = "16x", shadows = "ps4", detail_distance = "150", ambient_occlusion = "half", reflections = "on" }, max = { texture_filtering = "16x", shadows = "high", detail_distance = "300", ambient_occlusion = "full", reflections = "on" } } },
+    { label = "Texture Filtering", key = "texture_filtering", default = "4x", choices = [["4x", "Original (PS4)"], ["8x", "8x"], ["16x", "16x"]] },
+    { label = "Shadow Quality", key = "shadows", default = "ps4", choices = [["low", "Low"], ["ps4", "Original (PS4)"], ["high", "High"]] },
+    { label = "Detail Distance", key = "detail_distance", kind = "number", default = "100", offers = [50, 75, 100, 150, 200, 250, 300], unit = " %", named = { 100 = "100 % (Original)" } },
+    { label = "Ambient Occlusion", key = "ambient_occlusion", default = "half", choices = [["off", "Off"], ["half", "Half Resolution"], ["full", "Full Resolution"]] },
+    { label = "Ray-Traced Shadows", key = "ray_traced_shadows", kind = "switch", default = "off", idle = [{ lacks = "ray-tracing", says = "This graphics card has no ray tracing." }] },
+    { label = "Ray-Traced AO", key = "ray_traced_ao", default = "off", choices = [["off", "Off"], ["half", "Half Resolution"], ["on", "Full Resolution"]], idle = [{ lacks = "ray-tracing", says = "This graphics card has no ray tracing." }] },
+    { label = "Field of View", key = "field_of_view", kind = "number", default = "70", offers = [60, 65, 70, 75, 80, 85, 90, 95, 100, 105, 110], named = { 70 = "70 (Original)" } },
+    { label = "Camera Distance", key = "camera_distance", kind = "number", default = "100", offers = [50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 175, 200], unit = " %", named = { 100 = "100 % (Original)" } },
+]
+
+[[settings.pages]]
+name = "Effects"
+rows = [
+    { label = "Sharpening", key = "sharpening", kind = "number", default = "100", offers = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 160, 170, 180, 190, 200], unit = " %", named = { 0 = "Off", 100 = "100 % (Original)" } },
+    { label = "Motion Blur", key = "motion_blur", kind = "switch", default = "on" },
+    { label = "Depth of Field", key = "depth_of_field", kind = "switch", default = "on" },
+    { label = "Bloom", key = "bloom", kind = "switch", default = "on" },
+    { label = "Vignette", key = "vignette", kind = "switch", default = "on" },
+    { label = "Chromatic Aberration", key = "chromatic_aberration", kind = "switch", default = "on" },
+    { label = "Reflections", key = "reflections", kind = "switch", default = "on" },
+    { label = "Volumetric Fog", key = "volumetric_fog", kind = "switch", default = "on" },
+    { label = "Light Shafts", key = "light_shafts", kind = "switch", default = "on" },
+]
+
+[[settings.pages]]
+name = "Audio"
+rows = [
+    { label = "Volume", key = "volume", kind = "number", default = "100", offers = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100], unit = " %" },
+    { label = "Audio Device", key = "audio_device", kind = "sound-device", default = "default" },
+    { label = "Speaker Setup", key = "speakers", default = "auto", choices = [["auto", "Automatic"], ["stereo", "Stereo"], ["5.1", "5.1 Surround"], ["7.1", "7.1 Surround"], ["headphones", "Sonic / Atmos"]] },
+    { label = "Mute in Background", key = "mute_in_background", kind = "switch", default = "on", idle = [{ key = "pause_in_background", is = ["on"], says = "The game already pauses in the background." }] },
+]
+
+[[settings.pages]]
+name = "Interface"
+rows = [
+    { label = "HUD Size", key = "hud_scale", kind = "number", default = "100", offers = [50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100, 105, 110, 115, 120, 125, 130, 135, 140, 145, 150], unit = " %" },
+    { label = "HUD Width", key = "hud_width", default = "frame", choices = [["frame", "Centered"], ["full", "Full Width"]], idle = [{ lacks = "wide", says = "Only used on an ultrawide screen." }], hint = "How far the HUD spreads out on an ultrawide screen." },
+    { label = "HUD Edge Distance", key = "hud_margin", kind = "number", default = "0", offers = [0, 2, 4, 6, 8, 10], unit = " %", hint = "How far the HUD stays from the edges of the screen." },
+    { label = "Menu Size", key = "menu_size", kind = "number", default = "100", offers = [60, 65, 70, 75, 80, 85, 90, 95, 100, 105, 110], unit = " %" },
+    { label = "Performance Overlay", key = "performance", default = "off", choices = [["off", "Off"], ["small", "FPS Only"], ["full", "Detailed"]] },
+    { label = "Skip Intro Logos", key = "skip_intro", kind = "switch", default = "off" },
+    { label = "Pause in Background", key = "pause_in_background", kind = "switch", default = "off" },
+]
+
+[[settings.pages]]
+name = "Controls"
+rows = [
+    { label = "Mouse Sensitivity", key = "mouse_sensitivity_x", kind = "number", file = "input.txt", default = "1", share = true, offers = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 160, 170, 180, 190, 200, 210, 220, 230, 240, 250, 260, 270, 280, 290, 300], unit = " %" },
+    { label = "Vertical Sensitivity", key = "mouse_sensitivity_y", kind = "number", file = "input.txt", default = "1", share = true, offers = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 160, 170, 180, 190, 200, 210, 220, 230, 240, 250, 260, 270, 280, 290, 300], unit = " %" },
+    { label = "Invert Mouse X", key = "mouse_invert_x", kind = "switch", default = "off", file = "input.txt" },
+    { label = "Invert Mouse Y", key = "mouse_invert_y", kind = "switch", default = "off", file = "input.txt" },
+    { label = "Button Prompts", key = "button_prompts", default = "auto", choices = [["auto", "Automatic"], ["keyboard", "Keyboard & Mouse"], ["xbox", "Xbox"], ["playstation", "PlayStation"], ["off", "Off"]], hint = "The buttons the game shows. Automatic follows what you play with." },
+    { label = "Mouse Look", key = "mouse_look", kind = "switch", default = "on", file = "input.txt", hint = "The mouse turns the camera." },
+    { label = "Vibration", key = "vibration", kind = "number", default = "100", offers = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100], unit = " %" },
+]
+
+[[settings.pages]]
+name = "Extras"
+rows = [
+    { label = "Trico's Drool", key = "trico_drool", kind = "switch", default = "off", hint = "Trico drools over the smell pots. Cut before release." },
+    { label = "Cut Narration", key = "cut_hints", kind = "switch", default = "off", hint = "Hints cut before release. They don't count for the hints trophy." },
+    { label = "E3 Slow Motion", key = "e3_slow_motion", kind = "switch", default = "off", hint = "The jump at the collapsing bridge slows down as in the E3 demo." },
+    { label = "Trico Plays", key = "trico_play", kind = "switch", default = "off", hint = "Trico now and then sniffs and paws the boy. Cut before release." },
+]
+
+[[settings.pages]]
+name = "Saves"
+rows = [
+    { label = "Backups to Keep", key = "save_backups", kind = "number", default = "20", choices = [["0", "Off"]], offers = [5, 10, 20, 50, 100] },
+]
+
+[keys]
+kind = "controls"
+file = "input.txt"
+keys = "{}"
+buttons = "pad_{}"
+names = "sotc"
+pad = [["A", "A"], ["B", "B"], ["X", "X"], ["Y", "Y"], ["LB", "LB"], ["RB", "RB"], ["LT", "LT"], ["RT", "RT"], ["LS", "LS"], ["RS", "RS"], ["Start", "Menu"], ["Back", "View"], ["DpadUp", "D-pad Up"], ["DpadDown", "D-pad Down"], ["DpadLeft", "D-pad Left"], ["DpadRight", "D-pad Right"], ["Share", "Share"], ["Touchpad", "Touchpad"], ["Paddle1", "Paddle 1"], ["Paddle2", "Paddle 2"], ["Paddle3", "Paddle 3"], ["Paddle4", "Paddle 4"]]
+controls = [
+    { id = "ls_up", label = "Move Forward", keys = "W" },
+    { id = "ls_down", label = "Move Back", keys = "S" },
+    { id = "ls_left", label = "Move Left", keys = "A" },
+    { id = "ls_right", label = "Move Right", keys = "D" },
+    { id = "walk", label = "Walk (Hold)", keys = "LShift" },
+    { id = "triangle", label = "Jump (Triangle)", keys = "Space", pad = "A" },
+    { id = "circle", label = "Grab (Circle)", keys = "E, MouseLeft", pad = "Y" },
+    { id = "cross", label = "Crouch (Cross)", keys = "C, Enter", pad = "B" },
+    { id = "square", label = "Throw (Square)", keys = "F, MouseRight", pad = "X" },
+    { id = "r1", label = "R1", keys = "Q, Mouse5", pad = "RB" },
+    { id = "l1", label = "L1", keys = "R, Mouse4", pad = "LB" },
+    { id = "r2", label = "R2", keys = "X", pad = "RT" },
+    { id = "l2", label = "L2", keys = "Z", pad = "LT" },
+    { id = "r3", label = "R3", keys = "V, MouseMiddle", pad = "RS" },
+    { id = "l3", label = "L3", keys = "B", pad = "LS" },
+    { id = "up", label = "D-pad Up", keys = "Up", pad = "DpadUp" },
+    { id = "down", label = "D-pad Down", keys = "Down", pad = "DpadDown" },
+    { id = "left", label = "D-pad Left", keys = "Left", pad = "DpadLeft" },
+    { id = "right", label = "D-pad Right", keys = "Right", pad = "DpadRight" },
+    { id = "rs_up", label = "Camera Up", keys = "I" },
+    { id = "rs_down", label = "Camera Down", keys = "K" },
+    { id = "rs_left", label = "Camera Left", keys = "J" },
+    { id = "rs_right", label = "Camera Right", keys = "L" },
+    { id = "pause_back", label = "Pause / Back", keys = "Escape" },
+    { id = "options", label = "Options", keys = "Tab", pad = "Start" },
+    { id = "touchpad", label = "Touchpad", keys = "T", pad = "Touchpad, Back" },
+]

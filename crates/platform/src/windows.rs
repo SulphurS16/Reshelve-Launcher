@@ -5,12 +5,14 @@ use std::os::windows::ffi::{OsStrExt, OsStringExt};
 use std::path::{Path, PathBuf};
 
 use windows_sys::Win32::Devices::Display::{
-    DISPLAYCONFIG_DEVICE_INFO_GET_SOURCE_NAME, DISPLAYCONFIG_DEVICE_INFO_GET_TARGET_NAME, DISPLAYCONFIG_MODE_INFO, DISPLAYCONFIG_PATH_INFO, DISPLAYCONFIG_SOURCE_DEVICE_NAME,
+    DISPLAYCONFIG_DEVICE_INFO_GET_ADVANCED_COLOR_INFO, DISPLAYCONFIG_DEVICE_INFO_GET_SOURCE_NAME, DISPLAYCONFIG_GET_ADVANCED_COLOR_INFO, DISPLAYCONFIG_DEVICE_INFO_GET_TARGET_NAME, DISPLAYCONFIG_MODE_INFO, DISPLAYCONFIG_PATH_INFO, DISPLAYCONFIG_SOURCE_DEVICE_NAME,
     DISPLAYCONFIG_TARGET_DEVICE_NAME, DisplayConfigGetDeviceInfo, GetDisplayConfigBufferSizes, QDC_ONLY_ACTIVE_PATHS, QueryDisplayConfig,
 };
 use windows_sys::Win32::Foundation::{CloseHandle, ERROR_ALREADY_EXISTS, GetLastError, HANDLE, HWND, INVALID_HANDLE_VALUE, LPARAM, MAX_PATH, RECT, WAIT_OBJECT_0};
 use windows_sys::Win32::Graphics::Dwm::{DWMWA_CAPTION_COLOR, DWMWA_TEXT_COLOR, DwmSetWindowAttribute};
-use windows_sys::Win32::Graphics::Gdi::{DEVMODEW, DM_INTERLACED, EnumDisplayMonitors, EnumDisplaySettingsExW, GetMonitorInfoW, HDC, HMONITOR, MONITORINFOEXW};
+use windows_sys::Win32::Graphics::Gdi::{
+    DEVMODEW, DISPLAY_DEVICEW, DM_INTERLACED, ENUM_CURRENT_SETTINGS, EnumDisplayDevicesW, EnumDisplayMonitors, EnumDisplaySettingsExW, GetMonitorInfoW, HDC, HMONITOR, MONITORINFOEXW,
+};
 use windows_sys::Win32::Storage::FileSystem::{FILE_ATTRIBUTE_HIDDEN, GetDiskFreeSpaceExW, GetDriveTypeW, GetLogicalDrives, GetVolumePathNameW, SetFileAttributesW};
 use windows_sys::Win32::System::Com::CoTaskMemFree;
 use windows_sys::Win32::System::Diagnostics::ToolHelp::{CreateToolhelp32Snapshot, PROCESSENTRY32W, Process32FirstW, Process32NextW, TH32CS_SNAPPROCESS};
@@ -18,11 +20,13 @@ use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows_sys::Win32::System::Registry::{
     HKEY, HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE, KEY_READ, RRF_RT_REG_DWORD, RRF_RT_REG_SZ, RegCloseKey, RegEnumKeyExW, RegEnumValueW, RegGetValueW, RegOpenKeyExW,
 };
+use windows_sys::Win32::System::Power::{ES_CONTINUOUS, ES_SYSTEM_REQUIRED, SetThreadExecutionState};
 use windows_sys::Win32::System::SystemInformation::{ComputerNamePhysicalDnsHostname, GetComputerNameExW};
 use windows_sys::Win32::System::Threading::{
     CreateEventW, CreateMutexW, INFINITE, OpenProcess, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION, QueryFullProcessImageNameW, SetEvent, WaitForSingleObject,
 };
 use windows_sys::Win32::UI::HiDpi::{GetDpiForWindow, GetSystemMetricsForDpi};
+use windows_sys::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, MAPVK_VK_TO_CHAR, MAPVK_VSC_TO_VK, MapVirtualKeyW, VK_NUMPAD0};
 use windows_sys::Win32::UI::Shell::{
     FOLDERID_Desktop, FOLDERID_Documents, FOLDERID_Downloads, FOLDERID_LocalAppData, FOLDERID_Pictures, FOLDERID_Profile, FOLDERID_Programs, FOLDERID_RoamingAppData,
     FOLDERID_SavedGames, FOLDERID_Videos, KF_FLAG_DONT_VERIFY, SHGetKnownFolderPath, ShellExecuteW,
@@ -236,7 +240,7 @@ pub fn monitors() -> Vec<Monitor> {
         if unsafe { GetMonitorInfoW(m, (&raw mut i).cast()) } != 0 {
             let id = from_wide(&i.szDevice).to_string_lossy().into_owned();
             let main = i.monitorInfo.dwFlags & MONITORINFOF_PRIMARY != 0;
-            unsafe { &mut *(list as *mut Vec<(Monitor, i32)>) }.push((Monitor { name: id.clone(), modes: modes(&id), id, main }, i.monitorInfo.rcMonitor.left));
+            unsafe { &mut *(list as *mut Vec<(Monitor, i32)>) }.push((Monitor { name: id.clone(), modes: modes(&id), now: shown_now(&id), hdr: None, id, main }, i.monitorInfo.rcMonitor.left));
         }
         1
     }
@@ -244,11 +248,53 @@ pub fn monitors() -> Vec<Monitor> {
     unsafe { EnumDisplayMonitors(std::ptr::null_mut(), std::ptr::null(), Some(one), &raw mut list as LPARAM) };
     list.sort_by_key(|(m, left)| (!m.main, *left));
     let names = monitor_names();
-    let named = |m: Monitor| match names.iter().find(|(id, n)| *id == m.id && !n.is_empty()) {
-        Some((_, n)) => Monitor { name: n.clone(), ..m },
+    let named = |m: Monitor| match names.iter().find(|(id, ..)| *id == m.id) {
+        Some((_, n, hdr)) => Monitor { name: if n.is_empty() { m.name } else { n.clone() }, hdr: *hdr, ..m },
         None => m,
     };
     list.into_iter().map(|(m, _)| named(m)).collect()
+}
+
+fn shown_now(id: &str) -> (u32, u32, u32) {
+    let mut m: DEVMODEW = unsafe { std::mem::zeroed() };
+    m.dmSize = size_of::<DEVMODEW>() as u16;
+    unsafe { EnumDisplaySettingsExW(wide(id).as_ptr(), ENUM_CURRENT_SETTINGS, &mut m, 0) };
+    (m.dmPelsWidth, m.dmPelsHeight, m.dmDisplayFrequency)
+}
+
+/// What the graphics cards with a monitor are called.
+pub fn graphics_cards() -> Vec<String> {
+    let mut found: Vec<String> = Vec::new();
+    for i in 0..64 {
+        let mut d: DISPLAY_DEVICEW = unsafe { std::mem::zeroed() };
+        d.cb = size_of::<DISPLAY_DEVICEW>() as u32;
+        if unsafe { EnumDisplayDevicesW(std::ptr::null(), i, &mut d, 0) } == 0 {
+            break;
+        }
+        let name = from_wide(&d.DeviceString).to_string_lossy().trim().to_owned();
+        if !name.is_empty() && !found.contains(&name) {
+            found.push(name);
+        }
+    }
+    found
+}
+
+/// A helper program without a console window of its own, which leaves the rest of the PC its share.
+pub fn unseen(command: &mut std::process::Command) {
+    use std::os::windows::process::CommandExt as _;
+    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+    const BELOW_NORMAL_PRIORITY_CLASS: u32 = 0x4000;
+    command.creation_flags(CREATE_NO_WINDOW | BELOW_NORMAL_PRIORITY_CLASS);
+}
+
+/// Lets a program that was just started come to the front, which only the one in front may allow.
+pub fn let_in_front(id: u32) {
+    unsafe { AllowSetForegroundWindow(id) };
+}
+
+/// Keeps the PC from going to sleep while long work goes on in this thread.
+pub fn keep_awake(on: bool) {
+    unsafe { SetThreadExecutionState(if on { ES_CONTINUOUS | ES_SYSTEM_REQUIRED } else { ES_CONTINUOUS }) };
 }
 
 fn modes(id: &str) -> Vec<(u32, u32, u32)> {
@@ -270,8 +316,8 @@ fn modes(id: &str) -> Vec<(u32, u32, u32)> {
     all
 }
 
-/// The names the monitors give themselves, by the system's name for them.
-fn monitor_names() -> Vec<(String, String)> {
+/// The names the monitors give themselves, by the system's name for them, and whether they show HDR.
+fn monitor_names() -> Vec<(String, String, Option<bool>)> {
     let mut names = Vec::new();
     unsafe {
         let (mut paths, mut modes) = (0u32, 0u32);
@@ -294,7 +340,13 @@ fn monitor_names() -> Vec<(String, String)> {
             (to.header.adapterId, to.header.id) = (p.targetInfo.adapterId, p.targetInfo.id);
             if DisplayConfigGetDeviceInfo(&mut from.header) == 0 && DisplayConfigGetDeviceInfo(&mut to.header) == 0 {
                 let text = |t: &[u16]| from_wide(t).to_string_lossy().trim().to_owned();
-                names.push((text(&from.viewGdiDeviceName), text(&to.monitorFriendlyDeviceName)));
+                let mut colour: DISPLAYCONFIG_GET_ADVANCED_COLOR_INFO = std::mem::zeroed();
+                colour.header.r#type = DISPLAYCONFIG_DEVICE_INFO_GET_ADVANCED_COLOR_INFO;
+                colour.header.size = size_of::<DISPLAYCONFIG_GET_ADVANCED_COLOR_INFO>() as u32;
+                (colour.header.adapterId, colour.header.id) = (p.targetInfo.adapterId, p.targetInfo.id);
+                // The second bit says it is on, the third that it is only wide colours on an ordinary screen.
+                let hdr = (DisplayConfigGetDeviceInfo(&mut colour.header) == 0).then(|| colour.Anonymous.value & 0b110 == 0b010);
+                names.push((text(&from.viewGdiDeviceName), text(&to.monitorFriendlyDeviceName), hdr));
             }
         }
     }
@@ -363,6 +415,22 @@ pub fn ask_to_close(id: u32) {
         1
     }
     unsafe { EnumWindows(Some(one), id as LPARAM) };
+}
+
+/// The key held down on the number pad, 0 to 9. The window library doesn't tell them from the ones above
+/// the letters.
+pub fn number_pad() -> Option<u8> {
+    (0..10u8).find(|n| unsafe { GetAsyncKeyState(i32::from(VK_NUMPAD0) + i32::from(*n)) } < 0)
+}
+
+/// What stands on the player's own keyboard where an American one has this letter.
+pub fn sign_on(letter: char) -> Option<char> {
+    // The keys' places, which are the same on every keyboard.
+    const ROWS: [(u32, &str); 3] = [(0x10, "QWERTYUIOP"), (0x1e, "ASDFGHJKL"), (0x2c, "ZXCVBNM")];
+    let place = ROWS.iter().find_map(|(first, row)| row.find(letter.to_ascii_uppercase()).map(|n| first + n as u32))?;
+    let sign = unsafe { MapVirtualKeyW(MapVirtualKeyW(place, MAPVK_VSC_TO_VK), MAPVK_VK_TO_CHAR) };
+    // The highest bit marks a key that only adds an accent to the next one.
+    char::from_u32(sign & 0xffff).filter(|c| !c.is_control())
 }
 
 /// For a failure before the launcher has a window to say it in.

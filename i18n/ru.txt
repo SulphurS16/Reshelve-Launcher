@@ -1,0 +1,384 @@
+Game	Игра
+Language	Язык
+Automatic	Автоматически
+Subtitles	Субтитры
+Same as Above	Как выше
+Voices	Озвучка
+Display	Экран
+Window Mode	Режим отображения
+Windowed	В окне
+Borderless	Окно без рамки
+Fullscreen	Полный экран
+Monitor	Монитор
+You have only one screen.	Подключён только один монитор.
+Resolution	Разрешение
+Refresh Rate	Частота обновления
+Only used in Fullscreen.	Работает только в полноэкранном режиме.
+Aspect Ratio	Соотношение сторон
+Frame Rate Limit	Лимит FPS
+Match Screen	Частота монитора
+Unlimited	Без ограничений
+Custom	Пользовательское
+V-Sync	V-Sync
+Stops screen tearing. Off reacts fastest.	Убирает разрывы кадра. Если выключить, отклик будет быстрее.
+On	Вкл.
+Fast	Быстрая
+Off	Выкл.
+Frames In Between	Frames In Between
+Extra real frames drawn by the graphics card. Automatic adds them when it has power to spare.	Дополнительные настоящие кадры от видеокарты. Автоматически включаются, если есть запас мощности.
+Frame Generation	Frame Generation
+Adds generated frames for a higher FPS. 3x and 4x need an RTX 50 card.	Добавляет сгенерированные кадры для большего FPS. Для 3x и 4x нужна карта RTX 50.
+Low Latency	Low Latency
+Makes the game react faster to what you press.	Игра быстрее реагирует на нажатия.
+Graphics	Графика
+Upscaling	Upscaling
+Upscaling Quality	Качество Upscaling
+Native AA renders at full resolution and looks best. Ultra Performance is fastest.	Native AA работает в полном разрешении и выглядит лучше всех. Быстрее всех Ultra Performance.
+Native AA	Native AA
+Quality	Quality
+Balanced	Balanced
+Performance	Performance
+Ultra Performance	Ultra Performance
+Only used with Upscaling.	Работает только с Upscaling.
+Render Scale	Render Scale
+Visual Mode	Визуальный режим
+{} % (Native)	{} % (нативное)
+{} % (Supersampling)	{} % (суперсэмплинг)
+Only used without Upscaling.	Работает только без Upscaling.
+DLSS Model	Модель DLSS
+The AI model DLSS uses. Default leaves the choice to NVIDIA.	Модель ИИ для DLSS. По умолчанию выбирает NVIDIA.
+Default	По умолчанию
+Only used with DLSS.	Работает только с DLSS.
+Anti-Aliasing	Anti-Aliasing
+Quality Preset	Качество графики
+Low	Низкое
+Original (PS5)	Как на PS5
+High	Высокое
+Max	Максимальное
+Texture Quality	Качество текстур
+Low uses less VRAM.	Низкое качество требует меньше видеопамяти.
+Texture Filtering	Фильтрация текстур
+Shadow Quality	Качество теней
+Shadow Distance	Дальность теней
+{} % (Original)	{} % (PS4)
+Detail Distance	Детализация вдали
+Geometry Detail	Детализация геометрии
+How finely stone and walls are shaped.	Насколько тонко проработаны камень и стены.
+Field of View	Поле зрения
+{} (Original)	{} (PS4)
+Camera Distance	Отдаление камеры
+Effects	Эффекты
+Sharpening	Резкость
+Depth of Field	Глубина резкости
+Bloom	Свечение
+Vignette	Виньетка
+Audio	Звук
+Audio Device	Устройство вывода
+Speaker Setup	Динамики
+Headphones	Наушники
+Stereo	Стерео
+5.1 Surround	5.1 Объёмный звук
+7.1 Surround	7.1 Объёмный звук
+Mute in Background	Отключать звук в фоне
+The game already pauses in the background.	В фоне игра и так стоит на паузе.
+Interface	Интерфейс
+HUD Size	Размер HUD
+HUD Width	Ширина HUD
+How far the HUD spreads out on an ultrawide screen.	Определяет, как широко расставлен HUD на Ultrawide-мониторе.
+Full Width	Во всю ширину
+Only used on an ultrawide screen.	Работает только на Ultrawide-мониторе.
+HUD Edge Distance	Отступ HUD от края
+How far the HUD stays from the edges of the screen.	Расстояние от HUD до краёв экрана.
+Menu Size	Размер меню
+Performance Overlay	Overlay производительности
+FPS Only	Только FPS
+Detailed	Подробный
+Skip Intro Logos	Пропускать логотипы
+Pause in Background	Пауза в фоне
+Controls	Управление
+Mouse Sensitivity	Чувствительность мыши
+Vertical Sensitivity	Чувствительность по Y
+Invert Mouse X	Инверсия мыши по X
+Invert Mouse Y	Инверсия мыши по Y
+Button Prompts	Значки кнопок
+The buttons the game shows. Automatic follows what you play with.	Кнопки, которые показывает игра. Автоматически подстраиваются под то, на чём вы играете.
+Keyboard & Mouse	Клавиатура и мышь
+Saves	Сохранения
+Save Folder	Папка сохранений
+Documents	Документы
+Saved Games Folder	Системная папка
+Backups to Keep	Резервные копии
+Move Forward	Движение вперёд
+Move Back	Движение назад
+Move Left	Движение влево
+Move Right	Движение вправо
+Walk	Шаг
+Roll, Dash	Перекат, рывок
+Attack	Атака
+Strong Attack	Сильная атака
+Guard	Блок
+Parry	Парирование
+Two-Handed	Двуручный хват
+Use Item	Использовать предмет
+Interact	Взаимодействие
+Lock On	Захват цели
+Left Stick Press	Нажатие левого джойстика
+Tool Belt	Пояс
+Touch Pad Right	Правая часть тачпада
+Menu	Меню
+Next Spell	Следующее заклинание
+Next Item	Следующий предмет
+Right Weapon	Правое оружие
+Left Weapon	Левое оружие
+Camera Up	Камера вверх
+Camera Down	Камера вниз
+Camera Left	Камера влево
+Camera Right	Камера вправо
+D-pad Up	Крестовина вверх
+D-pad Down	Крестовина вниз
+D-pad Left	Крестовина влево
+D-pad Right	Крестовина вправо
+The game was closed by another program.	Игру закрыла другая программа.
+The game was started the wrong way. Use the launcher.	Игра запущена неправильно. Используйте лаунчер.
+The game's files are incomplete or damaged.	Часть файлов игры отсутствует или повреждена.
+The graphics driver stopped responding. Updating it may help.	Драйвер видеокарты перестал отвечать. Попробуйте его обновить.
+Your PC ran out of memory. Close other programs and try again.	Не хватило оперативной памяти. Закройте другие программы и попробуйте снова.
+Your processor is too old for the game.	Ваш процессор слишком старый для этой игры.
+The game is already running.	Игра уже запущена.
+Another program is blocking the game. Close overlays and try again.	Игре мешает другая программа. Закройте все Overlay и попробуйте снова.
+The game needs Vulkan 1.3. Updating your graphics driver may help.	Для игры нужен Vulkan 1.3. Попробуйте обновить драйвер видеокарты.
+The game couldn't start. The logs show what happened.	Игра не запустилась. Подробности в логах.
+The game crashed. The logs show what happened.	Игра вылетела. Подробности в логах.
+Turn on HDR in your system's display settings first.	Сначала включите HDR в системных настройках экрана.
+HDR Brightness	Яркость HDR
+Match Desktop	Как на рабочем столе
+Only used with HDR.	Работает только с HDR.
+Original (PS4)	Как на PS4
+Foliage Distance	Дальность растительности
+Ray-Traced Shadows	Тени с Ray Tracing
+This graphics card has no ray tracing.	Эта видеокарта не поддерживает Ray Tracing.
+Ray-Traced AO	AO с Ray Tracing
+Motion Blur	Размытие в движении
+Film Grain	Зернистость
+Volume	Громкость
+Centered	По центру
+Cutscene Bars	Полосы в роликах
+Black bars in cutscenes. Automatic hides them on an ultrawide screen.	Чёрные полосы в роликах. Автоматически скрывает их на Ultrawide-мониторе.
+Vibration	Вибрация
+Stick Dead Zone	Мёртвая зона джойстиков
+How far a stick has to move before the game reacts.	Насколько нужно отклонить джойстик, чтобы игра отреагировала.
+Jump, Confirm	Прыжок, подтверждение
+Grab	Схватить
+Aim	Прицеливание
+Call and Ride Agro	Позвать и оседлать Агро
+Roll, Back	Перекат, назад
+Focus Camera	Фокусировка камеры
+Look at Colossus	Посмотреть на колосса
+Right Stick (Press)	Нажатие правого джойстика
+Left Stick (Press)	Нажатие левого джойстика
+Put Weapon Away	Убрать оружие
+Bow	Лук
+Sword	Меч
+Pause, Back	Пауза, назад
+Pause Menu	Меню паузы
+World Map	Карта мира
+Photo Mode	Фоторежим
+Free Camera	Свободная камера
+Screenshot	Скриншот
+Share	Поделиться
+Touchpad	Сенсорная панель
+Paddle {}	Paddle {}
+The game's files weren't found.	Файлы игры не найдены.
+The port needs Shadow of the Colossus with update 1.01.	Для порта нужна Shadow of the Colossus с обновлением 1.01.
+The port can't write to its folder. The disk may be full.	Порт не может записывать в свою папку. Возможно, диск заполнен.
+This version of the game isn't supported yet. Please report it.	Это издание игры пока не поддерживается. Сообщите нам о нём.
+Allow Overlays (Discord, Steam)	Разрешить оверлеи (Discord, Steam)
+Other programs may draw over the game. Turn it off if the game crashes.	Другие программы могут рисовать поверх игры. Выключите, если игра вылетает.
+{} nits (Original)	{} nits (PS4)
+Graphics Card	Видеокарта
+Ambient Occlusion	Ambient Occlusion
+Half Resolution	Половинное разрешение
+Full Resolution	Полное разрешение
+Chromatic Aberration	Хроматическая аберрация
+Reflections	Отражения
+Volumetric Fog	Объёмный туман
+Light Shafts	Лучи света
+Mouse Look	Обзор мышью
+The mouse turns the camera.	Мышь поворачивает камеру.
+Extras	Дополнительно
+Trico's Drool	Слюна Трико
+Trico drools over the smell pots. Cut before release.	Трико пускает слюни у горшков с запахом. Вырезано до выхода.
+Cut Narration	Вырезанное повествование
+Hints cut before release. They don't count for the hints trophy.	Подсказки, вырезанные до выхода. В трофей за подсказки не идут.
+E3 Slow Motion	Замедление с E3
+The jump at the collapsing bridge slows down as in the E3 demo.	Прыжок на рушащемся мосту замедляется, как в демо с E3.
+Trico Plays	Трико играет
+Trico now and then sniffs and paws the boy. Cut before release.	Трико иногда обнюхивает и трогает мальчика лапой. Вырезано до выхода.
+Walk (Hold)	Шаг (Удерживать)
+Jump (Triangle)	Прыжок (Треугольник)
+Grab (Circle)	Схватить (Круг)
+Crouch (Cross)	Присесть (Крестик)
+Throw (Square)	Бросить (Квадрат)
+Pause / Back	Пауза / назад
+Options	Параметры
+Nearby Only	Только вблизи
+Everywhere	Везде
+Lens Flares	Блики объектива
+Surround	Объёмный звук
+Main Attack	Основная атака
+Zoom	Масштаб
+Heavy Attack	Мощная атака
+Special Power	Особая сила
+Jump	Прыжок
+Dash	Рывок
+Melee	Ближний бой
+Karmic Actions	Репутация
+Karmic Attack	Репутационная атака
+Scan	Сканирование
+The port needs inFAMOUS Second Son with update 1.07.	Для порта нужна inFAMOUS Second Son с обновлением 1.07.
+Controller Sounds	Звуки контроллера
+Plays the sounds meant for the PS4 controller's speaker.	Воспроизводит звуки, предназначенные для динамика контроллера PS4.
+Stasis Attack	Стазисная атака
+Melee Finisher	Добивание в ближнем бою
+Neon Singularity	Неоновая сингулярность
+Ping	Обнаружение
+The port needs inFAMOUS First Light with update 1.04.	Для порта нужна inFAMOUS First Light с обновлением 1.04.
+Space	Пробел
+Enter	Enter
+Backspace	Backspace
+Up Arrow	Стрелка вверх
+Down Arrow	Стрелка вниз
+Left Arrow	Стрелка влево
+Right Arrow	Стрелка вправо
+Shift	Shift
+Ctrl	Ctrl
+Alt	Alt
+Left Shift	Левый Shift
+Right Shift	Правый Shift
+Left Ctrl	Левый Ctrl
+Right Ctrl	Правый Ctrl
+Left Alt	Левый Alt
+Right Alt	Правый Alt
+Insert	Insert
+Delete	Delete
+Home	Home
+End	End
+Page Up	Page Up
+Page Down	Page Down
+Caps Lock	Caps Lock
+Left Mouse Button	Левая кнопка мыши
+Right Mouse Button	Правая кнопка мыши
+Middle Mouse Button	Средняя кнопка мыши
+Mouse Button 4	Кнопка мыши 4
+Mouse Button 5	Кнопка мыши 5
+Wheel Up	Колёсико вверх
+Wheel Down	Колёсико вниз
+Automatic ({})	Автоматически ({})
+Match Screen ({})	Частота монитора ({})
+{} (Super Ultrawide)	{} (Super Ultrawide)
+{} (Ultrawide)	{} (Ultrawide)
+{} (Custom)	{} (свой)
+Numpad {}	Num {}
+The game isn't in this folder.	В этой папке нет игры.
+This is {}. The port needs Demon's Souls.	Это {}. Для порта нужна Demon's Souls.
+This is {}. The port needs Shadow of the Colossus.	Это {}. Для порта нужна Shadow of the Colossus.
+This is {}. The port needs inFAMOUS Second Son.	Это {}. Для порта нужна inFAMOUS Second Son.
+This is {}. The port needs inFAMOUS First Light.	Это {}. Для порта нужна inFAMOUS First Light.
+This is {}. The port needs The Last Guardian.	Это {}. Для порта нужна The Last Guardian.
+Update {} is missing. Put it in the game's folder or beside it.	Нет обновления {}. Положите его в папку игры или рядом с ней.
+Update {} is missing. Put it in a folder named {}.	Нет обновления {}. Положите его в папку с названием {}.
+The update is version {}. The port needs {}.	Это обновление {}. Для порта нужно {}.
+{} is missing.	Не хватает {}.
+{} is damaged.	Файл {} повреждён.
+{} is still encrypted. The port needs decrypted files.	Файл {} всё ещё зашифрован. Для порта нужны расшифрованные файлы.
+{} is untested but should work.	Версия {} не проверялась, но должна работать.
+{} files are missing.	Не хватает {} файлов.
+{} files are damaged.	Найдены повреждённые файлы ({}).
+{} is incomplete. Copy it again.	{} неполный. Скопируйте его ещё раз.
+The archive can't be read. It may be damaged.	Не удаётся прочитать архив. Возможно, он повреждён.
+There is no language file in {}, such as {}.	В {} нет языкового файла, например {}.
+Choose the folder that holds the game and its update.	Выберите папку с игрой и обновлением.
+Game found, version {}	Игра найдена, версия {}
+DLC found. {}	Найдены дополнения. {}
+Every file is intact.	Все файлы в порядке.
+Checking the game's files, {} %	Проверка файлов игры, {} %
+Check Files	Проверить файлы
+The logs list all of them.	Полный список есть в логах.
+Shaders	Shaders
+Not prepared yet, takes a few minutes	Не готовы, это займёт несколько минут
+Preparing shaders, {} %	Подготовка Shaders, {} %
+Ready	Готовы
+Ready, except for some shaders	Часть Shaders не удалось подготовить
+Prepare Shaders	Подготовить Shaders
+The shaders are ready.	Shaders готовы.
+The shaders aren't prepared yet. The game may stutter without them.	Shaders ещё не готовы. Без них игра может подтормаживать.
+Play Anyway	Всё равно играть
+Stop	Остановить
+Settings chosen for your {}.	Настройки подобраны под видеокарту {}.
+DLSS needs a file from NVIDIA. Download it now? By doing so you accept NVIDIA's license.	Для DLSS нужен файл от NVIDIA. Скачать сейчас? Скачивая его, вы принимаете лицензию NVIDIA.
+Download	Скачать
+License	Лицензия
+Downloading DLSS, {} %	Загрузка DLSS, {} %
+DLSS is ready.	DLSS готов.
+Key Bindings	Назначение клавиш
+Controller	Геймпад
+Press the new key for {}. Esc keeps {}.	Нажмите новую клавишу для «{}». Esc оставит {}.
+Reset Bindings	Сбросить назначения
+All keys and buttons are back to default.	Все клавиши и кнопки сброшены.
+No Key	Без клавиши
+PS4 Trophy Key (optional)	Ключ трофеев PS4 (необязательно)
+Saved	Сохранен
+Clear	Очистить
+Shows the real names of the trophies. The key has 32 digits.	Показывает настоящие названия трофеев. В ключе 32 знака.
+This isn't a trophy key. It has 32 digits from 0 to F.	Это не ключ трофеев. В нём 32 знака от 0 до F.
+The trophy key doesn't fit this game's trophies.	Ключ не подходит к трофеям этой игры.
+The trophy key is saved.	Ключ трофеев сохранен.
+Trophy {}	Трофей {}
+Its name needs your PS4 trophy key.	Для названия нужен ваш ключ трофеев PS4.
+Import PS4 Save	Импорт с PS4
+Import PS5 Save	Импорт с PS5
+There is no PS4 save in that folder.	В этой папке нет сохранений с PS4.
+There is no PS5 save in that folder.	В этой папке нет сохранений с PS5.
+It is still encrypted or from another game.	Оно ещё зашифровано или от другой игры.
+All ten save slots are full.	Все десять слотов для сохранений заняты.
+{} saves are imported.	Сохранения импортированы ({}).
+Game Folder	Папка игры
+Choose...	Выбрать...
+Open	Открыть
+Custom...	Свой лимит...
+Enter a number from {} to {}.	Введите число от {} до {}.
+Safe Mode	Безопасный режим
+Starts once in a window with default settings.	Один раз запускает игру в окне со стандартными настройками.
+Desktop Shortcut	Ярлык на рабочем столе
+Start Menu Shortcut	Ярлык в меню «Пуск»
+Support	Поддержать
+Play	Играть
+Update	Обновить
+{} of {}	{} из {}
+Installing...	Установка...
+Cancel	Отмена
+Close	Закрыть
+Uninstall	Удалить
+Delete saves too	Удалить и сохранения
+The download is damaged. Nothing was changed.	Скачанный файл повреждён. Ничего не изменилось.
+Close the game first.	Сначала закройте игру.
+There are no saves.	Сохранений нет.
+The game stopped because of an error. The logs show what happened.	Игра остановилась из-за ошибки. Подробности в логах.
+Back	Назад
+Settings	Настройки
+Open Logs	Открыть логи
+Hidden Trophy	Скрытый приз
+Back Up Now	Создать копию сейчас
+Backups	Резервные копии
+There are no backups yet.	Резервных копий пока нет.
+Restore	Восстановить
+By Hand	Вручную
+While Playing	Во время игры
+Before a Restore	Перед восстановлением
+Before an Import	Перед импортом
+Put all settings back to default?	Сбросить все настройки?
+Reset	Сбросить
+Change	Изменить
+All saves are backed up.	Создана копия всех сохранений.
+All settings are back to default.	Все настройки сброшены.
+Version {} is installed.	Версия {} установлена.

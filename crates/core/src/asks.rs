@@ -1,0 +1,296 @@
+//! Questions to a port's own program. It knows best whether it can use a copy of the game, what this PC
+//! can do and whether the shaders are made, so the launcher asks instead of guessing.
+
+use std::io::{BufRead as _, BufReader, Read as _};
+use std::path::{Path, PathBuf};
+use std::process::{Child, Command, Stdio};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::{Duration, Instant};
+
+use launcher_platform::Places;
+
+use crate::catalog::{Asks, Port, Shaders};
+use crate::install::Where;
+use crate::pc_settings::Pc;
+
+/// A port's program, ready to be asked.
+pub struct Program<'a> {
+    pub port: &'a Port,
+    /// The port's folder and where it keeps its things.
+    pub folder: &'a Path,
+    pub at: &'a Where,
+    pub places: &'a Places,
+    pub quiet: bool,
+}
+
+/// How a program ended, and what it said.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Answer {
+    /// None: it was ended, or didn't start.
+    pub code: Option<u32>,
+    pub lines: Vec<String>,
+}
+
+impl Answer {
+    pub fn fine(&self) -> bool {
+        self.code == Some(0)
+    }
+}
+
+/// What came of making the shaders.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Made {
+    All,
+    /// It can't make some of them. The game makes those while it runs.
+    Nearly,
+    /// It was stopped. What was made by then is kept.
+    Stopped,
+    /// It ended with this code, which says why it can't be done.
+    Cannot(u32),
+}
+
+/// A program that crashes over one shader is started again and leaves that one out, so many times.
+const TRIES: u32 = 8;
+/// How long it may take to stop. The graphics driver finishes what it is at.
+const PATIENCE: Duration = Duration::from_secs(6);
+
+impl Program<'_> {
+    fn asks(&self) -> Option<&Asks> {
+        self.port.asks()
+    }
+
+    fn command(&self, args: &[String], fill: &[(&str, &Path)]) -> Option<Command> {
+        let mut c = Command::new(self.folder.join(&self.port.here()?.program));
+        c.current_dir(self.folder);
+        for a in args {
+            let whole = fill.iter().find(|(k, _)| a == k);
+            match whole {
+                Some((_, p)) => c.arg(p),
+                None => c.arg(a),
+            };
+        }
+        c.envs(self.places.for_started_programs()).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
+        if self.quiet {
+            c.envs(self.port.starts().into_iter().flat_map(|s| &s.quiet));
+        }
+        launcher_platform::unseen(&mut c);
+        Some(c)
+    }
+
+    /// Asks something and waits for the end of it. `cancel` ends the program.
+    fn ask(&self, args: &[String], fill: &[(&str, &Path)], cancel: &AtomicBool) -> Answer {
+        let nothing = Answer { code: None, lines: Vec::new() };
+        let Some(mut c) = self.command(args, fill) else { return nothing };
+        let mut child = match c.stdout(Stdio::piped()).spawn() {
+            Ok(c) => c,
+            Err(e) => {
+                log::warn!("{} can't be asked {args:?}: {e}", self.port.port);
+                return nothing;
+            }
+        };
+        // Read beside, so a program that says a lot is never held up.
+        let said = child.stdout.take().map(|mut o| {
+            std::thread::spawn(move || {
+                let mut b = Vec::new();
+                _ = o.read_to_end(&mut b);
+                String::from_utf8_lossy(&b).lines().map(|l| l.trim_end().to_owned()).collect::<Vec<_>>()
+            })
+        });
+        let code = loop {
+            match child.try_wait() {
+                Ok(Some(s)) => break s.code().map(|c| c as u32),
+                Ok(None) if cancel.load(Ordering::Relaxed) => {
+                    end(&mut child);
+                    break None;
+                }
+                Ok(None) => std::thread::sleep(Duration::from_millis(20)),
+                Err(_) => break None,
+            }
+        };
+        Answer { code, lines: said.and_then(|s| s.join().ok()).unwrap_or_default() }
+    }
+
+    /// Whether a folder holds a copy of the game the port can use, and what is wrong with it otherwise. None:
+    /// the port's program doesn't answer that. `whole`: every byte is read.
+    pub fn check(&self, game: &Path, whole: bool, cancel: &AtomicBool) -> Option<Answer> {
+        let asks = self.asks().filter(|a| !a.check.is_empty())?;
+        let mut args = asks.check.clone();
+        args.extend(asks.whole.clone().filter(|_| whole));
+        Some(self.ask(&args, &[("{game}", game)], cancel))
+    }
+
+    fn pc_file(&self) -> Option<PathBuf> {
+        Some(self.at.cache.join(self.asks()?.pc_file.as_ref()?))
+    }
+
+    /// What is known of this PC. It is asked again when the program is newer than its last answer.
+    pub fn pc(&self) -> Pc {
+        let Some((file, asks)) = self.pc_file().zip(self.asks()) else {
+            let folder = self.folder;
+            return Pc::guess(&launcher_platform::graphics_cards(), |f| folder.join(f).is_file());
+        };
+        let when = |p: &Path| p.metadata().and_then(|m| m.modified()).ok();
+        let program = self.port.here().map(|r| self.folder.join(&r.program)).unwrap_or_default();
+        let word = asks.suits.as_ref().and_then(|s| s.word.as_deref());
+        if when(&file) < when(&program) {
+            let a = self.ask(&asks.pc, &[], &AtomicBool::new(false));
+            log::info!("{} looked at this PC and ended with {:?}", self.port.port, a.code);
+            // Some say it and leave the file to the game.
+            if a.lines.iter().any(|l| l.starts_with("fsr ")) {
+                return Pc::read(&a.lines.join("\n"), word);
+            }
+        }
+        Pc::read(&std::fs::read_to_string(&file).unwrap_or_default(), word)
+    }
+
+    /// The settings that suit this PC, and what its graphics card is called.
+    pub fn suits(&self, pc: &Pc) -> Option<(Vec<(String, String)>, String)> {
+        let s = self.asks()?.suits.as_ref()?;
+        let with = s.with.iter().map(|(k, v)| (k.clone(), v.clone()));
+        if s.word.is_some() {
+            return (!pc.first.is_empty()).then(|| (pc.first.iter().cloned().chain(with).collect(), pc.cards.first().cloned().unwrap_or_default()));
+        }
+        let a = self.ask(&s.args, &[], &AtomicBool::new(false));
+        let about = a.lines.first().filter(|_| a.fine())?;
+        let set = a.lines[1..].iter().filter_map(|l| l.split_once(" = ")).map(|(k, v)| (k.trim().to_owned(), v.trim().to_owned())).chain(with).collect();
+        Some((set, about.split(" (").next().unwrap_or_default().trim().to_owned()))
+    }
+
+    fn shaders(&self) -> Option<&Shaders> {
+        self.asks()?.shaders.as_ref()
+    }
+
+    /// Whether the game's shaders are all made for this graphics card. Nothing is made by asking. None: there
+    /// is nothing to make, or it can't be said.
+    pub fn is_made(&self) -> Option<bool> {
+        let s = self.shaders()?;
+        let a = self.ask(&s.made, &[], &AtomicBool::new(false));
+        if !a.fine() {
+            log::info!("{} can't say whether its shaders are made: {:?}", self.port.port, a.code);
+            return None;
+        }
+        Some(a.lines.iter().any(|l| l.split_whitespace().eq(s.says.split_whitespace())))
+    }
+
+    /// Makes them. `far` hears how much is done, from 0 to 1.
+    pub fn make(&self, cancel: &AtomicBool, far: &dyn Fn(f32)) -> Made {
+        let Some(s) = self.shaders() else { return Made::All };
+        launcher_platform::keep_awake(true);
+        let mut made = Made::Nearly;
+        for turn in 0..TRIES {
+            made = match self.make_once(s, cancel, far) {
+                _ if cancel.load(Ordering::Relaxed) => Made::Stopped,
+                (true, _) | (_, Some(0)) => Made::All,
+                (_, Some(c)) if s.gives_up.contains(&c) => Made::Cannot(c),
+                (_, code) => {
+                    log::warn!("making the shaders ended with {code:?}, turn {turn}");
+                    Made::Nearly
+                }
+            };
+            if made != Made::Nearly {
+                break;
+            }
+        }
+        launcher_platform::keep_awake(false);
+        made
+    }
+
+    /// One start of it. Whether it said that all is made, and its code.
+    fn make_once(&self, s: &Shaders, cancel: &AtomicBool, far: &dyn Fn(f32)) -> (bool, Option<u32>) {
+        let progress = s.progress.as_ref().map(|p| self.at.cache.join(p));
+        let stop = progress.as_ref().map(|p| p.with_extension("stop"));
+        let clean = || progress.iter().chain(&stop).for_each(|p| _ = std::fs::remove_file(p));
+        clean();
+        if progress.is_some() {
+            _ = std::fs::create_dir_all(&self.at.cache);
+        }
+        let none = PathBuf::new();
+        let Some(mut c) = self.command(&s.make, &[("{progress}", progress.as_deref().unwrap_or(&none))]) else { return (false, None) };
+        c.envs(&s.env).stdin(Stdio::piped()).stdout(Stdio::piped());
+        let mut child = match c.spawn() {
+            Ok(c) => c,
+            Err(e) => {
+                log::error!("the shaders can't be made: {e}");
+                return (false, None);
+            }
+        };
+        let (give, said) = std::sync::mpsc::channel::<String>();
+        if let Some(o) = child.stdout.take() {
+            std::thread::spawn(move || {
+                for l in BufReader::new(o).lines().map_while(Result::ok) {
+                    if give.send(l).is_err() {
+                        break;
+                    }
+                }
+            });
+        }
+        let (mut ready, mut last) = (false, String::new());
+        let mut hear = |line: &str| {
+            if line.trim() == "ready" {
+                ready = true;
+            } else if let Some(f) = part(line).filter(|_| *line != *last) {
+                last = line.to_owned();
+                far(f);
+            }
+        };
+        let code = loop {
+            while let Ok(l) = said.try_recv() {
+                hear(&l);
+            }
+            if let Some(l) = progress.as_ref().and_then(|p| std::fs::read_to_string(p).ok()).and_then(|t| t.lines().next().map(str::to_owned)) {
+                hear(&l);
+            }
+            match child.try_wait() {
+                Ok(Some(s)) => break s.code().map(|c| c as u32),
+                Err(_) => break None,
+                Ok(None) => {}
+            }
+            if cancel.load(Ordering::Relaxed) {
+                if let Some(s) = &stop {
+                    _ = std::fs::write(s, "stop\n");
+                }
+                end(&mut child);
+                break None;
+            }
+            std::thread::sleep(Duration::from_millis(60));
+        };
+        while let Ok(l) = said.recv_timeout(Duration::from_millis(100)) {
+            hear(&l);
+        }
+        clean();
+        (ready, code)
+    }
+}
+
+/// How far `<done> <of>` is.
+fn part(line: &str) -> Option<f32> {
+    let mut w = line.split_whitespace().map(str::parse::<f64>);
+    match (w.next(), w.next(), w.next()) {
+        (Some(Ok(n)), Some(Ok(of)), None) if of > 0.0 => Some((n / of).clamp(0.0, 1.0) as f32),
+        _ => None,
+    }
+}
+
+/// Closes a program's input, which asks it to end, and ends it by force when it takes too long.
+fn end(child: &mut Child) {
+    drop(child.stdin.take());
+    let since = Instant::now();
+    while matches!(child.try_wait(), Ok(None)) && since.elapsed() < PATIENCE {
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    if matches!(child.try_wait(), Ok(None)) {
+        log::warn!("a program didn't end by itself and is ended");
+        _ = child.kill();
+        _ = child.wait();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn how_far_it_is_is_understood() {
+        assert_eq!((part("5 10"), part("0 0"), part("ready"), part("1 2 3"), part("12 10")), (Some(0.5), None, None, None, Some(1.0)));
+    }
+}

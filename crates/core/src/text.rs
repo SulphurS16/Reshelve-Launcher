@@ -1,128 +1,155 @@
-//! Every text the launcher shows, in the player's language. English fills in for what a language
-//! doesn't have yet.
+//! Every text the launcher shows, in the player's language. The program knows its own by short names,
+//! which `i18n/launcher.txt` gives their English. The other languages have them by the English, together
+//! with what the ports call their settings (`words`). English fills in for what a language doesn't have.
 
-use std::sync::RwLock;
+use std::collections::HashMap;
+use std::sync::OnceLock;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
-use fluent_bundle::concurrent::FluentBundle;
-use fluent_bundle::{FluentArgs, FluentResource, FluentValue};
-use unic_langid::LanguageIdentifier;
+use crate::branding::WORDS;
+use crate::words;
 
-use crate::branding::LANGUAGES;
+const OWN: &str = include_str!("../../../i18n/launcher.txt");
 
-struct Texts {
-    code: &'static str,
-    chosen: FluentBundle<FluentResource>,
-    english: FluentBundle<FluentResource>,
-}
+/// The languages, English first and then in the order they are offered, each by its own name.
+const LANGUAGES: [(&str, &str); 20] = [
+    ("en", "English"),
+    ("de", "Deutsch"),
+    ("fr", "Français"),
+    ("it", "Italiano"),
+    ("es", "Español (España)"),
+    ("es-419", "Español (Latinoamérica)"),
+    ("pt", "Português (Portugal)"),
+    ("pt-BR", "Português (Brasil)"),
+    ("nl", "Nederlands"),
+    ("da", "Dansk"),
+    ("fi", "Suomi"),
+    ("no", "Norsk"),
+    ("sv", "Svenska"),
+    ("pl", "Polski"),
+    ("tr", "Türkçe"),
+    ("ru", "Русский"),
+    ("ja", "日本語"),
+    ("ko", "한국어"),
+    ("zh-TW", "繁體中文"),
+    ("zh-CN", "简体中文"),
+];
 
-static TEXTS: RwLock<Option<Texts>> = RwLock::new(None);
+static NOW: AtomicUsize = AtomicUsize::new(0);
 
-fn bundle(code: &str) -> FluentBundle<FluentResource> {
-    let id: LanguageIdentifier = code.parse().unwrap_or_default();
-    let mut b = FluentBundle::new_concurrent(vec![id]);
-    // Marks around filled-in words are for mixed writing directions, which no language here needs.
-    b.set_use_isolating(false);
-    if let Some((_, text)) = LANGUAGES.iter().find(|(c, _)| *c == code) {
-        let file = FluentResource::try_new((*text).to_owned()).unwrap_or_else(|(file, errors)| {
-            log::warn!("{} parts of the {code} texts can't be read", errors.len());
-            file
-        });
-        _ = b.add_resource(file);
-    }
-    b
+fn own() -> &'static HashMap<&'static str, &'static str> {
+    static ALL: OnceLock<HashMap<&'static str, &'static str>> = OnceLock::new();
+    ALL.get_or_init(|| OWN.lines().filter(|l| !l.starts_with('#')).filter_map(|l| l.split_once(" = ")).collect())
 }
 
 /// The languages there are, by code, each with its own name for itself.
-pub fn languages() -> Vec<(&'static str, String)> {
-    LANGUAGES
-        .iter()
-        .map(|(code, _)| {
-            let b = bundle(code);
-            (*code, b.get_message("language-name").and_then(|m| m.value()).map(|p| b.format_pattern(p, None, &mut Vec::new()).into_owned()).unwrap_or_else(|| (*code).to_owned()))
-        })
-        .collect()
+pub fn languages() -> impl Iterator<Item = (&'static str, &'static str)> {
+    LANGUAGES.iter().copied().filter(|(c, _)| *c == "en" || WORDS.iter().any(|(w, _)| w == c))
 }
 
-/// The language that fits best, such as `pt-BR` for `pt-PT` when there is no closer one.
-fn nearest(wanted: &str) -> &'static str {
-    let first = |c: &str| c.split(['-', '_']).next().unwrap_or("").to_ascii_lowercase();
-    let same = LANGUAGES.iter().find(|(c, _)| c.eq_ignore_ascii_case(&wanted.replace('_', "-")));
-    same.or_else(|| LANGUAGES.iter().find(|(c, _)| first(c) == first(wanted))).map_or("en", |(c, _)| c)
+/// The language that fits best a system's, such as `de` for `de-AT`.
+fn nearest(wanted: &str) -> usize {
+    let mut parts = wanted.split(['-', '_', '.']).map(str::to_ascii_lowercase);
+    let first = parts.next().unwrap_or_default();
+    let rest: Vec<String> = parts.collect();
+    let is = |l: &[&str]| rest.iter().any(|r| l.contains(&r.as_str()));
+    let code = match first.as_str() {
+        "zh" if is(&["tw", "hk", "mo", "hant"]) => "zh-TW",
+        "zh" => "zh-CN",
+        "pt" if is(&["br"]) => "pt-BR",
+        "es" if !rest.is_empty() && !is(&["es"]) => "es-419",
+        "nb" | "nn" => "no",
+        c => c,
+    };
+    LANGUAGES.iter().position(|(c, _)| *c == code && languages().any(|(l, _)| l == code)).unwrap_or(0)
 }
 
 /// Switches to a language, or to the system's when none is named.
 pub fn choose(code: Option<&str>) {
-    let wanted = code.map(str::to_owned).or_else(sys_locale::get_locale).unwrap_or_else(|| "en".into());
-    let code = nearest(&wanted);
-    log::info!("language {code}");
-    *TEXTS.write().unwrap() = Some(Texts { code, chosen: bundle(code), english: bundle("en") });
+    let own = code.and_then(|c| LANGUAGES.iter().position(|(l, _)| l.eq_ignore_ascii_case(c)));
+    let n = own.unwrap_or_else(|| nearest(&sys_locale::get_locale().unwrap_or_default()));
+    log::info!("language {}", LANGUAGES[n].0);
+    NOW.store(n, Ordering::Relaxed);
 }
 
 /// The language in use, such as `en`.
 pub fn language() -> &'static str {
-    TEXTS.read().unwrap().as_ref().map_or("en", |t| t.code)
+    LANGUAGES[NOW.load(Ordering::Relaxed)].0
 }
 
-/// Whether there is a text with this name.
-pub fn has(key: &str) -> bool {
-    bundle("en").has_message(key)
-}
-
-/// A text by its name in the language files.
+/// A text by the program's name for it.
 pub fn tr(key: &str) -> String {
     tr_with(key, &[])
 }
 
-/// A text with words filled in.
-pub fn tr_with(key: &str, words: &[(&str, &str)]) -> String {
-    if TEXTS.read().unwrap().is_none() {
-        choose(Some("en"));
+/// A text with words filled in, each by its name.
+pub fn tr_with(key: &str, with: &[(&str, &str)]) -> String {
+    let Some(english) = own().get(key) else {
+        log::warn!("no text named {key}");
+        return key.to_owned();
+    };
+    let (plain, names) = unnamed(english);
+    let values: Vec<&str> = names.iter().map(|n| with.iter().find(|(k, _)| k == n).map_or("", |(_, v)| v)).collect();
+    words::fill(&plain, &values)
+}
+
+/// A text with `{}` for each of its named places, and the names.
+fn unnamed(text: &str) -> (String, Vec<&str>) {
+    let (mut out, mut names, mut rest) = (String::new(), Vec::new(), text);
+    while let Some((before, after)) = rest.split_once('{') {
+        let (name, after) = after.split_once('}').unwrap_or((after, ""));
+        out.push_str(before);
+        out.push_str("{}");
+        names.push(name);
+        rest = after;
     }
-    let texts = TEXTS.read().unwrap();
-    let Some(texts) = texts.as_ref() else { return key.to_owned() };
-    let mut args = FluentArgs::new();
-    for (k, v) in words {
-        // Numbers go in as numbers, so each language's plural rules see them.
-        args.set(*k, v.parse::<f64>().map_or_else(|_| FluentValue::from(*v), FluentValue::from));
-    }
-    for b in [&texts.chosen, &texts.english] {
-        if let Some(pattern) = b.get_message(key).and_then(|m| m.value()) {
-            return b.format_pattern(pattern, Some(&args), &mut Vec::new()).into_owned();
-        }
-    }
-    log::warn!("no text named {key}");
-    key.to_owned()
+    out.push_str(rest);
+    (out, names)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    fn entries(code: &str) -> Vec<(String, String)> {
-        let text = LANGUAGES.iter().find(|(c, _)| *c == code).unwrap().1;
-        assert!(FluentResource::try_new(text.to_owned()).is_ok(), "{code} has a line Fluent can't read");
-        text.lines().filter(|l| !l.starts_with('#') && !l.starts_with(' ')).filter_map(|l| l.split_once(" = ")).map(|(k, v)| (k.to_owned(), v.to_owned())).collect()
+    #[test]
+    fn every_text_is_on_the_list_and_follows_the_rules() {
+        assert!(own().len() > 100);
+        for (key, text) in own() {
+            assert!(!text.contains([':', ';']), "{key} has a colon or a semicolon");
+            let (plain, _) = unnamed(text);
+            assert!(words::known(&plain), "{key}: {plain:?} isn't in i18n/en.txt");
+        }
+        assert_eq!(WORDS.len() + 1, LANGUAGES.len());
+        assert!(WORDS.iter().all(|(c, _)| LANGUAGES.iter().any(|(l, _)| l == c)));
     }
 
+    /// Every text the program asks for by name is there.
     #[test]
-    fn every_language_follows_the_rules_and_has_every_text() {
-        let english = entries("en");
-        assert!(english.len() > 10);
-        for (code, _) in LANGUAGES {
-            let own = entries(code);
-            for (key, value) in &own {
-                assert!(!value.contains([':', ';', '：', '；']), "{code} {key} has a colon or a semicolon");
-                assert!(english.iter().any(|(k, _)| k == key), "{code} has {key}, English doesn't");
-            }
-            for (key, _) in &english {
-                assert!(own.iter().any(|(k, _)| k == key), "{code} has no {key}");
+    fn every_name_the_window_uses_has_a_text() {
+        fn walk(folder: &std::path::Path, found: &mut Vec<String>) {
+            for e in std::fs::read_dir(folder).unwrap().flatten() {
+                let path = e.path();
+                if path.is_dir() {
+                    walk(&path, found);
+                } else if path.extension().is_some_and(|x| x == "rs") {
+                    let text = std::fs::read_to_string(&path).unwrap();
+                    for call in ["tr(\"", "tr_with(\""] {
+                        found.extend(text.match_indices(call).filter(|(i, _)| !text[..*i].ends_with(|c: char| c.is_alphanumeric() || c == '_')).map(|(i, c)| text[i + c.len()..].split('"').next().unwrap().to_owned()));
+                    }
+                }
             }
         }
+        let mut found = Vec::new();
+        walk(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../app/src"), &mut found);
+        assert!(found.len() > 50);
+        let missing: Vec<&String> = found.iter().filter(|k| !own().contains_key(k.as_str())).collect();
+        assert!(missing.is_empty(), "{missing:?}");
     }
 
     #[test]
     fn the_nearest_language_is_found() {
-        assert_eq!(nearest("en-GB"), "en");
-        assert_eq!(nearest("xx-YY"), "en");
+        let of = |l: &str| LANGUAGES[nearest(l)].0;
+        assert_eq!([of("en-GB"), of("de-AT"), of("pt_BR.UTF-8"), of("pt-PT"), of("es-MX"), of("es-ES"), of("zh-Hant-TW"), of("zh-CN"), of("nb-NO"), of("xx-YY")], ["en", "de", "pt-BR", "pt", "es-419", "es", "zh-TW", "zh-CN", "no", "en"]);
+        assert_eq!(unnamed("{done} of {total}"), ("{} of {}".into(), vec!["done", "total"]));
     }
 }

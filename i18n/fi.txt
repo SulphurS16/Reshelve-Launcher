@@ -1,0 +1,384 @@
+Game	Peli
+Language	Kieli
+Automatic	Automaattinen
+Subtitles	Tekstitys
+Same as Above	Sama kuin yllä
+Voices	Puhe
+Display	Näyttö
+Window Mode	Näyttötila
+Windowed	Ikkuna
+Borderless	Reunaton ikkuna
+Fullscreen	Koko näyttö
+Monitor	Monitori
+You have only one screen.	Käytössäsi on vain yksi monitori.
+Resolution	Resoluutio
+Refresh Rate	Virkistystaajuus
+Only used in Fullscreen.	Käytössä vain koko näytön tilassa.
+Aspect Ratio	Kuvasuhde
+Frame Rate Limit	FPS-rajoitus
+Match Screen	Näytön mukaan
+Unlimited	Rajoittamaton
+Custom	Mukautettu
+V-Sync	V-Sync
+Stops screen tearing. Off reacts fastest.	Estää kuvan repeilyn. Peli reagoi nopeimmin ilman sitä.
+On	Päällä
+Fast	Nopea
+Off	Pois
+Frames In Between	Frames In Between
+Extra real frames drawn by the graphics card. Automatic adds them when it has power to spare.	Näytönohjain piirtää oikeita lisäkuvia. Automaattinen lisää niitä, kun tehoa riittää.
+Frame Generation	Frame Generation
+Adds generated frames for a higher FPS. 3x and 4x need an RTX 50 card.	Lisää luotuja kuvia korkeampaa FPS-lukua varten. 3x ja 4x vaativat RTX 50 -kortin.
+Low Latency	Low Latency
+Makes the game react faster to what you press.	Peli reagoi painalluksiin nopeammin.
+Graphics	Grafiikka
+Upscaling	Upscaling
+Upscaling Quality	Upscaling-laatu
+Native AA renders at full resolution and looks best. Ultra Performance is fastest.	Native AA käyttää täyttä resoluutiota ja näyttää parhaalta. Ultra Performance on nopein.
+Native AA	Native AA
+Quality	Quality
+Balanced	Balanced
+Performance	Performance
+Ultra Performance	Ultra Performance
+Only used with Upscaling.	Käytössä vain, kun Upscaling on päällä.
+Render Scale	Render Scale
+Visual Mode	Kuvatila
+{} % (Native)	{} % (natiivi)
+{} % (Supersampling)	{} % (supersampling)
+Only used without Upscaling.	Käytössä vain, kun Upscaling on pois päältä.
+DLSS Model	DLSS-malli
+The AI model DLSS uses. Default leaves the choice to NVIDIA.	DLSS-tekniikan käyttämä tekoälymalli. Oletus jättää valinnan NVIDIAlle.
+Default	Oletus
+Only used with DLSS.	Käytössä vain, kun DLSS on päällä.
+Anti-Aliasing	Anti-Aliasing
+Quality Preset	Grafiikan laatu
+Low	Matala
+Original (PS5)	Alkuperäinen (PS5)
+High	Korkea
+Max	Maksimi
+Texture Quality	Tekstuurien laatu
+Low uses less VRAM.	Matala vie vähemmän näyttömuistia.
+Texture Filtering	Tekstuurisuodatus
+Shadow Quality	Varjojen laatu
+Shadow Distance	Varjojen etäisyys
+{} % (Original)	{} % (PS4)
+Detail Distance	Yksityiskohtien etäisyys
+Geometry Detail	Geometrian tarkkuus
+How finely stone and walls are shaped.	Kuinka tarkasti kivet ja seinät on muotoiltu.
+Field of View	Näkökenttä (FOV)
+{} (Original)	{} (PS4)
+Camera Distance	Kameran etäisyys
+Effects	Tehosteet
+Sharpening	Terävöinti
+Depth of Field	Syväterävyys
+Bloom	Bloom
+Vignette	Vinjetointi
+Audio	Ääni
+Audio Device	Äänilaite
+Speaker Setup	Kaiuttimet
+Headphones	Kuulokkeet
+Stereo	Stereo
+5.1 Surround	5.1 Tilaääni
+7.1 Surround	7.1 Tilaääni
+Mute in Background	Mykistys taustalla
+The game already pauses in the background.	Peli on taustalla tauolla.
+Interface	Käyttöliittymä
+HUD Size	HUDin koko
+HUD Width	HUDin leveys
+How far the HUD spreads out on an ultrawide screen.	Kuinka leveälle HUD levittäytyy ultrawide-näytöllä.
+Full Width	Koko leveys
+Only used on an ultrawide screen.	Käytössä vain ultrawide-näytöllä.
+HUD Edge Distance	HUDin etäisyys reunoista
+How far the HUD stays from the edges of the screen.	Kuinka kaukana HUD on näytön reunoista.
+Menu Size	Valikoiden koko
+Performance Overlay	Suorituskyky-overlay
+FPS Only	Vain FPS
+Detailed	Tarkat tiedot
+Skip Intro Logos	Ohita alkulogot
+Pause in Background	Tauko taustalla
+Controls	Ohjaus
+Mouse Sensitivity	Hiiren herkkyys
+Vertical Sensitivity	Pystyherkkyys
+Invert Mouse X	Käännä hiiren X-akseli
+Invert Mouse Y	Käännä hiiren Y-akseli
+Button Prompts	Painikekuvakkeet
+The buttons the game shows. Automatic follows what you play with.	Pelissä näkyvät painikkeet. Automaattinen mukautuu siihen, millä pelaat.
+Keyboard & Mouse	Näppäimistö ja hiiri
+Saves	Tallennukset
+Save Folder	Tallennuskansio
+Documents	Tiedostot
+Saved Games Folder	Järjestelmän kansio
+Backups to Keep	Varmuuskopiot
+Move Forward	Liiku eteen
+Move Back	Liiku taakse
+Move Left	Liiku vasemmalle
+Move Right	Liiku oikealle
+Walk	Kävele
+Roll, Dash	Kieri, syöksy
+Attack	Hyökkää
+Strong Attack	Vahva hyökkäys
+Guard	Torjunta
+Parry	Väistötorjunta
+Two-Handed	Kahdella kädellä
+Use Item	Käytä esinettä
+Interact	Toiminnot
+Lock On	Lukitse kohde
+Left Stick Press	Vasen sauva (paina)
+Tool Belt	Työkaluvyö
+Touch Pad Right	Kosketuslevy, oikea
+Menu	Valikko
+Next Spell	Seuraava loitsu
+Next Item	Seuraava esine
+Right Weapon	Oikea ase
+Left Weapon	Vasen ase
+Camera Up	Kamera ylös
+Camera Down	Kamera alas
+Camera Left	Kamera vasemmalle
+Camera Right	Kamera oikealle
+D-pad Up	Suuntanäppäin ylös
+D-pad Down	Suuntanäppäin alas
+D-pad Left	Suuntanäppäin vasemmalle
+D-pad Right	Suuntanäppäin oikealle
+The game was closed by another program.	Toinen ohjelma sulki pelin.
+The game was started the wrong way. Use the launcher.	Peli käynnistettiin väärällä tavalla. Käytä käynnistysohjelmaa.
+The game's files are incomplete or damaged.	Pelin tiedostoja puuttuu tai ne ovat vioittuneet.
+The graphics driver stopped responding. Updating it may help.	Näytönohjaimen ajuri lakkasi vastaamasta. Ajurin päivitys voi auttaa.
+Your PC ran out of memory. Close other programs and try again.	Koneesta loppui muisti. Sulje muita ohjelmia ja yritä uudelleen.
+Your processor is too old for the game.	Suorittimesi on liian vanha tälle pelille.
+The game is already running.	Peli on jo käynnissä.
+Another program is blocking the game. Close overlays and try again.	Toinen ohjelma estää pelin toiminnan. Sulje overlayt ja yritä uudelleen.
+The game needs Vulkan 1.3. Updating your graphics driver may help.	Peli vaatii Vulkan-version 1.3. Näytönohjaimen ajurin päivitys voi auttaa.
+The game couldn't start. The logs show what happened.	Peli ei käynnistynyt. Syy löytyy lokeista.
+The game crashed. The logs show what happened.	Peli kaatui. Syy löytyy lokeista.
+Turn on HDR in your system's display settings first.	Ota HDR ensin käyttöön järjestelmän näyttöasetuksista.
+HDR Brightness	HDR-kirkkaus
+Match Desktop	Työpöydän mukaan
+Only used with HDR.	Käytössä vain, kun HDR on päällä.
+Original (PS4)	Alkuperäinen (PS4)
+Foliage Distance	Kasvillisuuden etäisyys
+Ray-Traced Shadows	Ray Tracing -varjot
+This graphics card has no ray tracing.	Tämä näytönohjain ei tue Ray Tracingia.
+Ray-Traced AO	Ray Tracing -AO
+Motion Blur	Motion Blur
+Film Grain	Filmin rakeisuus
+Volume	Äänenvoimakkuus
+Centered	Keskellä
+Cutscene Bars	Välivideoiden palkit
+Black bars in cutscenes. Automatic hides them on an ultrawide screen.	Mustat palkit välivideoissa. Automaattinen piilottaa ne ultrawide-näytöllä.
+Vibration	Värinä
+Stick Dead Zone	Sauvojen kuollut alue
+How far a stick has to move before the game reacts.	Kuinka paljon sauvaa on liikutettava, ennen kuin peli reagoi.
+Jump, Confirm	Hyppää, vahvista
+Grab	Tartu
+Aim	Tähtää
+Call and Ride Agro	Kutsu Agro ja ratsasta
+Roll, Back	Kierähdä, takaisin
+Focus Camera	Keskitä kamera
+Look at Colossus	Katso kolossia
+Right Stick (Press)	Oikea sauva (paina)
+Left Stick (Press)	Vasen sauva (paina)
+Put Weapon Away	Laita ase pois
+Bow	Jousi
+Sword	Miekka
+Pause, Back	Tauko, takaisin
+Pause Menu	Taukovalikko
+World Map	Maailmankartta
+Photo Mode	Valokuvatila
+Free Camera	Vapaa kamera
+Screenshot	Kuvakaappaus
+Share	Jaa
+Touchpad	Kosketuslevy
+Paddle {}	Paddle {}
+The game's files weren't found.	Pelin tiedostoja ei löytynyt.
+The port needs Shadow of the Colossus with update 1.01.	Tarvitset pelin Shadow of the Colossus ja sen päivityksen 1.01.
+The port can't write to its folder. The disk may be full.	PC-versio ei voi kirjoittaa kansioonsa. Levy voi olla täynnä.
+This version of the game isn't supported yet. Please report it.	Tätä julkaisua ei vielä tueta. Ilmoitathan siitä.
+Allow Overlays (Discord, Steam)	Salli overlayt (Discord, Steam)
+Other programs may draw over the game. Turn it off if the game crashes.	Muut ohjelmat saavat piirtää pelin päälle. Poista käytöstä, jos peli kaatuu.
+{} nits (Original)	{} nits (PS4)
+Graphics Card	Näytönohjain
+Ambient Occlusion	Ambient Occlusion
+Half Resolution	Puolet tarkkuudesta
+Full Resolution	Täysi tarkkuus
+Chromatic Aberration	Kromaattinen aberraatio
+Reflections	Heijastukset
+Volumetric Fog	Volumetrinen sumu
+Light Shafts	Valonsäteet
+Mouse Look	Katselu hiirellä
+The mouse turns the camera.	Hiiri kääntää kameraa.
+Extras	Lisät
+Trico's Drool	Tricon kuola
+Trico drools over the smell pots. Cut before release.	Trico kuolaa tuoksuruukuille. Poistettu ennen julkaisua.
+Cut Narration	Poistettu kerronta
+Hints cut before release. They don't count for the hints trophy.	Ennen julkaisua poistettuja vihjeitä. Niitä ei lasketa vihjepokaaliin.
+E3 Slow Motion	E3-hidastus
+The jump at the collapsing bridge slows down as in the E3 demo.	Hyppy sortuvalla sillalla hidastuu kuten E3-demossa.
+Trico Plays	Trico leikkii
+Trico now and then sniffs and paws the boy. Cut before release.	Trico nuuhkii ja tökkii poikaa silloin tällöin. Poistettu ennen julkaisua.
+Walk (Hold)	Kävele (Pidä)
+Jump (Triangle)	Hyppää (Kolmio)
+Grab (Circle)	Tartu (Ympyrä)
+Crouch (Cross)	Kyykisty (Risti)
+Throw (Square)	Heitä (Neliö)
+Pause / Back	Tauko / takaisin
+Options	Asetukset
+Nearby Only	Lähellä
+Everywhere	Kaikkialla
+Lens Flares	Linssiheijastukset
+Surround	Tilaääni
+Main Attack	Perushyökkäys
+Zoom	Tarkenna
+Heavy Attack	Tehokas hyökkäys
+Special Power	Erikoisvoima
+Jump	Hyppää
+Dash	Syöksy
+Melee	Lähitaistelu
+Karmic Actions	Karmateot
+Karmic Attack	Karmahyökkäys
+Scan	Skannaus
+The port needs inFAMOUS Second Son with update 1.07.	Tarvitset pelin inFAMOUS Second Son ja sen päivityksen 1.07.
+Controller Sounds	Ohjaimen äänet
+Plays the sounds meant for the PS4 controller's speaker.	Toistaa äänet, jotka kuuluvat PS4-ohjaimen kaiuttimeen.
+Stasis Attack	Staasihyökkäys
+Melee Finisher	Lähitaistelun lopetus
+Neon Singularity	Neonsingulariteetti
+Ping	Paikannus
+The port needs inFAMOUS First Light with update 1.04.	Tarvitset pelin inFAMOUS First Light ja sen päivityksen 1.04.
+Space	Välilyönti
+Enter	Enter
+Backspace	Backspace
+Up Arrow	Nuoli ylös
+Down Arrow	Nuoli alas
+Left Arrow	Nuoli vasemmalle
+Right Arrow	Nuoli oikealle
+Shift	Shift
+Ctrl	Ctrl
+Alt	Alt
+Left Shift	Vasen Shift
+Right Shift	Oikea Shift
+Left Ctrl	Vasen Ctrl
+Right Ctrl	Oikea Ctrl
+Left Alt	Vasen Alt
+Right Alt	Oikea Alt
+Insert	Insert
+Delete	Delete
+Home	Home
+End	End
+Page Up	Page Up
+Page Down	Page Down
+Caps Lock	Caps Lock
+Left Mouse Button	Hiiren vasen painike
+Right Mouse Button	Hiiren oikea painike
+Middle Mouse Button	Hiiren keskipainike
+Mouse Button 4	Hiiren painike 4
+Mouse Button 5	Hiiren painike 5
+Wheel Up	Rulla ylös
+Wheel Down	Rulla alas
+Automatic ({})	Automaattinen ({})
+Match Screen ({})	Näytön mukaan ({})
+{} (Super Ultrawide)	{} (Super Ultrawide)
+{} (Ultrawide)	{} (Ultrawide)
+{} (Custom)	{} (mukautettu)
+Numpad {}	Numpad {}
+The game isn't in this folder.	Peliä ei löydy tästä kansiosta.
+This is {}. The port needs Demon's Souls.	Tämä on {}. Tarvitset pelin Demon's Souls.
+This is {}. The port needs Shadow of the Colossus.	Tämä on {}. Tarvitset pelin Shadow of the Colossus.
+This is {}. The port needs inFAMOUS Second Son.	Tämä on {}. Tarvitset pelin inFAMOUS Second Son.
+This is {}. The port needs inFAMOUS First Light.	Tämä on {}. Tarvitset pelin inFAMOUS First Light.
+This is {}. The port needs The Last Guardian.	Tämä on {}. Tarvitset pelin The Last Guardian.
+Update {} is missing. Put it in the game's folder or beside it.	Päivitys {} puuttuu. Laita se pelin kansioon tai sen viereen.
+Update {} is missing. Put it in a folder named {}.	Päivitys {} puuttuu. Laita se kansioon nimeltä {}.
+The update is version {}. The port needs {}.	Päivityksen versio on {}. Tarvitset version {}.
+{} is missing.	{} puuttuu.
+{} is damaged.	{} on vioittunut.
+{} is still encrypted. The port needs decrypted files.	{} on vielä salattu. Tarvitset tiedostot, joiden salaus on purettu.
+{} is untested but should work.	{} on testaamaton, mutta sen pitäisi toimia.
+{} files are missing.	{} tiedostoa puuttuu.
+{} files are damaged.	{} tiedostoa on vioittunut.
+{} is incomplete. Copy it again.	{} on vajaa. Kopioi se uudelleen.
+The archive can't be read. It may be damaged.	Arkistoa ei voi lukea. Se voi olla vioittunut.
+There is no language file in {}, such as {}.	Kansiossa {} ei ole kielitiedostoa, kuten {}.
+Choose the folder that holds the game and its update.	Valitse kansio, jossa peli ja sen päivitys ovat.
+Game found, version {}	Peli löytyi, versio {}
+DLC found. {}	Lisäsisältö löytyi. {}
+Every file is intact.	Kaikki tiedostot ovat kunnossa.
+Checking the game's files, {} %	Tarkistetaan pelin tiedostoja, {} %
+Check Files	Tarkista tiedostot
+The logs list all of them.	Koko luettelo on lokeissa.
+Shaders	Shaderit
+Not prepared yet, takes a few minutes	Ei valmisteltu, vie muutaman minuutin
+Preparing shaders, {} %	Valmistellaan shadereita, {} %
+Ready	Valmiina
+Ready, except for some shaders	Osaa shadereista ei voi valmistella
+Prepare Shaders	Valmistele shaderit
+The shaders are ready.	Shaderit ovat valmiina.
+The shaders aren't prepared yet. The game may stutter without them.	Shadereita ei ole vielä valmisteltu. Peli voi nykiä ilman niitä.
+Play Anyway	Pelaa silti
+Stop	Keskeytä
+Settings chosen for your {}.	Asetukset valittiin näytönohjaimellesi ({}).
+DLSS needs a file from NVIDIA. Download it now? By doing so you accept NVIDIA's license.	DLSS tarvitsee NVIDIAn tiedoston. Haluatko ladata sen nyt? Samalla hyväksyt NVIDIAn lisenssin.
+Download	Lataa
+License	Lisenssi
+Downloading DLSS, {} %	Ladataan DLSS, {} %
+DLSS is ready.	DLSS on valmis käyttöön.
+Key Bindings	Näppäinasetukset
+Controller	Ohjain
+Press the new key for {}. Esc keeps {}.	Paina uutta näppäintä toiminnolle {}. Esc säilyttää nykyisen ({}).
+Reset Bindings	Palauta oletukset
+All keys and buttons are back to default.	Kaikki näppäimet ja painikkeet on palautettu oletuksiin.
+No Key	Ei näppäintä
+PS4 Trophy Key (optional)	PS4-trophy-avain (valinnainen)
+Saved	Tallennettu
+Clear	Tyhjennä
+Shows the real names of the trophies. The key has 32 digits.	Näyttää trophyjen oikeat nimet. Avaimessa on 32 merkkiä.
+This isn't a trophy key. It has 32 digits from 0 to F.	Tämä ei ole trophy-avain. Siinä on 32 merkkiä väliltä 0–F.
+The trophy key doesn't fit this game's trophies.	Avain ei sovi tämän pelin trophyihin.
+The trophy key is saved.	Trophy-avain on tallennettu.
+Trophy {}	Trophy {}
+Its name needs your PS4 trophy key.	Nimi vaatii PS4-trophy-avaimesi.
+Import PS4 Save	Tuo PS4-tallennus
+Import PS5 Save	Tuo PS5-tallennus
+There is no PS4 save in that folder.	Kansiossa ei ole PS4-tallennusta.
+There is no PS5 save in that folder.	Kansiossa ei ole PS5-tallennusta.
+It is still encrypted or from another game.	Se on vielä salattu tai toisesta pelistä.
+All ten save slots are full.	Kaikki kymmenen tallennuspaikkaa ovat täynnä.
+{} saves are imported.	{} tallennusta on tuotu.
+Game Folder	Pelikansio
+Choose...	Selaa...
+Open	Avaa
+Custom...	Mukautettu...
+Enter a number from {} to {}.	Anna luku {} ja {} väliltä.
+Safe Mode	Vikasietotila
+Starts once in a window with default settings.	Käynnistää pelin kerran ikkunassa oletusasetuksilla.
+Desktop Shortcut	Luo pikakuvake työpöydälle
+Start Menu Shortcut	Luo pikakuvake Käynnistä-valikkoon
+Support	Tue
+Play	Pelaa
+Update	Päivitä
+{} of {}	{} / {}
+Installing...	Asennetaan...
+Cancel	Peruuta
+Close	Sulje
+Uninstall	Poista asennus
+Delete saves too	Poista myös tallennukset
+The download is damaged. Nothing was changed.	Ladattu tiedosto on vioittunut. Mitään ei muutettu.
+Close the game first.	Sulje peli ensin.
+There are no saves.	Tallennuksia ei ole.
+The game stopped because of an error. The logs show what happened.	Peli pysähtyi virheeseen. Syy löytyy lokeista.
+Back	Takaisin
+Settings	Asetukset
+Open Logs	Avaa lokit
+Hidden Trophy	Piilotettu Trophy
+Back Up Now	Varmuuskopioi nyt
+Backups	Varmuuskopiot
+There are no backups yet.	Varmuuskopioita ei ole vielä.
+Restore	Palauta
+By Hand	Käsin
+While Playing	Pelin aikana
+Before a Restore	Ennen palautusta
+Before an Import	Ennen tuontia
+Put all settings back to default?	Haluatko palauttaa kaikki asetukset oletuksiin?
+Reset	Palauta oletukset
+Change	Vaihda
+All saves are backed up.	Kaikki tallennukset on varmuuskopioitu.
+All settings are back to default.	Kaikki asetukset on palautettu oletuksiin.
+Version {} is installed.	Versio {} on asennettu.

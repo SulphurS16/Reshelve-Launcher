@@ -13,8 +13,8 @@ mod sys;
 mod sys;
 
 pub use sys::{
-    First, KnownFolders, Window, ask_to_close, be_first, computer_name, drives, free_space, hide, known_folders, message_box, monitors, open_folder, open_url, processes, same_drive, sound_devices,
-    started_programs, user_name,
+    First, KnownFolders, Window, ask_to_close, be_first, computer_name, drives, free_space, graphics_cards, hide, keep_awake, known_folders, let_in_front, message_box, monitors, number_pad, open_folder, open_url,
+    processes, same_drive, sign_on, sound_devices, started_programs, unseen, user_name,
 };
 
 use std::path::{Path, PathBuf};
@@ -34,6 +34,10 @@ pub struct Monitor {
     /// Its own name.
     pub name: String,
     pub main: bool,
+    /// The picture it shows now.
+    pub now: (u32, u32, u32),
+    /// Whether it is set to HDR, where that is known.
+    pub hdr: Option<bool>,
     /// Width, height and refresh rate of every picture it can show, the largest first.
     pub modes: Vec<(u32, u32, u32)>,
 }

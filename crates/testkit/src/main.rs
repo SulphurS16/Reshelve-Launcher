@@ -1,9 +1,12 @@
 //! Runs scripts through the real launcher, each in a folder of its own under `local/runs`.
 //!
 //! ```text
-//! launcher-test run scripts/runs/library.run [more.run ...] [--release] [--keep-going]
+//! launcher-test run scripts/runs/library.run [more.run ...] [--release] [--one]
 //! launcher-test fill scripts/look.run local/look
 //! ```
+//!
+//! Up to six run at the same time, each with a launcher and a folder of its own. `--one` runs one after the
+//! other.
 //!
 //! `fill` only prepares a test folder as such a script asks, for somebody to look around in it
 //! (`launcher --test local/look`).
@@ -16,6 +19,8 @@
 //! #! tell cut 2000000                something the stand-in does from the start (github.rs)
 //! #! unzipped 1.0.0 downloads/Port   a copy of the fake port unzipped by hand
 //! #! release X-1.0.zip downloads/X    a real port's release, kept in local/downloads/ports
+//! #! packages                        the stand-in for GitHub, with the real ports' finished packages
+//! #! package sotc home/Games/SOTC     one of them, unzipped by hand
 //! #! write roaming/a.txt | words     a file, `\\n` starts a new line
 //! #! sample shots | pictures/Shots   a copy of something kept in local/samples
 //! #! play --control | {places}/c.txt  more arguments for the games it starts
@@ -23,6 +28,10 @@
 //! #! minutes 10                      longest time
 //! #! each cut 100 | It is broken      the script once for each such line, as {this} and {that}
 //! ```
+//!
+//! Where the finished packages are, `local/packages/list.txt` says, a line for each, `<id> | <repository> |
+//! <zip> | <the text of its page>`, and `nvidia | <folder>` for NVIDIA's own files. `local/packages/<id>` is the
+//! same package unpacked. Its files are only linked into a run's folder, which takes no room.
 //!
 //! In a script `{ago 3600}` is the time so many seconds ago, `{places}` the test folder, `{id}` the name
 //! of the launcher's own folders, and `{first game.txt}` the first line of a file in local/samples.
@@ -34,12 +43,15 @@
 
 mod github;
 
+use std::collections::VecDeque;
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
-use std::process::{Child, Command, ExitCode};
+use std::process::{Child, Command, ExitCode, Stdio};
+use std::sync::Mutex;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
 
-use github::{Github, make_zip};
+use github::{Github, Package, make_zip};
 use launcher_core::branding::ID;
 use launcher_core::platform::Places;
 
@@ -53,7 +65,7 @@ fn project() -> PathBuf {
 fn main() -> ExitCode {
     let all: Vec<String> = std::env::args().skip(1).collect();
     let release = all.iter().any(|a| a == "--release");
-    let keep_going = all.iter().any(|a| a == "--keep-going");
+    let at_once = if all.iter().any(|a| a == "--one") { 1 } else { 6 };
     let scripts: Vec<&String> = all.iter().skip(1).filter(|a| !a.starts_with("--")).collect();
     if let [word, script, folder] = all.as_slice()
         && word == "fill"
@@ -69,7 +81,7 @@ fn main() -> ExitCode {
         };
     }
     if all.first().map(String::as_str) != Some("run") || scripts.is_empty() {
-        eprintln!("launcher-test run <script> [<script> ...] [--release] [--keep-going]");
+        eprintln!("launcher-test run <script> [<script> ...] [--release] [--one]");
         return ExitCode::from(2);
     }
     let program = project().join("target").join(if release { "release" } else { "debug" }).join(format!("launcher{}", std::env::consts::EXE_SUFFIX));
@@ -77,7 +89,7 @@ fn main() -> ExitCode {
         eprintln!("build the launcher first: {} isn't there", program.display());
         return ExitCode::from(2);
     }
-    let mut failed = 0;
+    let mut wanted = VecDeque::new();
     for s in scripts {
         let text = match std::fs::read_to_string(s) {
             Ok(t) => t,
@@ -87,20 +99,29 @@ fn main() -> ExitCode {
             }
         };
         for (what, text) in each(&text) {
-            let name = format!("{s}{}", what.as_ref().map(|w| format!(" ({w})")).unwrap_or_default());
-            match run(&program, Path::new(s), what.as_deref(), &text) {
-                Ok(folder) => println!("ok      {name}   {}", folder.display()),
-                Err(e) => {
-                    println!("FAILED  {name}   {e}");
-                    failed += 1;
-                    if !keep_going {
-                        return ExitCode::from(1);
-                    }
-                }
-            }
+            wanted.push_back((s.clone(), what, text));
         }
     }
-    ExitCode::from(u8::from(failed > 0))
+    let at_once = at_once.min(wanted.len());
+    let (wanted, failed) = (Mutex::new(wanted), AtomicUsize::new(0));
+    std::thread::scope(|threads| {
+        for _ in 0..at_once {
+            threads.spawn(|| {
+                loop {
+                    let Some((s, what, text)) = wanted.lock().unwrap().pop_front() else { return };
+                    let name = format!("{s}{}", what.as_ref().map(|w| format!(" ({w})")).unwrap_or_default());
+                    match run(&program, Path::new(&s), what.as_deref(), &text) {
+                        Ok(folder) => println!("ok      {name}   {}", folder.display()),
+                        Err(e) => {
+                            println!("FAILED  {name}   {e}");
+                            failed.fetch_add(1, Ordering::Relaxed);
+                        }
+                    }
+                }
+            });
+        }
+    });
+    ExitCode::from(u8::from(failed.into_inner() > 0))
 }
 
 /// A script with lines `#! each <this> | <that>` runs once for each of them, with `{this}` and
@@ -142,6 +163,35 @@ fn copy_all(from: &Path, to: &Path) -> std::io::Result<()> {
     std::fs::copy(from, to).map(|_| ())
 }
 
+/// The same without taking room for the files' contents, where the drive can do that.
+fn link_all(from: &Path, to: &Path) -> std::io::Result<()> {
+    std::fs::create_dir_all(to)?;
+    for e in std::fs::read_dir(from)?.flatten() {
+        let (from, to) = (e.path(), to.join(e.file_name()));
+        if from.is_dir() {
+            link_all(&from, &to)?;
+        } else if std::fs::hard_link(&from, &to).is_err() {
+            std::fs::copy(&from, &to)?;
+        }
+    }
+    Ok(())
+}
+
+/// The real ports' finished packages on this PC, and the folder with NVIDIA's files.
+fn finished() -> Result<(Vec<Package>, Option<PathBuf>), String> {
+    let list = project().join("local/packages/list.txt");
+    let text = std::fs::read_to_string(&list).map_err(|e| format!("{}: {e}", list.display()))?;
+    let (mut packages, mut nvidia) = (Vec::new(), None);
+    for l in text.lines() {
+        match l.split(" | ").map(str::trim).collect::<Vec<_>>()[..] {
+            ["nvidia", folder] => nvidia = Some(PathBuf::from(folder)),
+            [_, repository, zip, page] => packages.push(Package { repository: repository.to_owned(), zip: zip.into(), page: page.into() }),
+            _ => {}
+        }
+    }
+    Ok((packages, nvidia))
+}
+
 fn run(program: &Path, script: &Path, what: Option<&str>, text: &str) -> Result<PathBuf, String> {
     let script = script.to_path_buf();
     let mut name = script.file_stem().unwrap_or_default().to_string_lossy().into_owned();
@@ -166,7 +216,7 @@ fn run(program: &Path, script: &Path, what: Option<&str>, text: &str) -> Result<
         let out = if i == 0 { folder.clone() } else { folder.join(format!("part-{}", i + 1)) };
         let script = out.join("script.run");
         std::fs::create_dir_all(&out).and_then(|()| std::fs::write(&script, part)).map_err(|e| e.to_string())?;
-        let mut child = Command::new(program).args(&command).arg("--script").arg(&script).arg("--out").arg(&out).spawn().map_err(|e| format!("it could not be started: {e}"))?;
+        let mut child = Command::new(program).args(&command).arg("--script").arg(&script).arg("--out").arg(&out).stdout(Stdio::null()).spawn().map_err(|e| format!("it could not be started: {e}"))?;
         let ended = wait(&mut child, Duration::from_secs(60 * minutes));
         _ = std::fs::copy(launcher_core::log::path(&places), out.join("launcher.log"));
         match ended {
@@ -195,11 +245,21 @@ fn prepare(text: &str, places_root: &Path, folder: Option<&Path>) -> Result<Vec<
     let port = std::env::current_exe().unwrap_or_default().with_file_name(format!("fake-port{}", std::env::consts::EXE_SUFFIX));
     let port = || std::fs::read(&port).map_err(|e| format!("build the fake port first: {e}"));
     let size = first("size").and_then(|s| s.parse().ok()).unwrap_or(3_000_000);
-    if first("github").is_none() && !text.lines().any(|l| l.trim() == "#! ask") {
+    let packages = first("packages").is_some();
+    if first("github").is_none() && !packages && !text.lines().any(|l| l.trim() == "#! ask") {
         hand_over_answer(&Places::test(ID, places_root));
     }
+    if let (true, Some(folder)) = (packages, folder) {
+        let (packages, nvidia) = finished()?;
+        let github = Github::start("0.0.0", Vec::new(), 0, packages, nvidia, &folder.join("github.log")).map_err(|e| e.to_string())?;
+        for (_, what) in asked.iter().filter(|(w, _)| *w == "tell") {
+            github.tell(what)?;
+        }
+        command.extend(["--github".into(), github.base.clone().into()]);
+    }
     if let (Some(version), Some(folder)) = (first("github"), folder) {
-        let github = Github::start(version, port()?, size).map_err(|e| e.to_string())?;
+        let nvidia = finished().ok().and_then(|(_, n)| n);
+        let github = Github::start(version, port()?, size, Vec::new(), nvidia, &folder.join("github.log")).map_err(|e| e.to_string())?;
         for (_, what) in asked.iter().filter(|(w, _)| *w == "tell") {
             github.tell(what)?;
         }
@@ -216,6 +276,16 @@ fn prepare(text: &str, places_root: &Path, folder: Option<&Path>) -> Result<Vec<
         let zip = project().join("local/downloads/ports").join(zip);
         let bytes = std::fs::read(&zip).map_err(|e| format!("{} isn't there, download it once from the port's releases: {e}", zip.display()))?;
         unzip(&bytes, &places_root.join(to)).map_err(|e| e.to_string())?;
+    }
+    for (_, what) in asked.iter().filter(|(w, _)| *w == "package") {
+        let (id, to) = what.split_once(' ').ok_or("package <id> <folder>")?;
+        let from = project().join("local/packages").join(id);
+        link_all(&from, &places_root.join(to)).map_err(|e| format!("{}: {e}", from.display()))?;
+        if ["sotc", "tlg"].contains(&id) {
+            // This project's folder looks like a checkout of their own to these two, whose things they would
+            // take for the player's. With this file beside them they are a release, as on a player's PC.
+            std::fs::write(places_root.join(to).join(format!("{id}-release.txt")), "").map_err(|e| e.to_string())?;
+        }
     }
     for (_, what) in asked.iter().filter(|(w, _)| *w == "write") {
         let (to, words) = what.split_once(" | ").unwrap_or((what, ""));

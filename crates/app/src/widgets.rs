@@ -236,6 +236,22 @@ pub fn choices<T: Copy + PartialEq>(ui: &mut Ui, value: &mut T, all: &[(T, Strin
     changed
 }
 
+/// A place that holds something and can be pressed to give it something else.
+pub fn cell(ui: &mut Ui, holds: &str, name: &str, width: f32) -> Response {
+    let c = p();
+    let (rect, response) = place(ui, vec2(width, 38.0), name, Sense::click());
+    response.widget_info(|| WidgetInfo { current_text_value: Some(holds.to_owned()), ..WidgetInfo::labeled(Role::Button, ui.is_enabled(), name) });
+    let t = hover(ui, &response);
+    ui.painter().rect(rect, BUTTON_RADIUS, mix(c.raised, c.raised_hover, t), Stroke::new(1.0, c.line), StrokeKind::Inside);
+    let mut job = egui::text::LayoutJob::simple_singleline(holds.to_owned(), regular(15.0), c.text);
+    job.wrap = egui::text::TextWrapping::truncate_at_width(rect.width() - 26.0);
+    let g = ui.painter().layout_job(job);
+    let cut = g.elided;
+    ui.painter().galley(pos2(rect.left() + 14.0, rect.center().y - g.size().y / 2.0), g, c.text);
+    focus_ring(ui, &response, rect, BUTTON_RADIUS);
+    if cut { response.on_hover_text(holds) } else { response }
+}
+
 /// One choice out of a list that opens.
 pub fn pick<T: Clone + PartialEq>(ui: &mut Ui, value: &mut T, all: &[(T, String)], name: &str, width: f32) -> bool {
     let c = p();
@@ -306,51 +322,92 @@ pub fn menu(ui: &Ui, button: &Response, width: f32, content: impl FnOnce(&mut Ui
     }
 }
 
-/// A number on a line from its least to its most, in steps. Gives the new one when the player lets go.
-pub fn slider(ui: &mut Ui, value: f64, [from, to, step]: [f64; 3], name: &str, width: f32) -> Option<f64> {
-    const NUMBER: f32 = 48.0;
+/// A row of numbers on a line from the least to the most, `at` the one chosen. Gives another one when the
+/// player lets go.
+pub fn steps(ui: &mut Ui, at: usize, all: &[String], name: &str, width: f32) -> Option<usize> {
+    let c = p();
     let (rect, response) = place(ui, vec2(width, 38.0), name, Sense::click_and_drag());
-    let line = Rect::from_min_max(pos2(rect.left() + NUMBER + 9.0, rect.top()), pos2(rect.right() - 9.0, rect.bottom()));
-    let nearest = |v: f64| (((v - from) / step).round() * step + from).clamp(from, to);
-    // While it is held the number only lives here.
+    let words = |t: &str| ui.painter().layout_no_wrap(t.to_owned(), regular(15.0), c.dim);
+    let widest = all.iter().map(|t| words(t).size().x).fold(0.0, f32::max).min(width * 0.6);
+    let line = Rect::from_min_max(pos2(rect.left() + widest + 21.0, rect.top()), pos2(rect.right() - 9.0, rect.bottom()));
+    let last = all.len().saturating_sub(1).max(1);
+    // While it is held the new one only lives here.
     let held = response.id.with("held");
-    let mut now = ui.data(|d| d.get_temp::<f64>(held)).unwrap_or(value);
+    let mut now = ui.data(|d| d.get_temp::<usize>(held)).unwrap_or(at);
     let mut new = None;
-    if let Some(at) = response.interact_pointer_pos() {
-        now = nearest(from + f64::from((at.x - line.left()) / line.width()) * (to - from));
+    if let Some(p) = response.interact_pointer_pos() {
+        now = (((p.x - line.left()) / line.width()).clamp(0.0, 1.0) * last as f32).round() as usize;
         ui.data_mut(|d| d.insert_temp(held, now));
     }
     if response.drag_stopped() || response.clicked() {
-        ui.data_mut(|d| d.remove::<f64>(held));
+        ui.data_mut(|d| d.remove::<usize>(held));
         new = Some(now);
     }
     if response.has_focus() {
         // Left and right change it here, up and down still lead to the other controls.
         ui.memory_mut(|m| m.set_focus_lock_filter(response.id, egui::EventFilter { horizontal_arrows: true, ..Default::default() }));
-        let by = ui.input(|i| i.num_presses(egui::Key::ArrowRight) as f64 - i.num_presses(egui::Key::ArrowLeft) as f64);
-        if by != 0.0 {
-            now = nearest(now + by * step);
+        let by = ui.input(|i| i.num_presses(egui::Key::ArrowRight) as isize - i.num_presses(egui::Key::ArrowLeft) as isize);
+        if by != 0 {
+            now = now.saturating_add_signed(by).min(last);
             new = Some(now);
         }
     }
-    response.widget_info(|| WidgetInfo::slider(true, now, name));
-    let c = p();
+    let says = all.get(now).cloned().unwrap_or_default();
+    response.widget_info(|| WidgetInfo { current_text_value: Some(says.clone()), ..WidgetInfo::slider(ui.is_enabled(), now as f64, name) });
     let t = hover(ui, &response);
-    let part = ((now - from) / (to - from)) as f32;
-    let x = egui::lerp(line.x_range(), part);
+    let x = egui::lerp(line.x_range(), now as f32 / last as f32);
     let groove = Rect::from_center_size(line.center(), vec2(line.width(), 5.0));
     ui.painter().rect_filled(groove, 3, if c.dark { c.line } else { c.raised_hover });
     ui.painter().rect_filled(groove.with_max_x(x), 3, c.accent);
-    ui.painter().circle_filled(pos2(x, line.center().y), 8.0 + t, mix(c.text, c.accent, if c.dark { 0.0 } else { 1.0 }));
-    ui.painter().text(pos2(rect.left() + NUMBER - 6.0, rect.center().y), Align2::RIGHT_CENTER, number(now), regular(15.0), c.dim);
+    ui.painter().circle_filled(pos2(x, line.center().y), 8.0 + t, c.accent);
+    let g = words(&says);
+    ui.painter().galley(pos2(rect.left() + widest - g.size().x, rect.center().y - g.size().y / 2.0), g, c.dim);
     focus_ring(ui, &response, rect, BUTTON_RADIUS);
-    new.filter(|n| (n - value).abs() > step / 100.0)
+    new.filter(|n| *n != at)
 }
 
-/// A number as the games write it, without zeros that say nothing.
-pub fn number(n: f64) -> String {
-    let t = format!("{n:.2}");
-    t.trim_end_matches('0').trim_end_matches('.').to_owned()
+/// A field to write in.
+pub fn field(ui: &mut Ui, text: &mut String, name: &str, example: &str) -> Response {
+    let c = p();
+    let edit = egui::TextEdit::singleline(text)
+        .font(regular(16.0))
+        .desired_width(f32::INFINITY)
+        .margin(egui::Margin::symmetric(14, 10))
+        .hint_text(egui::RichText::new(example).color(c.dim.gamma_multiply(0.7)))
+        .background_color(c.ground);
+    let r = ui.add(edit);
+    let said = text.clone();
+    r.widget_info(|| WidgetInfo { current_text_value: Some(said.clone()), ..WidgetInfo::labeled(Role::TextInput, true, name) });
+    let line = if r.has_focus() { c.accent } else { c.line };
+    ui.painter().rect_stroke(r.rect, BUTTON_RADIUS, Stroke::new(1.0, line), StrokeKind::Inside);
+    r
+}
+
+/// The names of a part's pages, one of them open. They go on below where the line is full.
+pub fn pages(ui: &mut Ui, open: &mut String, all: &[(String, String)]) -> bool {
+    let c = p();
+    let mut changed = false;
+    ui.scope(|ui| {
+        ui.spacing_mut().item_spacing = vec2(6.0, 6.0);
+        ui.horizontal_wrapped(|ui| {
+            for (id, name) in all {
+                let wide = ui.painter().layout_no_wrap(name.clone(), medium(15.0), c.text).size().x + 28.0;
+                let (rect, r) = place(ui, vec2(wide, 36.0), id, Sense::click());
+                let on = open == id;
+                r.widget_info(|| WidgetInfo::selected(Role::Tab, true, on, name));
+                let t = ui.ctx().animate_bool(r.id.with("on"), on);
+                let h = hover(ui, &r);
+                ui.painter().rect_filled(rect, 18, mix(c.raised_hover.gamma_multiply(0.6 * h), c.raised_hover, t));
+                ui.painter().text(rect.center(), Align2::CENTER_CENTER, name, medium(15.0), mix(c.dim, c.text, t.max(h)));
+                focus_ring(ui, &r, rect, 18);
+                if r.clicked() && !on {
+                    open.clone_from(id);
+                    changed = true;
+                }
+            }
+        });
+    });
+    changed
 }
 
 /// One of a page's parts, with a line under the one that is open.
@@ -400,27 +457,90 @@ pub fn card(ui: &Ui, rect: Rect, name: &str, sense: Sense) -> Response {
     response
 }
 
-/// A line of a settings page: its name on the left, its control on the right.
-pub fn row(ui: &mut Ui, name: &str, control: impl FnOnce(&mut Ui)) {
-    row_of(ui, name, 62.0, control);
+/// What a line of a page says besides its control.
+#[derive(Clone, Copy, Default)]
+pub struct Said<'a> {
+    pub name: &'a str,
+    /// Smaller, under the name.
+    pub below: &'a str,
+    /// Comes up while the line is pointed at or chosen with the keys.
+    pub hint: &'a str,
+    /// The control does nothing as things are.
+    pub idle: bool,
 }
 
-pub fn row_of(ui: &mut Ui, name: &str, height: f32, control: impl FnOnce(&mut Ui)) {
+/// A line of a page: its name on the left, its control on the right.
+pub fn row(ui: &mut Ui, name: &str, control: impl FnOnce(&mut Ui)) {
+    row_of(ui, Said { name, ..Said::default() }, 62.0, control);
+}
+
+pub fn row_of(ui: &mut Ui, said: Said, height: f32, control: impl FnOnce(&mut Ui)) {
     let c = p();
     let width = ui.available_width();
-    let top = ui.cursor().min;
+    let whole = Rect::from_min_size(ui.cursor().min, vec2(width, height));
+    ui.allocate_rect(whole, Sense::hover());
     ui.data_mut(|d| d.remove::<Id>(Id::unique("last-placed")));
-    ui.allocate_ui_with_layout(vec2(width, height), egui::Layout::left_to_right(egui::Align::Center), |ui| {
-        ui.set_min_size(vec2(width, height));
-        ui.label(egui::RichText::new(name).font(regular(16.0)).color(c.text));
-        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), control);
-    });
+    // The control comes first, because the name has what it leaves over.
+    let mut right = ui.new_child(egui::UiBuilder::new().max_rect(whole).id_salt(("line", said.name)).layout(egui::Layout::right_to_left(egui::Align::Center)));
+    if said.idle {
+        right.disable();
+    }
+    control(&mut right);
+    let room = Rect::from_min_max(whole.min, pos2((right.min_rect().left() - 14.0).max(whole.left() + 60.0), whole.max.y));
+    let words = |text: &str, font: egui::FontId, colour: Color32| {
+        let mut job = egui::text::LayoutJob::simple_singleline(text.to_owned(), font, colour);
+        job.wrap = egui::text::TextWrapping::truncate_at_width(room.width());
+        ui.painter().layout_job(job)
+    };
+    let fade = if ui.is_enabled() { 1.0 } else { 0.5 };
+    let name = words(said.name, regular(16.0), if said.idle { c.dim } else { c.text }.gamma_multiply(fade));
+    let mut cut = name.elided;
+    let r = ui.interact(room, ui.scope_id().with(("name", said.name)), Sense::hover());
+    r.widget_info(|| WidgetInfo::labeled(Role::Label, true, said.name));
+    if said.below.is_empty() {
+        ui.painter().galley(pos2(room.left(), room.center().y - name.size().y / 2.0), name, c.text);
+    } else {
+        let below = words(said.below, regular(13.5), c.dim.gamma_multiply(fade));
+        cut |= below.elided;
+        ui.painter().galley(pos2(room.left(), room.center().y - name.size().y - 0.5), name, c.text);
+        ui.painter().galley(pos2(room.left(), room.center().y + 2.5), below, c.dim);
+        ui.interact(room.with_min_y(room.center().y), ui.scope_id().with(("below", said.name)), Sense::hover()).widget_info(|| WidgetInfo::labeled(Role::Label, true, said.below));
+    }
     // For the arrow keys the control is as wide as its line. Otherwise they would miss it on the way
     // down from something on the left.
-    if let Some(id) = ui.data(|d| d.get_temp::<Id>(Id::unique("last-placed"))) {
-        ui.ctx().check_for_id_clash(id, Rect::from_min_size(top, vec2(width, height)), "line");
+    let control = ui.data(|d| d.get_temp::<Id>(Id::unique("last-placed")));
+    if let Some(id) = control {
+        ui.ctx().check_for_id_clash(id, whole, "line");
     }
-    ui.painter().hline(top.x..=top.x + width, ui.min_rect().bottom(), Stroke::new(1.0, c.line.gamma_multiply(0.7)));
+    // Where words were cut off, they are read in full here.
+    let more = [if cut { said.name } else { "" }, if cut { said.below } else { "" }, said.hint].into_iter().filter(|t| !t.is_empty()).collect::<Vec<_>>().join("\n");
+    if !more.is_empty() {
+        hint(ui, r.id, whole, room, &more, control);
+    }
+    ui.painter().hline(whole.x_range(), whole.bottom() - 0.5, Stroke::new(1.0, c.line.gamma_multiply(0.7)));
+}
+
+/// A few words that come up under a line while the mouse rests anywhere on it, or its control is chosen with
+/// the keys.
+fn hint(ui: &Ui, id: Id, whole: Rect, under: Rect, text: &str, control: Option<Id>) {
+    let ctx = ui.ctx();
+    let open = id.with("hint");
+    let was = ctx.data(|d| d.get_temp::<bool>(open)).unwrap_or(false);
+    let on = if keys_in_use(ctx) { control.is_some_and(|id| ctx.memory(|m| m.has_focus(id))) } else { ui.rect_contains_pointer(whole) };
+    let rests = ctx.input(|i| i.pointer.time_since_last_movement());
+    let left = ui.style().interaction.tooltip_delay - rests;
+    let quiet = !egui::Popup::is_any_open(ctx) && !ctx.input(|i| i.pointer.any_down());
+    if on && !was && left > 0.0 && !keys_in_use(ctx) {
+        ctx.request_repaint_after(std::time::Duration::from_secs_f32(left));
+    }
+    let shows = on && quiet && (was || left <= 0.0 || keys_in_use(ctx));
+    ctx.data_mut(|d| d.insert_temp(open, shows));
+    if shows {
+        egui::Tooltip::always_open(ctx.clone(), ui.layer_id(), id, egui::PopupAnchor::ParentRect(under)).show(|ui| {
+            ui.set_max_width(360.0);
+            ui.add(egui::Label::new(egui::RichText::new(text).font(regular(14.5)).color(p().text)).selectable(false));
+        });
+    }
 }
 
 /// How far something is, as a line that fills. `None` is at work without saying how far.
@@ -524,3 +644,7 @@ pub fn words(ui: &mut Ui, text: &str, font: egui::FontId, colour: Color32) -> Re
     ui.add(egui::Label::new(egui::RichText::new(text).font(font).color(colour)).selectable(false))
 }
 
+/// The same over as many lines as they need.
+pub fn text(ui: &mut Ui, text: &str, font: egui::FontId, colour: Color32) -> Response {
+    ui.add(egui::Label::new(egui::RichText::new(text).font(font).color(colour)).wrap().selectable(false))
+}

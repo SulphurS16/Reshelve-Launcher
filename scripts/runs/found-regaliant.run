@@ -7,7 +7,7 @@
 size 1200 780
 wait "Demon's Souls, Ready" 20
 wait "Regaliant 0.2.3"
-wait "Choose game folder"
+wait "Choose Game Folder"
 shot page
 click "More"
 click "Uninstall"

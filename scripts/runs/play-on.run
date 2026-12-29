@@ -14,7 +14,7 @@ wait "Test Game, Running" 5
 shot still-running
 expect "Running"
 gone "Running" 20
-wait "Play time, Under a minute, Last played today"
+wait "Play Time, Under a minute, Last played today"
 file "roaming/{id}/play-time.toml" "seconds = "
 shot over
 # Hidden altogether while the game runs, it comes back all the same.

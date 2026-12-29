@@ -11,7 +11,7 @@ wait "Test Game, Ready" 20
 wait "Testport 1.0.0"
 shot page
 click "More"
-click "Open folder"
+click "Open Folder"
 file "local/{id}/launcher.log" "New folder"
 click "More"
 click "Uninstall"

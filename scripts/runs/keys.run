@@ -12,27 +12,34 @@ key ArrowDown
 shot part-chosen
 key ArrowRight
 key Enter
-wait "Window mode"
+wait "Shaders"
+key ArrowDown
+key Enter
+wait "Window Mode"
 key ArrowDown
 shot setting-chosen
 key Enter
-wait "Borderless"
+wait "Fullscreen"
 shot list-open
-key ArrowDown
+key ArrowUp
 key Enter
-file "roaming/Testport/settings.txt" "window = 1"
+file "roaming/Testport/settings.txt" "window = 0"
 gone "Fullscreen"
 shot setting-changed
-# The list gave the keys back, so the next one down is the next setting.
+# The list gave the keys back, so the next one down is the next setting that does something, with its hint.
 key ArrowDown
+key ArrowDown
+wait "Stops screen tearing. Off reacts fastest."
+shot hint
 key Space
-file "roaming/Testport/settings.txt" "bloom = 0"
+file "roaming/Testport/settings.txt" "sync = off"
+key ArrowUp
 key ArrowUp
 key Enter
 wait "Fullscreen"
 key Escape
 gone "Fullscreen"
-expect "Window mode"
+expect "Window Mode"
 # A narrow window. The way back goes to the library, and once more closes it.
 size 760 520
 gone "Test Game, Ready"

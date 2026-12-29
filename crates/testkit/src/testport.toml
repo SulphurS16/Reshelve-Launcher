@@ -1,0 +1,90 @@
+game = "Test Game"
+port = "Testport"
+repository = "Test/Testport"
+discord = "https://discord.gg/test"
+support = "https://www.patreon.com/test"
+[art]
+ground = ["#2b1638", "#0a060d"]
+glow = "#a45bd6"
+[release.SYSTEM]
+tag = "v{version}"
+zip = "Testport-{version}.zip"
+signature = "Testport-{version}.zip.sig"
+public_key = "KEY"
+program = "PROGRAM"
+version_file = "README.txt"
+version_line = "Testport {version}"
+required = ["PROGRAM", "README.txt"]
+players = ["portable.txt", "user/", "parts/mine.dll"]
+own = ["PROGRAM", "README.txt", "parts/a.bin", "parts/b.bin", "parts/old.bin", "parts/new.bin"]
+[places.SYSTEM]
+player = "{roaming}/Testport"
+cache = "{local}/Testport"
+logs = "logs"
+portable = { file = "portable.txt", folder = "{folder}/user" }
+settings = ["settings.txt", "keys.txt"]
+saves = ["saves"]
+saves-setting = { key = "save_folder", folder = "{path}", own = "Test Game" }
+caches = ["logs", "this-pc.txt"]
+never = ["*.zar"]
+[start.SYSTEM]
+safe-mode = "--safe"
+unprepared = "--unprepared"
+quiet = { TESTPORT_QUIET = "yes" }
+ends = { 7 = "Your PC ran out of memory. Close other programs and try again." }
+[asks.SYSTEM]
+pc = ["--this-pc"]
+pc-file = "this-pc.txt"
+[asks.SYSTEM.shaders]
+made = ["--prepared"]
+says = "ready"
+make = ["--prepare"]
+gives-up = [4]
+[dlss]
+folder = "{cache}/upscalers"
+beside = "upscalers"
+files = ["nvngx_dlss.dll"]
+[saves]
+folder = "saves"
+also = ["settings.txt"]
+[saves.import]
+holds = "save.dat"
+to = "1/{save}"
+[settings]
+file = "settings.txt"
+reset = ["settings.txt"]
+keeps = ["save_folder"]
+[[settings.pages]]
+name = "Display"
+rows = [
+    { label = "Window Mode", key = "window", choices = [["0", "Windowed"], ["1", "Borderless"], ["2", "Fullscreen"]], default = "1" },
+    { label = "Refresh Rate", key = "refresh", kind = "refresh-rate", default = "0", idle = [{ key = "window", not = ["2"], says = "Only used in Fullscreen." }] },
+    { label = "Frame Rate Limit", key = "limit", kind = "frame-rate", default = "display", offers = [30, 60, 120], choices = [["display", "Match Screen"], ["none", "Unlimited"]], own = { range = [20, 1000] } },
+    { label = "V-Sync", key = "sync", kind = "switch", default = "on", hint = "Stops screen tearing. Off reacts fastest." },
+]
+[[settings.pages]]
+name = "Graphics"
+rows = [
+    { label = "Upscaling", key = "upscaling", default = "off", choices = [["off", "Off"], ["dlss", "NVIDIA DLSS"], ["fsr", "AMD FSR"], ["xess", "Intel XeSS"]], needs = { dlss = "dlss", fsr = "fsr", xess = "xess" } },
+    { label = "Bloom", kind = "switch", key = "bloom", default = "1", choices = [["0", "Off"], ["1", "On"]] },
+    { label = "Ray-Traced AO", kind = "switch", key = "rays", default = "off", idle = [{ lacks = "ray-tracing", says = "This graphics card has no ray tracing." }] },
+    { label = "Field of View", key = "fov", kind = "number", default = "90", offers = [60, 65, 70, 75, 80, 85, 90, 95, 100, 105, 110], named = { 70 = "70 (Original)" } },
+]
+[[settings.pages]]
+name = "Controls"
+rows = [{ label = "Mouse Sensitivity", kind = "number", key = "mouse", offers = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.1, 1.2], default = "1" }]
+[[settings.pages]]
+name = "Saves"
+rows = [{ label = "Backups to Keep", kind = "number", key = "kept", offers = [5, 10, 20], default = "10" }]
+[keys]
+kind = "controls"
+file = "keys.txt"
+keys = "key_{}"
+buttons = "pad_{}"
+names = "sotc"
+pad = [["A", "A"], ["B", "B"], ["X", "X"]]
+controls = [
+    { id = "forward", label = "Move Forward", keys = "W" },
+    { id = "jump", label = "Jump", keys = "Space", pad = "A" },
+    { id = "attack", label = "Attack", keys = "MouseLeft, F", pad = "X" },
+]

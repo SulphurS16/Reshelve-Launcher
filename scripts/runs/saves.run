@@ -1,6 +1,6 @@
 # The saves of the real Regaliant, backed up, changed, and put back. Then one of the game's own
 # backups, and saves from elsewhere handed over for the game to take in. Wants local/samples.
-#! release Regaliant-0.2.3.zip home/Games/Regaliant
+#! package regaliant home/Games/Regaliant
 #! sample regaliant | roaming/Regaliant
 #! sample regaliant/saves | downloads/stick/PS5/saves
 #! write roaming/Regaliant/game.txt | {first regaliant-game.txt}
@@ -8,38 +8,39 @@
 size 1200 780
 wait "Demon's Souls, Ready" 20
 click "Saves"
-wait "Back up now"
-expect "16 December *, By the game"
-click "Back up now"
-wait "Saves backed up"
-wait "Today *, By you"
+wait "Back Up Now"
+expect "16 December *, While Playing"
+click "Back Up Now"
+wait "All saves are backed up."
+wait "Today *, By Hand"
 # Played on since.
 append "roaming/Regaliant/saves/1/PPSA01341/SAVEDATA0PlayerProfile0/USR-DATA" "played on"
 append "roaming/Regaliant/saves/1/PPSA01341/SAVEDATA0PlayerProfile0/more" "x"
 click "Restore"
-wait "Restore this backup"
+wait "Restore This Backup"
 shot ask
 click "Restore"
-wait "Backup restored"
+wait "The backup is restored."
 no-file "roaming/Regaliant/saves/1/PPSA01341/SAVEDATA0PlayerProfile0/more"
-wait "Today *, Before a restore"
+wait "Today *, Before a Restore"
 shot restored
+scroll -400
 click "Restore" 4
-wait "Restore this backup"
-expect "By the game"
+wait "Restore This Backup"
+expect "While Playing"
 click "Restore"
-wait "Backup restored"
+wait "The backup is restored."
 file "roaming/Regaliant/saves/1/PPSA01341/SAVEDATA0PlayerProfile0/USR-DATA"
 no-file "roaming/Regaliant/saves.launcher-old"
 # From elsewhere.
 answer "downloads/empty"
-click "Import saves"
-wait "There are no saves in that folder"
+click "Import PS5 Save"
+wait "There is no PS5 save in that folder."
 shot none
 answer "downloads/stick"
-click "Import saves"
-wait "The game takes them in when you play"
-gone "There are no saves in that folder"
+click "Import PS5 Save"
+wait "The game takes the saves in when you play."
+gone "There is no PS5 save in that folder."
 file "roaming/Regaliant/PS5 Saves/SAVEDATA0PlayerProfile0/USR-DATA"
 file "roaming/Regaliant/pcsettings.txt" "Setting_PC_ImportSaves = 1"
 shot imported

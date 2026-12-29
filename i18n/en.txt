@@ -1,0 +1,505 @@
+# Every text there is, a line each. The other files have the English one, a tab, and theirs.
+# Technical names such as V-Sync, HDR or Frames In Between stay English in every language.
+# A number in a text is written {} and so is anything else that changes.
+
+# The pages of settings
+Game
+Display
+Graphics
+Effects
+Audio
+Interface
+Controls
+Saves
+Extras
+
+# Settings
+Language
+Subtitles
+Voices
+Window Mode
+Monitor
+Resolution
+Refresh Rate
+Aspect Ratio
+Frame Rate Limit
+V-Sync
+Frames In Between
+Frame Generation
+Low Latency
+Upscaling
+Upscaling Quality
+Render Scale
+DLSS Model
+Anti-Aliasing
+Quality Preset
+Texture Quality
+Texture Filtering
+Shadow Quality
+Shadow Distance
+Detail Distance
+Geometry Detail
+Field of View
+Camera Distance
+Sharpening
+Depth of Field
+Bloom
+Vignette
+Audio Device
+Speaker Setup
+Mute in Background
+HUD Size
+HUD Width
+HUD Edge Distance
+Menu Size
+Performance Overlay
+Skip Intro Logos
+Pause in Background
+Mouse Sensitivity
+Vertical Sensitivity
+Invert Mouse X
+Invert Mouse Y
+Button Prompts
+Save Folder
+Backups to Keep
+HDR Brightness
+Foliage Distance
+Ray-Traced Shadows
+Ray-Traced AO
+Motion Blur
+Film Grain
+Volume
+Cutscene Bars
+Vibration
+Stick Dead Zone
+Allow Overlays (Discord, Steam)
+Graphics Card
+Ambient Occlusion
+Chromatic Aberration
+Reflections
+Volumetric Fog
+Light Shafts
+Mouse Look
+Trico's Drool
+Cut Narration
+E3 Slow Motion
+Trico Plays
+Lens Flares
+Controller Sounds
+
+# What they can be
+Automatic
+Same as Above
+Windowed
+Borderless
+Fullscreen
+Match Screen
+Unlimited
+Custom
+On
+Fast
+Off
+Native AA
+Quality
+Balanced
+Performance
+Ultra Performance
+Visual Mode
+{} % (Native)
+{} % (Supersampling)
+Default
+Low
+Original (PS5)
+High
+Max
+{} % (Original)
+{} (Original)
+Headphones
+Stereo
+5.1 Surround
+7.1 Surround
+Full Width
+FPS Only
+Detailed
+Keyboard & Mouse
+Documents
+Saved Games Folder
+Match Desktop
+Original (PS4)
+Centered
+{} nits (Original)
+Half Resolution
+Full Resolution
+Nearby Only
+Everywhere
+Surround
+
+# Why a setting does nothing
+You have only one screen.
+Only used in Fullscreen.
+Only used with Upscaling.
+Only used without Upscaling.
+Only used with DLSS.
+The game already pauses in the background.
+Only used on an ultrawide screen.
+Turn on HDR in your system's display settings first.
+Only used with HDR.
+This graphics card has no ray tracing.
+
+# Hints
+Stops screen tearing. Off reacts fastest.
+Extra real frames drawn by the graphics card. Automatic adds them when it has power to spare.
+Adds generated frames for a higher FPS. 3x and 4x need an RTX 50 card.
+Makes the game react faster to what you press.
+Native AA renders at full resolution and looks best. Ultra Performance is fastest.
+The AI model DLSS uses. Default leaves the choice to NVIDIA.
+Low uses less VRAM.
+How finely stone and walls are shaped.
+How far the HUD spreads out on an ultrawide screen.
+How far the HUD stays from the edges of the screen.
+The buttons the game shows. Automatic follows what you play with.
+Black bars in cutscenes. Automatic hides them on an ultrawide screen.
+How far a stick has to move before the game reacts.
+Other programs may draw over the game. Turn it off if the game crashes.
+The mouse turns the camera.
+Trico drools over the smell pots. Cut before release.
+Hints cut before release. They don't count for the hints trophy.
+The jump at the collapsing bridge slows down as in the E3 demo.
+Trico now and then sniffs and paws the boy. Cut before release.
+Plays the sounds meant for the PS4 controller's speaker.
+
+# What a player does
+Move Forward
+Move Back
+Move Left
+Move Right
+Walk
+Roll, Dash
+Attack
+Strong Attack
+Guard
+Parry
+Two-Handed
+Use Item
+Interact
+Lock On
+Left Stick Press
+Tool Belt
+Touch Pad Right
+Menu
+Next Spell
+Next Item
+Right Weapon
+Left Weapon
+Camera Up
+Camera Down
+Camera Left
+Camera Right
+Jump, Confirm
+Grab
+Aim
+Call and Ride Agro
+Roll, Back
+Focus Camera
+Look at Colossus
+Right Stick (Press)
+Left Stick (Press)
+Put Weapon Away
+Bow
+Sword
+Pause, Back
+Pause Menu
+World Map
+Photo Mode
+Free Camera
+Screenshot
+Walk (Hold)
+Jump (Triangle)
+Grab (Circle)
+Crouch (Cross)
+Throw (Square)
+Pause / Back
+Options
+Main Attack
+Zoom
+Heavy Attack
+Special Power
+Jump
+Dash
+Melee
+Karmic Actions
+Karmic Attack
+Scan
+Stasis Attack
+Melee Finisher
+Neon Singularity
+Ping
+
+# Buttons and keys
+D-pad Up
+D-pad Down
+D-pad Left
+D-pad Right
+Share
+Touchpad
+Paddle {}
+Space
+Enter
+Backspace
+Up Arrow
+Down Arrow
+Left Arrow
+Right Arrow
+Shift
+Ctrl
+Alt
+Left Shift
+Right Shift
+Left Ctrl
+Right Ctrl
+Left Alt
+Right Alt
+Insert
+Delete
+Home
+End
+Page Up
+Page Down
+Caps Lock
+Left Mouse Button
+Right Mouse Button
+Middle Mouse Button
+Mouse Button 4
+Mouse Button 5
+Wheel Up
+Wheel Down
+
+# How a game ended
+The game was closed by another program.
+The game was started the wrong way. Use the launcher.
+The game's files are incomplete or damaged.
+The graphics driver stopped responding. Updating it may help.
+Your PC ran out of memory. Close other programs and try again.
+Your processor is too old for the game.
+The game is already running.
+Another program is blocking the game. Close overlays and try again.
+The game needs Vulkan 1.3. Updating your graphics driver may help.
+The game couldn't start. The logs show what happened.
+The game crashed. The logs show what happened.
+The game's files weren't found.
+The port needs Shadow of the Colossus with update 1.01.
+The port can't write to its folder. The disk may be full.
+This version of the game isn't supported yet. Please report it.
+The port needs inFAMOUS Second Son with update 1.07.
+The port needs inFAMOUS First Light with update 1.04.
+
+# The launcher's own
+Automatic ({})
+Match Screen ({})
+{} (Super Ultrawide)
+{} (Ultrawide)
+{} (Custom)
+Numpad {}
+The game isn't in this folder.
+This is {}. The port needs Demon's Souls.
+This is {}. The port needs Shadow of the Colossus.
+This is {}. The port needs inFAMOUS Second Son.
+This is {}. The port needs inFAMOUS First Light.
+This is {}. The port needs The Last Guardian.
+Update {} is missing. Put it in the game's folder or beside it.
+Update {} is missing. Put it in a folder named {}.
+The update is version {}. The port needs {}.
+{} is missing.
+{} is damaged.
+{} is still encrypted. The port needs decrypted files.
+{} is untested but should work.
+{} files are missing.
+{} files are damaged.
+{} is incomplete. Copy it again.
+The archive can't be read. It may be damaged.
+There is no language file in {}, such as {}.
+Choose the folder that holds the game and its update.
+Game found, version {}
+DLC found. {}
+Every file is intact.
+Checking the game's files, {} %
+Check Files
+The logs list all of them.
+Shaders
+Not prepared yet, takes a few minutes
+Preparing shaders, {} %
+Ready
+Ready, except for some shaders
+Prepare Shaders
+The shaders are ready.
+The shaders aren't prepared yet. The game may stutter without them.
+Play Anyway
+Stop
+Settings chosen for your {}.
+DLSS needs a file from NVIDIA. Download it now? By doing so you accept NVIDIA's license.
+Download
+License
+Downloading DLSS, {} %
+DLSS is ready.
+Key Bindings
+Controller
+Press the new key for {}. Esc keeps {}.
+Reset Bindings
+All keys and buttons are back to default.
+No Key
+PS4 Trophy Key (optional)
+Saved
+Clear
+Shows the real names of the trophies. The key has 32 digits.
+This isn't a trophy key. It has 32 digits from 0 to F.
+The trophy key doesn't fit this game's trophies.
+The trophy key is saved.
+Trophy {}
+Its name needs your PS4 trophy key.
+Import PS4 Save
+Import PS5 Save
+There is no PS4 save in that folder.
+There is no PS5 save in that folder.
+It is still encrypted or from another game.
+All ten save slots are full.
+{} saves are imported.
+Game Folder
+Choose...
+Open
+Custom...
+Enter a number from {} to {}.
+Safe Mode
+Starts once in a window with default settings.
+Desktop Shortcut
+Start Menu Shortcut
+Support
+Library
+Open the Library
+Close the Library
+Play
+Install
+Update
+Resume
+Coming Soon
+Running
+Not Installed
+Update Available
+Starting...
+Downloading, {} %
+{} of {}
+Checking...
+Installing...
+Removing...
+Cancel
+Close
+Locate
+Install {}
+Update to {}
+Folder
+Free Space
+Open Folder
+Uninstall
+Uninstall {}
+Delete saves too
+{} per second
+Update Automatically
+Go Back to {}
+GitHub can't be reached.
+GitHub asks to wait a little.
+GitHub asks to wait until {}.
+No download was found.
+The disk is full.
+{} more space is needed.
+The download isn't genuine. Nothing was changed.
+The download is damaged. Nothing was changed.
+The files can't be written there.
+Close the game first.
+{} isn't in that folder.
+There are no saves.
+The game can't be started.
+The game stopped because of an error. The logs show what happened.
+Back
+Overview
+Settings
+Achievements
+More
+Discord
+Report a Bug
+Liked it? Star it on GitHub
+Choose Game Folder
+Logs
+Open Logs
+Add to Steam
+Checking the game's files...
+The game folder isn't there.
+Play Time
+Not Played Yet
+Last played today
+Last played yesterday
+Last played {}
+{} h
+{} min
+{} h {} min
+Under a minute
+New in {}
+Your Screenshots
+Screenshots you take while playing show up here.
+Next
+Previous
+Today
+Yesterday
+January
+February
+March
+April
+May
+June
+July
+August
+September
+October
+November
+December
+Hidden Trophy
+All Games
+Enter...
+Back Up Now
+Backups
+There are no backups yet.
+Restore
+Restore This Backup
+By Hand
+While Playing
+Before an Update
+Before a Restore
+Before an Import
+Second Copy
+Every backup is copied to this folder too, such as one of OneDrive or Dropbox.
+None
+Reset Settings
+Put all settings back to default?
+Reset
+Close the game to change these.
+Change
+All saves are backed up.
+The backup is restored.
+The game takes the saves in when you play.
+All settings are back to default.
+The saves are kept there now.
+Version {} is installed.
+The shortcut is there.
+It is in Steam now. Start Steam again to see it.
+Look
+Dark
+Light
+System Language
+Library Folder
+While a Game Runs
+Minimize
+Stay Open
+Hide
+Discord Status
+Big Screen
+Remove Everything
+Remove Everything the Launcher Put on This PC
+Version

@@ -1,23 +1,23 @@
 # The page of the real Regaliant, with the player's copy of the game, saves, achievements, play time
 # and screenshots, in both looks. Wants local/samples (docs/building.md).
-#! release Regaliant-0.2.3.zip home/Games/Regaliant
+#! package regaliant home/Games/Regaliant
 #! sample regaliant | roaming/Regaliant
 #! sample screenshots | videos/NVIDIA/Regaliant
 #! write roaming/{id}/play-time.toml | games.regaliant = [{ start = {ago 400000}, seconds = 12600 }, { start = {ago 180000}, seconds = 21600 }, { start = {ago 20000}, seconds = 9300 }]
 size 1200 780
 wait "Demon's Souls, Ready" 20
-wait "Regaliant 0.2.3"
-wait "Choose game folder"
-wait "New in 0.2.3" 20
+wait "Regaliant 0.3.0"
+wait "Choose Game Folder"
+wait "New in 0.3.0" 20
 shot no-game-folder
 answer "{first regaliant-game.txt}"
-click "Choose game folder"
+click "Choose Game Folder"
 wait "Play" 10
 wait "Achievements, 17 of 37"
-expect "Play time, 12 h, Last played today"
+expect "Play Time, 12 h, Last played today"
 shot overview
 # With the library closed the page has the whole window, as wide as a page alone.
-click "Close the library"
+click "Close the Library"
 gone "Demon's Souls, Ready"
 shot overview-alone
 click "Library"
@@ -25,16 +25,16 @@ wait "Demon's Souls, Ready"
 sleep 800
 # Left alone, it draws nothing.
 idle 2000
-click "New in 0.2.3"
+click "New in 0.3.0"
 wait "Close"
 shot new-in
 click "Close"
-click "Play time, 12 h*"
+click "Play Time, 12 h*"
 wait "Close"
 shot sessions
 key Escape
 gone "Close"
-click "Your screenshots*"
+click "Your Screenshots*"
 wait "Next"
 shot look
 key ArrowRight
@@ -48,7 +48,9 @@ expect "Logs"
 shot more
 key Escape
 click "Settings"
-wait "Window mode"
+wait "Game Folder"
+click "Graphics"
+wait "Upscaling"
 shot settings
 scroll -700
 shot settings-down
@@ -58,8 +60,8 @@ shot achievements
 scroll -900
 shot achievements-down
 click "Saves"
-wait "Back up now"
+wait "Back Up Now"
 shot saves
-click "Back up now"
-wait "*, By you"
+click "Back Up Now"
+wait "*, By Hand"
 shot saves-backed-up

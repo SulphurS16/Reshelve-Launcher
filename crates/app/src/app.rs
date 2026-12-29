@@ -1,5 +1,6 @@
 //! The launcher's window: which screen is shown, and what every screen shares.
 
+use std::collections::VecDeque;
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -54,6 +55,15 @@ pub enum Ask {
     Sessions { id: String },
     /// One of the player's screenshots, as large as the window.
     Look { id: String, at: usize },
+    /// Play was pressed before the shaders are made.
+    Prepare { id: String, safe: bool },
+    /// DLSS was chosen without NVIDIA's file for it.
+    Dlss { id: String, row: String, value: String },
+    /// A number of the player's own for a setting.
+    Number { id: String, row: String },
+    /// Another key for a control. The frame it was asked in, whose key press isn't the answer.
+    Key { id: String, control: usize, since: u64 },
+    TrophyKey { id: String },
 }
 
 /// Something new that comes up softly.
@@ -130,8 +140,9 @@ pub struct App {
     /// How far the library is closed, from 0 to 1, and whether it lies over the page (narrow windows).
     pub closed: f32,
     pub over: bool,
-    /// The part of a game's page that is open.
+    /// The part of a game's page that is open, and the page of its settings by its English name.
     pub tab: Tab,
+    pub page: String,
     pub tab_fade: Fade,
     /// Where the page is to be scrolled to next.
     pub scroll_to: Option<f32>,
@@ -141,8 +152,13 @@ pub struct App {
     fade: Fade,
     left: Vec<ClippedShape>,
     leaving: bool,
-    /// A short word that something went well, and since when.
-    notice: Option<(String, f64)>,
+    /// What the player writes into a dialog's field.
+    pub typed: String,
+    /// The game whose port was asked last what this PC can do.
+    looked: Option<String>,
+    /// Short words that something went well, and since when the first one is there.
+    notices: VecDeque<String>,
+    since: f64,
     said: u64,
     /// Whether a game runs that was started here, and whether the window was in front.
     playing: bool,
@@ -178,13 +194,17 @@ impl App {
             closed: 0.0,
             over: false,
             tab: Tab::Overview,
+            page: String::new(),
             tab_fade: Fade::default(),
             scroll_to: None,
             scrolled: (0.0, 0.0),
             fade: Fade::default(),
             left: Vec::new(),
             leaving: false,
-            notice: None,
+            typed: String::new(),
+            looked: None,
+            notices: VecDeque::new(),
+            since: 0.0,
             said: 0,
             playing: false,
             in_front: false,
@@ -218,7 +238,7 @@ impl App {
             Status::Running
         } else if self.state.installed(&port.id).is_some() {
             Status::Ready
-        } else if port.here().is_some() {
+        } else if port.here().is_some() && !self.state.unreleased.contains(&port.id) {
             Status::NotInstalled
         } else {
             Status::Coming
@@ -257,7 +277,16 @@ impl App {
         log::debug!("to {id}");
         self.taken = Some(id.to_owned());
         (self.tab, self.scroll_to, self.leaving) = (Tab::Overview, Some(0.0), true);
+        self.page.clear();
         self.engine.look_into(id);
+    }
+
+    /// Has the port look what this PC can do, once for each game that is opened.
+    pub fn look_at_pc(&mut self, id: &str) {
+        if self.looked.as_deref() != Some(id) {
+            self.looked = Some(id.to_owned());
+            self.engine.look_at_pc(id);
+        }
     }
 
     /// Opens or closes the library, and leaves it so for the next time.
@@ -270,6 +299,11 @@ impl App {
     pub fn open_tab(&mut self, tab: Tab, ctx: &Context) {
         log::debug!("part {tab:?}");
         self.tab = tab;
+        self.new_part(ctx);
+    }
+
+    /// What is under the parts' names is something else now.
+    pub fn new_part(&mut self, ctx: &Context) {
         self.tab_fade.start(ctx, PART);
         // A part begins at its top, with the parts' names where they are now.
         let (now, stays) = self.scrolled;
@@ -280,9 +314,18 @@ impl App {
 
     /// What has happened beside the window since the last frame.
     fn news(&mut self, ctx: &Context) {
-        if let Some((n, done)) = self.state.done.filter(|(n, _)| *n > self.said) {
-            self.said = n;
-            self.notice = Some((say::done(done), ctx.input(|i| i.time)));
+        for (n, done) in &self.state.done {
+            if *n > self.said {
+                self.said = *n;
+                if self.notices.is_empty() {
+                    self.since = ctx.input(|i| i.time);
+                }
+                self.notices.push_back(say::done(done));
+            }
+        }
+        if let Some((id, safe)) = self.state.ask_first.clone() {
+            self.engine.answered();
+            self.ask = Some(Ask::Prepare { id, safe });
         }
         let front = ctx.input(|i| i.focused);
         if front && !self.in_front {
@@ -439,10 +482,11 @@ impl eframe::App for App {
             }
         });
         screens::ask::show(self, &ctx);
-        if let Some((text, since)) = &self.notice
-            && !widgets::notice(&ctx, text, *since)
+        if let Some(text) = self.notices.front()
+            && !widgets::notice(&ctx, text, self.since)
         {
-            self.notice = None;
+            self.notices.pop_front();
+            self.since = ctx.input(|i| i.time);
         }
     }
 
@@ -461,15 +505,17 @@ impl eframe::App for App {
 
 /// How a state is said.
 pub fn status_words(s: &Status) -> String {
+    let percent = |name: &str, part: f64| tr_with(name, &[("percent", &format!("{}", (part * 100.0).floor()))]);
+    let of = |n: u64, all: u64| n as f64 / all.max(1) as f64;
     tr(match s {
         Status::Coming => "coming",
         Status::NotInstalled => "not-installed",
         Status::Ready => "ready",
         Status::Running => "running",
-        Status::Working(Stage::Downloading(done, all)) => {
-            let percent = (*done as f64 / (*all).max(1) as f64 * 100.0).floor();
-            return tr_with("downloading", &[("percent", &format!("{percent}"))]);
-        }
+        Status::Working(Stage::Downloading(n, all)) => return percent("downloading", of(*n, *all)),
+        Status::Working(Stage::FetchingDlss(n, all)) => return percent("fetching-dlss", of(*n, *all)),
+        Status::Working(Stage::Preparing(f)) => return percent("preparing", f64::from(*f)),
+        Status::Working(Stage::CheckingGame) => "checking-game",
         Status::Working(Stage::Starting) => "starting",
         Status::Working(Stage::Checking) => "checking",
         Status::Working(Stage::Unpacking) => "unpacking",
@@ -480,7 +526,8 @@ pub fn status_words(s: &Status) -> String {
 /// How far a stage is, from 0 to 1, where that can be said.
 pub fn part(stage: &Stage) -> Option<f32> {
     match stage {
-        Stage::Downloading(done, all) => Some((*done as f64 / (*all).max(1) as f64) as f32),
+        Stage::Downloading(done, all) | Stage::FetchingDlss(done, all) => Some((*done as f64 / (*all).max(1) as f64) as f32),
+        Stage::Preparing(f) => Some(*f),
         _ => None,
     }
 }

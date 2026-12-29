@@ -1,15 +1,17 @@
-//! The saves: a backup by hand, every backup there is, the launcher's and the port's own, and saves
-//! from elsewhere.
+//! The saves: a backup by hand, where they are kept, every backup there is, the launcher's and the port's
+//! own, and saves from a console.
 
 use egui::{Align, Align2, Layout, Rect, Sense, Stroke, Ui, UiBuilder, pos2, vec2};
-use launcher_core::catalog::Port;
+use launcher_core::catalog::{GameKind, Port};
+use launcher_core::engine::Known;
 use launcher_core::text::tr;
 
+use super::settings;
 use crate::app::{App, Ask, Status};
 use crate::icons;
 use crate::say;
 use crate::theme::{icon, medium, p, regular};
-use crate::widgets::{Button, Kind, words};
+use crate::widgets::{Button, Kind, Said, row_of, words};
 
 const ROW: f32 = 64.0;
 
@@ -24,8 +26,9 @@ pub fn show(app: &mut App, ui: &mut Ui, port: &Port, status: &Status) {
         if Button::new(&tr("back-up-now"), Kind::Plain).icon(icons::SAVE).enabled(known.saves && !running).show(ui).clicked() {
             app.engine.back_up(&port.id);
         }
+        let import = tr(if port.console() == GameKind::Ps5 { "import-ps5" } else { "import-ps4" });
         if s.import.is_some()
-            && Button::new(&tr("import-saves"), Kind::Plain).icon(icons::IMPORT).enabled(!running).show(ui).clicked()
+            && Button::new(&import, Kind::Plain).icon(icons::IMPORT).enabled(!running).show(ui).clicked()
             && let Some(folder) = crate::dialogs::folder(&app.places.downloads)
         {
             app.engine.import(&port.id, &folder);
@@ -35,13 +38,20 @@ pub fn show(app: &mut App, ui: &mut Ui, port: &Port, status: &Status) {
             crate::open_folder(&folder);
         }
     });
-    ui.add_space(28.0);
+    ui.add_space(14.0);
+    ui.scope(|ui| {
+        ui.set_width(ui.available_width().min(900.0));
+        ui.spacing_mut().item_spacing.y = 0.0;
+        folder(app, ui, port, &known, running);
+        settings::saves(app, ui, port, &known, running);
+    });
+    ui.add_space(30.0);
     words(ui, &tr("backups"), medium(15.0), c.dim);
     ui.add_space(8.0);
     if known.backups.is_empty() {
         return super::nothing(ui, &tr("no-backups"));
     }
-    let width = ui.available_width().min(960.0);
+    let width = ui.available_width().min(900.0);
     let (all, _) = ui.allocate_exact_size(vec2(width, known.backups.len() as f32 * ROW), Sense::hover());
     for (i, b) in known.backups.iter().enumerate() {
         let at = Rect::from_min_size(all.min + vec2(0.0, i as f32 * ROW), vec2(width, ROW));
@@ -61,4 +71,25 @@ pub fn show(app: &mut App, ui: &mut Ui, port: &Port, status: &Status) {
             }
         });
     }
+}
+
+/// Where the saves are kept, for ports that can keep them elsewhere.
+fn folder(app: &App, ui: &mut Ui, port: &Port, known: &Known, off: bool) {
+    if port.keeps().is_none_or(|k| k.saves_setting.is_none()) {
+        return;
+    }
+    let moved = known.at.as_ref().and_then(|a| a.saves.as_ref());
+    let below = moved.map_or_else(|| tr("default"), |f| f.display().to_string());
+    row_of(ui, Said { name: &tr("save-folder"), below: &below, ..Said::default() }, 66.0, |ui| {
+        ui.add_enabled_ui(!off, |ui| {
+            if Button::new(&tr("change"), Kind::Plain).icon(icons::FOLDER_OPEN).show(ui).clicked()
+                && let Some(to) = crate::dialogs::folder(moved.unwrap_or(&app.places.documents))
+            {
+                app.engine.move_saves(&port.id, Some(to));
+            }
+            if moved.is_some() && Button::new(&tr("default"), Kind::Quiet).show(ui).clicked() {
+                app.engine.move_saves(&port.id, None);
+            }
+        });
+    });
 }

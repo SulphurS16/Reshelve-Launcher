@@ -2,16 +2,16 @@
 #! github 1.0.0
 #! tell gone
 size 1200 780
-wait "Test Game, Not installed"
+wait "Test Game, Not Installed"
 shot library
 wait "Install"
 click "Install"
 wait "Install Test Game"
 click "Install"
-wait "GitHub can't be reached" 20
+wait "GitHub can't be reached." 20
 shot offline
 click "Close"
-gone "GitHub can't be reached"
+gone "GitHub can't be reached."
 # And once it is there again, nothing has to be started anew.
 tell "sound"
 click "Install"

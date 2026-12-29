@@ -2,7 +2,7 @@
 #   launcher-test fill scripts/look.run local/look
 #   launcher --test local/look
 # The play time is made up, and the port asks for its star. The rest is real. Wants local/samples (docs/building.md).
-#! release Regaliant-0.2.3.zip home/Games/Regaliant
+#! package regaliant home/Games/Regaliant
 #! sample regaliant | roaming/Regaliant
 #! sample screenshots | videos/NVIDIA/Regaliant
 #! write roaming/Regaliant/game.txt | {first regaliant-game.txt}

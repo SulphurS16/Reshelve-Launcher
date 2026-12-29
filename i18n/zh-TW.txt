@@ -1,0 +1,384 @@
+Game	遊戲
+Language	語言
+Automatic	自動
+Subtitles	字幕
+Same as Above	同上
+Voices	語音
+Display	顯示
+Window Mode	顯示模式
+Windowed	視窗化
+Borderless	無邊框視窗
+Fullscreen	全螢幕
+Monitor	顯示器
+You have only one screen.	目前只有一台顯示器。
+Resolution	解析度
+Refresh Rate	更新率
+Only used in Fullscreen.	僅在全螢幕時可用。
+Aspect Ratio	畫面比例
+Frame Rate Limit	FPS 上限
+Match Screen	螢幕更新率
+Unlimited	無限制
+Custom	自訂
+V-Sync	V-Sync
+Stops screen tearing. Off reacts fastest.	防止畫面撕裂。關閉時延遲最低。
+On	開啟
+Fast	快速
+Off	關閉
+Frames In Between	Frames In Between
+Extra real frames drawn by the graphics card. Automatic adds them when it has power to spare.	由顯示卡額外渲染的真實影格。設為「自動」時，顯示卡有餘力才會加入。
+Frame Generation	Frame Generation
+Adds generated frames for a higher FPS. 3x and 4x need an RTX 50 card.	加入產生的影格以提高 FPS。3x 和 4x 需要 RTX 50 顯示卡。
+Low Latency	Low Latency
+Makes the game react faster to what you press.	降低操作延遲，讓遊戲反應更快。
+Graphics	圖形
+Upscaling	Upscaling
+Upscaling Quality	Upscaling 品質
+Native AA renders at full resolution and looks best. Ultra Performance is fastest.	Native AA 以原生解析度渲染，畫質最好。Ultra Performance 最流暢。
+Native AA	Native AA
+Quality	Quality
+Balanced	Balanced
+Performance	Performance
+Ultra Performance	Ultra Performance
+Only used with Upscaling.	僅在開啟 Upscaling 時可用。
+Render Scale	Render Scale
+Visual Mode	畫面模式
+{} % (Native)	{}%（原生）
+{} % (Supersampling)	{}%（超取樣）
+Only used without Upscaling.	僅在關閉 Upscaling 時可用。
+DLSS Model	DLSS 模型
+The AI model DLSS uses. Default leaves the choice to NVIDIA.	DLSS 使用的 AI 模型。預設由 NVIDIA 選擇。
+Default	預設
+Only used with DLSS.	僅在開啟 DLSS 時可用。
+Anti-Aliasing	Anti-Aliasing
+Quality Preset	整體畫質
+Low	低
+Original (PS5)	原版（PS5）
+High	高
+Max	最高
+Texture Quality	材質品質
+Low uses less VRAM.	設為「低」可減少顯示記憶體用量。
+Texture Filtering	材質過濾
+Shadow Quality	陰影品質
+Shadow Distance	陰影距離
+{} % (Original)	{}%（原版）
+Detail Distance	細節距離
+Geometry Detail	幾何細節
+How finely stone and walls are shaped.	石頭和牆壁形狀的精細程度。
+Field of View	視野
+{} (Original)	{}（原版）
+Camera Distance	鏡頭距離
+Effects	特效
+Sharpening	銳化
+Depth of Field	景深
+Bloom	泛光
+Vignette	暗角
+Audio	音效
+Audio Device	音訊裝置
+Speaker Setup	喇叭設定
+Headphones	耳機
+Stereo	立體聲
+5.1 Surround	5.1 環繞聲
+7.1 Surround	7.1 環繞聲
+Mute in Background	背景執行時靜音
+The game already pauses in the background.	遊戲在背景時會自動暫停。
+Interface	介面
+HUD Size	HUD 大小
+HUD Width	HUD 寬度
+How far the HUD spreads out on an ultrawide screen.	調整 HUD 在超寬螢幕上向兩側展開的程度。
+Full Width	全寬
+Only used on an ultrawide screen.	僅在超寬螢幕上可用。
+HUD Edge Distance	HUD 邊距
+How far the HUD stays from the edges of the screen.	調整 HUD 與螢幕邊緣的距離。
+Menu Size	選單大小
+Performance Overlay	效能 Overlay
+FPS Only	僅 FPS
+Detailed	詳細
+Skip Intro Logos	略過開場 Logo
+Pause in Background	背景執行時暫停
+Controls	操作
+Mouse Sensitivity	滑鼠靈敏度
+Vertical Sensitivity	垂直靈敏度
+Invert Mouse X	反轉滑鼠 X 軸
+Invert Mouse Y	反轉滑鼠 Y 軸
+Button Prompts	按鍵提示
+The buttons the game shows. Automatic follows what you play with.	遊戲中顯示的按鍵圖示。設為「自動」時隨你使用的裝置切換。
+Keyboard & Mouse	鍵盤與滑鼠
+Saves	存檔
+Save Folder	存檔資料夾
+Documents	文件
+Saved Games Folder	系統存檔資料夾
+Backups to Keep	存檔備份
+Move Forward	前進
+Move Back	後退
+Move Left	左移
+Move Right	右移
+Walk	行走
+Roll, Dash	翻滾、衝刺
+Attack	攻擊
+Strong Attack	強攻擊
+Guard	防禦
+Parry	彈反
+Two-Handed	雙手持握
+Use Item	使用道具
+Interact	互動
+Lock On	鎖定
+Left Stick Press	按下左搖桿
+Tool Belt	工具帶
+Touch Pad Right	觸控板右側
+Menu	選單
+Next Spell	下一個法術
+Next Item	下一個道具
+Right Weapon	右手武器
+Left Weapon	左手武器
+Camera Up	視角向上
+Camera Down	視角向下
+Camera Left	視角向左
+Camera Right	視角向右
+D-pad Up	十字鍵上
+D-pad Down	十字鍵下
+D-pad Left	十字鍵左
+D-pad Right	十字鍵右
+The game was closed by another program.	遊戲被其他程式關閉了。
+The game was started the wrong way. Use the launcher.	遊戲的啟動方式不正確。請使用啟動器。
+The game's files are incomplete or damaged.	遊戲檔案不完整或已損毀。
+The graphics driver stopped responding. Updating it may help.	顯示卡驅動程式停止回應。更新驅動程式可能會有幫助。
+Your PC ran out of memory. Close other programs and try again.	電腦記憶體不足。請關閉其他程式後再試一次。
+Your processor is too old for the game.	你的處理器太舊，無法執行遊戲。
+The game is already running.	遊戲已經在執行了。
+Another program is blocking the game. Close overlays and try again.	其他程式干擾了遊戲執行。請關閉 Overlay 後再試一次。
+The game needs Vulkan 1.3. Updating your graphics driver may help.	遊戲需要 Vulkan 1.3。更新顯示卡驅動程式可能會有幫助。
+The game couldn't start. The logs show what happened.	遊戲無法啟動。原因請查看記錄檔。
+The game crashed. The logs show what happened.	遊戲閃退了。原因請查看記錄檔。
+Turn on HDR in your system's display settings first.	請先在系統的顯示設定中開啟 HDR。
+HDR Brightness	HDR 亮度
+Match Desktop	與桌面相同
+Only used with HDR.	僅在開啟 HDR 時可用。
+Original (PS4)	原版（PS4）
+Foliage Distance	植被距離
+Ray-Traced Shadows	Ray Tracing 陰影
+This graphics card has no ray tracing.	這張顯示卡不支援 Ray Tracing。
+Ray-Traced AO	Ray Tracing AO
+Motion Blur	動態模糊
+Film Grain	底片顆粒
+Volume	音量
+Centered	置中
+Cutscene Bars	過場動畫黑邊
+Black bars in cutscenes. Automatic hides them on an ultrawide screen.	過場動畫的黑邊。自動會在超寬螢幕上隱藏。
+Vibration	震動
+Stick Dead Zone	搖桿死區
+How far a stick has to move before the game reacts.	搖桿要推多遠，遊戲才會反應。
+Jump, Confirm	跳躍、確認
+Grab	攀抓
+Aim	瞄準
+Call and Ride Agro	呼喚、騎乘亞格羅
+Roll, Back	前滾翻、返回
+Focus Camera	攝影機重設
+Look at Colossus	注視巨像
+Right Stick (Press)	按下右搖桿
+Left Stick (Press)	按下左搖桿
+Put Weapon Away	收起武器
+Bow	弓
+Sword	劍
+Pause, Back	暫停、返回
+Pause Menu	暫停選單
+World Map	世界地圖
+Photo Mode	拍照模式
+Free Camera	自由攝影機
+Screenshot	截圖
+Share	分享按鈕
+Touchpad	觸碰板
+Paddle {}	Paddle {}
+The game's files weren't found.	找不到遊戲檔案。
+The port needs Shadow of the Colossus with update 1.01.	移植版需要已更新至 1.01 的 Shadow of the Colossus。
+The port can't write to its folder. The disk may be full.	移植版無法寫入自己的資料夾。磁碟可能已滿。
+This version of the game isn't supported yet. Please report it.	目前尚不支援這個版本的遊戲。請回報給我們。
+Allow Overlays (Discord, Steam)	允許覆蓋介面 (Discord、Steam)
+Other programs may draw over the game. Turn it off if the game crashes.	其他程式可以在遊戲畫面上顯示。如果遊戲當機，請關閉。
+{} nits (Original)	{} nits（原版）
+Graphics Card	顯示卡
+Ambient Occlusion	Ambient Occlusion
+Half Resolution	半解析度
+Full Resolution	全解析度
+Chromatic Aberration	色差
+Reflections	反射
+Volumetric Fog	體積霧
+Light Shafts	光束
+Mouse Look	滑鼠視角
+The mouse turns the camera.	用滑鼠轉動鏡頭。
+Extras	額外內容
+Trico's Drool	大鷲的口水
+Trico drools over the smell pots. Cut before release.	大鷲會對著香味罐流口水。發售前被刪減。
+Cut Narration	被刪減的旁白
+Hints cut before release. They don't count for the hints trophy.	發售前被刪減的提示，不計入提示獎盃。
+E3 Slow Motion	E3 慢動作
+The jump at the collapsing bridge slows down as in the E3 demo.	在坍塌的橋上跳躍時會像 E3 展示中那樣變慢。
+Trico Plays	大鷲玩耍
+Trico now and then sniffs and paws the boy. Cut before release.	大鷲會不時聞一聞、碰一碰少年。發售前被刪減。
+Walk (Hold)	行走 (按住)
+Jump (Triangle)	跳躍 (△ 鍵)
+Grab (Circle)	攀抓 (○ 鍵)
+Crouch (Cross)	蹲下 (× 鍵)
+Throw (Square)	投擲 (□ 鍵)
+Pause / Back	暫停 / 返回
+Options	選項
+Nearby Only	僅近處
+Everywhere	全場景
+Lens Flares	鏡頭光暈
+Surround	環繞聲
+Main Attack	主要攻擊
+Zoom	瞄準
+Heavy Attack	重攻擊
+Special Power	特殊能力
+Jump	跳躍
+Dash	衝刺
+Melee	近戰攻擊
+Karmic Actions	業力行動
+Karmic Attack	業力攻擊
+Scan	掃描
+The port needs inFAMOUS Second Son with update 1.07.	移植版需要已更新至 1.07 的 inFAMOUS Second Son。
+Controller Sounds	手把音效
+Plays the sounds meant for the PS4 controller's speaker.	播放原本由 PS4 手把喇叭發出的聲音。
+Stasis Attack	停滯攻擊
+Melee Finisher	近戰終結
+Neon Singularity	霓虹奇點
+Ping	探測
+The port needs inFAMOUS First Light with update 1.04.	移植版需要已更新至 1.04 的 inFAMOUS First Light。
+Space	空白鍵
+Enter	Enter
+Backspace	Backspace
+Up Arrow	方向鍵上
+Down Arrow	方向鍵下
+Left Arrow	方向鍵左
+Right Arrow	方向鍵右
+Shift	Shift
+Ctrl	Ctrl
+Alt	Alt
+Left Shift	左 Shift
+Right Shift	右 Shift
+Left Ctrl	左 Ctrl
+Right Ctrl	右 Ctrl
+Left Alt	左 Alt
+Right Alt	右 Alt
+Insert	Insert
+Delete	Delete
+Home	Home
+End	End
+Page Up	Page Up
+Page Down	Page Down
+Caps Lock	Caps Lock
+Left Mouse Button	滑鼠左鍵
+Right Mouse Button	滑鼠右鍵
+Middle Mouse Button	滑鼠中鍵
+Mouse Button 4	滑鼠按鍵 4
+Mouse Button 5	滑鼠按鍵 5
+Wheel Up	滾輪向上
+Wheel Down	滾輪向下
+Automatic ({})	自動（{}）
+Match Screen ({})	螢幕更新率（{}）
+{} (Super Ultrawide)	{}（極寬螢幕）
+{} (Ultrawide)	{}（超寬螢幕）
+{} (Custom)	{}（自訂）
+Numpad {}	數字鍵盤 {}
+The game isn't in this folder.	這個資料夾中沒有遊戲。
+This is {}. The port needs Demon's Souls.	這是 {}。移植版需要 Demon's Souls。
+This is {}. The port needs Shadow of the Colossus.	這是 {}。移植版需要 Shadow of the Colossus。
+This is {}. The port needs inFAMOUS Second Son.	這是 {}。移植版需要 inFAMOUS Second Son。
+This is {}. The port needs inFAMOUS First Light.	這是 {}。移植版需要 inFAMOUS First Light。
+This is {}. The port needs The Last Guardian.	這是 {}。移植版需要 The Last Guardian。
+Update {} is missing. Put it in the game's folder or beside it.	缺少更新 {}。請把它放進遊戲資料夾或放在旁邊。
+Update {} is missing. Put it in a folder named {}.	缺少更新 {}。請將其放入名為 {} 的資料夾。
+The update is version {}. The port needs {}.	現有更新為 {}。移植版需要 {}。
+{} is missing.	缺少 {}。
+{} is damaged.	{} 已損毀。
+{} is still encrypted. The port needs decrypted files.	{} 尚未解密。移植版需要解密後的檔案。
+{} is untested but should work.	{} 未經測試，但應該可以正常執行。
+{} files are missing.	缺少 {} 個檔案。
+{} files are damaged.	{} 個檔案已損毀。
+{} is incomplete. Copy it again.	{} 不完整，請重新複製。
+The archive can't be read. It may be damaged.	無法讀取封存檔，可能已損壞。
+There is no language file in {}, such as {}.	{} 中沒有語言檔案，例如 {}。
+Choose the folder that holds the game and its update.	請選擇存放遊戲及其更新的資料夾。
+Game found, version {}	已找到遊戲，版本 {}
+DLC found. {}	已找到 DLC。{}
+Every file is intact.	所有檔案皆完好無損。
+Checking the game's files, {} %	正在驗證遊戲檔案，{}%
+Check Files	驗證檔案
+The logs list all of them.	完整清單請查看記錄檔。
+Shaders	Shader
+Not prepared yet, takes a few minutes	尚未準備，需要幾分鐘
+Preparing shaders, {} %	正在準備 Shader，{}%
+Ready	已就緒
+Ready, except for some shaders	部分 Shader 無法準備
+Prepare Shaders	準備 Shader
+The shaders are ready.	Shader 已就緒。
+The shaders aren't prepared yet. The game may stutter without them.	Shader 尚未準備。直接開始的話，遊戲可能會卡頓。
+Play Anyway	直接開始
+Stop	停止
+Settings chosen for your {}.	已依你的 {} 選擇合適的設定。
+DLSS needs a file from NVIDIA. Download it now? By doing so you accept NVIDIA's license.	DLSS 需要 NVIDIA 提供的檔案。現在下載嗎？下載即表示你接受 NVIDIA 的授權條款。
+Download	下載
+License	授權條款
+Downloading DLSS, {} %	正在下載 DLSS，{}%
+DLSS is ready.	DLSS 已就緒。
+Key Bindings	按鍵設定
+Controller	控制器
+Press the new key for {}. Esc keeps {}.	請為「{}」按下新按鍵。按 Esc 可保留 {}。
+Reset Bindings	還原預設按鍵
+All keys and buttons are back to default.	所有按鍵皆已還原為預設值。
+No Key	無按鍵
+PS4 Trophy Key (optional)	PS4 獎盃金鑰（選填）
+Saved	已儲存
+Clear	清除
+Shows the real names of the trophies. The key has 32 digits.	顯示獎盃的真實名稱。金鑰共 32 位。
+This isn't a trophy key. It has 32 digits from 0 to F.	這不是獎盃金鑰。金鑰共 32 位，由 0 到 F 組成。
+The trophy key doesn't fit this game's trophies.	此金鑰與這款遊戲的獎盃不符。
+The trophy key is saved.	獎盃金鑰已儲存。
+Trophy {}	獎盃 {}
+Its name needs your PS4 trophy key.	顯示名稱需要你的 PS4 獎盃金鑰。
+Import PS4 Save	匯入 PS4 存檔
+Import PS5 Save	匯入 PS5 存檔
+There is no PS4 save in that folder.	這個資料夾中沒有 PS4 存檔。
+There is no PS5 save in that folder.	這個資料夾中沒有 PS5 存檔。
+It is still encrypted or from another game.	檔案尚未解密，或屬於其他遊戲。
+All ten save slots are full.	10 個存檔欄位都已滿。
+{} saves are imported.	已匯入 {} 個存檔。
+Game Folder	遊戲資料夾
+Choose...	瀏覽...
+Open	開啟
+Custom...	自訂...
+Enter a number from {} to {}.	請輸入 {} 到 {} 之間的數字。
+Safe Mode	安全模式
+Starts once in a window with default settings.	以預設設定在視窗中啟動一次。
+Desktop Shortcut	桌面捷徑
+Start Menu Shortcut	開始功能表捷徑
+Support	支持
+Play	開始遊戲
+Update	更新
+{} of {}	{} / {}
+Installing...	正在安裝...
+Cancel	取消
+Close	關閉
+Uninstall	解除安裝
+Delete saves too	同時刪除存檔
+The download is damaged. Nothing was changed.	下載的檔案已損毀，未做任何變更。
+Close the game first.	請先關閉遊戲。
+There are no saves.	沒有存檔。
+The game stopped because of an error. The logs show what happened.	遊戲因錯誤而停止。原因請查看記錄檔。
+Back	返回
+Settings	設定
+Open Logs	查看記錄檔
+Hidden Trophy	隱藏獎盃
+Back Up Now	立即備份
+Backups	存檔備份
+There are no backups yet.	還沒有備份。
+Restore	還原
+By Hand	手動
+While Playing	遊戲進行中
+Before a Restore	還原前
+Before an Import	匯入前
+Put all settings back to default?	要將所有設定還原為預設值嗎？
+Reset	重設
+Change	變更
+All saves are backed up.	所有存檔已備份。
+All settings are back to default.	所有設定皆已還原為預設值。
+Version {} is installed.	版本 {} 已安裝。

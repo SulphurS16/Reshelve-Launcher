@@ -6,7 +6,7 @@ mod made {
 }
 
 pub use made::{DISCORD_APP, ID, NAME, OLD_IDS, REPOSITORY};
-pub(crate) use made::{LANGUAGES, PORTS};
+pub(crate) use made::{PORTS, WORDS};
 
 /// The launcher's own version.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");

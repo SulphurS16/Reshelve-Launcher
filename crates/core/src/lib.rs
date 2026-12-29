@@ -2,15 +2,18 @@
 
 pub mod achievements;
 pub mod archive;
+pub mod asks;
 pub mod branding;
 pub mod catalog;
 pub mod download;
 pub mod engine;
 pub mod files;
 pub mod find;
+pub mod dlss;
 pub mod game_files;
 pub mod github;
 pub mod install;
+pub mod keys;
 pub mod library;
 pub mod log;
 pub mod net;
@@ -19,13 +22,16 @@ pub mod package;
 pub mod pc_settings;
 pub mod saves;
 pub mod settings;
+pub mod sfo;
 pub mod shots;
 pub mod star;
 pub mod swap;
 pub mod text;
 pub mod times;
+pub mod trophies;
 pub mod trouble;
 pub mod version;
+pub mod words;
 
 pub use launcher_platform as platform;
 

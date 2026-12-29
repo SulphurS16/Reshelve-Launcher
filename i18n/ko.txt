@@ -1,0 +1,384 @@
+Game	게임
+Language	언어
+Automatic	자동
+Subtitles	자막
+Same as Above	위와 동일
+Voices	음성
+Display	디스플레이
+Window Mode	화면 모드
+Windowed	창 모드
+Borderless	테두리 없는 창
+Fullscreen	전체 화면
+Monitor	모니터
+You have only one screen.	연결된 모니터가 하나뿐입니다.
+Resolution	해상도
+Refresh Rate	주사율
+Only used in Fullscreen.	전체 화면에서만 적용됩니다.
+Aspect Ratio	화면 비율
+Frame Rate Limit	FPS 제한
+Match Screen	모니터에 맞춤
+Unlimited	무제한
+Custom	사용자 지정
+V-Sync	V-Sync
+Stops screen tearing. Off reacts fastest.	화면 찢어짐을 방지합니다. 끄면 반응이 가장 빠릅니다.
+On	켜기
+Fast	빠름
+Off	끄기
+Frames In Between	Frames In Between
+Extra real frames drawn by the graphics card. Automatic adds them when it has power to spare.	그래픽 카드가 실제 프레임을 추가로 그립니다. 자동으로 설정하면 여유가 있을 때만 추가합니다.
+Frame Generation	Frame Generation
+Adds generated frames for a higher FPS. 3x and 4x need an RTX 50 card.	생성한 프레임을 더해 FPS를 높입니다. 3x와 4x에는 RTX 50 카드가 필요합니다.
+Low Latency	Low Latency
+Makes the game react faster to what you press.	조작에 대한 게임의 반응이 빨라집니다.
+Graphics	그래픽
+Upscaling	Upscaling
+Upscaling Quality	Upscaling 품질
+Native AA renders at full resolution and looks best. Ultra Performance is fastest.	Native AA는 원래 해상도로 렌더링해 화질이 가장 좋고, Ultra Performance는 가장 빠릅니다.
+Native AA	Native AA
+Quality	Quality
+Balanced	Balanced
+Performance	Performance
+Ultra Performance	Ultra Performance
+Only used with Upscaling.	Upscaling을 켰을 때만 적용됩니다.
+Render Scale	Render Scale
+Visual Mode	비주얼 모드
+{} % (Native)	{}% (네이티브)
+{} % (Supersampling)	{}% (슈퍼샘플링)
+Only used without Upscaling.	Upscaling을 껐을 때만 적용됩니다.
+DLSS Model	DLSS 모델
+The AI model DLSS uses. Default leaves the choice to NVIDIA.	DLSS가 사용하는 AI 모델입니다. 기본값은 NVIDIA에 맡깁니다.
+Default	기본값
+Only used with DLSS.	DLSS을 켰을 때만 적용됩니다.
+Anti-Aliasing	Anti-Aliasing
+Quality Preset	그래픽 프리셋
+Low	낮음
+Original (PS5)	원본 (PS5)
+High	높음
+Max	최고
+Texture Quality	텍스처 품질
+Low uses less VRAM.	낮음으로 설정하면 VRAM을 덜 사용합니다.
+Texture Filtering	텍스처 필터링
+Shadow Quality	그림자 품질
+Shadow Distance	그림자 거리
+{} % (Original)	{}% (원본)
+Detail Distance	디테일 거리
+Geometry Detail	지오메트리 디테일
+How finely stone and walls are shaped.	돌과 벽의 모양이 얼마나 세밀한지 정합니다.
+Field of View	시야각 (FOV)
+{} (Original)	{} (원본)
+Camera Distance	카메라 거리
+Effects	효과
+Sharpening	선명도
+Depth of Field	피사계 심도
+Bloom	블룸
+Vignette	비네트
+Audio	오디오
+Audio Device	출력 장치
+Speaker Setup	스피커 설정
+Headphones	헤드폰
+Stereo	스테레오
+5.1 Surround	5.1 서라운드
+7.1 Surround	7.1 서라운드
+Mute in Background	백그라운드 음소거
+The game already pauses in the background.	백그라운드에서는 게임이 일시 정지됩니다.
+Interface	인터페이스
+HUD Size	HUD 크기
+HUD Width	HUD 너비
+How far the HUD spreads out on an ultrawide screen.	울트라와이드 화면에서 HUD를 좌우로 얼마나 벌릴지 조절합니다.
+Full Width	전체 너비
+Only used on an ultrawide screen.	울트라와이드 화면에서만 적용됩니다.
+HUD Edge Distance	HUD 여백
+How far the HUD stays from the edges of the screen.	HUD와 화면 가장자리 사이의 간격을 조절합니다.
+Menu Size	메뉴 크기
+Performance Overlay	성능 Overlay
+FPS Only	FPS만
+Detailed	상세
+Skip Intro Logos	시작 로고 건너뛰기
+Pause in Background	백그라운드 일시 정지
+Controls	조작
+Mouse Sensitivity	마우스 감도
+Vertical Sensitivity	수직 감도
+Invert Mouse X	마우스 X축 반전
+Invert Mouse Y	마우스 Y축 반전
+Button Prompts	버튼 아이콘
+The buttons the game shows. Automatic follows what you play with.	게임에 표시할 버튼을 선택합니다. 자동으로 설정하면 사용 중인 입력 장치에 맞춥니다.
+Keyboard & Mouse	키보드와 마우스
+Saves	저장 데이터
+Save Folder	저장 폴더
+Documents	문서
+Saved Games Folder	시스템 기본 폴더
+Backups to Keep	저장 데이터 백업
+Move Forward	앞으로 이동
+Move Back	뒤로 이동
+Move Left	왼쪽으로 이동
+Move Right	오른쪽으로 이동
+Walk	걷기
+Roll, Dash	구르기, 질주
+Attack	공격
+Strong Attack	강공격
+Guard	가드
+Parry	패링
+Two-Handed	양손 잡기
+Use Item	아이템 사용
+Interact	상호작용
+Lock On	고정
+Left Stick Press	왼쪽 스틱 누르기
+Tool Belt	도구 벨트
+Touch Pad Right	터치패드 오른쪽
+Menu	메뉴
+Next Spell	다음 마법
+Next Item	다음 아이템
+Right Weapon	오른손 무기
+Left Weapon	왼손 무기
+Camera Up	카메라 위
+Camera Down	카메라 아래
+Camera Left	카메라 왼쪽
+Camera Right	카메라 오른쪽
+D-pad Up	방향 버튼 위
+D-pad Down	방향 버튼 아래
+D-pad Left	방향 버튼 왼쪽
+D-pad Right	방향 버튼 오른쪽
+The game was closed by another program.	다른 프로그램이 게임을 종료했습니다.
+The game was started the wrong way. Use the launcher.	게임을 잘못된 방법으로 실행했습니다. 런처에서 실행하세요.
+The game's files are incomplete or damaged.	게임 파일이 누락되었거나 손상되었습니다.
+The graphics driver stopped responding. Updating it may help.	그래픽 드라이버가 응답하지 않습니다. 드라이버를 업데이트해 보세요.
+Your PC ran out of memory. Close other programs and try again.	PC의 메모리가 부족합니다. 다른 프로그램을 닫고 다시 시도하세요.
+Your processor is too old for the game.	CPU가 너무 오래되어 게임을 실행할 수 없습니다.
+The game is already running.	게임이 이미 실행 중입니다.
+Another program is blocking the game. Close overlays and try again.	다른 프로그램이 게임을 방해하고 있습니다. Overlay를 끄고 다시 시도하세요.
+The game needs Vulkan 1.3. Updating your graphics driver may help.	Vulkan 1.3이 필요합니다. 그래픽 드라이버를 업데이트해 보세요.
+The game couldn't start. The logs show what happened.	게임을 실행하지 못했습니다. 로그에서 원인을 확인하세요.
+The game crashed. The logs show what happened.	게임이 비정상 종료되었습니다. 로그에서 원인을 확인하세요.
+Turn on HDR in your system's display settings first.	먼저 시스템의 디스플레이 설정에서 HDR을 켜세요.
+HDR Brightness	HDR 밝기
+Match Desktop	바탕 화면에 맞춤
+Only used with HDR.	HDR을 켰을 때만 적용됩니다.
+Original (PS4)	원본 (PS4)
+Foliage Distance	초목 거리
+Ray-Traced Shadows	Ray Tracing 그림자
+This graphics card has no ray tracing.	이 그래픽 카드는 Ray Tracing을 지원하지 않습니다.
+Ray-Traced AO	Ray Tracing AO
+Motion Blur	모션 블러
+Film Grain	필름 그레인
+Volume	음량
+Centered	중앙
+Cutscene Bars	컷신 검은 띠
+Black bars in cutscenes. Automatic hides them on an ultrawide screen.	컷신의 검은 띠입니다. 자동은 울트라와이드 화면에서 숨깁니다.
+Vibration	진동
+Stick Dead Zone	스틱 데드존
+How far a stick has to move before the game reacts.	스틱을 얼마나 움직여야 게임이 반응하는지 정합니다.
+Jump, Confirm	점프, 결정
+Grab	매달리기
+Aim	조준
+Call and Ride Agro	아그로 부르기, 타기
+Roll, Back	구르기, 뒤로
+Focus Camera	카메라 초기화
+Look at Colossus	거상 주시
+Right Stick (Press)	오른쪽 스틱 누르기
+Left Stick (Press)	왼쪽 스틱 누르기
+Put Weapon Away	무기 집어넣기
+Bow	활
+Sword	검
+Pause, Back	일시정지, 뒤로
+Pause Menu	일시 정지 메뉴
+World Map	세계 지도
+Photo Mode	포토 모드
+Free Camera	자유 카메라
+Screenshot	스크린샷
+Share	공유 버튼
+Touchpad	터치패드
+Paddle {}	Paddle {}
+The game's files weren't found.	게임 파일을 찾을 수 없습니다.
+The port needs Shadow of the Colossus with update 1.01.	Shadow of the Colossus과 1.01 업데이트가 필요합니다.
+The port can't write to its folder. The disk may be full.	PC 버전 폴더에 파일을 쓸 수 없습니다. 디스크 공간이 부족할 수 있습니다.
+This version of the game isn't supported yet. Please report it.	아직 지원하지 않는 버전입니다. 제보해 주세요.
+Allow Overlays (Discord, Steam)	오버레이 허용 (Discord, Steam)
+Other programs may draw over the game. Turn it off if the game crashes.	다른 프로그램이 게임 위에 표시될 수 있습니다. 게임이 튕기면 끄세요.
+{} nits (Original)	{} nits (원본)
+Graphics Card	그래픽 카드
+Ambient Occlusion	Ambient Occlusion
+Half Resolution	절반 해상도
+Full Resolution	전체 해상도
+Chromatic Aberration	색수차
+Reflections	반사
+Volumetric Fog	볼류메트릭 안개
+Light Shafts	빛줄기
+Mouse Look	마우스 시점
+The mouse turns the camera.	마우스로 카메라를 돌립니다.
+Extras	추가 기능
+Trico's Drool	트리코의 침
+Trico drools over the smell pots. Cut before release.	트리코가 냄새 항아리에 침을 흘립니다. 출시 전에 삭제되었습니다.
+Cut Narration	삭제된 내레이션
+Hints cut before release. They don't count for the hints trophy.	출시 전에 삭제된 힌트입니다. 힌트 트로피에는 포함되지 않습니다.
+E3 Slow Motion	E3 슬로 모션
+The jump at the collapsing bridge slows down as in the E3 demo.	무너지는 다리에서의 점프가 E3 데모처럼 느려집니다.
+Trico Plays	트리코가 논다
+Trico now and then sniffs and paws the boy. Cut before release.	트리코가 가끔 소년의 냄새를 맡거나 발로 건드립니다. 출시 전에 삭제되었습니다.
+Walk (Hold)	걷기 (길게 누르기)
+Jump (Triangle)	점프 (세모 버튼)
+Grab (Circle)	매달리기 (원 버튼)
+Crouch (Cross)	웅크리기 (엑스 버튼)
+Throw (Square)	던지기 (네모 버튼)
+Pause / Back	일시정지 / 뒤로
+Options	옵션
+Nearby Only	근거리만
+Everywhere	전체
+Lens Flares	렌즈 플레어
+Surround	서라운드
+Main Attack	기본 공격
+Zoom	줌
+Heavy Attack	강공격
+Special Power	특수 능력
+Jump	점프
+Dash	대시
+Melee	근접 공격
+Karmic Actions	카르마 행동
+Karmic Attack	카르마 공격
+Scan	스캔
+The port needs inFAMOUS Second Son with update 1.07.	inFAMOUS Second Son과 1.07 업데이트가 필요합니다.
+Controller Sounds	컨트롤러 소리
+Plays the sounds meant for the PS4 controller's speaker.	PS4 컨트롤러 스피커용 소리를 재생합니다.
+Stasis Attack	스테이시스 공격
+Melee Finisher	근접 마무리
+Neon Singularity	네온 특이점
+Ping	탐지
+The port needs inFAMOUS First Light with update 1.04.	inFAMOUS First Light과 1.04 업데이트가 필요합니다.
+Space	스페이스바
+Enter	Enter
+Backspace	Backspace
+Up Arrow	위쪽 화살표
+Down Arrow	아래쪽 화살표
+Left Arrow	왼쪽 화살표
+Right Arrow	오른쪽 화살표
+Shift	Shift
+Ctrl	Ctrl
+Alt	Alt
+Left Shift	왼쪽 Shift
+Right Shift	오른쪽 Shift
+Left Ctrl	왼쪽 Ctrl
+Right Ctrl	오른쪽 Ctrl
+Left Alt	왼쪽 Alt
+Right Alt	오른쪽 Alt
+Insert	Insert
+Delete	Delete
+Home	Home
+End	End
+Page Up	Page Up
+Page Down	Page Down
+Caps Lock	Caps Lock
+Left Mouse Button	마우스 왼쪽 버튼
+Right Mouse Button	마우스 오른쪽 버튼
+Middle Mouse Button	마우스 가운데 버튼
+Mouse Button 4	마우스 4번 버튼
+Mouse Button 5	마우스 5번 버튼
+Wheel Up	휠 위로
+Wheel Down	휠 아래로
+Automatic ({})	자동 ({})
+Match Screen ({})	모니터에 맞춤 ({})
+{} (Super Ultrawide)	{} (슈퍼 와이드)
+{} (Ultrawide)	{} (울트라와이드)
+{} (Custom)	{} (사용자 지정)
+Numpad {}	숫자패드 {}
+The game isn't in this folder.	이 폴더에 게임이 없습니다.
+This is {}. The port needs Demon's Souls.	이 게임은 {}입니다. Demon's Souls이 필요합니다.
+This is {}. The port needs Shadow of the Colossus.	이 게임은 {}입니다. Shadow of the Colossus이 필요합니다.
+This is {}. The port needs inFAMOUS Second Son.	이 게임은 {}입니다. inFAMOUS Second Son이 필요합니다.
+This is {}. The port needs inFAMOUS First Light.	이 게임은 {}입니다. inFAMOUS First Light이 필요합니다.
+This is {}. The port needs The Last Guardian.	이 게임은 {}입니다. The Last Guardian이 필요합니다.
+Update {} is missing. Put it in the game's folder or beside it.	업데이트 {}이(가) 없습니다. 게임 폴더나 그 옆에 넣으세요.
+Update {} is missing. Put it in a folder named {}.	{} 업데이트가 없습니다. 이름이 {}인 폴더에 넣으세요.
+The update is version {}. The port needs {}.	업데이트가 {} 버전입니다. {} 버전이 필요합니다.
+{} is missing.	{} 파일이 없습니다.
+{} is damaged.	{} 파일이 손상되었습니다.
+{} is still encrypted. The port needs decrypted files.	{} 파일이 아직 암호화되어 있습니다. 복호화된 파일이 필요합니다.
+{} is untested but should work.	테스트하지 않은 버전({})이지만 작동할 것입니다.
+{} files are missing.	파일 {}개가 없습니다.
+{} files are damaged.	파일 {}개가 손상되었습니다.
+{} is incomplete. Copy it again.	{}이(가) 완전하지 않습니다. 다시 복사하세요.
+The archive can't be read. It may be damaged.	압축 파일을 읽을 수 없습니다. 손상되었을 수 있습니다.
+There is no language file in {}, such as {}.	{}에 {} 같은 언어 파일이 없습니다.
+Choose the folder that holds the game and its update.	게임과 업데이트가 들어 있는 폴더를 선택하세요.
+Game found, version {}	게임을 찾았습니다 (버전 {})
+DLC found. {}	DLC를 찾았습니다. {}
+Every file is intact.	모든 파일이 정상입니다.
+Checking the game's files, {} %	게임 파일 검사 중 ({} %)
+Check Files	파일 검사
+The logs list all of them.	전체 목록은 로그에서 확인할 수 있습니다.
+Shaders	Shader
+Not prepared yet, takes a few minutes	준비되지 않음 (몇 분 걸림)
+Preparing shaders, {} %	Shader 준비 중 ({} %)
+Ready	준비 완료
+Ready, except for some shaders	일부 Shader는 준비할 수 없음
+Prepare Shaders	Shader 준비
+The shaders are ready.	Shader 준비가 끝났습니다.
+The shaders aren't prepared yet. The game may stutter without them.	Shader가 아직 준비되지 않았습니다. 준비하지 않으면 게임이 끊길 수 있습니다.
+Play Anyway	그대로 플레이
+Stop	중지
+Settings chosen for your {}.	{}에 맞게 설정했습니다.
+DLSS needs a file from NVIDIA. Download it now? By doing so you accept NVIDIA's license.	DLSS를 쓰려면 NVIDIA 파일이 필요합니다. NVIDIA 라이선스에 동의하고 다운로드하시겠습니까?
+Download	다운로드
+License	라이선스
+Downloading DLSS, {} %	DLSS 다운로드 중 ({} %)
+DLSS is ready.	DLSS를 사용할 수 있습니다.
+Key Bindings	키 설정
+Controller	컨트롤러
+Press the new key for {}. Esc keeps {}.	{}에 지정할 키를 누르세요. Esc를 누르면 그대로 유지합니다 ({}).
+Reset Bindings	키 설정 초기화
+All keys and buttons are back to default.	모든 키와 버튼을 기본값으로 되돌렸습니다.
+No Key	키 없음
+PS4 Trophy Key (optional)	PS4 트로피 키 (선택 사항)
+Saved	저장됨
+Clear	지우기
+Shows the real names of the trophies. The key has 32 digits.	트로피의 실제 이름을 표시합니다. 키는 32자리입니다.
+This isn't a trophy key. It has 32 digits from 0 to F.	트로피 키가 아닙니다. 키는 0부터 F까지의 32자리입니다.
+The trophy key doesn't fit this game's trophies.	이 키는 이 게임의 트로피와 맞지 않습니다.
+The trophy key is saved.	트로피 키를 저장했습니다.
+Trophy {}	트로피 {}
+Its name needs your PS4 trophy key.	이름을 보려면 PS4 트로피 키가 필요합니다.
+Import PS4 Save	PS4 데이터 가져오기
+Import PS5 Save	PS5 데이터 가져오기
+There is no PS4 save in that folder.	이 폴더에 PS4 저장 데이터가 없습니다.
+There is no PS5 save in that folder.	이 폴더에 PS5 저장 데이터가 없습니다.
+It is still encrypted or from another game.	아직 암호화되어 있거나 다른 게임의 데이터입니다.
+All ten save slots are full.	저장 슬롯 10개가 모두 찼습니다.
+{} saves are imported.	저장 데이터 {}개를 가져왔습니다.
+Game Folder	게임 폴더
+Choose...	찾아보기...
+Open	열기
+Custom...	사용자 지정...
+Enter a number from {} to {}.	{}에서 {} 사이의 숫자를 입력하세요.
+Safe Mode	안전 모드
+Starts once in a window with default settings.	기본 설정의 창 모드로 한 번만 실행합니다.
+Desktop Shortcut	바탕 화면에 바로 가기 만들기
+Start Menu Shortcut	시작 메뉴에 바로 가기 만들기
+Support	후원하기
+Play	플레이
+Update	업데이트
+{} of {}	{} / {}
+Installing...	설치 중...
+Cancel	취소
+Close	닫기
+Uninstall	제거
+Delete saves too	저장 데이터도 함께 삭제
+The download is damaged. Nothing was changed.	다운로드한 파일이 손상되었습니다. 변경된 내용은 없습니다.
+Close the game first.	먼저 게임을 종료하세요.
+There are no saves.	저장 데이터가 없습니다.
+The game stopped because of an error. The logs show what happened.	오류로 게임이 중단되었습니다. 로그에서 원인을 확인하세요.
+Back	뒤로
+Settings	설정
+Open Logs	로그 열기
+Hidden Trophy	숨겨진 트로피
+Back Up Now	지금 백업
+Backups	저장 데이터 백업
+There are no backups yet.	아직 백업이 없습니다.
+Restore	복원
+By Hand	수동
+While Playing	플레이 중
+Before a Restore	복원 전
+Before an Import	가져오기 전
+Put all settings back to default?	모든 설정을 기본값으로 되돌리시겠습니까?
+Reset	초기화
+Change	변경
+All saves are backed up.	모든 저장 데이터를 백업했습니다.
+All settings are back to default.	모든 설정을 기본값으로 되돌렸습니다.
+Version {} is installed.	{} 버전을 설치했습니다.

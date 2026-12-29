@@ -49,6 +49,14 @@ impl Net {
         format!("{}{path}", self.api)
     }
 
+    /// Where a file of another repository on GitHub is. A test run's server has them too.
+    pub fn place(&self, url: &str) -> String {
+        match &self.test {
+            Some(t) => url.replacen("https://raw.githubusercontent.com/", t, 1),
+            None => url.to_owned(),
+        }
+    }
+
     fn allowed(&self, url: &str) -> bool {
         if let Some(t) = &self.test {
             return url.starts_with(t.as_str());

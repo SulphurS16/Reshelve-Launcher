@@ -24,6 +24,19 @@ pub enum Stage {
     Checking,
     Unpacking,
     Removing,
+    /// Everything in the player's copy of the game is read.
+    CheckingGame,
+    /// The shaders are made for this graphics card, from 0 to 1.
+    Preparing(f32),
+    /// NVIDIA's files for DLSS come. Bytes there, bytes in all.
+    FetchingDlss(u64, u64),
+}
+
+impl Stage {
+    /// Whether the port's own files change meanwhile.
+    pub fn changes_the_port(&self) -> bool {
+        matches!(self, Stage::Starting | Stage::Downloading(..) | Stage::Checking | Stage::Unpacking | Stage::Removing)
+    }
 }
 
 /// Room left free beyond what the files need, so the drive is never filled to the brim.
@@ -172,7 +185,9 @@ pub fn first_line(path: &Path) -> Option<String> {
     Some(text.trim_start_matches('\u{feff}').lines().next()?.trim().to_owned()).filter(|l| !l.is_empty())
 }
 
-pub fn places_of(keeps: &Keeps, places: &Places, folder: &Path) -> Where {
+/// Where a port in this folder keeps its things.
+pub fn places_of(port: &Port, places: &Places, folder: &Path) -> Option<Where> {
+    let keeps: &Keeps = port.keeps()?;
     let fill = |t: &str| {
         let mut p = t.to_owned();
         for (k, v) in [("{roaming}", &places.roaming), ("{local}", &places.local), ("{documents}", &places.documents), ("{saved-games}", &places.saved_games)] {
@@ -190,9 +205,14 @@ pub fn places_of(keeps: &Keeps, places: &Places, folder: &Path) -> Where {
     {
         cache = PathBuf::from(m.folder.replace("{path}", path));
     }
-    let saves = keeps.saves_file.as_ref().and_then(|f| first_line(&player.join(f))).map(PathBuf::from).filter(|s| s.is_absolute() && !s.starts_with(&player));
+    let by_file = keeps.saves_file.as_ref().and_then(|f| first_line(&player.join(f))).map(PathBuf::from);
+    let by_setting = keeps.saves_setting.as_ref().and_then(|s| {
+        let v = crate::pc_settings::one(port, &player, &s.key).filter(|v| *v != s.usual)?;
+        Path::new(&v).is_absolute().then(|| s.folder.split('/').map(|p| if p == "{path}" { v.as_str() } else { p }).collect::<PathBuf>())
+    });
+    let saves = by_file.or(by_setting).filter(|s| s.is_absolute() && !s.starts_with(&player));
     let logs = keeps.logs.as_ref().map(|l| cache.join(l));
-    Where { player, cache, logs, saves }
+    Some(Where { player, cache, logs, saves })
 }
 
 /// The folder of a port's last session in its logs, or all of them when there is none. The sessions'
@@ -211,17 +231,18 @@ pub fn uninstall(port: &Port, places: &Places, installed: &Installed, with_saves
     }
     let release = port.here().ok_or(Trouble::NotThere)?;
     let swap = Swap::in_folder(&installed.folder);
-    if let Some(keeps) = port.keeps() {
-        let at = places_of(keeps, places, &installed.folder);
+    if let Some((keeps, at)) = port.keeps().zip(places_of(port, places, &installed.folder)) {
         clear(&at.cache, &keeps.caches, &keeps.never, places);
         clear(&at.player, &keeps.settings, &keeps.never, places);
         if with_saves {
             if let Some(s) = &at.saves {
-                // The folder the port itself named, and the port's backups beside it.
-                if let (Some(parent), Some(name)) = (s.parent(), s.file_name().and_then(|n| n.to_str()))
-                    && keeps.saves.iter().any(|k| k.eq_ignore_ascii_case(name))
-                {
-                    clear(parent, &keeps.saves, &keeps.never, places);
+                let name = s.file_name().and_then(|n| n.to_str()).unwrap_or_default();
+                if keeps.saves.iter().any(|k| k.eq_ignore_ascii_case(name)) {
+                    // The folder the port itself named, and the port's backups beside it.
+                    clear(s.parent().unwrap_or(s), &keeps.saves, &keeps.never, places);
+                } else {
+                    // One the player chose, which may hold other things. Only what is known as a save goes.
+                    crate::saves::remove(port, s);
                 }
             }
             clear(&at.player, &keeps.saves, &keeps.never, places);
@@ -318,7 +339,7 @@ mod tests {
                     std::fs::write(player.join("cache-folder.txt"), format!("folder = {}\n", root.join("elsewhere").display())).unwrap();
                 }
                 let installed = Installed { folder: folder.clone(), version: "0.2.3".parse().unwrap(), origin: Origin::Installed, files };
-                let at = places_of(port.keeps().unwrap(), &places, &folder);
+                let at = places_of(&port, &places, &folder).unwrap();
                 assert_eq!((&at.player, &at.cache), (&player, &cache));
                 assert_eq!(at.saves.as_deref(), Some(docs.join("saves").as_path()));
                 uninstall(&port, &places, &installed, with_saves, &|_| {}).unwrap();

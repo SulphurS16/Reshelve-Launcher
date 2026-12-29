@@ -101,7 +101,7 @@ impl Job<'_> {
         // The folders that are only made now go again if it comes to nothing.
         let made: Vec<PathBuf> = folder.ancestors().take_while(|f| !f.exists()).map(Path::to_path_buf).collect();
         let done = self.prepare(folder).and_then(|set| {
-            wait_until_closed(folder, self.cancel, self.stage)?;
+            wait_until_closed(folder, now.map_or(&[], |n| &n.files), self.cancel, self.stage)?;
             if now.is_some() {
                 (self.first)()?;
             }
@@ -177,18 +177,26 @@ impl Job<'_> {
     /// Puts files that are ready in place of those that are there.
     pub fn place(&self, folder: &Path, now: Option<&Installed>, set: Set) -> Result<Installed, Trouble> {
         let old = now.map(|n| Set { version: n.version.clone(), files: n.files.clone() });
-        Swap::in_folder(folder).place(old.as_ref(), &set)?;
+        let program = self.port.here().map_or("", |r| &r.program);
+        Swap::in_folder(folder).of(program).place(old.as_ref(), &set)?;
         log::info!("{} {} is in place", self.port.port, set.version);
         download::forget(&self.zip_path());
         Ok(Installed { folder: folder.to_path_buf(), version: set.version, origin: now.map_or(Origin::Installed, |n| n.origin), files: set.files })
     }
 }
 
-/// Waits until no program runs from a port's folder. That may be the game, and also the port's program that
-/// is answering a question of the launcher's own.
-pub fn wait_until_closed(folder: &Path, cancel: &AtomicBool, stage: &dyn Fn(Stage)) -> Result<(), Trouble> {
+/// Whether one of a port's own programs runs. Others may run from below its folder, the launcher itself too where
+/// a port was unpacked right into the downloads.
+fn runs(folder: &Path, files: &[String]) -> bool {
+    let all = launcher_platform::processes_in(folder);
+    all.iter().any(|p| files.iter().any(|f| launcher_platform::plain(&folder.join(f)) == launcher_platform::plain(&p.program)))
+}
+
+/// Waits until none of a port's programs runs. That may be the game, and also the port's program that is
+/// answering a question of the launcher's own.
+pub fn wait_until_closed(folder: &Path, files: &[String], cancel: &AtomicBool, stage: &dyn Fn(Stage)) -> Result<(), Trouble> {
     let since = Instant::now();
-    while !launcher_platform::processes_in(folder).is_empty() {
+    while runs(folder, files) {
         if cancel.load(Ordering::Relaxed) {
             return Err(Trouble::Cancelled);
         }
@@ -256,9 +264,10 @@ pub fn places_of(port: &Port, places: &Places, folder: &Path) -> Option<Where> {
     let by_file = keeps.saves_file.as_ref().and_then(|f| first_line(&player.join(f))).map(PathBuf::from);
     let by_setting = keeps.saves_setting.as_ref().and_then(|s| {
         let v = crate::pc_settings::one(port, &player, &s.key).filter(|v| *v != s.usual)?;
-        Path::new(&v).is_absolute().then(|| s.folder.split('/').map(|p| if p == "{path}" { v.as_str() } else { p }).collect::<PathBuf>())
+        Path::new(&v).is_absolute().then(|| s.within(&v))
     });
-    let saves = by_file.or(by_setting).filter(|s| s.is_absolute() && !s.starts_with(&player));
+    let usual = port.saves.as_ref().map(|s| launcher_platform::plain(&player.join(&s.folder)));
+    let saves = by_file.or(by_setting).filter(|s| s.is_absolute() && Some(launcher_platform::plain(s)) != usual);
     let logs = keeps.logs.as_ref().map(|l| cache.join(l));
     Some(Where { player, cache, logs, saves })
 }
@@ -275,7 +284,7 @@ pub fn last_log(logs: &Path) -> PathBuf {
 pub fn uninstall(port: &Port, places: &Places, installed: &Installed, with_saves: bool, stage: &dyn Fn(Stage)) -> Result<(), Trouble> {
     stage(Stage::Removing);
     let since = Instant::now();
-    while !launcher_platform::processes_in(&installed.folder).is_empty() {
+    while runs(&installed.folder, &installed.files) {
         if since.elapsed() > 2 * ANSWERS {
             return Err(Trouble::Running);
         }
@@ -289,12 +298,12 @@ pub fn uninstall(port: &Port, places: &Places, installed: &Installed, with_saves
         if with_saves {
             if let Some(s) = &at.saves {
                 let name = s.file_name().and_then(|n| n.to_str()).unwrap_or_default();
-                if keeps.saves.iter().any(|k| k.eq_ignore_ascii_case(name)) {
-                    // The folder the port itself named, and the port's backups beside it.
+                if keeps.saves_file.is_some() && keeps.saves.iter().any(|k| k.eq_ignore_ascii_case(name)) {
+                    // The folder the port itself made, and the port's backups beside it.
                     clear(s.parent().unwrap_or(s), &keeps.saves, &keeps.never, places);
                 } else {
                     // One the player chose, which may hold other things. Only what is known as a save goes.
-                    crate::saves::remove(port, s);
+                    crate::saves::remove(port, &at);
                 }
             }
             clear(&at.player, &keeps.saves, &keeps.never, places);

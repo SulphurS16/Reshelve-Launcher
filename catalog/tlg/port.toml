@@ -36,7 +36,7 @@ player = "{roaming}/TLG"
 cache = "{local}/TLG"
 logs = "logs"
 portable = { file = "portable.txt", folder = "{folder}/user" }
-saves-setting = { key = "save_folder", usual = "default", folder = "{path}" }
+saves-setting = { key = "save_folder", usual = "default", folder = "{path}", own = "The Last Guardian" }
 settings = ["settings.txt*", "input.txt*", "settings-backups", "trophy-key.txt", "shortcuts.txt"]
 saves = ["saves", "save-backups"]
 caches = ["logs", "programs", "runtime", "upscalers", "last-run.txt", "last-run-behind.txt", "this-pc.txt", "pipeline-cache.bin", "translation-cache.bin"]
@@ -84,6 +84,8 @@ files = ["nvngx_dlss.dll"]
 [saves]
 folder = "saves"
 also = ["settings.txt", "input.txt"]
+ours = ["1/CUSA03627", "trophies-CUSA03627.txt", "1/CUSA03745", "trophies-CUSA03745.txt", "1/CUSA05152", "trophies-CUSA05152.txt", "1/CUSA04936", "trophies-CUSA04936.txt", "1/CUSA04937", "trophies-CUSA04937.txt"]
+stays = ["trophies-*.txt"]
 own-backups = { at = "save-backups/{stamp}/sdmemory", of = "1/{title}/sdmemory", at-home = true }
 import = { holds = "memory.dat", long = 1048576, begins = [1048568, 1048568], to = "1/{title}/sdmemory", title = "CUSA03627", alone = true }
 

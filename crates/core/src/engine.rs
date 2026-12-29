@@ -264,7 +264,10 @@ impl Engine {
         let e = engine.clone();
         std::thread::spawn(move || {
             for job in to_do {
-                job(&e);
+                // One that fails badly must not take all the later ones with it.
+                if std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| job(&e))).is_err() {
+                    log::error!("something went wrong beside the window");
+                }
                 e.0.waiting.fetch_sub(1, Ordering::SeqCst);
             }
         });
@@ -296,11 +299,11 @@ impl Engine {
     }
 
     pub fn state(&self) -> Arc<State> {
-        self.0.state.lock().unwrap().clone()
+        self.0.state.lock().unwrap_or_else(std::sync::PoisonError::into_inner).clone()
     }
 
     fn change<R>(&self, what: impl FnOnce(&mut State) -> R) -> R {
-        let r = what(Arc::make_mut(&mut self.0.state.lock().unwrap()));
+        let r = what(Arc::make_mut(&mut self.0.state.lock().unwrap_or_else(std::sync::PoisonError::into_inner)));
         (self.0.wake)();
         r
     }
@@ -559,10 +562,10 @@ impl Engine {
     /// Goes back to the version before this one.
     pub fn go_back(&self, id: &str) {
         self.long_work(id, Stage::Unpacking, |e, port, i, _, cancel| {
-            install::wait_until_closed(&i.folder, cancel, &|s| e.stage(&port.id, s))?;
+            install::wait_until_closed(&i.folder, &i.files, cancel, &|s| e.stage(&port.id, s))?;
             e.stage(&port.id, Stage::Unpacking);
             e.back_up_first(port, &i.folder)?;
-            let set = Swap::in_folder(&i.folder).back()?;
+            let set = Swap::in_folder(&i.folder).of(port.here().map_or("", |r| &r.program)).back()?;
             log::info!("{} is back at {}", port.port, set.version);
             let left = i.version.clone();
             e.change(|s| {
@@ -643,8 +646,8 @@ impl Engine {
 
     /// Puts the launcher's version before in place, to be started.
     pub fn own_back(&self) {
-        let Some(i) = self.0.own.as_ref().and_then(own_update::installed) else { return };
-        let done = Swap::in_folder(&i.folder).back();
+        let Some(swap) = self.0.own.as_ref().and_then(own_update::installed).and_then(|_| own_update::swap()) else { return };
+        let done = swap.back();
         self.change(|s| match done {
             Ok(_) => s.next.placed = true,
             Err(t) => s.next.trouble = Some(t),
@@ -653,8 +656,8 @@ impl Engine {
 
     /// The version that was put in place didn't come up, so this one is put back.
     pub fn own_failed(&self) {
-        if let Some(f) = own_update::program().parent() {
-            _ = Swap::in_folder(f).back();
+        if let Some(s) = own_update::swap() {
+            _ = s.back();
         }
         self.change(|s| {
             s.next.placed = false;
@@ -664,10 +667,10 @@ impl Engine {
 
     /// Puts a version that is ready in place, for the next start. When the launcher is closed.
     pub fn place_own(&self) {
-        let Some((i, set)) = self.0.own_ready.lock().unwrap().take() else { return };
+        let Some(((i, set), swap)) = self.0.own_ready.lock().unwrap().take().zip(own_update::swap()) else { return };
         let version = set.version.clone();
         let old = Set { version: i.version.clone(), files: i.files.clone() };
-        match Swap::in_folder(&i.folder).place(Some(&old), &set) {
+        match swap.place(Some(&old), &set) {
             Ok(()) => log::info!("{version} is in place for the next start"),
             Err(t) => log::error!("the next version can't be put in place: {t}"),
         }
@@ -704,10 +707,16 @@ impl Engine {
                     _ = if f.is_dir() { crate::swap::remove_folder(&f) } else { std::fs::remove_file(&f) };
                 }
             }
-            _ = std::fs::remove_dir(&e.0.places.own_cache);
+            let left = std::fs::remove_dir(&e.0.places.own_cache).is_err() && e.0.places.own_cache.exists();
             // The usual folder for the ports goes when nothing is in it any more.
             _ = std::fs::remove_dir(e.0.places.default_library());
-            _ = crate::swap::remove_folder(&e.0.places.own_config);
+            // In a portable copy the backups that stay are inside this folder.
+            for f in std::fs::read_dir(&e.0.places.own_config).into_iter().flatten().flatten().map(|f| f.path()) {
+                if !(left && f == e.0.places.own_cache) {
+                    _ = if f.is_dir() { crate::swap::remove_folder(&f) } else { std::fs::remove_file(&f) };
+                }
+            }
+            _ = std::fs::remove_dir(&e.0.places.own_config);
             e.change(|s| s.gone = true);
         });
     }
@@ -1349,6 +1358,7 @@ impl Engine {
             let Some((port, i, at)) = e.there(&name) else { return };
             match saves::move_to(&port, &e.0.places, &at, &i.folder, to.as_deref()) {
                 Ok(()) => e.well(Done::SavesMoved),
+                Err(x) if x.kind() == std::io::ErrorKind::InvalidInput => e.fail(&name, Trouble::BadPlace),
                 Err(x) => e.badly(&name, "the saves can't be kept there", &x),
             }
             e.look_into(&name);
@@ -1413,6 +1423,13 @@ impl Engine {
 
     /// The player's folder for a second copy of a game's backups, such as one of OneDrive or Dropbox.
     pub fn set_copies(&self, id: &str, to: Option<PathBuf>) {
+        // Among the saves each backup would hold all the copies before it.
+        if let (Some(t), Some((port, _, at))) = (&to, self.there(id))
+            && let Some(s) = &port.saves
+            && launcher_platform::plain(&saves::copies(&port, t)).starts_with(launcher_platform::plain(&saves::folder(s, &at)))
+        {
+            return self.fail(id, Trouble::BadPlace);
+        }
         self.change(|s| match to {
             Some(t) => _ = s.library.copies.insert(id.to_owned(), t),
             None => _ = s.library.copies.remove(id),

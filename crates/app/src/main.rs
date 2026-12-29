@@ -156,6 +156,11 @@ fn main() -> ExitCode {
     };
     _ = shortcuts::take_wish(&places);
     launcher_core::log::start(&places);
+    if let Some(there) = own_update::broken_off() {
+        first.leave();
+        _ = std::process::Command::new(there).args(std::env::args_os().skip(1)).spawn();
+        return ExitCode::SUCCESS;
+    }
     let own = own_update::itself(a.own_key.as_deref().unwrap_or(UPDATE_KEY));
     if own.is_some()
         && !a.updated

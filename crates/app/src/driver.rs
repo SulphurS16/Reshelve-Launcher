@@ -105,6 +105,8 @@ pub struct Driver {
     /// What it was drawn for then, and how often.
     causes: std::collections::BTreeMap<String, u32>,
     done: bool,
+    /// The last word is written.
+    said: bool,
     /// The launcher opened once more.
     again: Option<std::process::Child>,
 }
@@ -142,6 +144,7 @@ impl Driver {
             pace: None,
             causes: Default::default(),
             done: false,
+            said: false,
             again: None,
         })
     }
@@ -204,6 +207,17 @@ impl Driver {
         self.stood = None;
         self.since = Instant::now();
         self.settle = 2;
+        // The launcher may be gone before that step begins.
+        if self.steps.front().is_some_and(|s| s.words[0] == "closes") {
+            self.last_word();
+        }
+    }
+
+    /// Tells a script that went through from one that ended early.
+    fn last_word(&mut self) {
+        if !std::mem::replace(&mut self.said, true) {
+            self.say("done");
+        }
     }
 
     fn fail(&mut self, ctx: &Context, why: &str) {
@@ -248,13 +262,18 @@ impl Driver {
         }
     }
 
+    fn finish(&mut self) {
+        self.done = true;
+        self.last_word();
+    }
+
     /// Looks at the screen and does what the current step asks for.
     fn step(&mut self, ctx: &Context) {
         if let Some(ready) = &self.shot {
             if ready.load(Ordering::Relaxed) {
                 self.shot = None;
                 if self.steps.is_empty() {
-                    self.done = true;
+                    self.finish();
                 }
             }
             return;
@@ -267,9 +286,7 @@ impl Driver {
             return;
         }
         let Some(step) = self.steps.front() else {
-            if !self.done {
-                self.done = true;
-            }
+            self.finish();
             return;
         };
         let words = step.words.clone();

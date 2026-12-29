@@ -50,6 +50,24 @@ pub fn write_own<T: serde::Serialize>(path: &Path, value: &T) -> io::Result<()> 
     write_whole(path, text.as_bytes()).inspect_err(|e| log::error!("{} could not be written: {e}", path.display()))
 }
 
+/// Every file in a folder and the folders in it, by its name from there with `/` between folders.
+pub fn below(folder: &Path) -> Vec<(String, PathBuf)> {
+    fn walk(folder: &Path, name: &str, deep: u32, all: &mut Vec<(String, PathBuf)>) {
+        for e in std::fs::read_dir(folder).into_iter().flatten().flatten() {
+            let name = format!("{name}{}", e.file_name().to_string_lossy());
+            match e.file_type() {
+                Ok(t) if t.is_dir() && deep > 0 => walk(&e.path(), &format!("{name}/"), deep - 1, all),
+                Ok(t) if t.is_file() => all.push((name, e.path())),
+                _ => {}
+            }
+        }
+    }
+    let mut all = Vec::new();
+    walk(folder, "", 12, &mut all);
+    all.sort();
+    all
+}
+
 /// The size of everything in a folder.
 pub fn size_of(folder: &Path) -> u64 {
     let Ok(dir) = std::fs::read_dir(folder) else { return 0 };

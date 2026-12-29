@@ -104,7 +104,11 @@ fn played(app: &mut App, ui: &Ui, port: &Port, rect: Rect) {
     let (left, width) = (rect.left() + PAD, rect.width() - 2.0 * PAD);
     match last {
         Some(last) => {
-            line(ui, pos2(left, rect.top() + 46.0), width, &say::duration(total), bold(30.0), c.text);
+            // Words need more room than numbers.
+            let time = say::duration(total);
+            let fits = |size: f32| ui.painter().layout_no_wrap(time.clone(), bold(size), c.text).size().x <= width;
+            let size = [30.0, 25.0, 21.0].into_iter().find(|s| fits(*s)).unwrap_or(17.0);
+            line(ui, pos2(left, rect.top() + 46.0 + (30.0 - size) * 0.6), width, &time, bold(size), c.text);
             line(ui, pos2(left, rect.top() + 94.0), width, &say::last_played(last), regular(15.0), c.dim);
         }
         None => line(ui, pos2(left, rect.top() + 50.0), width, &tr("not-played"), medium(17.0), c.text),

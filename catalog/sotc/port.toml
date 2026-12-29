@@ -33,7 +33,7 @@ player = "{roaming}/SOTC"
 cache = "{local}/SOTC"
 logs = "logs"
 portable = { file = "portable.txt", folder = "{folder}/user" }
-saves-setting = { key = "save_dir", folder = "{path}/saves" }
+saves-setting = { key = "save_dir", folder = "{path}/saves", own = "Shadow of the Colossus" }
 screenshots = "screenshots"
 settings = ["settings.txt*", "input.txt*", "trophy-key.txt", "no-update-check.txt", "shortcuts.txt"]
 saves = ["saves", "save-backups", "screenshots"]
@@ -80,6 +80,8 @@ files = ["nvngx_dlss.dll"]
 [saves]
 folder = "saves"
 also = ["settings.txt", "input.txt"]
+ours = ["1/CUSA08809", "trophies-CUSA08809.txt", "1/CUSA08034", "trophies-CUSA08034.txt", "1/CUSA06648", "trophies-CUSA06648.txt", "1/CUSA08804", "trophies-CUSA08804.txt", "1/CUSA08805", "trophies-CUSA08805.txt"]
+stays = ["trophies-*.txt"]
 own-backups = { at = "save-backups/{stamp}/{save}", of = "1/CUSA08809/{save}" }
 import = { holds = "USR-DATA", saves = ["SAVEDATA0Shadow*", "CUSA*_SAVEDATA0Shadow*"], to = "1/CUSA08809/{save}" }
 

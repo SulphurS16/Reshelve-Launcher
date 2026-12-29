@@ -97,6 +97,18 @@ pub fn up(places: &Places) {
     _ = std::fs::remove_file(mark(places, TRYING));
 }
 
+/// The change of the launcher's own files.
+pub fn swap() -> Option<Swap> {
+    Some(Swap::in_folder(&folder()?).of(&program().file_name()?.to_string_lossy()))
+}
+
+/// At the very start: a change of version that broke off, such as by a power cut, is undone. Then the program that
+/// is there now is given to be started instead, as this one may be the other version's.
+pub fn broken_off() -> Option<PathBuf> {
+    let swap = swap()?;
+    (swap.undo() && !swap.unfinished()).then(|| program().to_path_buf())
+}
+
 /// At the very start: whether this version began before and never came up. Then the one before it is put back,
 /// and its program is given to be started instead.
 pub fn went_wrong(places: &Places) -> Option<PathBuf> {
@@ -107,8 +119,7 @@ pub fn went_wrong(places: &Places) -> Option<PathBuf> {
         _ = write_whole(&mark(places, TRYING), version().as_bytes());
         return None;
     }
-    let folder = folder()?;
-    let swap = Swap::in_folder(&folder);
+    let swap = swap()?;
     if swap.now()?.version.to_string() != version() {
         return None;
     }

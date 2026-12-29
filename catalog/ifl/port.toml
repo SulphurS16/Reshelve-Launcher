@@ -78,6 +78,7 @@ files = ["nvngx_dlss.dll"]
 [saves]
 folder = "saves"
 also = ["trophies.txt", "settings.ini"]
+ours = ["infamousssAuto0", "infamousssAuto1", "infamousssUser0", "infamousssUser1", "infamousssUser2", "infamousssUser3", "infamousssUser4", "infamousssUser5", "infamousssUser6", "infamousssUser7", "infamousssUser8", "infamousssUser9", "infamousssDpref0", "infamousssDpref1"]
 own-backups = { at = "saves-backups/{stamp}/{save}", of = "{save}", at-home = true }
 import = { holds = "dis.dat", begins = [124, 138], free = ["infamousssUser0", "infamousssUser1", "infamousssUser2", "infamousssUser3", "infamousssUser4", "infamousssUser5", "infamousssUser6", "infamousssUser7", "infamousssUser8", "infamousssUser9"] }
 

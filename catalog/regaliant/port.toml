@@ -108,6 +108,7 @@ files = ["nvngx_dlss.dll", "nvngx_dlssg.dll"]
 [saves]
 folder = "saves"
 also = ["achievements.txt", "pcsettings.txt", "display.txt", "controls.txt", "audio-device.txt"]
+ours = ["1/PPSA01339", "1/PPSA01340", "1/PPSA01341", "1/PPSA01342", "1/PPSA01888"]
 own-backups = { at = "save-backups/{user}/{title}/{save}/{stamp}", of = "{user}/{title}/{save}" }
 import = { holds = "USR-DATA", saves = ["SAVEDATA*", "sdimg_SAVEDATA*"], waits = { folder = "PS5 Saves", key = "Setting_PC_ImportSaves", value = "1" } }
 

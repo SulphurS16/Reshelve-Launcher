@@ -3,7 +3,7 @@
 
 use std::borrow::Cow;
 use std::collections::BTreeMap;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use serde::Deserialize;
@@ -151,7 +151,14 @@ pub struct SavesSetting {
     pub usual: String,
     pub folder: String,
     /// The folder made for them in the one the player chooses, so they never lie among other things.
-    pub own: Option<String>,
+    pub own: String,
+}
+
+impl SavesSetting {
+    /// Where the saves are when the setting says this.
+    pub fn within(&self, path: &str) -> PathBuf {
+        self.folder.split('/').map(|p| if p == "{path}" { path } else { p }).collect()
+    }
 }
 
 /// With `file` in the port's folder, all of its things are in `folder`.
@@ -330,6 +337,12 @@ pub struct Saves {
     /// What else goes into a backup, from the player folder.
     #[serde(default)]
     pub also: Vec<String>,
+    /// Everything in a save folder that can be the port's, named from there. Where the player chose the folder
+    /// anything may be in it, and nothing else is touched.
+    pub ours: Vec<String>,
+    /// What lies there and is no save, such as the list of trophies. A restore leaves it as it is.
+    #[serde(default)]
+    pub stays: Vec<String>,
     /// The backups the port makes itself.
     pub own_backups: Option<OwnBackups>,
     pub import: Option<Import>,

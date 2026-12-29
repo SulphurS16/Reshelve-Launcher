@@ -48,6 +48,7 @@ beside = "upscalers"
 files = ["nvngx_dlss.dll"]
 [saves]
 folder = "saves"
+ours = ["1"]
 also = ["settings.txt"]
 [saves.import]
 holds = "save.dat"

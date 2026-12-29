@@ -29,6 +29,7 @@
 //! #! write roaming/a.txt | words     a file, `\\n` starts a new line
 //! #! sample shots | pictures/Shots   a copy of something kept in local/samples
 //! #! play --control | {places}/c.txt  more arguments for the games it starts
+//! #! move home/a | home/b           a file goes elsewhere, and `copy` has it in both places
 //! #! args --play testport            more words for the launcher itself
 //! #! ask                             GitHub is really asked. Else its last answer is used, which spares it
 //! #! minutes 10                      longest time
@@ -269,7 +270,8 @@ fn run(program: &Path, script: &Path, what: Option<&str>, text: &str) -> Result<
             continue;
         }
         match ended {
-            Some(0) => {}
+            Some(0) if std::fs::read_to_string(out.join("run.log")).is_ok_and(|l| l.lines().any(|l| l.ends_with("] done"))) => {}
+            Some(0) => return Err(format!("it ended before its script did, see {}", out.display())),
             Some(code) => return Err(format!("ended with {code}, see {}", out.display())),
             None => return Err(format!("stopped after {minutes} minutes, see {}", out.display())),
         }
@@ -395,6 +397,13 @@ fn prepare(text: &str, places_root: &Path, folder: Option<&Path>) -> Result<Vec<
         let (to, words) = what.split_once(" | ").unwrap_or((what, ""));
         let to = places_root.join(to);
         std::fs::create_dir_all(to.parent().unwrap()).and_then(|()| std::fs::write(&to, words.replace("\\n", "\n"))).map_err(|e| e.to_string())?;
+    }
+    for (how, what) in asked.iter().filter(|(w, _)| matches!(*w, "move" | "copy")) {
+        let (from, to) = what.split_once(" | ").ok_or("move <from> | <to>")?;
+        let (from, to) = (places_root.join(from), places_root.join(to));
+        let folder = to.parent().ok_or("move <from> | <to>")?;
+        let done = std::fs::create_dir_all(folder).and_then(|()| if *how == "move" { std::fs::rename(&from, &to) } else { std::fs::copy(&from, &to).map(|_| ()) });
+        done.map_err(|e| format!("{}: {e}", from.display()))?;
     }
     for (_, what) in asked.iter().filter(|(w, _)| *w == "sample") {
         let (from, to) = what.split_once(" | ").ok_or("sample <name> | <place>")?;

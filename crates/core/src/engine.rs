@@ -29,7 +29,7 @@ use crate::swap::{Set, Swap};
 use crate::times::Times;
 use crate::trouble::{Trouble, disk};
 use crate::version::Version;
-use crate::{archive, branding, dlss, download, find, moving, own_update, package, shortcuts, text, trophies};
+use crate::{archive, branding, dlss, download, find, moving, own_update, package, shortcuts, steam, text, trophies};
 
 /// How long Play waits for the word whether the shaders are made.
 const PATIENCE: Duration = Duration::from_secs(6);
@@ -70,6 +70,8 @@ pub struct Known {
     pub apart: Option<PathBuf>,
     /// The version the player can go back to.
     pub before: Option<Version>,
+    /// Whether it is in Steam's list. None without Steam.
+    pub steam: Option<bool>,
     /// Whether there are shortcuts on the desktop and in the system's menu.
     pub shortcuts: [bool; 2],
     pub achievements: Option<Achievements>,
@@ -112,6 +114,7 @@ pub enum Done {
     Suited(String),
     KeyKept,
     CacheMoved,
+    InSteam,
     /// A port is in this version now.
     Updated(Version),
 }
@@ -830,12 +833,13 @@ impl Engine {
             let dlss = port.dlss.as_ref().is_some_and(|d| dlss::ready(d, &at, &i.folder));
             let files = needed(&port, &i, &at);
             let before = Swap::in_folder(&i.folder).before().map(|s| s.version);
+            let steam = steam::there(&e.0.places).then(|| steam::has(&e.0.places, &port));
             let shortcuts = [shortcuts::On::Desktop, shortcuts::On::Menu].map(|on| shortcuts::has(&e.0.places, &port, on));
             e.learn(&name, |k| {
                 if k.own != own {
                     (k.said, k.missing) = Default::default();
                 }
-                (k.at, k.own, k.settings, k.keys, k.backups, k.saves, k.dlss, k.files, k.shortcuts, k.before) = (Some(at.clone()), own.clone(), settings, bound, backups, any, dlss, files, shortcuts, before);
+                (k.at, k.own, k.settings, k.keys, k.backups, k.saves, k.dlss, k.files, k.shortcuts, k.before, k.steam) = (Some(at.clone()), own.clone(), settings, bound, backups, any, dlss, files, shortcuts, before, steam);
             });
             let key = port.achievements.as_ref().and_then(|a| e.trophy_key(a, &at));
             let saved = port.saves.as_ref().map_or_else(|| at.player.clone(), |s| saves::folder(s, &at));
@@ -1002,6 +1006,24 @@ impl Engine {
             }
             let now = [shortcuts::On::Desktop, shortcuts::On::Menu].map(|on| shortcuts::has(&e.0.places, port, on));
             e.learn(&name, |k| k.shortcuts = now);
+        });
+    }
+
+    /// Puts a game into Steam's list with its pictures, or takes it out again.
+    pub fn in_steam(&self, id: &str, there: bool, pictures: impl FnOnce() -> (Option<steam::Art>, Option<Vec<u8>>) + Send + 'static) {
+        let name = id.to_owned();
+        self.dismiss(id);
+        self.later(move |e| {
+            let Some(port) = e.port(&name) else { return };
+            let (art, icon) = if there { pictures() } else { (None, None) };
+            let icon = shortcuts::keep_icon(&e.0.places, port, icon.as_deref()).unwrap_or_default();
+            match steam::set(&e.0.places, port, there, &art.unwrap_or_default(), &icon) {
+                Ok(()) if there => e.well(Done::InSteam),
+                Ok(()) => {}
+                Err(t) => e.fail(&name, t),
+            }
+            let now = steam::has(&e.0.places, port);
+            e.learn(&name, |k| k.steam = Some(now));
         });
     }
 

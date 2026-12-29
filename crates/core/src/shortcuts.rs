@@ -24,8 +24,17 @@ fn path(places: &Places, port: &Port, on: On) -> Option<PathBuf> {
     (!SHORTCUT.is_empty()).then(|| folder.join(format!("{name}{SHORTCUT}")))
 }
 
-fn icon(places: &Places, port: &Port) -> PathBuf {
+pub fn icon(places: &Places, port: &Port) -> PathBuf {
     places.own_config.join("icons").join(format!("{}.{}", port.id, if cfg!(windows) { "ico" } else { "png" }))
+}
+
+/// Has the icon where every shortcut of a port takes it from.
+pub fn keep_icon(places: &Places, port: &Port, picture: Option<&[u8]>) -> io::Result<PathBuf> {
+    let icon = icon(places, port);
+    if let Some(p) = picture {
+        write_whole(&icon, p)?;
+    }
+    Ok(icon)
 }
 
 pub fn has(places: &Places, port: &Port, on: On) -> bool {
@@ -38,10 +47,7 @@ pub fn set(places: &Places, port: &Port, on: On, there: bool, picture: Option<&[
     if !there {
         return std::fs::remove_file(at).or_else(|e| if e.kind() == io::ErrorKind::NotFound { Ok(()) } else { Err(e) });
     }
-    let icon = icon(places, port);
-    if let Some(p) = picture {
-        write_whole(&icon, p)?;
-    }
+    let icon = keep_icon(places, port, picture)?;
     if let Some(f) = at.parent() {
         std::fs::create_dir_all(f)?;
     }
@@ -50,6 +56,11 @@ pub fn set(places: &Places, port: &Port, on: On, there: bool, picture: Option<&[
 
 /// Takes away everything made for a port.
 pub fn remove(places: &Places, port: &Port) {
+    if crate::steam::has(places, port)
+        && let Err(t) = crate::steam::set(places, port, false, &crate::steam::Art::default(), &icon(places, port))
+    {
+        log::warn!("{} stays in Steam's list: {t}", port.game);
+    }
     for on in [On::Desktop, On::Menu] {
         _ = set(places, port, on, false, None);
     }

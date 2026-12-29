@@ -65,6 +65,7 @@ trouble-no-saves-ps4 = There is no PS4 save in that folder.
 trouble-no-saves-ps5 = There is no PS5 save in that folder.
 trouble-saves-locked = It is still encrypted or from another game.
 trouble-saves-full = All ten save slots are full.
+trouble-steam-open = Close Steam first.
 trouble-no-copy = The backups' second copy can't be made.
 trouble-bad-place = That folder can't be used. Choose another one.
 trouble-no-key = This isn't a trophy key. It has 32 digits from 0 to F.
@@ -94,7 +95,7 @@ open-logs = Open Logs
 safe-mode = Safe Mode
 desktop-shortcut = Desktop Shortcut
 menu-shortcut = Start Menu Shortcut
-add-to-steam = Add to Steam
+steam-shortcut = Steam Shortcut
 
 # Preparing the shaders
 shaders = Shaders
@@ -228,7 +229,7 @@ done-suited = Settings chosen for your {card}.
 done-key-kept = The trophy key is saved.
 done-updated = Version {version} is installed.
 done-shortcut = The shortcut is there.
-done-steam = It is in Steam now. Start Steam again to see it.
+done-steam = It is in Steam now.
 
 # The launcher's own settings
 look = Look

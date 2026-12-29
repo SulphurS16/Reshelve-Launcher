@@ -26,6 +26,8 @@ pub struct Places {
     pub downloads: PathBuf,
     pub desktop: PathBuf,
     pub start_menu: PathBuf,
+    /// Steam's own folder, where there is one.
+    pub steam: Option<PathBuf>,
     /// Where screenshots usually land.
     pub pictures: PathBuf,
     pub videos: PathBuf,
@@ -49,6 +51,7 @@ impl Places {
             downloads: k.downloads,
             desktop: k.desktop,
             start_menu: k.start_menu,
+            steam: crate::steam_folder(),
             pictures: k.pictures,
             videos: k.videos,
             drives: crate::drives(),
@@ -84,6 +87,7 @@ impl Places {
             downloads,
             desktop,
             start_menu,
+            steam: Some(root.join("steam")).filter(|p| p.is_dir()),
             pictures,
             videos,
         }
@@ -141,7 +145,7 @@ mod tests {
     fn a_test_run_never_points_outside_its_folder() {
         let root = Path::new("C:/runs/one");
         let p = Places::test("Name", root);
-        let Places { test_root: _, own_config, own_cache, home, roaming, local, documents, saved_games, downloads, desktop, start_menu, pictures, videos, drives } = &p;
+        let Places { test_root: _, own_config, own_cache, home, roaming, local, documents, saved_games, downloads, desktop, start_menu, steam: _, pictures, videos, drives } = &p;
         for path in [own_config, own_cache, home, roaming, local, documents, saved_games, downloads, desktop, start_menu, pictures, videos].into_iter().chain(drives) {
             assert!(path.starts_with(root), "{}", path.display());
         }

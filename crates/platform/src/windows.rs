@@ -395,6 +395,11 @@ pub fn sound_devices() -> Vec<(String, String)> {
     found
 }
 
+/// Where Steam is, if it was ever started here.
+pub fn steam_folder() -> Option<PathBuf> {
+    unsafe { registry_text(HKEY_CURRENT_USER, &wide(r"Software\Valve\Steam"), "SteamPath") }.map(|p| PathBuf::from(p.replace('/', "\\"))).filter(|p| p.is_dir())
+}
+
 unsafe fn registry_text(key: HKEY, of: &[u16], name: &str) -> Option<String> {
     let mut text = [0u16; 512];
     let mut size = size_of_val(&text) as u32;

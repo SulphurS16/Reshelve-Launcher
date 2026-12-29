@@ -95,6 +95,11 @@ pub fn icon_full(size: f32) -> FontId {
 }
 
 pub fn install_fonts(ctx: &egui::Context) {
+    ctx.set_fonts(fonts());
+}
+
+/// The launcher's own fonts, each weight of it by its name.
+pub fn fonts() -> FontDefinitions {
     let mut f = FontDefinitions::empty();
     let inter: &'static [u8] = include_bytes!("../../../assets/fonts/InterVariable.ttf");
     let mut add = |family: FontFamily, name: &str, data: FontData| {
@@ -117,7 +122,7 @@ pub fn install_fonts(ctx: &egui::Context) {
     add(FontFamily::Name("icons".into()), "icons", icons(include_bytes!("../../../assets/fonts/Phosphor.ttf")));
     add(FontFamily::Name("icons-full".into()), "icons-full", icons(include_bytes!("../../../assets/fonts/Phosphor-Fill.ttf")));
     f.families.insert(FontFamily::Monospace, vec!["regular".to_owned()]);
-    ctx.set_fonts(f);
+    f
 }
 
 /// Puts the chosen look into use, for the launcher's own widgets and for egui's.

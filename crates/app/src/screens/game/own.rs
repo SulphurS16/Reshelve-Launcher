@@ -154,6 +154,19 @@ pub fn shortcuts(app: &App, ui: &mut Ui, port: &Port, known: &Known) {
     }
 }
 
+/// The game in Steam's own list, where Steam is.
+pub fn steam(app: &App, ui: &mut Ui, port: &Port, known: &Known) {
+    let Some(there) = known.steam else { return };
+    let name = tr("steam-shortcut");
+    row_of(ui, Said { name: &name, ..Said::default() }, 54.0, |ui| {
+        let mut now = there;
+        if switch(ui, &mut now, &name).changed() {
+            let port = port.clone();
+            app.engine.in_steam(&port.id.clone(), now, move || (crate::covers::of(&port, crate::theme::fonts()), crate::art::shortcut_icon(&port)));
+        }
+    });
+}
+
 /// Whether the shaders are made for this graphics card. Only the player has that begun.
 pub fn shaders(app: &App, ui: &mut Ui, port: &Port, status: &Status, known: &Known) {
     if !port.asks().is_some_and(|a| a.shaders.is_some()) {

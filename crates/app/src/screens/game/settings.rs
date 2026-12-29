@@ -69,6 +69,7 @@ pub fn show(app: &mut App, ui: &mut Ui, port: &Port, status: &Status) {
             own::trophy_key(app, ui, port, &known);
             own::automatic(app, ui, port);
             own::shortcuts(app, ui, port, &known);
+            own::steam(app, ui, port, &known);
         });
     }
     ui.add_space(24.0);

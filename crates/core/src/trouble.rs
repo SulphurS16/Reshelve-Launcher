@@ -33,6 +33,8 @@ pub enum Trouble {
     SavesLocked,
     /// Every place for saves is taken.
     SavesFull,
+    /// Steam writes its list from its own memory, so it has to be closed first.
+    SteamOpen,
     /// The backups are there, but their second copy can't be made.
     NoCopy,
     /// That folder can't be used for what it was picked for.

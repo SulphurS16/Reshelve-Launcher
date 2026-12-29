@@ -1,0 +1,29 @@
+# A game in Steam's own list, with a cover, a wide picture and its name as a logo, and out of it again. The Steam
+# here is only a folder of this run.
+#! packages
+#! package ifl home/Games/IFL-Port
+#! package sotc home/Games/SOTC-Port
+#! write steam/userdata/22202/config/localconfig.vdf | x
+#! write steam/config/loginusers.vdf | "users"\n{\n"76561197960287930"\n{\n"MostRecent" "1"\n}\n}
+size 1200 1000
+wait "inFAMOUS First Light, Ready" 20
+click "inFAMOUS First Light, Ready"
+click "Settings"
+wait "Steam Shortcut"
+scroll -500
+click "Steam Shortcut"
+wait "It is in Steam now."
+file "steam/userdata/22202/config/shortcuts.vdf" "--play ifl"
+file "roaming/{id}/icons/ifl.ico"
+shot in-steam
+chosen "Steam Shortcut"
+click "Shadow of the Colossus, Ready"
+click "Settings"
+wait "Steam Shortcut"
+scroll -500
+click "Steam Shortcut"
+file "steam/userdata/22202/config/shortcuts.vdf" "--play sotc"
+file "steam/userdata/22202/config/shortcuts.vdf" "--play ifl"
+click "Steam Shortcut"
+sleep 500
+file "steam/userdata/22202/config/shortcuts.vdf" "--play ifl"

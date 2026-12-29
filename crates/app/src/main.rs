@@ -4,6 +4,7 @@
 
 mod app;
 mod art;
+mod covers;
 mod dialogs;
 mod icon;
 #[cfg(feature = "driver")]

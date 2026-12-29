@@ -172,6 +172,8 @@ pub struct App {
     leaving: bool,
     /// What the player writes into a dialog's field.
     pub typed: String,
+    /// Steam started this one for a game, and shows that game as running until this one goes.
+    for_steam: bool,
     /// The size of the game's folder that was asked for last.
     counted: Option<(PathBuf, Counted)>,
     /// The game to be played as soon as it is known to be there, for a start from a shortcut.
@@ -268,6 +270,7 @@ impl App {
             left: Vec::new(),
             leaving: false,
             typed: String::new(),
+            for_steam: false,
             counted: None,
             wanted: None,
             looked: None,
@@ -300,6 +303,7 @@ impl App {
             settings,
         };
         app.apply_look(&cc.egui_ctx);
+        app.for_steam = wanted.is_some() && (std::env::var_os("SteamGameId").is_some() || std::env::var_os("SteamAppId").is_some());
         app.want(wanted);
         if big || app.settings.big_screen {
             app.set_big(&cc.egui_ctx, true);
@@ -565,6 +569,10 @@ impl App {
         let playing = self.state.running.values().any(Option::is_some);
         if playing != self.playing {
             self.playing = playing;
+            if !playing && self.for_steam && self.state.troubles.is_empty() {
+                log::info!("the game Steam started is over, and so is this");
+                return ctx.send_viewport_cmd(ViewportCommand::Close);
+            }
             self.out_of_the_way(ctx, playing);
         }
     }

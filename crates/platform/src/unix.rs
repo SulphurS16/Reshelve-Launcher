@@ -121,6 +121,12 @@ pub fn started_programs() -> Vec<PathBuf> {
     Vec::new()
 }
 
+/// Where Steam is, if it was ever started here.
+pub fn steam_folder() -> Option<PathBuf> {
+    let home = from_env("HOME", PathBuf::new);
+    [".local/share/Steam", ".steam/steam", ".var/app/com.valvesoftware.Steam/.local/share/Steam", "Library/Application Support/Steam"].iter().map(|p| home.join(p)).find(|p| p.is_dir())
+}
+
 /// What a shortcut's file name ends with. macOS has no such files.
 pub const SHORTCUT: &str = if cfg!(target_os = "macos") { "" } else { ".desktop" };
 

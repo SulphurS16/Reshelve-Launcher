@@ -28,6 +28,7 @@ pub mod sfo;
 pub mod shortcuts;
 pub mod shots;
 pub mod star;
+pub mod steam;
 pub mod swap;
 pub mod text;
 pub mod times;

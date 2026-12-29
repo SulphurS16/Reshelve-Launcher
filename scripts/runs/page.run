@@ -22,8 +22,8 @@ gone "Demon's Souls, Ready"
 shot overview-alone
 click "Library"
 wait "Demon's Souls, Ready"
-sleep 800
-# Left alone, it draws nothing.
+# Left alone, it draws nothing once the word about the found game is gone.
+sleep 4500
 idle 2000
 click "New in 0.3.0"
 wait "Close"

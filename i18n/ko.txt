@@ -405,6 +405,7 @@ There are no saves.	저장 데이터가 없습니다.
 Close Steam first.	먼저 Steam을 종료하세요.
 The backups' second copy can't be made.	두 번째 사본을 만들 수 없습니다.
 That folder can't be used. Choose another one.	그 폴더는 사용할 수 없습니다. 다른 폴더를 선택하세요.
+The window can't be opened. Updating the graphics driver usually helps.	창을 열 수 없습니다. 그래픽 드라이버를 업데이트하면 대부분 해결됩니다.
 The game can't be started.	게임을 시작할 수 없습니다.
 The game stopped because of an error. The logs show what happened.	오류로 게임이 중단되었습니다. 로그에서 원인을 확인하세요.
 Back	뒤로

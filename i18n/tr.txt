@@ -405,6 +405,7 @@ There are no saves.	Kayıt yok.
 Close Steam first.	Önce Steam'i kapat.
 The backups' second copy can't be made.	İkinci kopya oluşturulamıyor.
 That folder can't be used. Choose another one.	Bu klasör kullanılamaz. Başka bir tane seç.
+The window can't be opened. Updating the graphics driver usually helps.	Pencere açılamıyor. Grafik sürücüsünü güncellemek genellikle yardımcı olur.
 The game can't be started.	Oyun başlatılamıyor.
 The game stopped because of an error. The logs show what happened.	Oyun bir hata yüzünden durdu. Nedenini loglarda görebilirsin.
 Back	Geri

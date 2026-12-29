@@ -405,6 +405,7 @@ There are no saves.	Tallennuksia ei ole.
 Close Steam first.	Sulje Steam ensin.
 The backups' second copy can't be made.	Toista kopiota ei voi tehdä.
 That folder can't be used. Choose another one.	Kansiota ei voi käyttää. Valitse toinen.
+The window can't be opened. Updating the graphics driver usually helps.	Ikkunaa ei voi avata. Näytönohjaimen ajurin päivittäminen auttaa yleensä.
 The game can't be started.	Peliä ei voi käynnistää.
 The game stopped because of an error. The logs show what happened.	Peli pysähtyi virheeseen. Syy löytyy lokeista.
 Back	Takaisin

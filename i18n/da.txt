@@ -405,6 +405,7 @@ There are no saves.	Der er ingen gemte spil.
 Close Steam first.	Luk Steam først.
 The backups' second copy can't be made.	Den ekstra kopi kan ikke laves.
 That folder can't be used. Choose another one.	Den mappe kan ikke bruges. Vælg en anden.
+The window can't be opened. Updating the graphics driver usually helps.	Vinduet kan ikke åbnes. Det hjælper som regel at opdatere grafikdriveren.
 The game can't be started.	Spillet kan ikke startes.
 The game stopped because of an error. The logs show what happened.	Spillet stoppede på grund af en fejl. Logfilerne viser, hvad der skete.
 Back	Tilbage

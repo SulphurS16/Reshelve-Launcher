@@ -195,7 +195,7 @@ fn game(app: &mut App, ui: &mut Ui, port: &Port, at: Rect, page: egui::Vec2) {
     let name = format!("{}, {says}", port.game);
     r.widget_info(|| WidgetInfo::selected(Role::Link, true, on, &name));
     if on {
-        app.first.get_or_insert(r.id);
+        app.first = Some(r.id);
     }
     let t = hover(ui, &r);
     let painter = ui.painter().clone();

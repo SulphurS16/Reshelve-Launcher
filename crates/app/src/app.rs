@@ -217,6 +217,8 @@ pub struct App {
     /// What the player's Discord shows, and what it was told last.
     discord: Option<Discord>,
     told: Option<Showing>,
+    /// The window goes after this frame, and the pictures with it.
+    rest: bool,
     /// The window has been drawn once.
     seen: bool,
     /// Everything was taken away, and the program's folder is shown for the rest.
@@ -249,7 +251,6 @@ impl App {
             settings.save(&places);
         }
         theme::install_fonts(&cc.egui_ctx);
-        text::choose(settings.language.as_deref());
         crate::letters::install(&cc.egui_ctx, text::language());
         let window = raw_window(cc);
         if let Some(w) = &window {
@@ -306,6 +307,7 @@ impl App {
             browser: None,
             discord: discord.map(|(app, line)| Discord::start(&app, &line)),
             told: None,
+            rest: false,
             seen: false,
             left_all: false,
             places,
@@ -558,6 +560,8 @@ impl App {
     pub fn keep_library(&mut self, open: bool) {
         log::debug!("the library is {}", if open { "open" } else { "closed" });
         self.settings.library_open = open;
+        // What the keys come to first is on the page then.
+        self.first = None;
         self.save_settings();
     }
 
@@ -611,6 +615,8 @@ impl App {
                 return ctx.send_viewport_cmd(ViewportCommand::Close);
             }
             self.out_of_the_way(ctx, playing);
+            // The memory is the game's while the window isn't there.
+            self.rest = playing && self.settings.while_playing != WhilePlaying::StayOpen;
         }
     }
 
@@ -655,12 +661,9 @@ impl App {
         });
         if moves {
             widgets::set_keys_in_use(ctx, true);
-            if ctx.memory(|m| m.focused().is_none()) && let Some(id) = self.first {
+            if ctx.memory(|m| m.focused().is_none()) {
                 // The first press only shows where the player is. The next one moves on from there.
-                ctx.memory_mut(|m| {
-                    m.request_focus(id);
-                    m.move_focus(egui::FocusDirection::None);
-                });
+                self.mark(ctx);
             }
         } else if mouse {
             widgets::set_keys_in_use(ctx, false);
@@ -668,7 +671,23 @@ impl App {
         }
         if back && self.ask.is_none() && self.browser.is_none() && !self.over && !egui::Popup::is_any_open(ctx) {
             // From a game the way back is to the library, which may be closed.
-            if self.screen == Screen::Games && self.closed > 0.0 { screens::library::open(self, ctx) } else { self.back() }
+            if self.screen != Screen::Games {
+                self.back();
+            } else if self.closed > 0.0 {
+                screens::library::open(self, ctx);
+            } else if widgets::keys_in_use(ctx) {
+                self.mark(ctx);
+            }
+        }
+    }
+
+    /// Marks where the player is: the open game in the library, or the first thing of another page.
+    fn mark(&self, ctx: &Context) {
+        if let Some(id) = self.first {
+            ctx.memory_mut(|m| {
+                m.request_focus(id);
+                m.move_focus(egui::FocusDirection::None);
+            });
         }
     }
 
@@ -756,7 +775,8 @@ impl eframe::App for App {
         if crate::driver::CLOSE_GAME.swap(false, std::sync::atomic::Ordering::Relaxed) {
             self.engine.ask_to_close();
         }
-        egui::CentralPanel::default().frame(egui::Frame::new().fill(theme::p().ground)).show(ui, |ui| {
+        // The window is wiped with the ground already (`clear_color`).
+        egui::CentralPanel::default().frame(egui::Frame::new()).show(ui, |ui| {
             ui.spacing_mut().item_spacing.y = 0.0;
             let seen = self.fade.at(&ctx);
             if seen < 1.0 {
@@ -798,6 +818,14 @@ impl eframe::App for App {
         });
         screens::ask::show(self, &ctx);
         screens::browse::show(self, &ctx);
+        if std::mem::take(&mut self.rest) {
+            self.art.forget();
+            std::thread::spawn(|| {
+                // Once the window is gone.
+                std::thread::sleep(std::time::Duration::from_secs(3));
+                launcher_core::platform::give_memory_back();
+            });
+        }
         if let Some(text) = self.notices.front()
             && !widgets::notice(&ctx, text, self.since)
         {

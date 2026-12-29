@@ -405,6 +405,7 @@ There are no saves.	Nenhum save encontrado.
 Close Steam first.	Fecha primeiro o Steam.
 The backups' second copy can't be made.	Não é possível fazer a segunda cópia.
 That folder can't be used. Choose another one.	Não é possível usar essa pasta. Escolhe outra.
+The window can't be opened. Updating the graphics driver usually helps.	Não é possível abrir a janela. Atualizar o controlador gráfico costuma ajudar.
 The game can't be started.	Não é possível iniciar o jogo.
 The game stopped because of an error. The logs show what happened.	O jogo parou devido a um erro. Os logs mostram o que aconteceu.
 Back	Retroceder

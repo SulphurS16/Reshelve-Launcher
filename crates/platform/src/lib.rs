@@ -13,7 +13,7 @@ mod sys;
 mod sys;
 
 pub use sys::{
-    First, KnownFolders, Line, SHORTCUT, Window, ask_to_close, be_first, computer_name, drives, free_space, graphics_cards, hide, keep_awake, known_folders, let_in_front, make_shortcut, message_box, monitors, number_pad, open_folder, open_url,
+    First, KnownFolders, Line, SHORTCUT, Window, ask_to_close, be_first, computer_name, drives, free_space, graphics_cards, hide, give_memory_back, keep_awake, known_folders, let_in_front, make_shortcut, message_box, monitors, number_pad, open_folder, open_url,
     processes, same_drive, sign_on, sound_devices, started_programs, steam_folder, unseen, user_name,
 };
 

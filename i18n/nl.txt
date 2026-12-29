@@ -405,6 +405,7 @@ There are no saves.	Er zijn geen saves.
 Close Steam first.	Sluit eerst Steam af.
 The backups' second copy can't be made.	De tweede kopie van de back-ups kan niet worden gemaakt.
 That folder can't be used. Choose another one.	Die map kan niet worden gebruikt. Kies een andere.
+The window can't be opened. Updating the graphics driver usually helps.	Het venster kan niet worden geopend. Het bijwerken van het grafische stuurprogramma helpt meestal.
 The game can't be started.	De game kan niet worden gestart.
 The game stopped because of an error. The logs show what happened.	De game is gestopt door een fout. In de logs staat wat er is gebeurd.
 Back	Terug

@@ -405,6 +405,7 @@ There are no saves.	Det finns inga sparfiler.
 Close Steam first.	Stäng Steam först.
 The backups' second copy can't be made.	Den extra kopian kan inte skapas.
 That folder can't be used. Choose another one.	Den mappen kan inte användas. Välj en annan.
+The window can't be opened. Updating the graphics driver usually helps.	Fönstret kan inte öppnas. Det brukar hjälpa att uppdatera grafikdrivrutinen.
 The game can't be started.	Spelet kan inte startas.
 The game stopped because of an error. The logs show what happened.	Spelet stoppades av ett fel. Loggarna visar vad som hände.
 Back	Tillbaka

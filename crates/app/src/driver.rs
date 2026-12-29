@@ -100,6 +100,8 @@ pub struct Driver {
     screen: Rect,
     /// While it only waits: until when, and how many frames were drawn since.
     idle: Option<(Instant, u32)>,
+    /// While its pace is taken: since when, the frames so far, when the last one was and the longest wait.
+    pace: Option<(Instant, u32, Instant, Duration)>,
     /// What it was drawn for then, and how often.
     causes: std::collections::BTreeMap<String, u32>,
     done: bool,
@@ -137,6 +139,7 @@ impl Driver {
             mouse: pos2(-10.0, -10.0),
             screen: Rect::NOTHING,
             idle: None,
+            pace: None,
             causes: Default::default(),
             done: false,
             again: None,
@@ -354,6 +357,24 @@ impl Driver {
                 self.move_to(self.screen.center());
                 self.queue.push_back(vec![Event::MouseWheel { unit: MouseWheelUnit::Point, delta: vec2(0.0, by), phase: TouchPhase::Move, source: MouseWheelSource::Unknown, modifiers: Modifiers::NONE }]);
                 self.settle = 30;
+            }
+            // Scrolls up and down for two seconds, and says how many frames there were.
+            "pace" => {
+                let now = Instant::now();
+                let (since, frames, last, longest) = self.pace.unwrap_or((now, 0, now, Duration::ZERO));
+                if self.pace.is_none() {
+                    self.move_to(self.screen.center());
+                }
+                self.pace = Some((since, frames + 1, now, longest.max(now - last)));
+                let gone = now - since;
+                if gone > Duration::from_secs(2) {
+                    self.pace = None;
+                    self.say(&format!("{} {:.0} frames a second, the longest took {} ms", word(1), f64::from(frames) / gone.as_secs_f64(), longest.as_millis()));
+                    return self.next();
+                }
+                let by = if gone.as_millis() / 400 % 2 == 0 { -24.0 } else { 24.0 };
+                self.queue.push_back(vec![Event::MouseWheel { unit: MouseWheelUnit::Point, delta: vec2(0.0, by), phase: TouchPhase::Move, source: MouseWheelSource::Unknown, modifiers: Modifiers::NONE }]);
+                ctx.request_repaint();
             }
             "expect" => match self.find(word(1), 1) {
                 Some(_) => self.next(),

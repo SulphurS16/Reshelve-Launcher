@@ -426,6 +426,7 @@ There are no saves.
 Close Steam first.
 The backups' second copy can't be made.
 That folder can't be used. Choose another one.
+The window can't be opened. Updating the graphics driver usually helps.
 The game can't be started.
 The game stopped because of an error. The logs show what happened.
 Back

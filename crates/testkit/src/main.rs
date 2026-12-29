@@ -255,7 +255,10 @@ fn run(program: &Path, script: &Path, what: Option<&str>, text: &str) -> Result<
             None => return Err(format!("stopped after {minutes} minutes, see {}", out.display())),
         }
     }
-    keep_answer(&places);
+    // The stand-in's answers aren't GitHub's.
+    if !asked(&text).iter().any(|(w, _)| matches!(*w, "github" | "packages")) {
+        keep_answer(&places);
+    }
     Ok(folder)
 }
 

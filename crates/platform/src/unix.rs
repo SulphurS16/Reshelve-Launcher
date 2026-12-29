@@ -106,6 +106,9 @@ pub fn let_in_front(_id: u32) {}
 
 pub fn keep_awake(_on: bool) {}
 
+/// Gives the memory this program doesn't need at the moment to the others. The system does so by itself.
+pub fn give_memory_back() {}
+
 /// The same for sound devices.
 pub fn sound_devices() -> Vec<(String, String)> {
     Vec::new()

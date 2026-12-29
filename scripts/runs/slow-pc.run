@@ -1,0 +1,36 @@
+# A PC without a graphics driver: Windows draws everything with the processor. For few cores as well, start it with
+#   cmd /c "start /affinity 3 /b /wait target\\debug\\launcher-test.exe run scripts/runs/slow-pc.run"
+#! packages
+#! package regaliant home/Games/Regaliant
+#! package tlg home/Games/TLG-Port
+#! write roaming/Regaliant/game.txt | {first regaliant-game.txt}
+#! args --software
+size 1200 780
+wait "Demon's Souls, Ready" 20
+wait "Achievements, 0 of 37" 20
+sleep 1500
+idle 2000
+pace overview
+click "Settings"
+wait "Game Folder"
+click "Graphics"
+sleep 500
+pace settings
+click "Achievements"
+sleep 500
+pace achievements
+shot achievements
+click "The Last Guardian, Ready"
+sleep 1000
+click "Settings" 2
+wait "Library Folder"
+sleep 800
+idle 2000
+pace own-settings
+size 1920 1080
+key Escape
+wait "The Last Guardian, Ready"
+sleep 1000
+pace overview-1080
+sleep 800
+idle 2000

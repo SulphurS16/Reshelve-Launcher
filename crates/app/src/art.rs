@@ -105,6 +105,12 @@ impl Art {
         Art { kept: HashMap::new(), grounds: HashMap::new(), ask, ready, frame: 0 }
     }
 
+    /// Lets go of every picture. What is shown again comes again.
+    pub fn forget(&mut self) {
+        self.kept.retain(|_, k| k.coming);
+        self.grounds.clear();
+    }
+
     /// Takes in what has become ready. Once a frame, before anything is drawn.
     pub fn take_in(&mut self, ctx: &Context) {
         self.frame += 1;
@@ -174,10 +180,14 @@ impl Art {
         let corners = corners.into();
         match picture {
             Some(p) => {
-                // Something dark of the port's own until the picture is there.
-                let [r, g, b] = port.art.ground[1].0;
-                painter.rect_filled(rect, corners, Color32::from_rgb(r, g, b));
-                if let Some((t, seen)) = self.get(painter.ctx(), &Source::Entry(port.id.clone(), p.file.clone()), Some(port), rect.size(), as_) {
+                let there = self.get(painter.ctx(), &Source::Entry(port.id.clone(), p.file.clone()), Some(port), rect.size(), as_);
+                // Something dark of the port's own until the picture is there. Not under it, as each layer of
+                // this size takes its time on a slow PC.
+                if there.as_ref().is_none_or(|(_, seen)| *seen < 1.0) {
+                    let [r, g, b] = port.art.ground[1].0;
+                    painter.rect_filled(rect, corners, Color32::from_rgb(r, g, b));
+                }
+                if let Some((t, seen)) = there {
                     let uv = cover(t.resolution_vec2(), rect.size(), p.focus).scale_from_center(1.0 / zoom);
                     painter.add(RectShape::filled(rect, corners, Color32::WHITE.gamma_multiply(seen)).with_texture(t.id(), uv));
                 }
@@ -338,7 +348,10 @@ pub fn shade(painter: &Painter, rect: Rect, colour: Color32, how: impl Fn(f32, f
     for y in 0..DOWN {
         for x in 0..ACROSS {
             let i = y * wide + x;
-            m.indices.extend([i, i + 1, i + wide, i + 1, i + wide + 1, i + wide]);
+            // Where nothing is laid over, nothing is drawn.
+            if [i, i + 1, i + wide, i + wide + 1].iter().any(|v| m.vertices[*v as usize].color.a() > 0) {
+                m.indices.extend([i, i + 1, i + wide, i + 1, i + wide + 1, i + wide]);
+            }
         }
     }
     painter.add(Shape::mesh(m));

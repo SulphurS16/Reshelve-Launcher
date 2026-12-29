@@ -5,7 +5,8 @@
 #! write roaming/Regaliant/game.txt | {first regaliant-game.txt}
 #! write roaming/{id}/settings.toml | look = "light"
 #! write roaming/{id}/play-time.toml | games.regaliant = [{ start = {ago 180000}, seconds = 21600 }, { start = {ago 20000}, seconds = 9300 }]\nstars.regaliant.asks = true
-size 1200 780
+# Wide enough for Prepare Shaders and the star beside each other.
+size 1600 900
 wait "Demon's Souls, Ready" 20
 wait "New in 0.3.0" 20
 wait "Achievements, 17 of 37"
@@ -28,7 +29,7 @@ shot achievements
 click "Saves"
 wait "Back Up Now"
 shot saves
-click "Shadow of the Colossus, Coming Soon"
+click "Shadow of the Colossus, *"
 wait "SOTC-Port *"
 shot coming
 click "Demon's Souls, Ready"

@@ -405,6 +405,7 @@ There are no saves.	No hay partidas guardadas.
 Close Steam first.	Cierra primero Steam.
 The backups' second copy can't be made.	No se puede hacer la segunda copia.
 That folder can't be used. Choose another one.	No se puede usar esa carpeta. Elige otra.
+The window can't be opened. Updating the graphics driver usually helps.	No se puede abrir la ventana. Suele ayudar actualizar el controlador gráfico.
 The game can't be started.	No se puede iniciar el juego.
 The game stopped because of an error. The logs show what happened.	El juego se ha detenido por un error. Consulta los registros para saber más.
 Back	Atrás

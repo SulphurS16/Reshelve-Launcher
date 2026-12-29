@@ -405,6 +405,7 @@ There are no saves.	没有存档。
 Close Steam first.	请先关闭 Steam。
 The backups' second copy can't be made.	无法创建第二份副本。
 That folder can't be used. Choose another one.	无法使用该文件夹，请选择其他文件夹。
+The window can't be opened. Updating the graphics driver usually helps.	无法打开窗口。更新显卡驱动程序通常可以解决。
 The game can't be started.	无法启动游戏。
 The game stopped because of an error. The logs show what happened.	游戏因错误而停止。原因请查看日志。
 Back	返回

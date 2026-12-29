@@ -29,6 +29,7 @@ use launcher_core::own_update;
 use launcher_core::platform::{self, Places};
 use launcher_core::settings::Settings;
 use launcher_core::shortcuts;
+use launcher_core::text;
 
 #[derive(Default)]
 #[cfg_attr(not(feature = "driver"), allow(dead_code))]
@@ -52,6 +53,8 @@ struct Args {
     own_key: Option<String>,
     /// The line of a test run's stand-in for Discord.
     discord: Option<String>,
+    /// Draws without a graphics card, as on a PC without a driver for one.
+    software: bool,
     /// The game to play at once, as the shortcuts say.
     play: Option<String>,
     /// Only saves the icon as a picture, for Discord and the like.
@@ -81,6 +84,8 @@ fn args() -> Result<Args, String> {
             Some("--own-key") => a.own_key = Some(path()?.to_string_lossy().into_owned()),
             #[cfg(feature = "driver")]
             Some("--discord") => a.discord = Some(path()?.to_string_lossy().into_owned()),
+            #[cfg(feature = "driver")]
+            Some("--software") => a.software = true,
             Some(handover::UPDATED) => a.updated = true,
             Some("--big-screen") => a.big = true,
             Some(shortcuts::PLAY) => a.play = Some(path()?.to_string_lossy().into_owned()),
@@ -161,6 +166,7 @@ fn main() -> ExitCode {
         return ExitCode::SUCCESS;
     }
     let settings = Settings::load(&places);
+    text::choose(settings.language.as_deref());
     let behind = a.script.is_some();
     if cfg!(feature = "driver") && program.with_file_name("dies.txt").is_file() {
         return ExitCode::from(9);
@@ -169,7 +175,7 @@ fn main() -> ExitCode {
         Ok(()) => ExitCode::from(result()),
         Err(e) => {
             log::error!("the window could not be opened: {e}");
-            if behind { eprintln!("{e}") } else { platform::message_box(NAME, "The window could not be opened. Updating the graphics driver usually helps.") }
+            if behind { eprintln!("{e}") } else { platform::message_box(NAME, &text::tr("no-window")) }
             ExitCode::from(3)
         }
     }
@@ -198,7 +204,7 @@ fn run(a: &Args, places: Places, settings: Settings, own: Option<Port>, behind: 
         // Behind the owner's windows, without the focus, and not in the taskbar.
         viewport = viewport.with_active(false).with_taskbar(false).with_window_level(egui::WindowLevel::AlwaysOnBottom).with_position([40.0, 40.0]);
     }
-    let options = eframe::NativeOptions { viewport, centered: !behind && size.is_none(), wgpu_options: graphics(), system_font_fallback: false, ..Default::default() };
+    let options = eframe::NativeOptions { viewport, centered: !behind && size.is_none(), wgpu_options: graphics(a.software), system_font_fallback: false, ..Default::default() };
     #[cfg(feature = "driver")]
     let plan = a.script.as_ref().map(|s| driver::Driver::new(s, a.out.as_deref().unwrap_or(std::path::Path::new(".")), places.test_root.as_deref().unwrap_or(std::path::Path::new(".")))).transpose()?;
     let ports = match &a.catalog {
@@ -246,13 +252,19 @@ fn run(a: &Args, places: Places, settings: Settings, own: Option<Port>, behind: 
 
 /// The graphics the window is drawn with. The sparing card first: a launcher has no need of the fast
 /// one. Windows' own software drawing is the last resort, and is always there.
-fn graphics() -> eframe::egui_wgpu::WgpuConfiguration {
+fn graphics(software: bool) -> eframe::egui_wgpu::WgpuConfiguration {
     let mut c = eframe::egui_wgpu::WgpuConfiguration::default();
     if let eframe::egui_wgpu::WgpuSetup::CreateNew(new) = &mut c.wgpu_setup {
         new.power_preference = eframe::wgpu::PowerPreference::LowPower;
+        // A few pictures and letters need no blocks of 256 MB, which would be taken in advance otherwise.
+        let usual = new.device_descriptor.clone();
+        new.device_descriptor = std::sync::Arc::new(move |a| eframe::wgpu::DeviceDescriptor { memory_hints: eframe::wgpu::MemoryHints::MemoryUsage, ..usual(a) });
         if cfg!(windows) {
             // Every PC with Windows 10 or later has it, down to one without a graphics driver.
             new.instance_descriptor.backends = eframe::wgpu::Backends::DX12;
+        }
+        if software {
+            new.native_adapter_selector = Some(std::sync::Arc::new(|all, _| all.iter().find(|a| a.get_info().device_type == eframe::wgpu::DeviceType::Cpu).cloned().ok_or_else(|| "there is no software drawing here".to_owned())));
         }
     }
     c

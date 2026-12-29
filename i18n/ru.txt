@@ -405,6 +405,7 @@ There are no saves.	Сохранений нет.
 Close Steam first.	Сначала закройте Steam.
 The backups' second copy can't be made.	Не удаётся создать вторую копию.
 That folder can't be used. Choose another one.	Эту папку нельзя использовать. Выберите другую.
+The window can't be opened. Updating the graphics driver usually helps.	Не удаётся открыть окно. Обычно помогает обновление драйвера видеокарты.
 The game can't be started.	Не удаётся запустить игру.
 The game stopped because of an error. The logs show what happened.	Игра остановилась из-за ошибки. Подробности в логах.
 Back	Назад

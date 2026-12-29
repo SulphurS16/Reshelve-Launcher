@@ -405,6 +405,7 @@ There are no saves.	セーブデータがありません。
 Close Steam first.	先にSteamを終了してください。
 The backups' second copy can't be made.	もう1つのコピーを作成できません。
 That folder can't be used. Choose another one.	そのフォルダーは使えません。別のフォルダーを選んでください。
+The window can't be opened. Updating the graphics driver usually helps.	ウィンドウを開けません。グラフィックドライバーを更新すると直ることがあります。
 The game can't be started.	ゲームを起動できません。
 The game stopped because of an error. The logs show what happened.	エラーが発生し、ゲームが停止しました。詳細はログをご確認ください。
 Back	戻る

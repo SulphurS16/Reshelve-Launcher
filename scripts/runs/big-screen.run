@@ -24,5 +24,9 @@ shot settings
 pad East
 sleep 500
 shot back
-click "Quit"
+# Back in the library at the same game, then over the last game and the settings to Quit.
+chosen "inFAMOUS Second Son, Ready"
+pad Down Down Down
+shot quit
+pad South
 closes 10

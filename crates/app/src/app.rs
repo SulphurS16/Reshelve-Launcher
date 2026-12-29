@@ -10,6 +10,7 @@ use std::time::{Duration, Instant};
 use egui::epaint::ClippedShape;
 use egui::{Context, Key, PointerButton, Ui, ViewportCommand};
 use launcher_core::catalog::Port;
+use launcher_core::discord::{Discord, Showing};
 use launcher_core::engine::{Engine, State, Test};
 use launcher_core::install::Stage;
 use launcher_core::net::Net;
@@ -213,6 +214,9 @@ pub struct App {
     pub big: bool,
     /// The launcher's own window for choosing a folder.
     pub browser: Option<Browser>,
+    /// What the player's Discord shows, and what it was told last.
+    discord: Option<Discord>,
+    told: Option<Showing>,
     /// The window has been drawn once.
     seen: bool,
     /// Everything was taken away, and the program's folder is shown for the rest.
@@ -229,6 +233,8 @@ pub struct Start {
     /// More arguments for the games a test run starts.
     pub with: Vec<String>,
     pub wanted: Option<String>,
+    /// The launcher's Discord app, and what Discord's line is called.
+    pub discord: Option<(String, String)>,
     /// For a TV from the start, as when Steam's Big Picture opens it.
     pub big: bool,
     pub behind: bool,
@@ -237,7 +243,7 @@ pub struct Start {
 
 impl App {
     pub fn new(cc: &eframe::CreationContext, start: Start) -> App {
-        let Start { places, mut settings, ports, own, net, with, wanted, big, behind, first } = start;
+        let Start { places, mut settings, ports, own, net, with, wanted, discord, big, behind, first } = start;
         if let Some(v) = own_update::failed(&places) {
             settings.declined = Some(v);
             settings.save(&places);
@@ -297,6 +303,8 @@ impl App {
             show_tab: false,
             big: false,
             browser: None,
+            discord: discord.map(|(app, line)| Discord::start(&app, &line)),
+            told: None,
             seen: false,
             left_all: false,
             places,
@@ -355,6 +363,30 @@ impl App {
                 self.handing = None;
             }
             None => {}
+        }
+    }
+
+    /// Whether the launcher has an app of its own at Discord.
+    pub fn has_discord(&self) -> bool {
+        self.discord.is_some()
+    }
+
+    /// Has Discord show the game that was started here, or the launcher while it is open.
+    fn tell_discord(&mut self, ctx: &Context) {
+        let Some(d) = &self.discord else { return };
+        let game = self.state.running.iter().find_map(|(id, began)| Some((self.engine.port(id)?, (*began)?)));
+        let open = !ctx.input(|i| i.viewport().minimized.unwrap_or(false));
+        let now = match game {
+            _ if !self.settings.discord_status => None,
+            Some((p, began)) => {
+                let version = self.state.installed(&p.id).map(|i| i.version.to_string()).unwrap_or_default();
+                Some(Showing { game: Some(p.game.clone()), more: format!("{} {version}", p.port), picture: p.id.clone(), since: Some(began) })
+            }
+            None => open.then(|| Showing { game: None, more: tr("library"), picture: "launcher".into(), since: None }),
+        };
+        if now != self.told {
+            d.show(now.clone());
+            self.told = now;
         }
     }
 
@@ -680,6 +712,7 @@ impl eframe::App for App {
         }
         self.play_wanted();
         self.next_version(ctx);
+        self.tell_discord(ctx);
         // A controller belongs to the game while one runs, and to other programs while they are in front.
         self.pads.set_awake((self.in_front || self.behind) && self.state.running.is_empty());
         if self.state.gone && !std::mem::replace(&mut self.left_all, true) {

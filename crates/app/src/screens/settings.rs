@@ -72,7 +72,9 @@ fn rows(app: &mut App, ui: &mut Ui) {
         app.settings.big_screen = big;
         app.set_big(ui.ctx(), big);
     }
-    row(ui, &tr("discord-status"), |ui| _ = switch(ui, &mut app.settings.discord_status, &tr("discord-status")));
+    if app.has_discord() {
+        row(ui, &tr("discord-status"), |ui| _ = switch(ui, &mut app.settings.discord_status, &tr("discord-status")));
+    }
     row(ui, &tr("update-automatically"), |ui| _ = switch(ui, &mut app.settings.update_automatically, &tr("update-automatically")));
     row_of(ui, Said { name: &tr("version"), below: branding::version(), ..Said::default() }, 66.0, |ui| {
         if let Some(v) = app.state.next.before.clone().filter(|_| app.state.next.working.is_none())

@@ -20,6 +20,7 @@ use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows_sys::Win32::System::Registry::{
     HKEY, HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE, KEY_READ, RRF_RT_REG_DWORD, RRF_RT_REG_SZ, RegCloseKey, RegEnumKeyExW, RegEnumValueW, RegGetValueW, RegOpenKeyExW,
 };
+use windows_sys::Win32::System::Pipes::PeekNamedPipe;
 use windows_sys::Win32::System::Power::{ES_CONTINUOUS, ES_SYSTEM_REQUIRED, SetThreadExecutionState};
 use windows_sys::Win32::System::SystemInformation::{ComputerNamePhysicalDnsHostname, GetComputerNameExW};
 use windows_sys::Win32::System::Threading::{
@@ -420,6 +421,33 @@ pub fn ask_to_close(id: u32) {
         1
     }
     unsafe { EnumWindows(Some(one), id as LPARAM) };
+}
+
+/// A line to another program on this PC, such as Discord.
+pub struct Line(std::fs::File);
+
+impl Line {
+    pub fn open(name: &str) -> std::io::Result<Line> {
+        std::fs::File::options().read(true).write(true).open(format!(r"\\.\pipe\{name}")).map(Line)
+    }
+
+    pub fn send(&mut self, bytes: &[u8]) -> std::io::Result<()> {
+        std::io::Write::write_all(&mut self.0, bytes)
+    }
+
+    /// How many bytes are there to be taken. An error once the other side is gone.
+    pub fn waiting(&mut self) -> std::io::Result<usize> {
+        use std::os::windows::io::AsRawHandle;
+        let mut n = 0;
+        let ok = unsafe { PeekNamedPipe(self.0.as_raw_handle(), std::ptr::null_mut(), 0, std::ptr::null_mut(), &mut n, std::ptr::null_mut()) };
+        if ok == 0 { Err(std::io::Error::last_os_error()) } else { Ok(n as usize) }
+    }
+
+    pub fn take(&mut self, bytes: usize) -> std::io::Result<Vec<u8>> {
+        let mut out = vec![0; bytes];
+        std::io::Read::read_exact(&mut self.0, &mut out)?;
+        Ok(out)
+    }
 }
 
 /// What a shortcut's file name ends with.

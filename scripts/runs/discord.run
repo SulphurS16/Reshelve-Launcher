@@ -1,0 +1,23 @@
+# Discord shows the launcher while it is open, and the game while one runs that was started here. Off, nothing.
+# The Discord here is a stand-in.
+#! github 1.0.0
+#! discord
+#! unzipped 1.0.0 home/Games/Testport
+#! write home/Games/Testport/stay.txt | 5
+#! write roaming/{id}/settings.toml | while-playing = "stay-open"
+size 1200 780
+wait "Test Game, Ready" 20
+file "../discord.log" "hello from " 10
+file "../discord.log" "shows - | Library | launcher | since false" 10
+file "../discord.log" "answer 4 {" 10
+click "Play"
+wait "Running"
+file "../discord.log" "shows Test Game | Testport 1.0.0 | testport | since true" 10
+gone "Running" 15
+sleep 2500
+click "Settings" 2
+wait "Discord Status"
+click "Discord Status"
+file "../discord.log" "gone" 10
+click "Discord Status"
+sleep 3000

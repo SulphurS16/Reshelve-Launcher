@@ -19,6 +19,7 @@
 //! #! tell cut 2000000                something the stand-in does from the start (github.rs)
 //! #! own 0.9.0                       the launcher runs as a release of its own, and this version of it is at the
 //!                                    stand-in for GitHub
+//! #! discord                         a stand-in for Discord, which writes discord.log beside the pictures
 //! #! with-game                       that port wants a game's folder, one with a game.txt and an update.txt
 //! #! made-up regaliant drive/game    a copy of a real port's game with nothing in it, that passes for one
 //! #! unzipped 1.0.0 downloads/Port   a copy of the fake port unzipped by hand
@@ -47,6 +48,7 @@
 //! A run's folder holds `places` (everything the launcher thinks is the player's PC), `shots` (the
 //! pictures), `run.log` (each step) and `launcher.log`. A run that hangs is stopped after its time.
 
+mod discord;
 mod github;
 
 use std::collections::VecDeque;
@@ -274,6 +276,9 @@ fn prepare(text: &str, places_root: &Path, folder: Option<&Path>) -> Result<Vec<
     let port = || std::fs::read(&port).map_err(|e| format!("build the fake port first: {e}"));
     let size = first("size").and_then(|s| s.parse().ok()).unwrap_or(3_000_000);
     let packages = first("packages").is_some();
+    if let (Some(_), Some(folder)) = (first("discord"), folder) {
+        command.extend(["--discord".into(), discord::start(&folder.join("discord.log")).map_err(|e| e.to_string())?.into()]);
+    }
     if first("github").is_none() && !packages && !text.lines().any(|l| l.trim() == "#! ask") {
         hand_over_answer(&Places::test(ID, places_root));
     }

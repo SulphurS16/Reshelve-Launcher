@@ -49,6 +49,8 @@ struct Args {
     updated: bool,
     /// The public half of the key a test run's own releases are signed with.
     own_key: Option<String>,
+    /// The line of a test run's stand-in for Discord.
+    discord: Option<String>,
     /// The game to play at once, as the shortcuts say.
     play: Option<String>,
     /// Only saves the icon as a picture, for Discord and the like.
@@ -76,6 +78,8 @@ fn args() -> Result<Args, String> {
             Some("--with") => a.with = path()?.to_string_lossy().split('|').map(str::to_owned).collect(),
             #[cfg(feature = "driver")]
             Some("--own-key") => a.own_key = Some(path()?.to_string_lossy().into_owned()),
+            #[cfg(feature = "driver")]
+            Some("--discord") => a.discord = Some(path()?.to_string_lossy().into_owned()),
             Some(handover::UPDATED) => a.updated = true,
             Some("--big-screen") => a.big = true,
             Some(shortcuts::PLAY) => a.play = Some(path()?.to_string_lossy().into_owned()),
@@ -205,6 +209,11 @@ fn run(a: &Args, places: Places, settings: Settings, own: Option<Port>, behind: 
         None => Net::new(),
     };
     let (with, play) = (a.with.clone(), a.play.clone());
+    // Without an app of its own the launcher has nothing to say there, and a test run only talks to its stand-in.
+    let discord = match &a.discord {
+        Some(line) => Some(("1".to_owned(), line.clone())),
+        None => (!behind && !branding::DISCORD_APP.is_empty()).then(|| (branding::DISCORD_APP.to_owned(), "discord-ipc-".to_owned())),
+    };
     // Steam says so when it starts something from its own big screen or on a Steam Deck.
     let big = a.big || !behind && ["SteamTenfoot", "SteamDeck"].iter().any(|n| std::env::var(n).is_ok_and(|v| v == "1"));
     eframe::run_native(
@@ -228,7 +237,7 @@ fn run(a: &Args, places: Places, settings: Settings, own: Option<Port>, behind: 
                 cc.egui_ctx.enable_accesskit();
                 cc.egui_ctx.add_plugin(driver::DriverPlugin(std::sync::Mutex::new(d)));
             }
-            Ok(Box::new(app::App::new(cc, app::Start { places, settings, ports, own, net, with, wanted: play, big, behind, first })))
+            Ok(Box::new(app::App::new(cc, app::Start { places, settings, ports, own, net, with, wanted: play, discord, big, behind, first })))
         }),
     )
     .map_err(|e| e.to_string())

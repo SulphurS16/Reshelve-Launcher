@@ -30,3 +30,7 @@ jiff.workspace = true
 ed25519-compact = { workspace = true, features = ["random"] }
 sha2.workspace = true
 zip.workspace = true
+serde_json.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { workspace = true, features = ["Win32_Foundation", "Win32_Security", "Win32_Storage_FileSystem", "Win32_System_IO", "Win32_System_Pipes"] }

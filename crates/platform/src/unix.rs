@@ -121,6 +121,49 @@ pub fn started_programs() -> Vec<PathBuf> {
     Vec::new()
 }
 
+/// A line to another program on this PC, such as Discord.
+pub struct Line(std::os::unix::net::UnixStream, Vec<u8>);
+
+impl Line {
+    pub fn open(name: &str) -> std::io::Result<Line> {
+        let folder = ["XDG_RUNTIME_DIR", "TMPDIR", "TMP", "TEMP"].iter().find_map(std::env::var_os).map_or_else(|| PathBuf::from("/tmp"), PathBuf::from);
+        // Discord out of a Flatpak or a Snap has its line in a folder of its own.
+        let places = [folder.join(name), folder.join("app/com.discordapp.Discord").join(name), folder.join("snap.discord").join(name)];
+        let at = places.iter().find(|p| p.exists()).ok_or(std::io::ErrorKind::NotFound)?;
+        let s = std::os::unix::net::UnixStream::connect(at)?;
+        s.set_nonblocking(true)?;
+        Ok(Line(s, Vec::new()))
+    }
+
+    pub fn send(&mut self, bytes: &[u8]) -> std::io::Result<()> {
+        std::io::Write::write_all(&mut self.0, bytes)
+    }
+
+    /// How many bytes are there to be taken. An error once the other side is gone.
+    pub fn waiting(&mut self) -> std::io::Result<usize> {
+        let mut piece = [0; 4096];
+        loop {
+            match std::io::Read::read(&mut self.0, &mut piece) {
+                Ok(0) => return Err(std::io::ErrorKind::BrokenPipe.into()),
+                Ok(n) => self.1.extend(&piece[..n]),
+                Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => return Ok(self.1.len()),
+                Err(e) => return Err(e),
+            }
+        }
+    }
+
+    pub fn take(&mut self, bytes: usize) -> std::io::Result<Vec<u8>> {
+        let since = std::time::Instant::now();
+        while self.waiting()? < bytes {
+            if since.elapsed().as_secs() > 5 {
+                return Err(std::io::ErrorKind::TimedOut.into());
+            }
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+        Ok(self.1.drain(..bytes).collect())
+    }
+}
+
 /// Where Steam is, if it was ever started here.
 pub fn steam_folder() -> Option<PathBuf> {
     let home = from_env("HOME", PathBuf::new);

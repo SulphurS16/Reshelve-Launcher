@@ -9,6 +9,7 @@ pub mod download;
 pub mod engine;
 pub mod files;
 pub mod find;
+pub mod discord;
 pub mod dlss;
 pub mod game_files;
 pub mod github;

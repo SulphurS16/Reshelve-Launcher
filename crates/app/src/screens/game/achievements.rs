@@ -27,6 +27,18 @@ pub fn show(app: &mut App, ui: &mut Ui, port: &Port) {
     r.widget_info(|| egui::WidgetInfo::labeled(egui::accesskit::Role::Label, true, &said));
     let galley = ui.painter().layout_no_wrap(said.clone(), bold(22.0), c.text);
     let end = head.left() + galley.size().x;
+    // On the right those of all games together, once there are several.
+    let others: Vec<(usize, usize)> = app.state.known.values().filter_map(|k| k.achievements.as_ref()).map(|a| (a.unlocked(), a.0.len())).collect();
+    let mut head = head;
+    if others.len() > 1 {
+        let (some, count) = others.iter().fold((0, 0), |a, b| (a.0 + b.0, a.1 + b.1));
+        let said = format!("{}  {}", tr("all-games"), tr_with("some-of", &[("n", &some.to_string()), ("all", &count.to_string())]));
+        let g = ui.painter().layout_no_wrap(said.clone(), medium(15.0), c.dim);
+        let at = Rect::from_min_size(pos2(head.right() - g.size().x, head.center().y - g.size().y / 2.0), g.size());
+        ui.interact(at, ui.scope_id().with("all-games"), Sense::hover()).widget_info(|| egui::WidgetInfo::labeled(egui::accesskit::Role::Label, true, &said));
+        ui.painter().galley(at.min, g, c.dim);
+        head.max.x = at.left() - 22.0;
+    }
     ui.painter().galley(pos2(head.left(), head.center().y - galley.size().y / 2.0), galley, c.text);
     progress(ui, Rect::from_min_max(pos2(end + 22.0, head.center().y - 4.0), pos2(head.right(), head.center().y + 4.0)), Some(some as f32 / count.max(1) as f32));
     ui.add_space(14.0);

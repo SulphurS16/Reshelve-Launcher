@@ -1,6 +1,6 @@
-//! The player's own screenshots of a game. The ports take none themselves, so they are where the
-//! player's other programs put them: Windows, the graphics card's overlay, ShareX. One is of this game
-//! when the game or the port is in its name or its folder's, or when it was taken while the game ran.
+//! The player's own screenshots of a game: those a port takes itself, and those the player's other programs
+//! take, which are where Windows, the graphics card's overlay and ShareX put them. One of these is of this
+//! game when the game or the port is in its name or its folder's, or when it was taken while the game ran.
 //! They are only looked at, and only the folders such programs use.
 
 use std::path::{Path, PathBuf};
@@ -29,7 +29,7 @@ fn bare(name: &str) -> String {
 }
 
 /// The newest first.
-pub fn find(port: &Port, folder: &Path, places: &Places, sessions: &[Session]) -> Vec<Shot> {
+pub fn find(port: &Port, folder: &Path, player: &Path, places: &Places, sessions: &[Session]) -> Vec<Shot> {
     let names: Vec<String> = [&port.game, &port.port].into_iter().chain(&port.also_called).map(|n| bare(n)).filter(|n| n.len() > 3).collect();
     // Some programs name their folders after the one the game is in.
     let own = folder.file_name().map(|n| bare(&n.to_string_lossy())).unwrap_or_default();
@@ -53,6 +53,13 @@ pub fn find(port: &Port, folder: &Path, places: &Places, sessions: &[Session]) -
         let folders = std::fs::read_dir(f).into_iter().flatten().flatten().filter(|e| e.file_type().is_ok_and(|t| t.is_dir()));
         folders.map(|e| (e.path(), of_this(&e.file_name().to_string_lossy()))).collect()
     };
+    // The port's own folder for them, where some have one for each day or save.
+    if let Some(own) = port.keeps().and_then(|k| k.screenshots.as_ref()).map(|s| player.join(s)) {
+        look(&own, true);
+        for (f, _) in below(&own) {
+            look(&f, true);
+        }
+    }
     // Pictures from many games lie side by side here, some of them in a folder for each month or game.
     for f in [places.pictures.join("Screenshots"), places.videos.join("Captures"), places.videos.join("NVIDIA"), places.videos.join("Radeon ReLive"), places.documents.join("ShareX").join("Screenshots")] {
         look(&f, false);
@@ -102,9 +109,14 @@ mod tests {
         put(places.documents.join("ShareX/Screenshots/2026-12/a.jpg"), 1200);
         put(places.pictures.join("Holiday/beach.png"), 1500);
         put(places.pictures.join("Demon Souls/castle.png"), 10);
-        let found = find(&port, &root.join("Port here"), &places, &[Session { start: 1200, seconds: 800 }]);
+        let found = find(&port, &root.join("Port here"), &root.join("player"), &places, &[Session { start: 1200, seconds: 800 }]);
         assert_eq!(found.iter().map(name).collect::<Vec<_>>(), ["Demon's Souls 2026-12-01.png", "Shot.PNG", "Shot of it.jpg", "Screenshot (3).png", "Screenshot (2).png", "a.jpg", "castle.png"]);
         assert_eq!(found[0].at, 8000);
+        // A port that takes its own has them in its player folder.
+        let port = crate::catalog::load().into_iter().find(|p| p.id == "sotc").unwrap();
+        put(root.join("player/screenshots/one.png"), 50);
+        put(root.join("player/other/two.png"), 50);
+        assert_eq!(find(&port, &root.join("x"), &root.join("player"), &places, &[]).iter().map(name).collect::<Vec<_>>(), ["one.png"]);
         std::fs::remove_dir_all(&root).unwrap();
     }
 }

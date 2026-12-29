@@ -44,6 +44,7 @@ pub fn show(app: &mut App, ui: &mut Ui, port: &Port, status: &Status) {
         ui.spacing_mut().item_spacing.y = 0.0;
         folder(app, ui, port, &known, running);
         settings::saves(app, ui, port, &known, running);
+        second_copy(app, ui, port);
     });
     ui.add_space(30.0);
     words(ui, &tr("backups"), medium(15.0), c.dim);
@@ -71,6 +72,23 @@ pub fn show(app: &mut App, ui: &mut Ui, port: &Port, status: &Status) {
             }
         });
     }
+}
+
+/// The player's own folder for a second copy of every backup, such as one that a cloud takes along.
+fn second_copy(app: &App, ui: &mut Ui, port: &Port) {
+    let chosen = app.state.library.copies.get(&port.id);
+    let below = chosen.map_or_else(|| tr("none"), |f| f.display().to_string());
+    row_of(ui, Said { name: &tr("second-copy"), below: &below, hint: &tr("second-copy-hint"), ..Said::default() }, 66.0, |ui| {
+        if Button::new(&tr(if chosen.is_some() { "change" } else { "choose" }), Kind::Plain).icon(icons::FOLDER_OPEN).show(ui).clicked() {
+            let from = chosen.cloned().or_else(|| app.places.clouds().into_iter().next()).unwrap_or_else(|| app.places.home.clone());
+            if let Some(to) = crate::dialogs::folder(&from) {
+                app.engine.set_copies(&port.id, Some(to));
+            }
+        }
+        if chosen.is_some() && Button::new(&tr("clear"), Kind::Quiet).show(ui).clicked() {
+            app.engine.set_copies(&port.id, None);
+        }
+    });
 }
 
 /// Where the saves are kept, for ports that can keep them elsewhere.

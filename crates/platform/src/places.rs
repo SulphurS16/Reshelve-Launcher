@@ -107,6 +107,15 @@ impl Places {
         self.home.join("Games")
     }
 
+    /// The folders on this PC that a cloud takes along, as far as they are where those programs put them.
+    pub fn clouds(&self) -> Vec<PathBuf> {
+        let named = ["OneDrive", "OneDriveConsumer", "OneDriveCommercial"].iter().filter(|_| self.test_root.is_none()).filter_map(std::env::var_os).map(PathBuf::from);
+        let usual = ["OneDrive", "Dropbox", "Google Drive", "iCloudDrive", "Nextcloud"].iter().map(|n| self.home.join(n));
+        let mut all: Vec<PathBuf> = named.chain(usual).filter(|p| p.is_dir()).collect();
+        all.dedup();
+        all
+    }
+
     /// The environment a port is started with in a test run, so it keeps its things in the test
     /// folder too. Nothing in a real run.
     pub fn for_started_programs(&self) -> Vec<(OsString, OsString)> {

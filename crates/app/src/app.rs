@@ -67,6 +67,8 @@ pub enum Ask {
     Key { id: String, control: usize, slot: Option<usize>, since: u64 },
     /// An archive of the game, in this folder.
     Pack { id: String, into: PathBuf },
+    /// Everything the launcher put on this PC.
+    RemoveEverything { with_saves: bool },
     /// The launcher's own next version, with what is new in it.
     OwnUpdate,
     /// The archive is made, with its size and the folder's.
@@ -196,6 +198,8 @@ pub struct App {
     fetched: bool,
     /// The window has been drawn once.
     seen: bool,
+    /// Everything was taken away, and the program's folder is shown for the rest.
+    left_all: bool,
 }
 
 /// What the launcher starts with.
@@ -263,6 +267,7 @@ impl App {
             handing: None,
             fetched: false,
             seen: false,
+            left_all: false,
             places,
             settings,
         };
@@ -574,6 +579,13 @@ impl eframe::App for App {
         }
         self.play_wanted();
         self.next_version(ctx);
+        if self.state.gone && !std::mem::replace(&mut self.left_all, true) {
+            // What is left is the program itself, which can't take itself away.
+            if let Some(f) = own_update::program().parent() {
+                crate::open_folder(f);
+            }
+            ctx.send_viewport_cmd(ViewportCommand::Close);
+        }
     }
 
     fn ui(&mut self, ui: &mut Ui, _: &mut eframe::Frame) {
@@ -635,6 +647,9 @@ impl eframe::App for App {
         // What another version took over isn't this one's to change any more.
         if self.handing.is_some() {
             return log::info!("closed for the next version");
+        }
+        if self.state.gone {
+            return;
         }
         if !self.behind {
             self.save_settings();

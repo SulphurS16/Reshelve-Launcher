@@ -106,15 +106,61 @@ fn read_stamp(name: &str) -> Option<(i64, &str)> {
     Some((t.timestamp().as_second(), rest))
 }
 
-/// All backups of a port's saves, the newest first.
-pub fn list(port: &Port, places: &Places, at: &Where) -> Vec<Backup> {
-    let Some(s) = &port.saves else { return Vec::new() };
-    let mut all = Vec::new();
-    for e in std::fs::read_dir(own_folder(places, &port.id)).into_iter().flatten().flatten() {
+/// The launcher's own backups in a folder.
+fn zips(folder: &Path) -> Vec<Backup> {
+    let all = std::fs::read_dir(folder).into_iter().flatten().flatten().filter_map(|e| {
         let name = e.file_name().to_string_lossy().into_owned();
-        if let Some((at, rest)) = name.strip_suffix(".zip").and_then(read_stamp) {
-            all.push(Backup { at, why: Why::read(rest), bytes: e.metadata().map_or(0, |m| m.len()), kept: Kept::Zip(e.path()) });
+        let (at, rest) = name.strip_suffix(".zip").and_then(read_stamp)?;
+        Some(Backup { at, why: Why::read(rest), bytes: e.metadata().map_or(0, |m| m.len()), kept: Kept::Zip(e.path()) })
+    });
+    all.collect()
+}
+
+/// Where the second copies of a port's backups are, in the folder the player chose for them.
+pub fn copies(port: &Port, chosen: &Path) -> PathBuf {
+    let name: String = port.game.chars().filter(|c| !r#"\/:*?"<>|"#.contains(*c)).collect();
+    chosen.join(crate::branding::NAME).join(name)
+}
+
+/// So many second copies are kept. They may be those of several PCs.
+const COPIES: usize = 30;
+
+/// Has a second copy of every backup of the launcher's in the folder the player chose.
+pub fn copy(port: &Port, places: &Places, chosen: &Path) -> io::Result<()> {
+    let to = copies(port, chosen);
+    let own = zips(&own_folder(places, &port.id));
+    if own.is_empty() {
+        return Ok(());
+    }
+    std::fs::create_dir_all(&to)?;
+    for b in own {
+        let Kept::Zip(from) = b.kept else { continue };
+        let to = to.join(from.file_name().unwrap_or_default());
+        if to.metadata().is_ok_and(|m| m.len() == b.bytes) {
+            continue;
         }
+        let part = beside(&to, "new");
+        std::fs::copy(&from, &part).and_then(|_| std::fs::rename(&part, &to)).inspect_err(|_| _ = std::fs::remove_file(&part))?;
+    }
+    let mut all = zips(&to);
+    all.sort_by_key(|b| std::cmp::Reverse(b.at));
+    for b in all.into_iter().skip(COPIES) {
+        if let Kept::Zip(p) = b.kept {
+            _ = std::fs::remove_file(p);
+        }
+    }
+    Ok(())
+}
+
+/// All backups of a port's saves, the newest first. Those in the player's folder for second copies count too,
+/// which may be from another PC.
+pub fn list(port: &Port, places: &Places, at: &Where, chosen: Option<&Path>) -> Vec<Backup> {
+    let Some(s) = &port.saves else { return Vec::new() };
+    let mut all = zips(&own_folder(places, &port.id));
+    if let Some(c) = chosen {
+        let name = |b: &Backup| if let Kept::Zip(p) = &b.kept { p.file_name().map(|n| n.to_owned()) } else { None };
+        let more: Vec<Backup> = zips(&copies(port, c)).into_iter().filter(|b| !all.iter().any(|o| name(o) == name(b))).collect();
+        all.extend(more);
     }
     if let Some(o) = &s.own_backups {
         let saves = folder(s, at);
@@ -183,7 +229,7 @@ pub fn back_up(port: &Port, places: &Places, at: &Where, why: Why) -> io::Result
     write().inspect_err(|_| _ = std::fs::remove_file(&part))?;
     log::info!("{} is backed up, {} files", port.port, files.len());
     if why != Why::ByHand {
-        let old = list(port, places, at).into_iter().filter(|b| b.why == why).filter_map(|b| if let Kept::Zip(p) = b.kept { Some(p) } else { None });
+        let old = list(port, places, at, None).into_iter().filter(|b| b.why == why).filter_map(|b| if let Kept::Zip(p) = b.kept { Some(p) } else { None });
         for p in old.skip(KEPT) {
             _ = std::fs::remove_file(p);
         }
@@ -518,26 +564,26 @@ mod tests {
         put(&player, &[(&format!("{one}/USR-DATA"), "first"), (&format!("{one}/sce_sys/param.bin"), "p"), (other, "options"), ("achievements.txt", "trophy 1 5"), ("pcsettings.txt", "a = 1")]);
         back_up(&port, &places, &at, Why::ByHand).unwrap().unwrap();
         back_up(&port, &places, &at, Why::ByHand).unwrap().unwrap();
-        assert_eq!(list(&port, &places, &at).len(), 2);
+        assert_eq!(list(&port, &places, &at, None).len(), 2);
 
         // Played on since: a newer save, a file that wasn't there, one more achievement, no settings.
         put(&player, &[(&format!("{one}/USR-DATA"), "second"), (&format!("{one}/new"), "x"), ("achievements.txt", "trophy 1 5\ntrophy 2 9")]);
         std::fs::remove_file(player.join("pcsettings.txt")).unwrap();
-        let b = list(&port, &places, &at).into_iter().find(|b| b.why == Why::ByHand).unwrap();
+        let b = list(&port, &places, &at, None).into_iter().find(|b| b.why == Why::ByHand).unwrap();
         restore(&port, &places, &at, &b).unwrap();
         let read = |n: &str| std::fs::read_to_string(player.join(n)).unwrap_or_default();
         assert_eq!((read(&format!("{one}/USR-DATA")).as_str(), read(other).as_str()), ("first", "options"));
         assert!(!player.join(one).join("new").exists());
         assert!(read("achievements.txt").contains("trophy 2") && read("pcsettings.txt") == "a = 1");
         // And what was there before the restore is a backup too.
-        let b = list(&port, &places, &at).into_iter().find(|b| b.why == Why::BeforeRestore).unwrap();
+        let b = list(&port, &places, &at, None).into_iter().find(|b| b.why == Why::BeforeRestore).unwrap();
         restore(&port, &places, &at, &b).unwrap();
         assert_eq!(read(&format!("{one}/USR-DATA")), "second");
 
         // The port's own, two saves of one moment in one line.
         let own = "save-backups/1/PPSA01341";
         put(&player, &[(&format!("{own}/SAVEDATA0PlayerProfile0/20261216-080132/USR-DATA"), "older"), (&format!("{own}/SAVEDATA0OptionsProfile0/20261216-080132/USR-DATA"), "older options"), (&format!("{own}/SAVEDATA0PlayerProfile0/20261210-080132-before-import/USR-DATA"), "oldest"), (&format!("{own}/SAVEDATA0PlayerProfile0/nonsense/USR-DATA"), "")]);
-        let all = list(&port, &places, &at);
+        let all = list(&port, &places, &at, None);
         let b = all.iter().find(|b| b.why == Why::ByGame).unwrap();
         assert_eq!((b.at, matches!(&b.kept, Kept::Own(v) if v.len() == 2)), (1_797_408_092, true));
         assert!(all.iter().any(|b| b.why == Why::BeforeImport && matches!(b.kept, Kept::Own(_))));
@@ -609,5 +655,31 @@ mod tests {
         assert_eq!(read_stamp("20261216-080132-before-import"), Some((1_797_408_092, "-before-import")));
         assert_eq!(read_stamp("2026-12-16"), None);
         assert_eq!(read_stamp("20261316-080132"), None);
+    }
+
+    #[test]
+    fn backups_have_a_second_copy() {
+        let root = std::env::temp_dir().join(format!("launcher-copies-{}", std::process::id()));
+        _ = std::fs::remove_dir_all(&root);
+        let places = Places::test("Name", &root);
+        let port = crate::catalog::load().into_iter().find(|p| p.id == "regaliant").unwrap();
+        let player = places.roaming.join("Regaliant");
+        let at = Where { player: player.clone(), cache: places.local.join("Regaliant"), logs: None, saves: None };
+        let cloud = root.join("cloud");
+        put(&player, &[("saves/1/x/USR-DATA", "one")]);
+        copy(&port, &places, &cloud).unwrap();
+        assert!(!cloud.exists());
+        back_up(&port, &places, &at, Why::ByHand).unwrap().unwrap();
+        copy(&port, &places, &cloud).unwrap();
+        let there = |p: &Path| std::fs::read_dir(p).into_iter().flatten().count();
+        assert_eq!((there(&copies(&port, &cloud)), list(&port, &places, &at, Some(&cloud)).len()), (1, 1));
+        // On another PC, where there are only the copies.
+        std::fs::remove_dir_all(own_folder(&places, &port.id)).unwrap();
+        std::fs::write(player.join("saves/1/x/USR-DATA"), "two").unwrap();
+        let all = list(&port, &places, &at, Some(&cloud));
+        assert_eq!((all.len(), list(&port, &places, &at, None).len()), (1, 0));
+        restore(&port, &places, &at, &all[0]).unwrap();
+        assert_eq!(std::fs::read_to_string(player.join("saves/1/x/USR-DATA")).unwrap(), "one");
+        std::fs::remove_dir_all(&root).unwrap();
     }
 }

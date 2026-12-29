@@ -68,6 +68,7 @@ fn of_port(t: &Trouble, port: &Port) -> String {
         Trouble::NoSavesThere => tr(if port.console() == GameKind::Ps5 { "trouble-no-saves-ps5" } else { "trouble-no-saves-ps4" }),
         Trouble::SavesLocked => tr("trouble-saves-locked"),
         Trouble::SavesFull => tr("trouble-saves-full"),
+        Trouble::NoCopy => tr("trouble-no-copy"),
         Trouble::BadPlace => tr("trouble-bad-place"),
         Trouble::NoKey => tr("trouble-no-key"),
         Trouble::OtherKey => tr("trouble-other-key"),

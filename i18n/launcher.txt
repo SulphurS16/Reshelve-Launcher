@@ -65,6 +65,7 @@ trouble-no-saves-ps4 = There is no PS4 save in that folder.
 trouble-no-saves-ps5 = There is no PS5 save in that folder.
 trouble-saves-locked = It is still encrypted or from another game.
 trouble-saves-full = All ten save slots are full.
+trouble-no-copy = The backups' second copy can't be made.
 trouble-bad-place = That folder can't be used. Choose another one.
 trouble-no-key = This isn't a trophy key. It has 32 digits from 0 to F.
 trouble-other-key = The trophy key doesn't fit this game's trophies.

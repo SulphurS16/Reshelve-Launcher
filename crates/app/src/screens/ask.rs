@@ -103,6 +103,25 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
             let lines = news::lines(&r.changes);
             list(ctx, "news", &tr_with("new-in", &[("version", &r.version.to_string())]), |ui| each_point(ui, &lines))
         }
+        Ask::RemoveEverything { with_saves } => {
+            let (mut saves, mut go) = (with_saves, false);
+            let close = dialog(ctx, "remove-everything", &tr("remove-everything-title"), |ui| {
+                ui.horizontal(|ui| {
+                    ui.set_min_height(44.0);
+                    label(ui, &tr("remove-saves-too"), regular(16.0), p().text);
+                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| switch(ui, &mut saves, &tr("remove-saves-too")));
+                });
+                ui.add_space(22.0);
+                buttons(ui, |ui| go = Button::new(&tr("remove-everything"), Kind::Danger).show(ui).clicked());
+            });
+            if saves != with_saves {
+                app.ask = Some(Ask::RemoveEverything { with_saves: saves });
+            }
+            if go {
+                app.engine.remove_everything(saves);
+            }
+            close || go
+        }
         Ask::OwnUpdate => {
             let Some(r) = app.state.next.newer.clone() else { return app.ask = None };
             let mut go = false;

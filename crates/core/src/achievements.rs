@@ -281,7 +281,7 @@ pub mod tests {
         let a = catalog::Achievements { kind: GameKind::Ps4, file: "{saves}/trophies-*.txt".into(), key: Some("trophy-key.txt".into()) };
         let own = Own::Here(copy);
         let all = read(&a, &root, &saves, &own, None, "en").unwrap().0;
-        assert_eq!((all.len(), all[1].name.as_str(), all[1].at, all[2].at, all[1].grade), (3, "Trophy 1", Some(1_797_053_486), Some(0), None));
+        assert_eq!((all.len(), all[1].name.as_str(), all[1].at, all[2].at, all[1].grade), (3, "Trophy 2", Some(1_797_053_486), Some(0), None));
         assert_eq!(all[1].icon.as_ref().unwrap().read().unwrap(), b"picture 1");
         let all = read(&a, &root, &saves, &own, Some(&key), "de").unwrap().0;
         assert_eq!((all[1].name.as_str(), all[1].detail.as_str(), all[1].grade, all[1].hidden, all[0].grade), ("Zweite & letzte", "Tu es", Some(Grade::Bronze), true, Some(Grade::Platinum)));

@@ -42,6 +42,8 @@ pub struct Library {
     /// aren't installed again by themselves.
     pub automatic: BTreeSet<String>,
     pub declined: BTreeMap<String, Version>,
+    /// Folders of the player's for a second copy of a game's backups.
+    pub copies: BTreeMap<String, PathBuf>,
 }
 
 pub fn path(places: &Places) -> PathBuf {

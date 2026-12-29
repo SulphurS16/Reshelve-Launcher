@@ -5,7 +5,7 @@ use launcher_core::branding;
 use launcher_core::settings::{Look, WhilePlaying};
 use launcher_core::text::{self, tr, tr_with};
 
-use crate::app::App;
+use crate::app::{App, Ask};
 use crate::icons;
 use crate::theme::{EDGE, bold, p};
 use crate::widgets::{Button, Kind, Said, choices, icon_button, pick, row, row_of, switch, words};
@@ -75,4 +75,9 @@ fn rows(app: &mut App, ui: &mut Ui) {
             app.engine.own_back();
         }
     });
+    ui.add_space(26.0);
+    let free = app.state.jobs.is_empty() && app.state.running.is_empty();
+    if Button::new(&tr("remove-everything"), Kind::Plain).icon(icons::TRASH).enabled(free).show(ui).clicked() {
+        app.ask = Some(Ask::RemoveEverything { with_saves: false });
+    }
 }

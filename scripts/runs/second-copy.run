@@ -1,0 +1,33 @@
+# Every backup has a second copy in a folder of the player's, and one from another PC can be restored from there.
+#! github 1.0.0
+#! unzipped 1.0.0 home/Games/Testport
+#! write roaming/Testport/saves/1/save.dat | here
+#! write home/OneDrive/x.txt | x
+size 1200 780
+wait "Test Game, Ready" 20
+click "Saves"
+wait "Second Copy"
+click "Back Up Now"
+wait "All saves are backed up."
+answer "home/OneDrive"
+click "Choose..."
+wait "*home/OneDrive"
+file "home/OneDrive/Reshelve/Test Game" "" 5
+shot chosen
+click "Back Up Now"
+wait "Today *, By Hand"
+sleep 1200
+# The launcher's own are gone, as on another PC.
+remove "local/{id}/backups"
+restart
+size 1200 780
+wait "Test Game, Ready" 20
+click "Saves"
+wait "Today *, By Hand"
+append "roaming/Testport/saves/1/save.dat" "more"
+click "Restore"
+wait "Restore This Backup"
+click "Restore"
+wait "The backup is restored."
+click "Clear"
+wait "None"

@@ -143,6 +143,8 @@ pub struct State {
     pub sizes: BTreeMap<String, u64>,
     /// Downloads that were stopped on the way, and how much is there.
     pub parts: BTreeMap<String, u64>,
+    /// Everything the launcher put on this PC is gone, and it has nothing left to do.
+    pub gone: bool,
     /// Looking for ports the player has already.
     pub looking: bool,
     /// Games running now, and since when. A game the player started elsewhere has no time.
@@ -531,6 +533,7 @@ impl Engine {
         let Some(at) = install::places_of(port, &self.0.places, folder) else { return Ok(()) };
         match saves::back_up(port, &self.0.places, &at, Why::BeforeUpdate) {
             Ok(b) => {
+                self.copy_backups(port);
                 log::info!("{}", if b.is_some() { "saves and settings are backed up" } else { "there is nothing to back up yet" });
                 Ok(())
             }
@@ -663,6 +666,45 @@ impl Engine {
         }
     }
 
+    /// Takes away everything the launcher put on this PC: the ports it installed, their settings and with
+    /// `with_saves` their saves too, the shortcuts, and all of its own. Ports the player had already stay.
+    pub fn remove_everything(&self, with_saves: bool) {
+        let e = self.clone();
+        std::thread::spawn(move || {
+            let state = e.state();
+            for (id, i) in &state.library.ports {
+                let Some(port) = e.port(id) else { continue };
+                e.change(|s| _ = s.jobs.insert(id.clone(), Working { stage: Stage::Removing, speed: 0.0, cancel: Arc::default() }));
+                shortcuts::remove(&e.0.places, port);
+                let done = match i.origin {
+                    Origin::Installed => install::uninstall(port, &e.0.places, i, with_saves, &|_| {}),
+                    Origin::Found => {
+                        Swap::in_folder(&i.folder).forget();
+                        Ok(())
+                    }
+                };
+                e.change(|s| _ = s.jobs.remove(id));
+                if let Err(t) = done {
+                    log::error!("{} can't be removed: {t}", port.port);
+                    e.fail(id, t);
+                    e.refresh();
+                    return;
+                }
+            }
+            for f in std::fs::read_dir(&e.0.places.own_cache).into_iter().flatten().flatten().map(|f| f.path()) {
+                // Backups are saves too.
+                if with_saves || !f.ends_with("backups") {
+                    _ = if f.is_dir() { crate::swap::remove_folder(&f) } else { std::fs::remove_file(&f) };
+                }
+            }
+            _ = std::fs::remove_dir(&e.0.places.own_cache);
+            // The usual folder for the ports goes when nothing is in it any more.
+            _ = std::fs::remove_dir(e.0.places.default_library());
+            _ = crate::swap::remove_folder(&e.0.places.own_config);
+            e.change(|s| s.gone = true);
+        });
+    }
+
     /// Whether a port can be kept up to date without asking: only where its releases are signed.
     pub fn can_be_automatic(&self, id: &str) -> bool {
         self.port(id).and_then(Port::here).is_some_and(|r| r.public_key.is_some() && r.signature.is_some())
@@ -783,7 +825,7 @@ impl Engine {
             let own = game_files::now(&port, &at.player);
             let settings = pc_settings::read(&port, &at.player);
             let bound = keys::read(&port, &at.player);
-            let backups = saves::list(&port, &e.0.places, &at);
+            let backups = saves::list(&port, &e.0.places, &at, e.state().library.copies.get(&name).map(PathBuf::as_path));
             let any = port.saves.as_ref().is_some_and(|s| saves::any(s, &at));
             let dlss = port.dlss.as_ref().is_some_and(|d| dlss::ready(d, &at, &i.folder));
             let files = needed(&port, &i, &at);
@@ -804,7 +846,7 @@ impl Engine {
             let e = e.clone();
             std::thread::spawn(move || {
                 let sessions = e.state().times.sessions(&name).to_vec();
-                let found = shots::find(&port, &i.folder, &e.0.places, &sessions);
+                let found = shots::find(&port, &i.folder, &at.player, &e.0.places, &sessions);
                 e.learn(&name, |k| k.shots = found);
             });
         });
@@ -1281,6 +1323,32 @@ impl Engine {
         });
     }
 
+    /// Has a second copy of the backups where the player wants one.
+    fn copy_backups(&self, port: &Port) {
+        let Some(chosen) = self.state().library.copies.get(&port.id).cloned() else { return };
+        if let Err(x) = saves::copy(port, &self.0.places, &chosen) {
+            log::error!("the backups' second copy can't be made: {x}");
+            self.fail(&port.id, Trouble::NoCopy);
+        }
+    }
+
+    /// The player's folder for a second copy of a game's backups, such as one of OneDrive or Dropbox.
+    pub fn set_copies(&self, id: &str, to: Option<PathBuf>) {
+        self.change(|s| match to {
+            Some(t) => _ = s.library.copies.insert(id.to_owned(), t),
+            None => _ = s.library.copies.remove(id),
+        });
+        self.save();
+        let name = id.to_owned();
+        self.dismiss(id);
+        self.later(move |e| {
+            if let Some(port) = e.port(&name) {
+                e.copy_backups(port);
+            }
+            e.look_into(&name);
+        });
+    }
+
     pub fn back_up(&self, id: &str) {
         if !self.closed(id) {
             return;
@@ -1289,7 +1357,10 @@ impl Engine {
         self.later(move |e| {
             let Some((port, _, at)) = e.there(&name) else { return };
             match saves::back_up(&port, &e.0.places, &at, Why::ByHand) {
-                Ok(Some(_)) => e.well(Done::BackedUp),
+                Ok(Some(_)) => {
+                    e.well(Done::BackedUp);
+                    e.copy_backups(&port);
+                }
                 Ok(None) => e.fail(&name, Trouble::NoSaves),
                 Err(x) => e.badly(&name, "the saves can't be backed up", &x),
             }
@@ -1305,7 +1376,10 @@ impl Engine {
         self.later(move |e| {
             let Some((port, _, at)) = e.there(&name) else { return };
             match saves::restore(&port, &e.0.places, &at, &backup) {
-                Ok(()) => e.well(Done::Restored),
+                Ok(()) => {
+                    e.well(Done::Restored);
+                    e.copy_backups(&port);
+                }
                 Err(x) => e.badly(&name, "the backup can't be restored", &x),
             }
             e.look_into(&name);

@@ -149,9 +149,14 @@ impl Swap {
         Ok(before)
     }
 
+    /// Removes the launcher's own folder in a port's folder.
+    pub fn forget(&self) {
+        _ = remove_folder(&self.own);
+    }
+
     /// Removes the launcher's own folder, and the port's folder with it when nothing else is in it.
     pub fn remove(&self) {
-        _ = remove_folder(&self.own);
+        self.forget();
         _ = std::fs::remove_dir(&self.root);
     }
 

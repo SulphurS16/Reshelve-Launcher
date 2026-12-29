@@ -1,0 +1,32 @@
+# Everything the launcher put on the PC goes, and what the player had before stays.
+#! github 1.0.0
+#! size 2000000
+#! write documents/mine.txt | mine
+size 1200 780
+wait "Test Game, Not Installed" 20
+click "Install"
+wait "Install Test Game"
+click "Install"
+wait "Play" 30
+click "Settings"
+click "Desktop Shortcut"
+file "desktop/Test Game.lnk"
+append "roaming/Testport/saves/1/save.dat" "a save"
+click "Saves"
+click "Settings" 2
+wait "Remove Everything"
+shot settings
+click "Remove Everything"
+wait "Remove Everything the Launcher Put on This PC"
+shot ask
+click "Remove Everything"
+closes 20
+restart
+size 1200 780
+wait "Test Game, Not Installed" 20
+no-file "home/Games/Testport"
+no-file "home/Games"
+no-file "desktop/Test Game.lnk"
+no-file "roaming/Testport/settings.txt"
+file "roaming/Testport/saves/1/save.dat" "a save"
+file "documents/mine.txt" "mine"

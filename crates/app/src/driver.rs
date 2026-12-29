@@ -27,6 +27,7 @@
 //!                          is the last one by name, such as a game's newest log. 2 seconds, or more
 //! no-file "home/a.txt"     nothing is there
 //! append "home/a.txt" "x"  adds a line to a file
+//! remove "home/a"          takes a file or a folder away, in the test folder
 //! closes 30                the launcher closes by itself within so many seconds
 //! close-game               asks the running games to close, as their windows' close buttons do
 //! start "home/a.exe"        starts a program there, as if the player had started it elsewhere
@@ -381,6 +382,20 @@ impl Driver {
                 let path = self.places.join(word(1));
                 _ = path.parent().map(std::fs::create_dir_all);
                 let done = std::fs::OpenOptions::new().create(true).append(true).open(path).and_then(|mut f| writeln!(f, "{}", word(2)));
+                match done {
+                    Ok(()) => self.next(),
+                    Err(e) => self.fail(ctx, &e.to_string()),
+                }
+            }
+            "remove" => {
+                // Never anything outside the test folder, however the name is written.
+                let inside = !word(1).is_empty() && Path::new(word(1)).components().all(|c| matches!(c, std::path::Component::Normal(_)));
+                let path = self.places.join(word(1));
+                let done = match inside {
+                    false => Err(std::io::Error::other("that isn't a name in the test folder")),
+                    true if path.is_dir() => std::fs::remove_dir_all(&path),
+                    true => std::fs::remove_file(&path),
+                };
                 match done {
                     Ok(()) => self.next(),
                     Err(e) => self.fail(ctx, &e.to_string()),

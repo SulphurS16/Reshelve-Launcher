@@ -36,7 +36,7 @@ wait "Preparing shaders, 7*"
 wait "The shaders are ready." 20
 no-file "home/Games/Testport/unprepared.txt"
 no-file "home/Games/Testport/crash-at.txt"
-wait "Ready"
+wait "Prepared"
 never "Prepare Shaders"
 shot ready
 no-file "roaming/Testport/started.txt"

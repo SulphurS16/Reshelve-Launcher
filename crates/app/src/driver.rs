@@ -28,6 +28,7 @@
 //! no-file "home/a.txt"     nothing is there
 //! append "home/a.txt" "x"  adds a line to a file
 //! close-game               asks the running games to close, as their windows' close buttons do
+//! start "home/a.exe"        starts a program there, as if the player had started it elsewhere
 //! open-again "--play x"    starts the launcher once more on the same folder, which has to go by itself. With
 //!                          more words for it, as a shortcut has
 //! tell "release 1.1"       something for the stand-in for GitHub to do
@@ -382,6 +383,15 @@ impl Driver {
                 match done {
                     Ok(()) => self.next(),
                     Err(e) => self.fail(ctx, &e.to_string()),
+                }
+            }
+            "start" => {
+                let program = self.places.join(word(1)).components().collect::<PathBuf>();
+                let folder = |n: &str| self.places.join(n);
+                let done = std::process::Command::new(&program).current_dir(program.parent().unwrap_or(&self.places)).env("APPDATA", folder("roaming")).env("LOCALAPPDATA", folder("local")).spawn();
+                match done {
+                    Ok(_) => self.next(),
+                    Err(e) => self.fail(ctx, &format!("{}: {e}", program.display())),
                 }
             }
             "close-game" => {

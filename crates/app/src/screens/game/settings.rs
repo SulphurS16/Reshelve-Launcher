@@ -73,6 +73,7 @@ pub fn show(app: &mut App, ui: &mut Ui, port: &Port, status: &Status) {
             own::shaders(app, ui, port, status, &known);
             own::cache(app, ui, port, status, &known);
             own::trophy_key(app, ui, port, &known);
+            own::automatic(app, ui, port);
             own::shortcuts(app, ui, port, &known);
         });
     }

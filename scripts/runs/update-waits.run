@@ -1,0 +1,24 @@
+# An update waits until the game is closed, wherever it was started. A download that isn't what it should be
+# leaves the version that is there as it was.
+#! github 1.1.0
+#! unzipped 1.0.0 home/Games/Testport
+#! write home/Games/Testport/stay.txt | 5
+#! tell broken-zip
+size 1200 780
+wait "Test Game, Update Available" 20
+click "Update"
+wait "The download is damaged. Nothing was changed." 20
+file "home/Games/Testport/README.txt" "Testport 1.0.0"
+file "home/Games/Testport/parts/old.bin"
+no-file "home/Games/Testport/.launcher/new"
+shot damaged
+click "Close"
+tell "sound"
+tell "release 1.2.0"
+start "home/Games/Testport/testport.exe"
+click "Update"
+wait "Waiting for the game to close..." 20
+file "home/Games/Testport/README.txt" "Testport 1.0.0"
+shot waits
+wait "Version 1.2.0 is installed." 20
+file "home/Games/Testport/parts/new.bin"

@@ -1,7 +1,8 @@
 //! Installing a port, putting it aside again, and where it keeps its things on this PC.
 
 use std::path::{Path, PathBuf};
-use std::sync::atomic::AtomicBool;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::{Duration, Instant};
 
 use launcher_platform::Places;
 use zip::ZipArchive;
@@ -23,6 +24,8 @@ pub enum Stage {
     Downloading(u64, u64),
     Checking,
     Unpacking,
+    /// All of it is ready, and the game is still open.
+    Waiting,
     Removing,
     /// Everything in the player's copy of the game is read.
     CheckingGame,
@@ -38,7 +41,7 @@ pub enum Stage {
 impl Stage {
     /// Whether the port's own files change meanwhile.
     pub fn changes_the_port(&self) -> bool {
-        matches!(self, Stage::Starting | Stage::Downloading(..) | Stage::Checking | Stage::Unpacking | Stage::Removing)
+        matches!(self, Stage::Starting | Stage::Downloading(..) | Stage::Checking | Stage::Unpacking | Stage::Waiting | Stage::Removing)
     }
 }
 
@@ -52,6 +55,8 @@ pub struct Job<'a> {
     pub remote: &'a Remote,
     pub cancel: &'a AtomicBool,
     pub stage: &'a (dyn Fn(Stage) + Sync),
+    /// Done once all is ready, before the first file of a version that is there already moves.
+    pub first: &'a (dyn Fn() -> Result<(), Trouble> + Sync),
 }
 
 impl Job<'_> {
@@ -140,8 +145,9 @@ impl Job<'_> {
                     return Err(Trouble::BadDownload);
                 }
             }
-            if !launcher_platform::processes_in(folder).is_empty() {
-                return Err(Trouble::Running);
+            wait_until_closed(folder, self.cancel, self.stage)?;
+            if now.is_some() {
+                (self.first)()?;
             }
             let old = now.map(|n| Set { version: n.version.clone(), files: n.files.clone() });
             let set = Set { version: self.remote.version.clone(), files: contents.names() };
@@ -170,6 +176,25 @@ impl Job<'_> {
         done
     }
 }
+
+/// Waits until no program runs from a port's folder. That may be the game, and also the port's program that
+/// is answering a question of the launcher's own.
+pub fn wait_until_closed(folder: &Path, cancel: &AtomicBool, stage: &dyn Fn(Stage)) -> Result<(), Trouble> {
+    let since = Instant::now();
+    while !launcher_platform::processes_in(folder).is_empty() {
+        if cancel.load(Ordering::Relaxed) {
+            return Err(Trouble::Cancelled);
+        }
+        // An answer takes a second or two. What takes longer is the game.
+        if since.elapsed() > ANSWERS {
+            stage(Stage::Waiting);
+        }
+        std::thread::sleep(Duration::from_millis(200));
+    }
+    Ok(())
+}
+
+const ANSWERS: Duration = Duration::from_millis(2500);
 
 /// Where an installed port keeps its things right now.
 #[derive(Clone, Debug, PartialEq)]
@@ -242,8 +267,12 @@ pub fn last_log(logs: &Path) -> PathBuf {
 /// files in its folder, the game's files and add-ons always stay.
 pub fn uninstall(port: &Port, places: &Places, installed: &Installed, with_saves: bool, stage: &dyn Fn(Stage)) -> Result<(), Trouble> {
     stage(Stage::Removing);
-    if !launcher_platform::processes_in(&installed.folder).is_empty() {
-        return Err(Trouble::Running);
+    let since = Instant::now();
+    while !launcher_platform::processes_in(&installed.folder).is_empty() {
+        if since.elapsed() > 2 * ANSWERS {
+            return Err(Trouble::Running);
+        }
+        std::thread::sleep(Duration::from_millis(200));
     }
     let release = port.here().ok_or(Trouble::NotThere)?;
     let swap = Swap::in_folder(&installed.folder);

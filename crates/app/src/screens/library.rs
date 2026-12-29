@@ -123,7 +123,8 @@ fn game(app: &mut App, ui: &mut Ui, port: &Port, at: Rect, page: egui::Vec2) {
         (_, Status::Working(_)) => c.accent,
         _ => c.dim,
     };
-    let says = trouble.unwrap_or_else(|| status_words(&status));
+    let newer = status == Status::Ready && app.state.newer(&port.id).is_some();
+    let says = trouble.unwrap_or_else(|| if newer { tr("update-waiting") } else { status_words(&status) });
     let on = app.open() == port.id;
     let r = ui.interact(at, ui.scope_id().with(&port.id), Sense::click());
     let name = format!("{}, {says}", port.game);

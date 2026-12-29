@@ -139,6 +139,16 @@ impl Swap {
         s.before.filter(|k| !k.files.is_empty() && k.files.iter().all(|f| self.own.join("old").join(f).is_file()))
     }
 
+    /// Goes back to the version before this one, which is then the one to go back to.
+    pub fn back(&self) -> Result<Set, Trouble> {
+        let (now, before) = (self.now(), self.before().ok_or(Trouble::NotThere)?);
+        let new = self.fresh()?;
+        let taken = remove_folder(&new).and_then(|()| rename(&self.own.join("old"), &new));
+        taken.map_err(|e| disk("the version before can't be taken", &e))?;
+        self.place(now.as_ref(), &before)?;
+        Ok(before)
+    }
+
     /// Removes the launcher's own folder, and the port's folder with it when nothing else is in it.
     pub fn remove(&self) {
         _ = remove_folder(&self.own);

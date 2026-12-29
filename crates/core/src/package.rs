@@ -132,7 +132,7 @@ pub fn contents<R: Read + Seek>(zip: &mut ZipArchive<R>, release: &Release) -> R
 
 /// A name out of a zip as the launcher would write it, or why it won't. Both kinds of slash count:
 /// some ports' zips are made on Windows with backslashes. Also says whether it names a folder.
-fn safe_name(raw: &str) -> Result<(bool, String), String> {
+pub(crate) fn safe_name(raw: &str) -> Result<(bool, String), String> {
     let name = raw.replace('\\', "/");
     let (folder, name) = match name.strip_suffix('/') {
         Some(n) => (true, n.to_owned()),

@@ -1,0 +1,46 @@
+# A newer version of a port: what is new, the update in place with saves and settings backed up first, and back
+# to the version before with one click.
+#! github 1.1.0
+#! unzipped 1.0.0 home/Games/Testport
+#! write home/Games/Testport/parts/mine.dll | mine
+#! write roaming/Testport/settings.txt | bloom = 0
+#! write roaming/Testport/saves/1/save.dat | a save
+size 1200 780
+wait "Test Game, Update Available" 20
+wait "Testport 1.0.0"
+wait "New in 1.1.0"
+wait "Update"
+shot waiting
+file "home/Games/Testport/parts/old.bin"
+click "Update"
+wait "Version 1.1.0 is installed." 30
+wait "Testport 1.1.0"
+wait "Test Game, Ready"
+never "Update"
+file "home/Games/Testport/README.txt" "Testport 1.1.0"
+file "home/Games/Testport/parts/new.bin"
+no-file "home/Games/Testport/parts/old.bin"
+file "home/Games/Testport/parts/mine.dll" "mine"
+file "roaming/Testport/settings.txt" "bloom = 0"
+file "roaming/Testport/saves/1/save.dat" "a save"
+shot updated
+click "Saves"
+wait "Today *, Before an Update"
+click "More"
+wait "Go Back to 1.0.0"
+shot more
+click "Go Back to 1.0.0"
+wait "Version 1.0.0 is installed." 20
+wait "Testport 1.0.0"
+wait "Test Game, Update Available"
+file "home/Games/Testport/README.txt" "Testport 1.0.0"
+file "home/Games/Testport/parts/old.bin"
+no-file "home/Games/Testport/parts/new.bin"
+file "home/Games/Testport/parts/mine.dll" "mine"
+# And forward again, which is only a swap too.
+click "More"
+click "Go Back to 1.1.0"
+wait "Testport 1.1.0" 20
+file "home/Games/Testport/parts/new.bin"
+click "Play"
+file "roaming/Testport/started.txt" "with []" 10

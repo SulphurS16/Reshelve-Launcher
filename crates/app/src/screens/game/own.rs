@@ -126,6 +126,20 @@ pub fn cache(app: &App, ui: &mut Ui, port: &Port, status: &Status, known: &Known
     });
 }
 
+/// Whether the port is kept up to date without asking.
+pub fn automatic(app: &App, ui: &mut Ui, port: &Port) {
+    if !app.engine.can_be_automatic(&port.id) {
+        return;
+    }
+    let name = tr("update-automatically");
+    row_of(ui, Said { name: &name, ..Said::default() }, 54.0, |ui| {
+        let mut on = app.state.library.automatic.contains(&port.id);
+        if switch(ui, &mut on, &name).changed() {
+            app.engine.set_automatic(&port.id, on);
+        }
+    });
+}
+
 /// Shortcuts that play the game from the desktop and the system's menu.
 pub fn shortcuts(app: &App, ui: &mut Ui, port: &Port, known: &Known) {
     if SHORTCUT.is_empty() {

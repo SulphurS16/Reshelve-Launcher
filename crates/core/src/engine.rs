@@ -28,6 +28,7 @@ use crate::star::Star;
 use crate::swap::Swap;
 use crate::times::Times;
 use crate::trouble::{Trouble, disk};
+use crate::version::Version;
 use crate::{archive, dlss, download, find, moving, package, shortcuts, text, trophies};
 
 /// How long Play waits for the word whether the shaders are made.
@@ -67,6 +68,8 @@ pub struct Known {
     pub key: bool,
     /// The game's folder the player chose, whose update is missing there.
     pub apart: Option<PathBuf>,
+    /// The version the player can go back to.
+    pub before: Option<Version>,
     /// Whether there are shortcuts on the desktop and in the system's menu.
     pub shortcuts: [bool; 2],
     pub achievements: Option<Achievements>,
@@ -109,6 +112,8 @@ pub enum Done {
     Suited(String),
     KeyKept,
     CacheMoved,
+    /// A port is in this version now.
+    Updated(Version),
 }
 
 #[derive(Clone, Debug, Default)]
@@ -134,6 +139,8 @@ pub struct State {
     /// A game's folder is one file now. The launcher asks whether to play from it: the port, the file, how large
     /// it is and how large the folder.
     pub packed: Option<(String, PathBuf, u64, u64)>,
+    /// What came for these ports wasn't what GitHub had said, so it is asked again before the next try.
+    pub doubted: BTreeSet<String>,
     /// GitHub has nothing for these ports yet.
     pub unreleased: BTreeSet<String>,
     pub times: Times,
@@ -165,6 +172,8 @@ struct Shared {
     wake: Box<dyn Fn() + Send + Sync>,
     /// The small things on the disk are done one after the other, in the order they were asked for.
     work: Mutex<Sender<Work>>,
+    /// The updates that were begun by themselves since the start, so one that fails isn't begun again and again.
+    begun: Mutex<BTreeMap<String, Version>>,
     /// How many of those are still to come.
     waiting: AtomicUsize,
     /// Held while the play time is written down, so an older one never lands on a newer one.
@@ -217,6 +226,7 @@ impl Engine {
             state: Mutex::new(Arc::new(State { library, times, ..State::default() })),
             wake: Box::new(wake),
             work: Mutex::new(work),
+            begun: Mutex::new(BTreeMap::new()),
             waiting: AtomicUsize::new(0),
             keeping: Mutex::new(()),
             test,
@@ -240,6 +250,7 @@ impl Engine {
             e.look(&library_folder);
             loop {
                 _ = e.ask(false);
+                e.update_by_themselves();
                 std::thread::sleep(AGAIN);
             }
         });
@@ -359,23 +370,29 @@ impl Engine {
         self.change(|s| s.parts = parts);
     }
 
-    /// The release to install. What is known already will do, and otherwise GitHub is asked now.
-    fn latest(&self, port: &Port) -> Result<Remote, Trouble> {
-        if let Some(r) = self.state().remotes.get(&port.id) {
+    /// The release to install. What is known already will do, and otherwise GitHub is asked now. `again`: what
+    /// came last time wasn't what GitHub had said, so it is asked anew.
+    fn latest(&self, port: &Port, again: bool) -> Result<Remote, Trouble> {
+        if let Some(r) = self.state().remotes.get(&port.id).filter(|_| !again) {
             return Ok(r.clone());
         }
-        self.ask(true)?;
+        self.ask_about(true, port.repository.as_deref())?;
         self.state().remotes.get(&port.id).cloned().ok_or(Trouble::NoRelease)
     }
 
     /// Asks GitHub for each port's latest release, unless it was asked a moment ago.
     pub fn ask(&self, now: bool) -> Result<(), Trouble> {
+        self.ask_about(now, None)
+    }
+
+    /// The same for one repository alone.
+    fn ask_about(&self, now: bool, only: Option<&str>) -> Result<(), Trouble> {
         let _one = self.0.asking.lock().unwrap();
         let path = memory_path(&self.0.places);
         let mut memory: Memory = read_own(&path);
         let mut went = Ok(());
         let time = jiff::Timestamp::now().as_second();
-        let repositories: BTreeSet<&String> = self.0.ports.iter().filter_map(|p| p.repository.as_ref()).collect();
+        let repositories: BTreeSet<&String> = self.0.ports.iter().filter_map(|p| p.repository.as_ref()).filter(|r| only.is_none_or(|o| o == *r)).collect();
         for r in repositories {
             let kept = memory.repositories.entry(r.clone()).or_default();
             // A clock set back must not stop the asking for good.
@@ -402,7 +419,7 @@ impl Engine {
     pub fn folder_in(&self, port: &Port, parent: &Path) -> PathBuf {
         let theirs = |f: &Path| {
             let Ok(mut dir) = std::fs::read_dir(f) else { return false };
-            let own = port.here().map(|r| [r.own.clone(), r.players.clone()].concat()).unwrap_or_default();
+            let own = port.here().map(|r| [r.own.clone(), r.players.clone(), r.required.clone(), r.list.iter().cloned().collect()].concat()).unwrap_or_default();
             dir.any(|_| true) && !std::fs::read_dir(f).into_iter().flatten().flatten().any(|e| {
                 let name = e.file_name().to_string_lossy().into_owned();
                 name == crate::swap::FOLDER || own.iter().any(|o| o.split('/').next().is_some_and(|t| t.eq_ignore_ascii_case(&name)))
@@ -419,11 +436,13 @@ impl Engine {
     pub fn install(&self, id: &str, folder: PathBuf) {
         let Some(port) = self.port(id).cloned() else { return };
         let cancel = Arc::new(AtomicBool::new(false));
+        let mut again = false;
         let begun = self.change(|s| {
             if s.jobs.contains_key(id) {
                 return false;
             }
             s.troubles.remove(id);
+            again = s.doubted.remove(id);
             s.jobs.insert(id.to_owned(), Working { stage: Stage::Starting, speed: 0.0, cancel: cancel.clone() });
             s.library.unfinished.insert(id.to_owned(), folder.clone());
             true
@@ -446,26 +465,109 @@ impl Engine {
                     });
                 }
             };
-            let done = e.latest(&port).and_then(|remote| {
-                let job = Job { net: &e.0.net, places: &e.0.places, port: &port, remote: &remote, cancel: &cancel, stage: &stage };
+            let done = e.latest(&port, again).and_then(|remote| {
+                // The saves and settings are backed up before anything of an update moves.
+                let first = || e.back_up_first(&port, &folder);
+                let job = Job { net: &e.0.net, places: &e.0.places, port: &port, remote: &remote, cancel: &cancel, stage: &stage, first: &first };
                 job.run(&folder, now.as_ref())
             });
             e.change(|s| {
                 s.jobs.remove(&port.id);
                 s.library.unfinished.remove(&port.id);
-                match done {
-                    Ok(i) => _ = s.library.ports.insert(port.id.clone(), i),
+                match &done {
+                    Ok(i) => {
+                        s.library.ports.insert(port.id.clone(), i.clone());
+                        s.library.declined.remove(&port.id);
+                        // Another version may have other shaders.
+                        s.shaders.remove(&port.id);
+                    }
                     Err(Trouble::Cancelled) => log::info!("{} was stopped", port.port),
                     Err(t) => {
                         log::error!("{} could not be installed: {t}", port.port);
-                        s.troubles.insert(port.id.clone(), t);
+                        s.troubles.insert(port.id.clone(), t.clone());
+                        if matches!(t, Trouble::BadDownload | Trouble::NotGenuine) {
+                            s.doubted.insert(port.id.clone());
+                        }
                     }
                 }
             });
+            if let (Ok(i), Some(_)) = (&done, &now) {
+                e.well(Done::Updated(i.version.clone()));
+            }
             e.refresh();
             e.save();
             e.look_into(&port.id);
         });
+    }
+
+    fn back_up_first(&self, port: &Port, folder: &Path) -> Result<(), Trouble> {
+        let Some(at) = install::places_of(port, &self.0.places, folder) else { return Ok(()) };
+        match saves::back_up(port, &self.0.places, &at, Why::BeforeUpdate) {
+            Ok(b) => {
+                log::info!("{}", if b.is_some() { "saves and settings are backed up" } else { "there is nothing to back up yet" });
+                Ok(())
+            }
+            Err(x) => Err(disk("the saves can't be backed up, so nothing is updated", &x)),
+        }
+    }
+
+    /// Installs the newer release of a port in its place. It waits until the game is closed.
+    pub fn update(&self, id: &str) {
+        let state = self.state();
+        if let (Some(_), Some(i)) = (state.newer(id), state.installed(id)) {
+            self.install(id, i.folder.clone());
+        }
+    }
+
+    /// Goes back to the version before this one.
+    pub fn go_back(&self, id: &str) {
+        self.long_work(id, Stage::Unpacking, |e, port, i, _, cancel| {
+            install::wait_until_closed(&i.folder, cancel, &|s| e.stage(&port.id, s))?;
+            e.stage(&port.id, Stage::Unpacking);
+            e.back_up_first(port, &i.folder)?;
+            let set = Swap::in_folder(&i.folder).back()?;
+            log::info!("{} is back at {}", port.port, set.version);
+            let left = i.version.clone();
+            e.change(|s| {
+                s.library.ports.insert(port.id.clone(), Installed { version: set.version.clone(), files: set.files.clone(), ..i.clone() });
+                s.library.declined.insert(port.id.clone(), left);
+                s.shaders.remove(&port.id);
+            });
+            e.refresh();
+            e.save();
+            e.well(Done::Updated(set.version));
+            Ok(())
+        });
+    }
+
+    /// Whether a port can be kept up to date without asking: only where its releases are signed.
+    pub fn can_be_automatic(&self, id: &str) -> bool {
+        self.port(id).and_then(Port::here).is_some_and(|r| r.public_key.is_some() && r.signature.is_some())
+    }
+
+    pub fn set_automatic(&self, id: &str, on: bool) {
+        self.change(|s| if on { s.library.automatic.insert(id.to_owned()) } else { s.library.automatic.remove(id) });
+        self.save();
+        self.update_by_themselves();
+    }
+
+    /// Begins the updates the player wants without being asked. Never while the game runs.
+    fn update_by_themselves(&self) {
+        let state = self.state();
+        for id in &state.library.automatic {
+            let Some(new) = state.newer(id).map(|r| r.version.clone()) else { continue };
+            let free = !state.running.contains_key(id) && !state.jobs.contains_key(id);
+            if !free || !self.can_be_automatic(id) || state.library.declined.get(id) == Some(&new) {
+                continue;
+            }
+            let mut begun = self.0.begun.lock().unwrap();
+            if begun.get(id) != Some(&new) {
+                begun.insert(id.clone(), new.clone());
+                drop(begun);
+                log::info!("{id} {new} comes by itself");
+                self.update(id);
+            }
+        }
     }
 
     pub fn cancel(&self, id: &str) {
@@ -505,6 +607,8 @@ impl Engine {
                     Ok(()) => {
                         s.library.ports.remove(&port.id);
                         s.library.prepared.remove(&port.id);
+                        s.library.automatic.remove(&port.id);
+                        s.library.declined.remove(&port.id);
                         s.shaders.remove(&port.id);
                         s.known.remove(&port.id);
                     }
@@ -560,12 +664,13 @@ impl Engine {
             let any = port.saves.as_ref().is_some_and(|s| saves::any(s, &at));
             let dlss = port.dlss.as_ref().is_some_and(|d| dlss::ready(d, &at, &i.folder));
             let files = needed(&port, &i, &at);
+            let before = Swap::in_folder(&i.folder).before().map(|s| s.version);
             let shortcuts = [shortcuts::On::Desktop, shortcuts::On::Menu].map(|on| shortcuts::has(&e.0.places, &port, on));
             e.learn(&name, |k| {
                 if k.own != own {
                     (k.said, k.missing) = Default::default();
                 }
-                (k.at, k.own, k.settings, k.keys, k.backups, k.saves, k.dlss, k.files, k.shortcuts) = (Some(at.clone()), own.clone(), settings, bound, backups, any, dlss, files, shortcuts);
+                (k.at, k.own, k.settings, k.keys, k.backups, k.saves, k.dlss, k.files, k.shortcuts, k.before) = (Some(at.clone()), own.clone(), settings, bound, backups, any, dlss, files, shortcuts, before);
             });
             let key = port.achievements.as_ref().and_then(|a| e.trophy_key(a, &at));
             let saved = port.saves.as_ref().map_or_else(|| at.player.clone(), |s| saves::folder(s, &at));
@@ -1224,6 +1329,7 @@ impl Engine {
         // It may have changed its settings, saves and achievements.
         self.look_into(id);
         self.look_at_shaders(id);
+        self.update_by_themselves();
     }
 
     /// Sessions that were going on when the launcher was closed. A game that still runs is watched

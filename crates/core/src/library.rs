@@ -38,6 +38,10 @@ pub struct Library {
     pub unfinished: BTreeMap<String, PathBuf>,
     /// The ports whose shaders were all made when they were last asked.
     pub prepared: BTreeSet<String>,
+    /// The ports that are kept up to date without asking, and the versions the player went back from, which
+    /// aren't installed again by themselves.
+    pub automatic: BTreeSet<String>,
+    pub declined: BTreeMap<String, Version>,
 }
 
 pub fn path(places: &Places) -> PathBuf {

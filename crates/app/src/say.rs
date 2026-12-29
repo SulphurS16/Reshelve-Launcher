@@ -74,6 +74,7 @@ pub fn done(d: &Done) -> String {
         Done::Suited(card) => return tr_with("done-suited", &[("card", card)]),
         Done::KeyKept => "done-key-kept",
         Done::CacheMoved => "done-cache-moved",
+        Done::Updated(version) => return tr_with("done-updated", &[("version", &version.to_string())]),
     })
 }
 

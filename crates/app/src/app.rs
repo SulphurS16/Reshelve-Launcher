@@ -583,6 +583,7 @@ pub fn status_words(s: &Status) -> String {
         Status::Working(Stage::Starting) => "starting",
         Status::Working(Stage::Checking) => "checking",
         Status::Working(Stage::Unpacking) => "unpacking",
+        Status::Working(Stage::Waiting) => "waiting",
         Status::Working(Stage::Removing) => "removing",
     })
 }

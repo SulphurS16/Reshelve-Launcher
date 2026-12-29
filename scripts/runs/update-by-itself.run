@@ -1,0 +1,26 @@
+# Updates that come by themselves, for a port whose box is ticked. A version the player went back from isn't
+# installed again until a newer one is there.
+#! github 1.1.0
+#! unzipped 1.0.0 home/Games/Testport
+size 1200 780
+wait "Test Game, Update Available" 20
+click "Settings"
+wait "Update Automatically"
+click "Update Automatically"
+wait "Version 1.1.0 is installed." 30
+file "roaming/{id}/library.toml" "automatic = "
+wait "Testport 1.1.0"
+chosen "Update Automatically"
+shot by-itself
+click "More"
+click "Go Back to 1.0.0"
+wait "Version 1.0.0 is installed." 20
+wait "Test Game, Update Available"
+sleep 2000
+expect "Testport 1.0.0"
+restart
+size 1200 780
+wait "Test Game, Update Available" 20
+sleep 2500
+expect "Testport 1.0.0"
+file "home/Games/Testport/README.txt" "Testport 1.0.0"

@@ -253,6 +253,7 @@ fn header(app: &mut App, ui: &mut Ui, port: &Port, status: &Status, rect: Rect, 
         ui.scope_builder(UiBuilder::new().max_rect(at).layout(Layout::left_to_right(Align::Center)), |ui| {
             ui.spacing_mut().item_spacing.x = 10.0;
             main_button(app, ui, port, status, true);
+            update_button(app, ui, port, status);
             prepare_button(app, ui, port, status);
             links(app, ui, port, status);
             if app.state.installed(&port.id).is_some() {
@@ -322,7 +323,7 @@ fn main_button(app: &mut App, ui: &mut Ui, port: &Port, status: &Status, big: bo
             }
             install
         }
-        Status::Working(Stage::Downloading(..) | Stage::Starting | Stage::Checking | Stage::CheckingGame | Stage::Preparing(_) | Stage::FetchingDlss(..) | Stage::Moving(_) | Stage::Packing(_)) => {
+        Status::Working(Stage::Downloading(..) | Stage::Starting | Stage::Checking | Stage::CheckingGame | Stage::Preparing(_) | Stage::FetchingDlss(..) | Stage::Moving(_) | Stage::Packing(_) | Stage::Waiting) => {
             let stop = button(&tr("stop"), Kind::Glass, "", ui);
             if stop.clicked() {
                 app.engine.cancel(&port.id);
@@ -343,6 +344,13 @@ pub fn choose_game(app: &App, port: &Port) {
     };
     if let Some(folder) = crate::dialogs::folder(&from) {
         app.engine.choose_game(&port.id, &folder);
+    }
+}
+
+/// Beside Play while a newer version waits. What is new in it stands on the page.
+fn update_button(app: &App, ui: &mut Ui, port: &Port, status: &Status) {
+    if *status == Status::Ready && app.state.newer(&port.id).is_some() && Button::new(&tr("update"), Kind::Glass).icon(icons::UPDATE).big().show(ui).clicked() {
+        app.engine.update(&port.id);
     }
 }
 
@@ -428,6 +436,11 @@ fn more(app: &mut App, ui: &mut Ui, port: &Port, status: &Status) {
         }
         if *status == Status::Ready && known.own.ready() && port.starts().is_some_and(|s| s.safe_mode.is_some()) && menu_item(ui, icons::SHIELD, &tr("safe-mode"), "", c.text, false) {
             app.engine.play(&port.id, true);
+        }
+        if let Some(v) = known.before.as_ref().filter(|_| *status == Status::Ready)
+            && menu_item(ui, icons::ARROW_BACK, &tr_with("go-back", &[("version", &v.to_string())]), "", c.text, false)
+        {
+            app.engine.go_back(&port.id);
         }
         ui.add_space(5.0);
         ui.painter().hline(ui.max_rect().x_range(), ui.cursor().top(), Stroke::new(1.0, c.line));

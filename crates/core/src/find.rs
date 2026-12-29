@@ -8,7 +8,7 @@ use launcher_platform::Places;
 
 use crate::catalog::{Port, Release};
 use crate::library::{Installed, Origin};
-use crate::package::{belongs, version_in};
+use crate::package::{belongs, safe_name, version_in};
 use crate::swap::Swap;
 
 /// How far down it looks, and for how long at most.
@@ -36,7 +36,16 @@ pub fn look(port: &Port, folder: &Path) -> Option<Installed> {
     Some(Installed { folder: folder.to_path_buf(), version, origin: Origin::Found, files })
 }
 
+/// The port's own files in a folder, as the release's own list has them, or by every name its releases have
+/// had where there is no such list.
 fn own_files(folder: &Path, release: &Release) -> Vec<String> {
+    let list = release.list.as_ref().and_then(|l| std::fs::read_to_string(folder.join(l)).ok());
+    if let Some(l) = list {
+        let mut found: Vec<String> = l.lines().map(|n| n.trim().trim_start_matches('\u{feff}').replace('\\', "/")).filter(|n| safe_name(n).is_ok_and(|(folder, _)| !folder) && !belongs(&release.players, n) && folder.join(n).is_file()).collect();
+        found.sort();
+        found.dedup();
+        return found;
+    }
     let mut found = Vec::new();
     let mut open = vec![(folder.to_path_buf(), String::new(), 0)];
     while let Some((at, name, depth)) = open.pop() {

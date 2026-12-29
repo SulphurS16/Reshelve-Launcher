@@ -276,7 +276,10 @@ fn prepare(text: &str, places_root: &Path, folder: Option<&Path>) -> Result<Vec<
     }
     for (_, what) in asked.iter().filter(|(w, _)| *w == "release") {
         let (zip, to) = what.split_once(' ').ok_or("release <zip> <folder>")?;
-        let zip = project().join("local/downloads/ports").join(zip);
+        // Kept here, or beside the finished packages.
+        let kept = project().join("local/downloads/ports").join(zip);
+        let beside = finished().ok().into_iter().flat_map(|(all, _)| all).map(|p| p.zip.with_file_name(zip)).find(|p| p.is_file());
+        let zip = if kept.is_file() { kept } else { beside.unwrap_or(kept) };
         let bytes = std::fs::read(&zip).map_err(|e| format!("{} isn't there, download it once from the port's releases: {e}", zip.display()))?;
         unzip(&bytes, &places_root.join(to)).map_err(|e| e.to_string())?;
     }

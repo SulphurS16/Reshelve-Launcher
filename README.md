@@ -10,6 +10,8 @@
 
 One launcher for my PC ports. It gets them from GitHub, keeps them up to date and plays them with your own copies of the games.
 
+<p align="center"><img src="docs/release/launcher.jpg" alt="The page of inFAMOUS Second Son with its settings" width="900"></p>
+
 **You need your own copy of each game.** The launcher holds no game files, downloads none and points to none. Not affiliated with, endorsed or sponsored by the makers of the games.
 
 ## The ports

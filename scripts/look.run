@@ -1,9 +1,16 @@
-# A filled test folder to look around in, with the real Regaliant and copies of its things:
+# A filled test folder to look around in, with the five real ports and copies of a player's things:
 #   launcher-test fill scripts/look.run local/look
 #   launcher --test local/look
-# The play time is made up, and the port asks for its star. The rest is real. Wants local/samples (docs/building.md).
+# The play time is made up, and Demon's Souls asks for its star. The rest is real. Wants local/packages and
+# local/samples (docs/building.md).
 #! package regaliant home/Games/Regaliant
+#! package sotc home/Games/SOTC-Port
+#! package tlg home/Games/TLG-Port
+#! package iss home/Games/ISS-Port
+#! package ifl home/Games/IFL-Port
 #! sample regaliant | roaming/Regaliant
 #! sample screenshots | videos/NVIDIA/Regaliant
 #! write roaming/Regaliant/game.txt | {first regaliant-game.txt}
+#! write roaming/ISS/settings.ini | [game]\nfolder = {first iss-game.txt}
+#! write roaming/IFL/settings.ini | [game]\nfolder = {first ifl-game.txt}
 #! write roaming/{id}/play-time.toml | games.regaliant = [{ start = {ago 400000}, seconds = 12600 }, { start = {ago 180000}, seconds = 21600 }, { start = {ago 20000}, seconds = 9300 }]\nstars.regaliant.asks = true

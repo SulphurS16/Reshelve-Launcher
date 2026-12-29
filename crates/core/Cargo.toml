@@ -22,7 +22,7 @@ ureq.workspace = true
 sha2.workspace = true
 ed25519-compact.workspace = true
 zip.workspace = true
-ruzstd.workspace = true
+zstd.workspace = true
 aes.workspace = true
 
 [build-dependencies]

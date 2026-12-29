@@ -16,6 +16,7 @@ use launcher_core::net::Net;
 use launcher_core::platform::{self, Monitor, Places, Window};
 use launcher_core::saves::Backup;
 use launcher_core::settings::{Settings, WhilePlaying, WindowSize};
+use launcher_core::shortcuts;
 use launcher_core::text::{self, tr, tr_with};
 
 use crate::art::{Art, smooth};
@@ -62,7 +63,11 @@ pub enum Ask {
     /// A number of the player's own for a setting.
     Number { id: String, row: String },
     /// Another key for a control. The frame it was asked in, whose key press isn't the answer.
-    Key { id: String, control: usize, since: u64 },
+    Key { id: String, control: usize, slot: Option<usize>, since: u64 },
+    /// An archive of the game, in this folder.
+    Pack { id: String, into: PathBuf },
+    /// The archive is made, with its size and the folder's.
+    PlayFrom { id: String, file: PathBuf, now: u64, before: u64 },
     TrophyKey { id: String },
 }
 
@@ -94,6 +99,12 @@ const PAGE: f64 = 0.28;
 const PART: f64 = 0.16;
 
 type Sounds = Vec<(String, String)>;
+
+/// A size that takes a while to count.
+enum Counted {
+    Coming(Receiver<u64>),
+    There(u64),
+}
 
 /// The PC's monitors and sound devices, looked up beside the window when a page shows them.
 #[derive(Default)]
@@ -154,6 +165,10 @@ pub struct App {
     leaving: bool,
     /// What the player writes into a dialog's field.
     pub typed: String,
+    /// The size of the game's folder that was asked for last.
+    counted: Option<(PathBuf, Counted)>,
+    /// The game to be played as soon as it is known to be there, for a start from a shortcut.
+    wanted: Option<String>,
     /// The game whose port was asked last what this PC can do.
     looked: Option<String>,
     /// Short words that something went well, and since when the first one is there.
@@ -173,7 +188,7 @@ pub struct App {
 }
 
 impl App {
-    pub fn new(cc: &eframe::CreationContext, places: Places, settings: Settings, ports: Vec<Port>, net: Net, play: Vec<String>, behind: bool) -> App {
+    pub fn new(cc: &eframe::CreationContext, places: Places, settings: Settings, ports: Vec<Port>, net: Net, with: Vec<String>, wanted: Option<String>, behind: bool) -> App {
         theme::install_fonts(&cc.egui_ctx);
         text::choose(settings.language.as_deref());
         let window = raw_window(cc);
@@ -181,7 +196,7 @@ impl App {
             w.use_program_icon();
         }
         let wake = cc.egui_ctx.clone();
-        let engine = Engine::start(places.clone(), ports, net, settings.library(&places), Test { quiet: behind, args: play }, move || wake.request_repaint());
+        let engine = Engine::start(places.clone(), ports, net, settings.library(&places), Test { quiet: behind, args: with }, move || wake.request_repaint());
         let state = engine.state();
         let mut app = App {
             engine,
@@ -202,6 +217,8 @@ impl App {
             left: Vec::new(),
             leaving: false,
             typed: String::new(),
+            counted: None,
+            wanted: None,
             looked: None,
             notices: VecDeque::new(),
             since: 0.0,
@@ -216,7 +233,29 @@ impl App {
             settings,
         };
         app.apply_look(&cc.egui_ctx);
+        app.want(wanted);
         app
+    }
+
+    /// Opens a game's page and plays it, for a start from a shortcut.
+    fn want(&mut self, id: Option<String>) {
+        if let Some(id) = id.filter(|id| self.engine.port(id).is_some()) {
+            log::info!("started for {id}");
+            self.screen = Screen::Games;
+            self.taken = Some(id.clone());
+            self.wanted = Some(id);
+        }
+    }
+
+    /// Plays the wanted game once its page knows enough of it.
+    fn play_wanted(&mut self) {
+        let Some(id) = &self.wanted else { return };
+        if self.state.running.contains_key(id) {
+            self.wanted = None;
+        } else if self.state.known.get(id).is_some_and(|k| k.at.is_some()) {
+            self.engine.play(id, false);
+            self.wanted = None;
+        }
     }
 
     pub fn apply_look(&mut self, ctx: &egui::Context) {
@@ -281,6 +320,23 @@ impl App {
         self.engine.look_into(id);
     }
 
+    /// How many bytes a game's folder has, once they are counted beside the window.
+    pub fn game_size(&mut self, folder: &std::path::Path) -> Option<u64> {
+        if self.counted.as_ref().is_none_or(|(f, _)| f != folder) {
+            let (give, coming) = channel();
+            let of = folder.to_path_buf();
+            std::thread::spawn(move || _ = give.send(launcher_core::files::size_of(&of)));
+            self.counted = Some((folder.to_path_buf(), Counted::Coming(coming)));
+        }
+        let (_, c) = self.counted.as_mut()?;
+        if let Counted::Coming(coming) = c
+            && let Ok(n) = coming.try_recv()
+        {
+            *c = Counted::There(n);
+        }
+        if let Counted::There(n) = c { Some(*n) } else { None }
+    }
+
     /// Has the port look what this PC can do, once for each game that is opened.
     pub fn look_at_pc(&mut self, id: &str) {
         if self.looked.as_deref() != Some(id) {
@@ -326,6 +382,10 @@ impl App {
         if let Some((id, safe)) = self.state.ask_first.clone() {
             self.engine.answered();
             self.ask = Some(Ask::Prepare { id, safe });
+        }
+        if let Some((id, file, now, before)) = self.state.packed.clone() {
+            self.engine.packed_answered();
+            self.ask = Some(Ask::PlayFrom { id, file, now, before });
         }
         let front = ctx.input(|i| i.focused);
         if front && !self.in_front {
@@ -438,8 +498,10 @@ impl eframe::App for App {
         self.news(ctx);
         if AGAIN.swap(false, Ordering::Relaxed) {
             log::info!("opened again");
+            self.want(shortcuts::take_wish(&self.places));
             self.come_to_the_front(ctx);
         }
+        self.play_wanted();
     }
 
     fn ui(&mut self, ui: &mut Ui, _: &mut eframe::Frame) {
@@ -515,6 +577,8 @@ pub fn status_words(s: &Status) -> String {
         Status::Working(Stage::Downloading(n, all)) => return percent("downloading", of(*n, *all)),
         Status::Working(Stage::FetchingDlss(n, all)) => return percent("fetching-dlss", of(*n, *all)),
         Status::Working(Stage::Preparing(f)) => return percent("preparing", f64::from(*f)),
+        Status::Working(Stage::Moving(f)) => return percent("moving", f64::from(*f)),
+        Status::Working(Stage::Packing(f)) => return percent("packing", f64::from(*f)),
         Status::Working(Stage::CheckingGame) => "checking-game",
         Status::Working(Stage::Starting) => "starting",
         Status::Working(Stage::Checking) => "checking",
@@ -527,7 +591,7 @@ pub fn status_words(s: &Status) -> String {
 pub fn part(stage: &Stage) -> Option<f32> {
     match stage {
         Stage::Downloading(done, all) | Stage::FetchingDlss(done, all) => Some((*done as f64 / (*all).max(1) as f64) as f32),
-        Stage::Preparing(f) => Some(*f),
+        Stage::Preparing(f) | Stage::Moving(f) | Stage::Packing(f) => Some(*f),
         _ => None,
     }
 }

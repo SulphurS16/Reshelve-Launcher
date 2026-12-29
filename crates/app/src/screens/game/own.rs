@@ -1,18 +1,22 @@
 //! What a game needs besides its settings: the player's own copy of it, the shaders for their graphics
 //! card, and the key that opens the names of a PS4 game's trophies.
 
+use std::path::Path;
+
 use egui::Ui;
 use launcher_core::catalog::Port;
 use launcher_core::engine::{Known, Shaders};
 use launcher_core::game_files::Own;
-use launcher_core::install::Stage;
+use launcher_core::install::{Stage, usual_cache};
+use launcher_core::platform::SHORTCUT;
+use launcher_core::shortcuts::On;
 use launcher_core::text::tr;
 use launcher_core::words::heard;
 
 use crate::app::{App, Ask, Status, status_words};
 use crate::icons;
 use crate::theme::{p, regular};
-use crate::widgets::{Button, Kind, Said, row_of, words};
+use crate::widgets::{Button, Kind, Said, row_of, switch, words};
 
 const ROW: f32 = 66.0;
 
@@ -50,6 +54,93 @@ pub fn game(app: &mut App, ui: &mut Ui, port: &Port, status: &Status, known: &Kn
             }
         }
     });
+}
+
+/// Asks for the folder of a game's update that lies apart from the game.
+pub fn choose_update(app: &App, port: &Port) {
+    let from = app.state.known.get(&port.id).and_then(|k| k.apart.clone().or_else(|| k.own.path().map(Path::to_path_buf)));
+    let from = from.and_then(|p| p.parent().map(Path::to_path_buf)).unwrap_or_else(|| app.places.home.clone());
+    if let Some(folder) = crate::dialogs::folder(&from) {
+        app.engine.choose_update(&port.id, Some(&folder));
+    }
+}
+
+/// The game's update where it lies apart, and the game as one file.
+pub fn more_of_the_game(app: &mut App, ui: &mut Ui, port: &Port, status: &Status, known: &Known) {
+    let Some(g) = &port.game_files else { return };
+    let update = g.update.as_ref().and_then(|k| known.settings.get(k)).filter(|v| !v.is_empty());
+    if update.is_some() || known.apart.is_some() {
+        row_of(ui, Said { name: &tr("update-folder"), below: update.map_or("", String::as_str), ..Said::default() }, ROW, |ui| {
+            ui.add_enabled_ui(*status == Status::Ready, |ui| {
+                if Button::new(&tr(if update.is_some() { "change" } else { "choose" }), Kind::Plain).icon(icons::FOLDER_OPEN).show(ui).clicked() {
+                    choose_update(app, port);
+                }
+                if update.is_some() && Button::new(&tr("clear"), Kind::Quiet).show(ui).clicked() {
+                    app.engine.choose_update(&port.id, None);
+                }
+            });
+        });
+    }
+    if let Own::Here(p) = &known.own
+        && g.archive
+        && !p.extension().is_some_and(|e| e.eq_ignore_ascii_case("zar"))
+    {
+        let packing = matches!(status, Status::Working(Stage::Packing(_)));
+        let below = if packing { status_words(status) } else { tr("archive-hint") };
+        row_of(ui, Said { name: &tr("archive"), below: &below, ..Said::default() }, ROW, |ui| {
+            if packing {
+                if Button::new(&tr("stop"), Kind::Plain).show(ui).clicked() {
+                    app.engine.cancel(&port.id);
+                }
+                return;
+            }
+            ui.add_enabled_ui(*status == Status::Ready, |ui| {
+                if Button::new(&tr("compress"), Kind::Plain).icon(icons::ARCHIVE).show(ui).clicked()
+                    && let Some(into) = crate::dialogs::folder(p.parent().unwrap_or(p))
+                {
+                    app.ask = Some(Ask::Pack { id: port.id.clone(), into });
+                }
+            });
+        });
+    }
+}
+
+/// Where the port has its shaders and logs, for ports that can have them on another drive.
+pub fn cache(app: &App, ui: &mut Ui, port: &Port, status: &Status, known: &Known) {
+    let Some(at) = known.at.as_ref().filter(|a| a.cache != a.player && port.keeps().is_some_and(|k| k.cache_moved.is_some())) else { return };
+    let moved = usual_cache(port, &app.places).is_some_and(|u| u != at.cache);
+    row_of(ui, Said { name: &tr("shaders-and-logs"), below: &at.cache.display().to_string(), ..Said::default() }, ROW, |ui| {
+        ui.add_enabled_ui(*status == Status::Ready, |ui| {
+            if Button::new(&tr("move"), Kind::Plain).icon(icons::FOLDER_OPEN).show(ui).clicked()
+                && let Some(to) = crate::dialogs::folder(&at.cache)
+            {
+                app.engine.move_cache(&port.id, Some(to));
+            }
+            if moved && Button::new(&tr("default"), Kind::Quiet).show(ui).clicked() {
+                app.engine.move_cache(&port.id, None);
+            }
+        });
+        if Button::new(&tr("open"), Kind::Quiet).enabled(at.cache.is_dir()).show(ui).clicked() {
+            crate::open_folder(&at.cache);
+        }
+    });
+}
+
+/// Shortcuts that play the game from the desktop and the system's menu.
+pub fn shortcuts(app: &App, ui: &mut Ui, port: &Port, known: &Known) {
+    if SHORTCUT.is_empty() {
+        return;
+    }
+    for (on, name, there) in [(On::Desktop, "desktop-shortcut", known.shortcuts[0]), (On::Menu, "menu-shortcut", known.shortcuts[1])] {
+        let name = tr(name);
+        row_of(ui, Said { name: &name, ..Said::default() }, 54.0, |ui| {
+            let mut now = there;
+            if switch(ui, &mut now, &name).changed() {
+                let port = port.clone();
+                app.engine.shortcut(&port.id.clone(), on, now, move || crate::art::shortcut_icon(&port));
+            }
+        });
+    }
 }
 
 /// Whether the shaders are made for this graphics card. Only the player has that begun.

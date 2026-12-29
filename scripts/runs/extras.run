@@ -1,0 +1,49 @@
+# What only some ports offer: the game as one file, shaders and logs on another drive.
+#! packages
+#! package regaliant home/Games/Regaliant
+#! made-up regaliant drive/Demon's Souls
+#! write roaming/Regaliant/game.txt | {places}/drive/Demon's Souls
+#! write local/Regaliant/shaders/a.bin | shaders
+#! write local/Regaliant/logs/1/dsport.log | log
+size 1200 1000
+wait "Demon's Souls, Ready" 20
+click "Settings"
+wait "Archive"
+expect "A .zar file of the game takes a third less room."
+shot page
+# Not into the game's own folder.
+answer "drive/Demon's Souls"
+click "Compress..."
+wait "Make an archive of the game? It needs about*"
+click "Start"
+wait "That folder can't be used. Choose another one."
+click "Close"
+answer "drive"
+click "Compress..."
+wait "Make an archive of the game? It needs about*"
+shot ask
+click "Start"
+wait "The archive is ready*" 20
+shot ready
+click "Yes"
+file "roaming/Regaliant/game.txt" "Demon's Souls.zar"
+wait "Game found, version 1.07"
+gone "Archive"
+file "drive/Demon's Souls/eboot.bin"
+scroll -400
+answer "drive/elsewhere"
+click "Move..."
+wait "They are in the new folder now."
+file "drive/elsewhere/Regaliant/shaders/a.bin" "shaders"
+file "roaming/Regaliant/cache-folder.txt" "elsewhere"
+no-file "local/Regaliant/shaders"
+wait "*elsewhere/Regaliant"
+shot moved
+click "Default"
+file "local/Regaliant/shaders/a.bin" "shaders" 5
+no-file "roaming/Regaliant/cache-folder.txt"
+no-file "drive/elsewhere/Regaliant"
+click "Desktop Shortcut"
+file "desktop/Demon's Souls.lnk"
+file "roaming/{id}/icons/regaliant.ico"
+shot back

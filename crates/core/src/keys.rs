@@ -84,9 +84,10 @@ fn said(port: &Port, path: &Path, key: &str) -> Option<String> {
     pc_settings::line(port, path, key)
 }
 
-/// Gives a control one input instead of those it had. Whatever else had that input loses it, so that no
-/// input does two things. None: the control has none any more.
-pub fn give(port: &Port, player: &Path, at: usize, hand: Hand, input: Option<&str>) -> io::Result<()> {
+/// Gives a control one input instead of those it had, or with `slot` only instead of its first or its second
+/// one. Whatever else had that input loses it, so that no input does two things. None: the control has none
+/// any more.
+pub fn give(port: &Port, player: &Path, at: usize, hand: Hand, slot: Option<usize>, input: Option<&str>) -> io::Result<()> {
     let k = port.keys.as_ref().ok_or(io::ErrorKind::NotFound)?;
     let mut now = read(port, player);
     let all = if hand == Hand::Keys { &mut now.keys } else { &mut now.pad };
@@ -95,13 +96,21 @@ pub fn give(port: &Port, player: &Path, at: usize, hand: Hand, input: Option<&st
         for inputs in all.iter_mut() {
             inputs.retain(|o| !o.eq_ignore_ascii_case(i));
         }
-        all[at] = vec![i.to_owned()];
+        match slot {
+            Some(n) if n < all[at].len() && all[at].len() == before[at].len() => all[at][n] = i.to_owned(),
+            Some(_) => all[at].push(i.to_owned()),
+            None => all[at] = vec![i.to_owned()],
+        }
         // A controller's button that did something else goes to where this one came from, so that nothing
         // is left without a button.
         if hand == Hand::Pad
             && let Some(robbed) = (0..all.len()).find(|n| *n != at && all[*n].is_empty() && !before[*n].is_empty())
         {
             all[robbed] = before[at].iter().filter(|o| !o.eq_ignore_ascii_case(i)).cloned().collect();
+        }
+    } else if let Some(n) = slot {
+        if n < all[at].len() {
+            all[at].remove(n);
         }
     } else {
         all[at].clear();
@@ -307,16 +316,23 @@ mod tests {
             let p = port(id);
             let (jump, other) = (at(&p, jump), at(&p, other));
             assert!(read(&p, &dir).keys[other].contains(&key.to_owned()), "{id}");
-            give(&p, &dir, jump, Hand::Keys, Some(key)).unwrap();
+            give(&p, &dir, jump, Hand::Keys, None, Some(key)).unwrap();
             let now = read(&p, &dir);
             assert_eq!(now.keys[jump], [key], "{id}");
             assert!(!now.keys[other].contains(&key.to_owned()), "{id}");
             // A button changes places with the one that had it.
             let (a, b) = (read(&p, &dir).pad[jump][0].clone(), read(&p, &dir).pad[other][0].clone());
-            give(&p, &dir, jump, Hand::Pad, Some(&b)).unwrap();
+            give(&p, &dir, jump, Hand::Pad, None, Some(&b)).unwrap();
             let now = read(&p, &dir);
             assert_eq!((&now.pad[jump], &now.pad[other]), (&vec![b], &vec![a]), "{id}");
-            give(&p, &dir, jump, Hand::Keys, None).unwrap();
+            // A second key beside the first, another one instead of the first, and only one of them gone.
+            give(&p, &dir, jump, Hand::Keys, Some(1), Some("J")).unwrap();
+            assert_eq!(read(&p, &dir).keys[jump], [key, "J"], "{id}");
+            give(&p, &dir, jump, Hand::Keys, Some(0), Some("K")).unwrap();
+            assert_eq!(read(&p, &dir).keys[jump], ["K", "J"], "{id}");
+            give(&p, &dir, jump, Hand::Keys, Some(0), None).unwrap();
+            assert_eq!(read(&p, &dir).keys[jump], ["J"], "{id}");
+            give(&p, &dir, jump, Hand::Keys, None, None).unwrap();
             assert!(read(&p, &dir).keys[jump].is_empty(), "{id}");
             reset(&p, &dir).unwrap();
             assert_eq!(read(&p, &dir), read(&p, &dir.join("nowhere")), "{id}");
@@ -332,17 +348,17 @@ mod tests {
         let p = port("regaliant");
         let (roll, attack, strong) = (at(&p, "circle"), at(&p, "r1"), at(&p, "r2"));
         // Without a file the first change writes all of them.
-        give(&p, &dir, roll, Hand::Keys, Some("X")).unwrap();
+        give(&p, &dir, roll, Hand::Keys, None, Some("X")).unwrap();
         let file = dir.join("controls.txt");
         let text = std::fs::read_to_string(&file).unwrap();
         assert!(text.starts_with("# The keys and buttons") && text.contains("mouse_look = 1\n") && text.contains("X = circle\n") && text.contains("W = ls_up\n") && !text.contains("Space = circle") && !text.contains("PadA"), "{text}");
         // What the player wrote stays, with the remarks.
         std::fs::write(&file, "# mine\nmouse_look = 0\n\nMouse1 = r1             # attack\nShift+Mouse1 = r2\nW = ls_up\n").unwrap();
-        give(&p, &dir, strong, Hand::Keys, Some("Mouse1")).unwrap();
+        give(&p, &dir, strong, Hand::Keys, None, Some("Mouse1")).unwrap();
         let text = std::fs::read_to_string(&file).unwrap();
         assert_eq!(text, "# mine\nmouse_look = 0\n\nW = ls_up\nMouse1 = r2\n");
         assert!(read(&p, &dir).keys[attack].is_empty());
-        give(&p, &dir, attack, Hand::Pad, Some("PadA")).unwrap();
+        give(&p, &dir, attack, Hand::Pad, None, Some("PadA")).unwrap();
         let now = read(&p, &dir);
         assert_eq!((now.pad[attack].clone(), now.pad[at(&p, "cross")].clone(), now.pad[strong].clone()), (vec!["PadA".to_owned()], vec!["PadRB".to_owned()], vec!["PadRT".to_owned()]));
         reset(&p, &dir).unwrap();

@@ -28,7 +28,7 @@ use crate::star::Star;
 use crate::swap::Swap;
 use crate::times::Times;
 use crate::trouble::{Trouble, disk};
-use crate::{dlss, download, find, package, text, trophies};
+use crate::{archive, dlss, download, find, moving, package, shortcuts, text, trophies};
 
 /// How long Play waits for the word whether the shaders are made.
 const PATIENCE: Duration = Duration::from_secs(6);
@@ -65,6 +65,10 @@ pub struct Known {
     pub missing: BTreeMap<String, Vec<String>>,
     /// The player has given their trophy key.
     pub key: bool,
+    /// The game's folder the player chose, whose update is missing there.
+    pub apart: Option<PathBuf>,
+    /// Whether there are shortcuts on the desktop and in the system's menu.
+    pub shortcuts: [bool; 2],
     pub achievements: Option<Achievements>,
     /// Whether there are saves.
     pub saves: bool,
@@ -104,6 +108,7 @@ pub enum Done {
     /// Settings were chosen for this graphics card.
     Suited(String),
     KeyKept,
+    CacheMoved,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -126,6 +131,9 @@ pub struct State {
     pub pressed: BTreeMap<String, bool>,
     /// The launcher asks whether to prepare the shaders first, for one start in safe mode or not.
     pub ask_first: Option<(String, bool)>,
+    /// A game's folder is one file now. The launcher asks whether to play from it: the port, the file, how large
+    /// it is and how large the folder.
+    pub packed: Option<(String, PathBuf, u64, u64)>,
     /// GitHub has nothing for these ports yet.
     pub unreleased: BTreeSet<String>,
     pub times: Times,
@@ -488,6 +496,9 @@ impl Engine {
         let e = self.clone();
         std::thread::spawn(move || {
             let done = install::uninstall(&port, &e.0.places, &installed, with_saves, &|_| {});
+            if done.is_ok() {
+                shortcuts::remove(&e.0.places, &port);
+            }
             e.change(|s| {
                 s.jobs.remove(&port.id);
                 match done {
@@ -549,11 +560,12 @@ impl Engine {
             let any = port.saves.as_ref().is_some_and(|s| saves::any(s, &at));
             let dlss = port.dlss.as_ref().is_some_and(|d| dlss::ready(d, &at, &i.folder));
             let files = needed(&port, &i, &at);
+            let shortcuts = [shortcuts::On::Desktop, shortcuts::On::Menu].map(|on| shortcuts::has(&e.0.places, &port, on));
             e.learn(&name, |k| {
                 if k.own != own {
                     (k.said, k.missing) = Default::default();
                 }
-                (k.at, k.own, k.settings, k.keys, k.backups, k.saves, k.dlss, k.files) = (Some(at.clone()), own.clone(), settings, bound, backups, any, dlss, files);
+                (k.at, k.own, k.settings, k.keys, k.backups, k.saves, k.dlss, k.files, k.shortcuts) = (Some(at.clone()), own.clone(), settings, bound, backups, any, dlss, files, shortcuts);
             });
             let key = port.achievements.as_ref().and_then(|a| e.trophy_key(a, &at));
             let saved = port.saves.as_ref().map_or_else(|| at.player.clone(), |s| saves::folder(s, &at));
@@ -610,10 +622,15 @@ impl Engine {
             };
             let copy = match checked {
                 Ok((copy, said)) => {
-                    e.learn(&name, |k| k.said = said);
+                    e.learn(&name, |k| (k.said, k.apart) = (said, None));
                     copy
                 }
-                Err(w) => return e.fail(&name, Trouble::Copy(w)),
+                Err(w) => {
+                    // The update may be somewhere else, and some ports can be told where.
+                    let apart = Some(chosen).filter(|_| g.update.is_some() && w.iter().any(|l| l.starts_with("Update ") && l.contains(" is missing")));
+                    e.learn(&name, |k| k.apart = apart);
+                    return e.fail(&name, Trouble::Copy(w));
+                }
             };
             // Some ports keep the game's folder with their settings, and a file without what suits this PC
             // would keep them from choosing that themselves.
@@ -624,6 +641,97 @@ impl Engine {
             }
             e.look_into(&name);
             e.look_at_shaders(&name);
+        });
+    }
+
+    /// Tells the port where the game's update is, apart from the game, or that it isn't apart any more. It
+    /// counts once the port finds both to be right.
+    pub fn choose_update(&self, id: &str, update: Option<&Path>) {
+        let (name, update) = (id.to_owned(), update.map(Path::to_path_buf));
+        self.dismiss(id);
+        self.later(move |e| {
+            let Some((port, i, at)) = e.there(&name) else { return };
+            let Some((g, key, setting)) = port.game_files.as_ref().and_then(|g| Some((g, g.update.clone()?, g.setting.clone()?))) else { return };
+            let Some(file) = port.settings.as_ref().map(|s| at.player.join(&s.file)) else { return };
+            let apart = e.state().known.get(&name).and_then(|k| k.apart.clone());
+            let Some(game) = apart.or_else(|| game_files::now(&port, &at.player).path().map(Path::to_path_buf)) else { return };
+            e.suit(&port, &i, &at);
+            let before = [&setting, &key].map(|k| pc_settings::one(&port, &at.player, k).unwrap_or_default());
+            let write = |game: &str, update: &str| pc_settings::put(&port, &file, &[(&setting, game), (&key, update)]);
+            let new = update.as_ref().map(|u| u.to_string_lossy().into_owned()).unwrap_or_default();
+            if let Err(x) = write(&game.to_string_lossy(), &new) {
+                return e.badly(&name, "the update's folder can't be written down", &x);
+            }
+            match e.program(&port, &i, &at).check_own(false, &AtomicBool::new(false)) {
+                Some(a) if !a.fine() => {
+                    _ = write(&before[0], &before[1]);
+                    e.fail(&name, Trouble::Copy(a.lines));
+                }
+                _ => {
+                    e.learn(&name, |k| k.apart = None);
+                    e.well(Done::GameFound(g.version.clone()));
+                }
+            }
+            e.look_into(&name);
+            e.look_at_shaders(&name);
+        });
+    }
+
+    /// Makes one archive of the player's copy of the game in this folder. The copy stays as it is.
+    pub fn pack_game(&self, id: &str, into: &Path) {
+        let into = into.to_path_buf();
+        self.long_work(id, Stage::Packing(0.0), move |e, port, _, at, cancel| {
+            let Own::Here(from) = game_files::now(port, &at.player) else { return Err(Trouble::NotThere) };
+            let to = into.join(format!("{}.zar", from.file_name().unwrap_or_default().to_string_lossy()));
+            if launcher_platform::plain(&into).starts_with(launcher_platform::plain(&from)) || to.exists() {
+                return Err(Trouble::BadPlace);
+            }
+            let whole = size_of(&from);
+            let free = launcher_platform::free_space(&into).map_err(|x| disk("the free space isn't known", &x))?;
+            if free < needed_for_archive(whole) {
+                return Err(Trouble::NoSpace(needed_for_archive(whole) - free));
+            }
+            let last = Mutex::new(Instant::now());
+            let size = archive::write(&from, &to, cancel, &|f| {
+                let mut last = last.lock().unwrap();
+                if last.elapsed() > Duration::from_millis(150) {
+                    *last = Instant::now();
+                    e.stage(&port.id, Stage::Packing(f));
+                }
+            });
+            let size = size.map_err(|x| if x.kind() == std::io::ErrorKind::Interrupted { Trouble::Cancelled } else { disk("the archive can't be made", &x) })?;
+            log::info!("{} MB of the game are {} MB in its archive", whole >> 20, size >> 20);
+            e.change(|s| s.packed = Some((port.id.clone(), to, size, whole)));
+            Ok(())
+        });
+    }
+
+    /// The question about the archive has its answer.
+    pub fn packed_answered(&self) {
+        self.change(|s| s.packed = None);
+    }
+
+    /// Moves a port's shaders and logs to another folder, or back to the usual one.
+    pub fn move_cache(&self, id: &str, to: Option<PathBuf>) {
+        self.long_work(id, Stage::Moving(0.0), move |e, port, _, at, cancel| {
+            let own = game_files::now(port, &at.player);
+            moving::go(port, &e.0.places, at, own.path(), to.as_deref(), cancel, &|f| e.stage(&port.id, Stage::Moving(f)))?;
+            e.well(Done::CacheMoved);
+            Ok(())
+        });
+    }
+
+    /// Makes a shortcut that plays the game, or takes it away. `picture` is the icon's file.
+    pub fn shortcut(&self, id: &str, on: shortcuts::On, there: bool, picture: impl FnOnce() -> Option<Vec<u8>> + Send + 'static) {
+        let name = id.to_owned();
+        self.later(move |e| {
+            let Some(port) = e.port(&name) else { return };
+            let picture = if there { picture() } else { None };
+            if let Err(x) = shortcuts::set(&e.0.places, port, on, there, picture.as_deref()) {
+                e.badly(&name, "the shortcut can't be made", &x);
+            }
+            let now = [shortcuts::On::Desktop, shortcuts::On::Menu].map(|on| shortcuts::has(&e.0.places, port, on));
+            e.learn(&name, |k| k.shortcuts = now);
         });
     }
 
@@ -664,7 +772,10 @@ impl Engine {
     pub fn check_game(&self, id: &str) {
         self.long_work(id, Stage::CheckingGame, |e, port, i, at, cancel| {
             let Own::Here(copy) = game_files::now(port, &at.player) else { return Err(Trouble::NotThere) };
-            let answer = e.program(port, i, at).check(&copy, true, cancel);
+            // An update that lies apart is only known to the port's own settings.
+            let apart = port.game_files.as_ref().and_then(|g| g.update.as_ref()).and_then(|k| pc_settings::one(port, &at.player, k)).is_some_and(|v| !v.is_empty());
+            let program = e.program(port, i, at);
+            let answer = if apart { program.check_own(true, cancel) } else { program.check(&copy, true, cancel) };
             if cancel.load(Ordering::Relaxed) {
                 return Err(Trouble::Cancelled);
             }
@@ -849,14 +960,14 @@ impl Engine {
     }
 
     /// Gives a control another key or button, or none.
-    pub fn bind(&self, id: &str, control: usize, hand: Hand, input: Option<String>) {
+    pub fn bind(&self, id: &str, control: usize, hand: Hand, slot: Option<usize>, input: Option<String>) {
         if !self.may_change(id) {
             return;
         }
         let name = id.to_owned();
         self.later(move |e| {
             let Some((port, _, at)) = e.there(&name) else { return };
-            if let Err(x) = keys::give(&port, &at.player, control, hand, input.as_deref()) {
+            if let Err(x) = keys::give(&port, &at.player, control, hand, slot, input.as_deref()) {
                 e.badly(&name, "the key can't be written", &x);
             }
             let now = keys::read(&port, &at.player);
@@ -1234,6 +1345,11 @@ fn only_kept(port: &Port, at: &Where) -> bool {
     let text = std::fs::read_to_string(at.player.join(&s.file)).unwrap_or_default();
     let said: Vec<&str> = text.lines().filter_map(|l| l.split_once('=')).map(|(k, _)| k.trim()).collect();
     said.iter().all(|k| s.keeps.iter().any(|o| o.rsplit('.').next().is_some_and(|o| o.eq_ignore_ascii_case(k))))
+}
+
+/// The room an archive of so many bytes may take. Most games come to two thirds.
+pub fn needed_for_archive(bytes: u64) -> u64 {
+    bytes / 100 * 72
 }
 
 /// Of the files a port's settings need, those that are there, in its folder or among NVIDIA's own.

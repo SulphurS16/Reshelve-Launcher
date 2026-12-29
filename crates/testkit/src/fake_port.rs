@@ -6,6 +6,9 @@
 //! It answers what the real ones answer: `--this-pc` writes what this PC can do, `--prepared` says whether
 //! its shaders are made, which they are unless `unprepared.txt` is beside it, and `--prepare` makes them.
 //! That file holds how many are made already. With `crash-at.txt` it breaks off once at that number.
+//!
+//! `--check-game <folder>` looks for `game.txt` there, and for the update's `update.txt` there or in the folder
+//! its settings name. `--whole` takes two seconds and finds `damaged.txt`.
 
 use std::io::Read as _;
 use std::path::PathBuf;
@@ -25,6 +28,27 @@ fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let asked = |a: &str| args.iter().any(|x| x == a);
     let left = folder.join("unprepared.txt");
+    if asked("--check-game") {
+        let settings = std::fs::read_to_string(player.join("settings.txt")).unwrap_or_default();
+        let set = |name: &str| settings.lines().filter_map(|l| l.split_once('=')).find(|(k, _)| k.trim() == name).map(|(_, v)| v.trim()).filter(|v| !v.is_empty()).map(PathBuf::from);
+        let given = args.iter().skip_while(|a| *a != "--check-game").nth(1).filter(|a| !a.starts_with("--")).map(PathBuf::from);
+        let update = if given.is_some() { None } else { set("update_folder") };
+        let game = given.or_else(|| set("game_folder")).unwrap_or_default();
+        if asked("--whole") {
+            std::thread::sleep(Duration::from_secs(2));
+        }
+        let wrong = if !game.join("game.txt").is_file() {
+            "The game isn't in this folder."
+        } else if !game.join("update.txt").is_file() && !update.is_some_and(|u| u.join("update.txt").is_file()) {
+            "Update 1.03 is missing. Put it in the game's folder or beside it."
+        } else if asked("--whole") && game.join("damaged.txt").is_file() {
+            "data.bin is damaged."
+        } else {
+            return;
+        };
+        println!("{wrong}");
+        std::process::exit(5);
+    }
     if asked("--this-pc") {
         _ = std::fs::create_dir_all(&cache);
         _ = std::fs::write(cache.join("this-pc.txt"), "dlss = file\nfsr = on\nxess = off\nrays = off\nreflex = on\nantilag = off\ncard = Test Card\n");

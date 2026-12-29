@@ -109,11 +109,18 @@ impl Github {
     }
 
     /// The fake port's entry, as the launcher's catalog holds the real ones.
-    pub fn write_catalog(&self, folder: &Path) -> std::io::Result<()> {
+    pub fn write_catalog(&self, folder: &Path, with_game: bool) -> std::io::Result<()> {
         std::fs::create_dir_all(folder.join("testport"))?;
         std::fs::write(folder.join("ports.toml"), "ports = [\"testport\"]\n")?;
         let key: String = self.key.pk.to_pem().lines().filter(|l| !l.starts_with("--")).collect();
         let entry = include_str!("testport.toml").replace("SYSTEM", launcher_core::platform::SYSTEM).replace("PROGRAM", &program_name()).replace("KEY", &key);
+        // Most runs do without a game's files, so the fake port only wants some when it is told so.
+        let (check, files) = if with_game {
+            ("check = [\"--check-game\", \"{game}\"]\nwhole = \"--whole\"", "[game-files]\nsetting = \"game_folder\"\nupdate = \"update_folder\"\nversion = \"1.03\"")
+        } else {
+            ("", "")
+        };
+        let entry = entry.replace("GAME-CHECK", check).replace("GAME-FILES", files);
         std::fs::write(folder.join("testport/port.toml"), entry)
     }
 

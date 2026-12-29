@@ -17,6 +17,8 @@
 //! #! github 1.0.0                    the stand-in for GitHub, with this version of its fake port
 //! #! size 20000000                   the bytes of that port's download
 //! #! tell cut 2000000                something the stand-in does from the start (github.rs)
+//! #! with-game                       that port wants a game's folder, one with a game.txt and an update.txt
+//! #! made-up regaliant drive/game    a copy of a real port's game with nothing in it, that passes for one
 //! #! unzipped 1.0.0 downloads/Port   a copy of the fake port unzipped by hand
 //! #! release X-1.0.zip downloads/X    a real port's release, kept in local/downloads/ports
 //! #! packages                        the stand-in for GitHub, with the real ports' finished packages
@@ -24,6 +26,7 @@
 //! #! write roaming/a.txt | words     a file, `\\n` starts a new line
 //! #! sample shots | pictures/Shots   a copy of something kept in local/samples
 //! #! play --control | {places}/c.txt  more arguments for the games it starts
+//! #! args --play testport            more words for the launcher itself
 //! #! ask                             GitHub is really asked. Else its last answer is used, which spares it
 //! #! minutes 10                      longest time
 //! #! each cut 100 | It is broken      the script once for each such line, as {this} and {that}
@@ -264,7 +267,7 @@ fn prepare(text: &str, places_root: &Path, folder: Option<&Path>) -> Result<Vec<
             github.tell(what)?;
         }
         let catalog = folder.join("catalog");
-        github.write_catalog(&catalog).map_err(|e| e.to_string())?;
+        github.write_catalog(&catalog, first("with-game").is_some()).map_err(|e| e.to_string())?;
         command.extend(["--github".into(), github.base.clone().into(), "--catalog".into(), catalog.into()]);
     }
     for (_, what) in asked.iter().filter(|(w, _)| *w == "unzipped") {
@@ -287,6 +290,20 @@ fn prepare(text: &str, places_root: &Path, folder: Option<&Path>) -> Result<Vec<
             std::fs::write(places_root.join(to).join(format!("{id}-release.txt")), "").map_err(|e| e.to_string())?;
         }
     }
+    for (_, what) in asked.iter().filter(|(w, _)| *w == "made-up") {
+        let (id, to) = what.split_once(' ').ok_or("made-up <id> <folder>")?;
+        let port = launcher_core::catalog::load().into_iter().find(|p| p.id == id).ok_or("there is no such port")?;
+        let rules = port.game_files.and_then(|g| g.rules).ok_or("that port has no rules of its own")?;
+        let about = format!("{{ \"titleId\": \"{}\", \"contentVersion\": \"{}\" }}", rules.ids[0], rules.version);
+        let program = [b"\x7fELF".to_vec(), vec![0; 500_000]].concat();
+        let mut files = vec![("sce_sys/param.json".to_owned(), about.into_bytes())];
+        files.extend(rules.programs.iter().map(|p| (p.clone(), program.clone())));
+        files.extend(rules.folders.iter().map(|f| (format!("{f}/x.bin"), vec![1; 100_000])));
+        for (name, bytes) in files {
+            let to = places_root.join(to).join(name);
+            std::fs::create_dir_all(to.parent().unwrap()).and_then(|()| std::fs::write(&to, bytes)).map_err(|e| e.to_string())?;
+        }
+    }
     for (_, what) in asked.iter().filter(|(w, _)| *w == "write") {
         let (to, words) = what.split_once(" | ").unwrap_or((what, ""));
         let to = places_root.join(to);
@@ -297,8 +314,11 @@ fn prepare(text: &str, places_root: &Path, folder: Option<&Path>) -> Result<Vec<
         let from = project().join("local/samples").join(from);
         copy_all(&from, &places_root.join(to)).map_err(|e| format!("{}: {e}", from.display()))?;
     }
+    if let Some(more) = first("args") {
+        command.extend(more.split(' ').map(OsString::from));
+    }
     if let Some(play) = first("play") {
-        command.extend(["--play".into(), play.split(" | ").collect::<Vec<_>>().join("|").into()]);
+        command.extend(["--with".into(), play.split(" | ").collect::<Vec<_>>().join("|").into()]);
     }
     Ok(command)
 }

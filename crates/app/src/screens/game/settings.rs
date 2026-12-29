@@ -61,6 +61,7 @@ pub fn show(app: &mut App, ui: &mut Ui, port: &Port, status: &Status) {
             ui.set_width(ui.available_width().min(900.0));
             ui.spacing_mut().item_spacing.y = 0.0;
             own::game(app, ui, port, status, &known);
+            own::more_of_the_game(app, ui, port, status, &known);
         });
     }
     let rows = s.pages.iter().find(|p| p.name == app.page).map(|p| p.rows.clone()).unwrap_or_default();
@@ -70,7 +71,9 @@ pub fn show(app: &mut App, ui: &mut Ui, port: &Port, status: &Status) {
             ui.set_width(ui.available_width().min(900.0));
             ui.spacing_mut().item_spacing.y = 0.0;
             own::shaders(app, ui, port, status, &known);
+            own::cache(app, ui, port, status, &known);
             own::trophy_key(app, ui, port, &known);
+            own::shortcuts(app, ui, port, &known);
         });
     }
     ui.add_space(24.0);

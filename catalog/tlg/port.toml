@@ -68,6 +68,7 @@ gives-up = [1, 3, 5, 47892]
 
 [game-files]
 setting = "game_dir"
+update = "update_dir"
 version = "1.03"
 
 [achievements]
@@ -197,6 +198,7 @@ rows = [
 
 [keys]
 kind = "controls"
+second = true
 file = "input.txt"
 keys = "{}"
 buttons = "pad_{}"
@@ -229,4 +231,5 @@ controls = [
     { id = "pause_back", label = "Pause / Back", keys = "Escape" },
     { id = "options", label = "Options", keys = "Tab", pad = "Start" },
     { id = "touchpad", label = "Touchpad", keys = "T", pad = "Touchpad, Back" },
+    { id = "release_mouse", label = "Free the Mouse", keys = "F1" },
 ]

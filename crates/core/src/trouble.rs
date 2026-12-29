@@ -33,6 +33,8 @@ pub enum Trouble {
     SavesLocked,
     /// Every place for saves is taken.
     SavesFull,
+    /// That folder can't be used for what it was picked for.
+    BadPlace,
     /// It is no trophy key, or not the one of this game's trophies.
     NoKey,
     OtherKey,

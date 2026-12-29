@@ -417,6 +417,36 @@ pub fn ask_to_close(id: u32) {
     unsafe { EnumWindows(Some(one), id as LPARAM) };
 }
 
+/// What a shortcut's file name ends with.
+pub const SHORTCUT: &str = ".lnk";
+
+/// Makes a shortcut that starts a program with these words.
+pub fn make_shortcut(at: &Path, program: &Path, args: &str, icon: Option<&Path>) -> std::io::Result<()> {
+    use windows::Win32::System::Com::{CLSCTX_INPROC_SERVER, COINIT_APARTMENTTHREADED, CoCreateInstance, CoInitializeEx, CoUninitialize, IPersistFile};
+    use windows::Win32::UI::Shell::{IShellLinkW, ShellLink};
+    use windows::core::{HSTRING, Interface};
+    unsafe {
+        let begun = CoInitializeEx(None, COINIT_APARTMENTTHREADED).is_ok();
+        let make = || -> windows::core::Result<()> {
+            let link: IShellLinkW = CoCreateInstance(&ShellLink, None, CLSCTX_INPROC_SERVER)?;
+            link.SetPath(&HSTRING::from(program))?;
+            link.SetArguments(&HSTRING::from(args))?;
+            if let Some(f) = program.parent() {
+                link.SetWorkingDirectory(&HSTRING::from(f))?;
+            }
+            if let Some(i) = icon {
+                link.SetIconLocation(&HSTRING::from(i), 0)?;
+            }
+            link.cast::<IPersistFile>()?.Save(&HSTRING::from(at), true)
+        };
+        let made = make();
+        if begun {
+            CoUninitialize();
+        }
+        made.map_err(std::io::Error::from)
+    }
+}
+
 /// The key held down on the number pad, 0 to 9. The window library doesn't tell them from the ones above
 /// the letters.
 pub fn number_pad() -> Option<u8> {

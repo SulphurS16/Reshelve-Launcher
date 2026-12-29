@@ -152,7 +152,7 @@ pub fn show(app: &mut App, ui: &mut Ui, id: &str) {
                     working(app, ui, &port, stage);
                 }
                 if let Some(t) = app.state.troubles.get(&port.id).cloned() {
-                    trouble(app, ui, &port, &t);
+                    trouble(app, ui, &port, &t, &status);
                 }
                 match app.tab {
                     Tab::Overview => overview::show(app, ui, &port, there),
@@ -322,7 +322,7 @@ fn main_button(app: &mut App, ui: &mut Ui, port: &Port, status: &Status, big: bo
             }
             install
         }
-        Status::Working(Stage::Downloading(..) | Stage::Starting | Stage::Checking | Stage::CheckingGame | Stage::Preparing(_) | Stage::FetchingDlss(..)) => {
+        Status::Working(Stage::Downloading(..) | Stage::Starting | Stage::Checking | Stage::CheckingGame | Stage::Preparing(_) | Stage::FetchingDlss(..) | Stage::Moving(_) | Stage::Packing(_)) => {
             let stop = button(&tr("stop"), Kind::Glass, "", ui);
             if stop.clicked() {
                 app.engine.cancel(&port.id);
@@ -466,15 +466,19 @@ fn working(app: &App, ui: &mut Ui, port: &Port, stage: &Stage) {
     ui.add_space(26.0);
 }
 
-fn trouble(app: &mut App, ui: &mut Ui, port: &Port, t: &Trouble) {
+fn trouble(app: &mut App, ui: &mut Ui, port: &Port, t: &Trouble, status: &Status) {
     let c = p();
     // The buttons come right behind the words, which go on below where they are many.
     let says = say::trouble(t, port);
     let logs = matches!(t, Trouble::Ended(_) | Trouble::CannotStart).then(|| app.state.known.get(&port.id)?.at.as_ref()?.logs.clone()).flatten();
+    // After an error one start without the player's settings may help. An update that lies apart can be named.
+    let safe = matches!(t, Trouble::Ended(_)) && port.starts().is_some_and(|s| s.safe_mode.is_some()) && *status == Status::Ready;
+    let apart = matches!(t, Trouble::Copy(_)) && app.state.known.get(&port.id).is_some_and(|k| k.apart.is_some());
+    let more = if safe { tr("safe-mode") } else { tr("update-folder") };
     let (open, close) = (tr("open-logs"), tr("close"));
-    let (open, close) = (Button::new(&open, Kind::Plain).icon(icons::LOGS), Button::new(&close, Kind::Quiet));
+    let (open, more, close) = (Button::new(&open, Kind::Plain).icon(icons::LOGS), Button::new(&more, Kind::Plain).icon(if safe { icons::SHIELD } else { icons::FOLDER_OPEN }), Button::new(&close, Kind::Quiet));
     let gap = ui.spacing().item_spacing.x;
-    let after = close.size(ui).x + gap + if logs.is_some() { open.size(ui).x + gap } else { 0.0 };
+    let after = close.size(ui).x + gap + if logs.is_some() { open.size(ui).x + gap } else { 0.0 } + if safe || apart { more.size(ui).x + gap } else { 0.0 };
     ui.horizontal(|ui| {
         ui.set_min_height(38.0);
         words(ui, icons::WARNING, icon_full(20.0), c.bad);
@@ -488,6 +492,9 @@ fn trouble(app: &mut App, ui: &mut Ui, port: &Port, t: &Trouble) {
             && open.show(ui).clicked()
         {
             open_logs(&last_log(&logs));
+        }
+        if (safe || apart) && more.show(ui).clicked() {
+            if safe { app.engine.play(&port.id, true) } else { own::choose_update(app, port) }
         }
         if close.show(ui).clicked() {
             app.engine.dismiss(&port.id);

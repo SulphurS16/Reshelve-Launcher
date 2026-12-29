@@ -1,11 +1,15 @@
-//! Reads single files out of a `.zar` archive, the one file a player can pack a game's folder into
-//! with the port's own launcher. Written from the format's description: blocks of
-//! 64 KiB, each packed with zstd or kept as it is, an index of where each block starts, the names,
-//! a tree of the folders, and a footer that says where all of that is.
+//! A game's folder as one `.zar` file, which some ports play from as it is. Reads single files out of one,
+//! and packs a folder into one. Written from the format's description: blocks of 64 KiB,
+//! each packed with zstd or kept as it is, an index of where each block starts, the names, a tree of the
+//! folders, and a footer that says where all of that is.
 
+use std::collections::HashMap;
 use std::fs::File;
-use std::io::{self, Read, Seek, SeekFrom};
-use std::path::Path;
+use std::io::{self, BufWriter, Read, Seek, SeekFrom, Write};
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
+
+use sha2::{Digest, Sha256};
 
 const BLOCK: u64 = 64 * 1024;
 /// One index entry says where sixteen blocks are.
@@ -128,9 +132,7 @@ impl Archive {
         if packed.len() as u64 == BLOCK {
             return Ok(packed);
         }
-        let mut out = Vec::with_capacity(BLOCK as usize);
-        let unpacked = ruzstd::decoding::StreamingDecoder::new(packed.as_slice()).map_err(io::Error::other)?;
-        unpacked.take(BLOCK + 1).read_to_end(&mut out)?;
+        let out = zstd::bulk::decompress(&packed, BLOCK as usize)?;
         if out.len() as u64 != BLOCK { Err(bad("a block has the wrong size")) } else { Ok(out) }
     }
 
@@ -153,6 +155,177 @@ impl Archive {
     pub fn size(&self, path: &str) -> Option<u64> {
         if let Some(Node::File { size, .. }) = self.find(path) { Some(size) } else { None }
     }
+}
+
+/// How hard the blocks are packed, as other programs for this format do.
+const LEVEL: i32 = 6;
+/// So many blocks are packed at once, each by one of the processor's cores.
+const AT_ONCE: usize = 256;
+
+/// Something in a folder that is packed.
+struct Packed {
+    name: String,
+    path: PathBuf,
+    /// A file's size, and where its first byte is in the data. For a folder how many things are in it, and the
+    /// first of them.
+    size: u64,
+    at: u64,
+    folder: bool,
+}
+
+/// Everything in a folder, folder by folder, so that the things in each one lie together.
+fn tree_of(from: &Path) -> io::Result<Vec<Packed>> {
+    let mut all = vec![Packed { name: String::new(), path: from.to_path_buf(), size: 0, at: 0, folder: true }];
+    let (mut i, mut data) = (0, 0);
+    while i < all.len() {
+        if all[i].folder {
+            let mut inside = Vec::new();
+            for e in std::fs::read_dir(&all[i].path)? {
+                let (e, wrong) = (e?, |what: &str, p: &Path| io::Error::new(io::ErrorKind::InvalidInput, format!("{} {what}", p.display())));
+                let kind = e.file_type()?;
+                if kind.is_symlink() {
+                    return Err(wrong("leads somewhere else", &e.path()));
+                }
+                let name = e.file_name().into_string().map_err(|_| wrong("has no name that can be written down", &e.path()))?;
+                inside.push(Packed { name, path: e.path(), size: if kind.is_dir() { 0 } else { e.metadata()?.len() }, at: 0, folder: kind.is_dir() });
+            }
+            inside.sort_by_key(|p| p.name.to_ascii_lowercase());
+            (all[i].at, all[i].size) = (all.len() as u64, inside.len() as u64);
+            all.extend(inside);
+        } else {
+            all[i].at = data;
+            data += all[i].size;
+        }
+        i += 1;
+    }
+    Ok(all)
+}
+
+/// What has been written so far, with its sum.
+struct Out {
+    file: BufWriter<File>,
+    sum: Sha256,
+    at: u64,
+}
+
+impl Out {
+    fn put(&mut self, bytes: &[u8]) -> io::Result<()> {
+        self.sum.update(bytes);
+        self.at += bytes.len() as u64;
+        self.file.write_all(bytes)
+    }
+}
+
+/// Packs whole blocks, several at once, and writes them. `sizes` gets how long each one is now.
+fn put_blocks(out: &mut Out, blocks: &[u8], sizes: &mut Vec<u64>) -> io::Result<()> {
+    // Some of the processor is left to whoever uses the PC meanwhile.
+    let cores = std::thread::available_parallelism().map_or(2, |n| n.get().saturating_sub(2).max(1));
+    let each = blocks.len().div_ceil(BLOCK as usize).div_ceil(cores).max(1) * BLOCK as usize;
+    let pack = |part: &[u8]| -> io::Result<Vec<Vec<u8>>> {
+        let mut c = zstd::bulk::Compressor::new(LEVEL)?;
+        part.chunks(BLOCK as usize).map(|b| c.compress(b).map(|p| if p.len() as u64 >= BLOCK { b.to_vec() } else { p })).collect()
+    };
+    let done: Vec<io::Result<Vec<Vec<u8>>>> = std::thread::scope(|threads| {
+        let work: Vec<_> = blocks.chunks(each).map(|part| threads.spawn(move || pack(part))).collect();
+        work.into_iter().map(|w| w.join().unwrap_or_else(|_| Err(io::Error::other("packing broke off")))).collect()
+    });
+    for part in done {
+        for b in part? {
+            sizes.push(b.len() as u64);
+            out.put(&b)?;
+        }
+    }
+    Ok(())
+}
+
+/// Packs a folder into an archive, which is only there once it is whole. `far` hears how much is done, from 0
+/// to 1. Gives how large it is. The folder stays as it is.
+pub fn write(from: &Path, to: &Path, cancel: &AtomicBool, far: &dyn Fn(f32)) -> io::Result<u64> {
+    let part = crate::files::beside(to, "part");
+    let done = write_part(from, &part, cancel, far).and_then(|n| {
+        // What was written has to be readable before it counts.
+        Archive::open(&part)?;
+        std::fs::rename(&part, to)?;
+        Ok(n)
+    });
+    done.inspect_err(|_| _ = std::fs::remove_file(&part))
+}
+
+fn write_part(from: &Path, to: &Path, cancel: &AtomicBool, far: &dyn Fn(f32)) -> io::Result<u64> {
+    let all = tree_of(from)?;
+    let files = || all.iter().filter(|p| !p.folder);
+    let total: u64 = files().map(|p| p.size).sum();
+    let mut out = Out { file: BufWriter::with_capacity(1 << 20, File::create(to)?), sum: Sha256::new(), at: 0 };
+    let (full, mut waiting, mut sizes, mut read) = (AT_ONCE * BLOCK as usize, Vec::new(), Vec::new(), 0u64);
+    for p in files() {
+        let (mut file, mut left) = (File::open(&p.path)?, p.size);
+        while left > 0 {
+            if cancel.load(Ordering::Relaxed) {
+                return Err(io::ErrorKind::Interrupted.into());
+            }
+            let n = left.min((full - waiting.len()) as u64);
+            if (&mut file).take(n).read_to_end(&mut waiting)? as u64 != n {
+                return Err(io::Error::new(io::ErrorKind::UnexpectedEof, format!("{} is shorter than it was", p.path.display())));
+            }
+            (left, read) = (left - n, read + n);
+            if waiting.len() == full {
+                put_blocks(&mut out, &waiting, &mut sizes)?;
+                waiting.clear();
+                far(read as f32 / total.max(1) as f32);
+            }
+        }
+    }
+    waiting.resize(waiting.len().div_ceil(BLOCK as usize) * BLOCK as usize, 0);
+    put_blocks(&mut out, &waiting, &mut sizes)?;
+    let mut parts = vec![(0, out.at)];
+    out.put(&vec![0; (8 - out.at % 8) as usize % 8])?;
+
+    // Where every sixteenth block begins, and how long each one is.
+    let (mut index, mut at) = (Vec::new(), 0u64);
+    for group in sizes.chunks(BLOCKS as usize) {
+        index.extend(at.to_be_bytes());
+        for k in 0..BLOCKS as usize {
+            index.extend((group.get(k).map_or(0, |n| n - 1) as u16).to_be_bytes());
+        }
+        at += group.iter().sum::<u64>();
+    }
+    let (mut names, mut known) = (Vec::new(), HashMap::new());
+    let mut tree = Vec::with_capacity(all.len() * TREE_ENTRY);
+    for (i, p) in all.iter().enumerate() {
+        let name = match i {
+            0 => 0x7fff_ffff,
+            _ => *known.entry(p.name.as_str()).or_insert_with(|| {
+                let (at, long) = (names.len() as u32, p.name.len());
+                if long < 128 { names.push(long as u8) } else { names.extend([(long & 127) as u8 | 128, (long >> 7) as u8]) }
+                names.extend(p.name.as_bytes());
+                at
+            }),
+        };
+        let words = match p.folder {
+            true => [name, p.at as u32, p.size as u32, 0],
+            false => [name | 1 << 31, p.at as u32, p.size as u32, (p.size >> 32 << 16) as u32 | (p.at >> 32) as u32],
+        };
+        tree.extend(words.iter().flat_map(|w| w.to_be_bytes()));
+    }
+    for part in [&index, &names, &tree, &Vec::new(), &Vec::new()] {
+        parts.push((out.at, part.len() as u64));
+        out.put(part)?;
+    }
+    let mut footer: Vec<u8> = parts.iter().flat_map(|(at, long)| [at.to_be_bytes(), long.to_be_bytes()]).flatten().collect();
+    let sum = footer.len();
+    footer.extend([0; 32]);
+    let whole = out.at + FOOTER as u64;
+    footer.extend(whole.to_be_bytes());
+    footer.extend(VERSION.to_be_bytes());
+    footer.extend(MAGIC.to_be_bytes());
+    // The sum is that of the whole file with nothing where the sum itself stands.
+    out.sum.update(&footer);
+    let all = out.sum.finalize_reset();
+    footer[sum..sum + 32].copy_from_slice(&all);
+    out.file.write_all(&footer)?;
+    out.file.into_inner().map_err(io::IntoInnerError::into_error)?.sync_all()?;
+    far(1.0);
+    Ok(whole)
 }
 
 #[cfg(test)]
@@ -234,5 +407,56 @@ pub mod tests {
         std::fs::write(&path, &zar[..zar.len() - 10]).unwrap();
         assert!(Archive::open(&path).is_err());
         std::fs::remove_file(&path).unwrap();
+    }
+
+    #[test]
+    fn a_folder_goes_into_an_archive_and_comes_out_whole() {
+        let root = std::env::temp_dir().join(format!("launcher-packing-{}", std::process::id()));
+        _ = std::fs::remove_dir_all(&root);
+        let mut noise = 1u64;
+        let mut noisy = |n: usize| -> Vec<u8> {
+            (0..n).map(|_| {
+                noise = noise.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1_442_695_040_888_963_407);
+                (noise >> 33) as u8
+            }).collect()
+        };
+        let deep = format!("levels/{}/a.bin", "n".repeat(150));
+        let files: Vec<(&str, Vec<u8>)> = vec![("eboot.bin", noisy(300_000)), ("Levels/b.bin", vec![7; 20_000_000]), (&deep, noisy(70_001)), ("empty.txt", Vec::new()), ("sce_sys/param.json", b"{}".to_vec()), ("sound/A.bin", noisy(65_536)), ("sound/b.bin", vec![1; 5])];
+        let from = root.join("game");
+        for (n, b) in &files {
+            std::fs::create_dir_all(from.join(n).parent().unwrap()).unwrap();
+            std::fs::write(from.join(n), b).unwrap();
+        }
+        let to = root.join("game.zar");
+        let size = write(&from, &to, &AtomicBool::new(false), &|_| {}).unwrap();
+        // What repeats itself takes next to nothing, what doesn't stays as large as it was.
+        assert!(size == to.metadata().unwrap().len() && (436_000..520_000).contains(&size), "{size}");
+        let mut a = Archive::open(&to).unwrap();
+        for (n, b) in &files {
+            assert_eq!(a.size(n), Some(b.len() as u64), "{n}");
+            assert!(a.read(n, 0, usize::MAX).unwrap() == *b, "{n}");
+        }
+        assert!(a.is_folder("levels") && a.is_folder("sound"));
+        // The sum is right.
+        let mut bytes = std::fs::read(&to).unwrap();
+        let at = bytes.len() - 48;
+        let said: Vec<u8> = bytes[at..at + 32].to_vec();
+        bytes[at..at + 32].fill(0);
+        assert_eq!(Sha256::digest(&bytes)[..], said[..]);
+        // Stopped, nothing is left.
+        let other = root.join("other.zar");
+        assert_eq!(write(&from, &other, &AtomicBool::new(true), &|_| {}).unwrap_err().kind(), io::ErrorKind::Interrupted);
+        assert_eq!(std::fs::read_dir(&root).unwrap().count(), 2);
+        std::fs::remove_dir_all(&root).unwrap();
+    }
+
+    /// A real folder, for a port to read: `PACK=<folder> INTO=<file> cargo test real_folder -- --ignored`.
+    #[test]
+    #[ignore = "wants a folder of the player's"]
+    fn a_real_folder_packs() {
+        let path = |name: &str| PathBuf::from(std::env::var_os(name).expect("a path"));
+        let begun = std::time::Instant::now();
+        let size = write(&path("PACK"), &path("INTO"), &AtomicBool::new(false), &|_| {}).unwrap();
+        println!("{} MB in {:.1} s", size >> 20, begun.elapsed().as_secs_f32());
     }
 }

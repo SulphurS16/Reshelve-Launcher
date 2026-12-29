@@ -1,0 +1,33 @@
+# Shortcuts on the desktop and in the Start menu play the game through the launcher, whether it is open or not.
+#! github 1.0.0
+#! unzipped 1.0.0 home/Games/Testport
+#! write home/Games/Testport/stay.txt | 1
+#! write roaming/{id}/settings.toml | while-playing = "stay-open"
+size 1200 780
+wait "Test Game, Ready" 20
+click "Settings"
+wait "Desktop Shortcut"
+click "Desktop Shortcut"
+file "desktop/Test Game.lnk"
+click "Start Menu Shortcut"
+file "start-menu/Test Game.lnk"
+chosen "Desktop Shortcut"
+chosen "Start Menu Shortcut"
+shot made
+click "Desktop Shortcut"
+no-file "desktop/Test Game.lnk"
+click "Overview"
+# From a shortcut while the launcher is open. The second one goes, this one plays.
+click "Settings" 2
+open-again "--play testport"
+wait "Running"
+file "local/{id}/launcher.log" "started for testport"
+file "roaming/Testport/started.txt" "with []"
+gone "Running" 12
+wait "Play Time, Under a minute, Last played today"
+click "More"
+click "Uninstall"
+wait "Uninstall Testport"
+click "Uninstall"
+wait "Install"
+no-file "start-menu/Test Game.lnk"

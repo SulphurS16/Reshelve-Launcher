@@ -2,6 +2,7 @@
 
 pub const ARROW_LEFT: &str = "\u{e058}";
 pub const ARROW_BACK: &str = "\u{e08a}";
+pub const ARCHIVE: &str = "\u{e00c}";
 pub const BUG: &str = "\u{e5f4}";
 pub const CARET_DOWN: &str = "\u{e136}";
 pub const CARET_LEFT: &str = "\u{e138}";

@@ -30,6 +30,9 @@ pub enum Stage {
     Preparing(f32),
     /// NVIDIA's files for DLSS come. Bytes there, bytes in all.
     FetchingDlss(u64, u64),
+    /// Shaders and logs go to another folder, and a game's folder into one file, from 0 to 1.
+    Moving(f32),
+    Packing(f32),
 }
 
 impl Stage {
@@ -185,16 +188,29 @@ pub fn first_line(path: &Path) -> Option<String> {
     Some(text.trim_start_matches('\u{feff}').lines().next()?.trim().to_owned()).filter(|l| !l.is_empty())
 }
 
+/// A place of an entry with the player's own folders filled in.
+fn filled(t: &str, places: &Places, folder: &Path) -> PathBuf {
+    let mut p = t.to_owned();
+    for (k, v) in [("{roaming}", &places.roaming), ("{local}", &places.local), ("{documents}", &places.documents), ("{saved-games}", &places.saved_games)] {
+        p = p.replace(k, &v.to_string_lossy());
+    }
+    native(&p.replace("{folder}", &folder.to_string_lossy()))
+}
+
+/// A path of an entry as the system writes it.
+fn native(p: &str) -> PathBuf {
+    PathBuf::from(p.replace('/', std::path::MAIN_SEPARATOR_STR))
+}
+
+/// Where a port has its shaders and logs unless the player moved them.
+pub fn usual_cache(port: &Port, places: &Places) -> Option<PathBuf> {
+    Some(filled(&port.keeps()?.cache, places, Path::new("")))
+}
+
 /// Where a port in this folder keeps its things.
 pub fn places_of(port: &Port, places: &Places, folder: &Path) -> Option<Where> {
     let keeps: &Keeps = port.keeps()?;
-    let fill = |t: &str| {
-        let mut p = t.to_owned();
-        for (k, v) in [("{roaming}", &places.roaming), ("{local}", &places.local), ("{documents}", &places.documents), ("{saved-games}", &places.saved_games)] {
-            p = p.replace(k, &v.to_string_lossy());
-        }
-        PathBuf::from(p.replace("{folder}", &folder.to_string_lossy()))
-    };
+    let fill = |t: &str| filled(t, places, folder);
     let portable = keeps.portable.as_ref().filter(|p| folder.join(&p.file).is_file());
     let player = portable.map_or_else(|| fill(&keeps.player), |p| fill(&p.folder));
     let mut cache = portable.map_or_else(|| fill(&keeps.cache), |p| fill(&p.folder));
@@ -203,7 +219,7 @@ pub fn places_of(port: &Port, places: &Places, folder: &Path) -> Option<Where> {
         && let Some(path) = text.trim_start_matches('\u{feff}').lines().filter_map(|l| l.split_once('=')).find(|(k, _)| k.trim() == m.key).map(|(_, v)| v.trim())
         && Path::new(path).is_absolute()
     {
-        cache = PathBuf::from(m.folder.replace("{path}", path));
+        cache = native(&m.folder.replace("{path}", path));
     }
     let by_file = keeps.saves_file.as_ref().and_then(|f| first_line(&player.join(f))).map(PathBuf::from);
     let by_setting = keeps.saves_setting.as_ref().and_then(|s| {
@@ -270,7 +286,7 @@ pub fn uninstall(port: &Port, places: &Places, installed: &Installed, with_saves
 }
 
 /// Removes what a folder holds of a list of names, and nothing that is or holds something protected.
-fn clear(folder: &Path, names: &[String], never: &[String], places: &Places) {
+pub(crate) fn clear(folder: &Path, names: &[String], never: &[String], places: &Places) {
     // One of the player's own big folders is never the port's, whatever a file says.
     let theirs = [&places.home, &places.roaming, &places.local, &places.documents, &places.saved_games, &places.downloads, &places.desktop];
     if folder.parent().is_none() || theirs.iter().any(|t| t.starts_with(folder)) {

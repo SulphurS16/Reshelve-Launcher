@@ -84,6 +84,7 @@ gives-up = [1, 4, 9]
 # waits for it.
 [game-files]
 record = "game.txt"
+archive = true
 version = "1.07"
 
 [game-files.rules]

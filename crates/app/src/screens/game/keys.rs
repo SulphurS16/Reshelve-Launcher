@@ -33,7 +33,9 @@ pub fn show(app: &mut App, ui: &mut Ui, port: &Port, known: &Known, off: bool) {
     let across = if width >= 1200.0 { 2 } else { 1 };
     let wide = if across == 2 { (width - GAP) / 2.0 } else { width.min(900.0) };
     let each = k.controls.len().div_ceil(across);
-    let cell_wide = (wide * 0.32).clamp(150.0, 210.0);
+    // Some ports give a control a second key too.
+    let slots: &[Option<usize>] = if k.second { &[Some(1), Some(0)] } else { &[None] };
+    let cell_wide = (wide * if k.second { 0.23 } else { 0.32 }).clamp(130.0, 210.0);
     let (all, _) = ui.allocate_exact_size(vec2(width, HEAD + each as f32 * ROW), Sense::hover());
     let pad: Vec<(String, String)> = k.pad.iter().map(|(n, _)| (n.clone(), name(k, n))).chain([(String::new(), tr("no-key"))]).collect();
     let mut new: Option<(usize, Option<String>)> = None;
@@ -42,7 +44,7 @@ pub fn show(app: &mut App, ui: &mut Ui, port: &Port, known: &Known, off: bool) {
         ui.new_child(UiBuilder::new().max_rect(at).id_salt(("keys", column))).scope(|ui| {
             ui.spacing_mut().item_spacing = vec2(12.0, 0.0);
             ui.allocate_ui_with_layout(vec2(wide, HEAD), Layout::right_to_left(Align::Center), |ui| {
-                for t in ["controller", "keyboard-and-mouse"] {
+                for t in ["controller", "second-key", "keyboard-and-mouse"].into_iter().filter(|t| k.second || *t != "second-key") {
                     ui.allocate_ui_with_layout(vec2(cell_wide, HEAD), Layout::left_to_right(Align::Center), |ui| {
                         ui.set_min_width(cell_wide);
                         words(ui, &tr(t), medium(14.0), p().dim);
@@ -68,17 +70,20 @@ pub fn show(app: &mut App, ui: &mut Ui, port: &Port, known: &Known, off: bool) {
                             new = Some((i, Some(now.clone()).filter(|n| !n.is_empty())));
                         }
                     });
-                    ui.add_enabled_ui(takes(k, i, Hand::Keys), |ui| {
-                        if cell(ui, &all_of(k, &hand), &label, cell_wide).clicked() {
-                            app.ask = Some(Ask::Key { id: port.id.clone(), control: i, since: ui.ctx().cumulative_frame_nr() });
-                        }
-                    });
+                    for slot in slots.iter().copied() {
+                        let name = if slot == Some(1) { format!("{label}, {}", tr("second-key")) } else { label.clone() };
+                        ui.add_enabled_ui(takes(k, i, Hand::Keys), |ui| {
+                            if cell(ui, &all_of(k, in_slot(&hand, slot)), &name, cell_wide).clicked() {
+                                app.ask = Some(Ask::Key { id: port.id.clone(), control: i, slot, since: ui.ctx().cumulative_frame_nr() });
+                            }
+                        });
+                    }
                 });
             }
         });
     }
     if let Some((control, input)) = new {
-        app.engine.bind(&port.id, control, Hand::Pad, input);
+        app.engine.bind(&port.id, control, Hand::Pad, None, input);
     }
     ui.add_space(24.0);
     ui.add_enabled_ui(!off, |ui| {
@@ -88,13 +93,21 @@ pub fn show(app: &mut App, ui: &mut Ui, port: &Port, known: &Known, off: bool) {
     });
 }
 
+/// The inputs a place shows: all of them, or the first or second one alone.
+fn in_slot(all: &[String], slot: Option<usize>) -> &[String] {
+    match slot {
+        Some(n) => all.get(n..n + 1).unwrap_or_default(),
+        None => all,
+    }
+}
+
 /// Waits for the new key. Says whether the dialog is over.
-pub fn ask(app: &App, ctx: &Context, id: &str, control: usize, since: u64) -> bool {
+pub fn ask(app: &App, ctx: &Context, id: &str, control: usize, slot: Option<usize>, since: u64) -> bool {
     let Some((port, known)) = app.engine.port(id).cloned().zip(app.state.known.get(id).cloned()) else { return true };
     let Some(k) = &port.keys else { return true };
     let Some(c) = k.controls.get(control) else { return true };
     let label = say(&c.label);
-    let now = known.keys.keys.get(control).map(|i| all_of(k, i)).unwrap_or_default();
+    let now = known.keys.keys.get(control).map(|i| all_of(k, in_slot(i, slot))).unwrap_or_default();
     let (mut none, mut cancel, mut buttons) = (false, false, Rect::NOTHING);
     // Looked at first, because a dialog takes the key for itself.
     let keeps = ctx.input(|i| i.key_pressed(Pressed::Escape));
@@ -114,7 +127,7 @@ pub fn ask(app: &App, ctx: &Context, id: &str, control: usize, since: u64) -> bo
         });
     });
     if none {
-        app.engine.bind(id, control, Hand::Keys, None);
+        app.engine.bind(id, control, Hand::Keys, slot, None);
     }
     if none || cancel || keeps {
         return true;
@@ -125,7 +138,7 @@ pub fn ask(app: &App, ctx: &Context, id: &str, control: usize, since: u64) -> bo
     }
     match pressed(ctx, k.names, buttons) {
         Some(input) => {
-            app.engine.bind(id, control, Hand::Keys, Some(input));
+            app.engine.bind(id, control, Hand::Keys, slot, Some(input));
             true
         }
         None => false,

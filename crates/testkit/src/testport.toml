@@ -34,12 +34,14 @@ quiet = { TESTPORT_QUIET = "yes" }
 ends = { 7 = "Your PC ran out of memory. Close other programs and try again." }
 [asks.SYSTEM]
 pc = ["--this-pc"]
+GAME-CHECK
 pc-file = "this-pc.txt"
 [asks.SYSTEM.shaders]
 made = ["--prepared"]
 says = "ready"
 make = ["--prepare"]
 gives-up = [4]
+GAME-FILES
 [dlss]
 folder = "{cache}/upscalers"
 beside = "upscalers"
@@ -53,7 +55,7 @@ to = "1/{save}"
 [settings]
 file = "settings.txt"
 reset = ["settings.txt"]
-keeps = ["save_folder"]
+keeps = ["save_folder", "game_folder", "update_folder"]
 [[settings.pages]]
 name = "Display"
 rows = [

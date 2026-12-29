@@ -266,6 +266,11 @@ pub struct GameFiles {
     pub record: Option<String>,
     /// Or the setting that says it.
     pub setting: Option<String>,
+    /// The setting for a game's update that lies apart from it, for ports that can be told.
+    pub update: Option<String>,
+    /// The port plays from a `.zar` archive too.
+    #[serde(default)]
+    pub archive: bool,
     /// The version of the game the port takes, as a player knows it.
     pub version: String,
     /// How the launcher checks it where the port's program doesn't answer that.
@@ -568,6 +573,9 @@ pub struct Keys {
     pub buttons: String,
     /// What the file calls the keys.
     pub names: KeyNames,
+    /// The port's own launcher gives a control a second key too.
+    #[serde(default)]
+    pub second: bool,
     /// The controller's buttons as the file and as an Xbox controller call them.
     pub pad: Vec<(String, String)>,
     pub controls: Vec<Control>,

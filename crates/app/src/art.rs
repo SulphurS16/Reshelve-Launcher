@@ -192,15 +192,11 @@ impl Art {
 
     /// A port's picture very small. Only the part around its point, or nothing could be made out.
     pub fn thumb(&mut self, painter: &Painter, port: &Port, rect: Rect, corners: u8) {
-        const PART: f32 = 0.6;
         let Some(p) = port.art.picture.as_ref() else { return self.port(painter, port, None, Use::Small, rect, corners, 1.0) };
         let [r, g, b] = port.art.ground[1].0;
         painter.rect_filled(rect, corners, Color32::from_rgb(r, g, b));
         if let Some((t, seen)) = self.get(painter.ctx(), &Source::Entry(port.id.clone(), p.file.clone()), Some(port), rect.size() / PART, Use::Small) {
-            let size = cover(t.resolution_vec2(), rect.size(), p.focus).size() * PART;
-            let start = |focus: f32, long: f32| (focus - long / 2.0).clamp(0.0, 1.0 - long);
-            let [x, y] = p.small.unwrap_or(p.focus);
-            let uv = Rect::from_min_size(pos2(start(x, size.x), start(y, size.y)), size);
+            let uv = small_part(t.resolution_vec2(), rect.size(), p);
             painter.add(RectShape::filled(rect, corners, Color32::WHITE.gamma_multiply(seen)).with_texture(t.id(), uv));
         }
     }
@@ -240,6 +236,46 @@ fn make(job: &Job) -> Result<ColorImage, String> {
     }
     let size = [i.width() as usize, i.height() as usize];
     Ok(if i.color().has_alpha() { ColorImage::from_rgba_unmultiplied(size, i.into_rgba8().as_raw()) } else { ColorImage::from_rgb(size, i.into_rgb8().as_raw()) })
+}
+
+/// How much of a port's picture is seen where it is very small.
+const PART: f32 = 0.6;
+
+/// The part of a picture around the point that says most where it is very small.
+fn small_part(picture: Vec2, space: Vec2, p: &Picture) -> Rect {
+    let size = cover(picture, space, p.focus).size() * PART;
+    let start = |focus: f32, long: f32| (focus - long / 2.0).clamp(0.0, 1.0 - long);
+    let [x, y] = p.small.unwrap_or(p.focus);
+    Rect::from_min_size(pos2(start(x, size.x), start(y, size.y)), size)
+}
+
+/// The file with a port's picture as the icon of its shortcuts: on Windows one with every size in it.
+pub fn shortcut_icon(port: &Port) -> Option<Vec<u8>> {
+    use image::codecs::ico::{IcoEncoder, IcoFrame};
+    use image::{ExtendedColorType, imageops::FilterType};
+    let p = port.art.picture.as_ref()?;
+    let whole = image::load_from_memory(port.art_file(&p.file)?).ok()?;
+    let part = small_part(vec2(whole.width() as f32, whole.height() as f32), Vec2::splat(1.0), p);
+    let of = |v: f32, all: u32| (v * all as f32).round() as u32;
+    let piece = whole.crop_imm(of(part.left(), whole.width()), of(part.top(), whole.height()), of(part.width(), whole.width()), of(part.height(), whole.height()));
+    let drawn = |size: u32| {
+        let mut i = piece.resize_exact(size, size, FilterType::CatmullRom).into_rgba8();
+        let (n, round) = (size as f32, size as f32 * 0.18);
+        for (x, y, c) in i.enumerate_pixels_mut() {
+            // Round corners, soft at their edge.
+            let far = |v: u32| (round - (v as f32 + 0.5)).max(v as f32 + 0.5 - (n - round)).max(0.0);
+            c[3] = ((round - far(x).hypot(far(y)) + 0.5).clamp(0.0, 1.0) * 255.0) as u8;
+        }
+        i
+    };
+    let mut out = std::io::Cursor::new(Vec::new());
+    if cfg!(windows) {
+        let frames: Option<Vec<IcoFrame>> = [16, 24, 32, 48, 64, 256].iter().map(|s| IcoFrame::as_png(&drawn(*s), *s, *s, ExtendedColorType::Rgba8).ok()).collect();
+        IcoEncoder::new(&mut out).encode_images(&frames?).ok()?;
+    } else {
+        drawn(256).write_to(&mut out, image::ImageFormat::Png).ok()?;
+    }
+    Some(out.into_inner())
 }
 
 fn draw_ground(port: &Port) -> ColorImage {

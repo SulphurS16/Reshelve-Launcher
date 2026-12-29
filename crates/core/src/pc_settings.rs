@@ -184,7 +184,7 @@ pub fn read(port: &Port, player: &Path) -> Values {
         }
     }
     // The settings no page has, such as where the game is.
-    let more = port.game_files.iter().filter_map(|g| g.setting.as_ref()).chain(port.keeps().and_then(|k| k.saves_setting.as_ref()).map(|w| &w.key));
+    let more = port.game_files.iter().flat_map(|g| g.setting.iter().chain(&g.update)).chain(port.keeps().and_then(|k| k.saves_setting.as_ref()).map(|w| &w.key));
     for key in more {
         if let Some(l) = files.get(s.file.as_str()) {
             values.insert(key.clone(), l.get(key).unwrap_or_default().to_owned());

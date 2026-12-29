@@ -119,6 +119,13 @@ impl Program<'_> {
         Some(self.ask(&args, &[("{game}", game)], cancel))
     }
 
+    /// The same for the folders the port's own settings name.
+    pub fn check_own(&self, whole: bool, cancel: &AtomicBool) -> Option<Answer> {
+        let asks = self.asks().filter(|a| !a.check.is_empty())?;
+        let args: Vec<String> = asks.check.iter().filter(|a| *a != "{game}").chain(asks.whole.iter().filter(|_| whole)).cloned().collect();
+        Some(self.ask(&args, &[], cancel))
+    }
+
     fn pc_file(&self) -> Option<PathBuf> {
         Some(self.at.cache.join(self.asks()?.pc_file.as_ref()?))
     }

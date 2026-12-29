@@ -35,11 +35,12 @@ sha2 = "0.11.3"
 ed25519-compact = { version = "2.6.1", default-features = false, features = ["std", "pem"] }
 zip = { version = "9.10.0", default-features = false, features = ["deflate"] }
 # A game packed into one .zar archive by its port's own launcher
-ruzstd = { version = "0.9.1", default-features = false, features = ["std"] }
+zstd = { version = "0.13.3", default-features = false }
 # The names of a PS4 game's trophies, which open with the player's own key
 aes = "0.8.4"
 
 rfd = "0.18.0"
+windows = "0.62.2"
 windows-sys = "0.101.0"
 
 [profile.dev]

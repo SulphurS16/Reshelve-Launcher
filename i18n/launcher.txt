@@ -63,6 +63,7 @@ trouble-no-saves-ps4 = There is no PS4 save in that folder.
 trouble-no-saves-ps5 = There is no PS5 save in that folder.
 trouble-saves-locked = It is still encrypted or from another game.
 trouble-saves-full = All ten save slots are full.
+trouble-bad-place = That folder can't be used. Choose another one.
 trouble-no-key = This isn't a trophy key. It has 32 digits from 0 to F.
 trouble-other-key = The trophy key doesn't fit this game's trophies.
 cannot-start = The game can't be started.
@@ -98,6 +99,20 @@ nearly-prepared = Ready, except for some shaders
 preparing = Preparing shaders, {percent} %
 ask-prepare = The shaders aren't prepared yet. The game may stutter without them.
 
+# A game as one file, and a port's shaders and logs elsewhere
+archive = Archive
+archive-hint = A .zar file of the game takes a third less room.
+compress = Compress...
+ask-archive = Make an archive of the game? It needs about {size}, and the folder stays as it is.
+start = Start
+packing = Making the archive, {percent} %
+ask-packed = The archive is ready, {new} instead of {old}. Play from it from now on?
+yes = Yes
+no = No
+shaders-and-logs = Shaders and Logs
+move = Move...
+moving = Moving, {percent} %
+
 # DLSS
 ask-dlss = DLSS needs a file from NVIDIA. Download it now? By doing so you accept NVIDIA's license.
 download = Download
@@ -105,6 +120,7 @@ license = License
 fetching-dlss = Downloading DLSS, {percent} %
 
 # The player's copy of the game
+update-folder = Update Folder
 checking-game = Checking the game's files...
 game-found = Game found, version {version}
 needs-game-folder = Choose the folder that holds the game and its update.
@@ -179,6 +195,7 @@ keyboard-and-mouse = Keyboard & Mouse
 controller = Controller
 press-new-key = Press the new key for {name}. Esc keeps {now}.
 no-key = No Key
+second-key = Second Key
 reset-keys = Reset Bindings
 custom = Custom...
 enter-number = Enter a number from {from} to {to}.
@@ -196,6 +213,7 @@ done-import-waits = The game takes the saves in when you play.
 done-imported = {n} saves are imported.
 done-settings-reset = All settings are back to default.
 done-keys-reset = All keys and buttons are back to default.
+done-cache-moved = They are in the new folder now.
 done-saves-moved = The saves are kept there now.
 done-game-whole = Every file is intact.
 done-shaders-ready = The shaders are ready.

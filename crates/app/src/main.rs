@@ -24,6 +24,7 @@ use launcher_core::catalog;
 use launcher_core::net::Net;
 use launcher_core::platform::{self, Places};
 use launcher_core::settings::Settings;
+use launcher_core::shortcuts;
 
 #[derive(Default)]
 #[cfg_attr(not(feature = "driver"), allow(dead_code))]
@@ -38,7 +39,9 @@ struct Args {
     github: Option<String>,
     catalog: Option<PathBuf>,
     /// More arguments for the games a test run starts.
-    play: Vec<String>,
+    with: Vec<String>,
+    /// The game to play at once, as the shortcuts say.
+    play: Option<String>,
     /// Only saves the icon as a picture, for Discord and the like.
     icon: Option<PathBuf>,
 }
@@ -61,13 +64,13 @@ fn args() -> Result<Args, String> {
             #[cfg(feature = "driver")]
             Some("--github") => a.github = Some(path()?.to_string_lossy().into_owned()),
             #[cfg(feature = "driver")]
-            Some("--play") => a.play = path()?.to_string_lossy().split('|').map(str::to_owned).collect(),
+            Some("--with") => a.with = path()?.to_string_lossy().split('|').map(str::to_owned).collect(),
+            Some(shortcuts::PLAY) => a.play = Some(path()?.to_string_lossy().into_owned()),
             #[cfg(feature = "driver")]
             Some("--icon") => a.icon = Some(path()?),
             #[cfg(feature = "driver")]
             Some("--real") => a.real = true,
             _ => {
-                _ = &mut path;
                 return Err(format!("{} is not something the launcher knows", x.to_string_lossy()));
             }
         }
@@ -105,8 +108,14 @@ fn main() -> ExitCode {
             return ExitCode::from(2);
         }
     };
+    // The launcher may be there already. Then this one only says what it was started for.
+    match &a.play {
+        Some(id) => shortcuts::leave_wish(&places, id),
+        None => _ = shortcuts::take_wish(&places),
+    }
     // Two at once would work in the same folders and take each other's files.
     let Some(first) = platform::be_first(&format!("{ID}-{}", places.key())) else { return ExitCode::SUCCESS };
+    _ = shortcuts::take_wish(&places);
     launcher_core::log::start(&places);
     let settings = Settings::load(&places);
     let behind = a.script.is_some();
@@ -154,7 +163,7 @@ fn run(a: &Args, places: Places, settings: Settings, behind: bool, first: platfo
         Some(base) => Net::test(base).ok_or("the stand-in for GitHub has to be on this PC")?,
         None => Net::new(),
     };
-    let play = a.play.clone();
+    let (with, play) = (a.with.clone(), a.play.clone());
     eframe::run_native(
         ID,
         options,
@@ -176,7 +185,7 @@ fn run(a: &Args, places: Places, settings: Settings, behind: bool, first: platfo
                 cc.egui_ctx.enable_accesskit();
                 cc.egui_ctx.add_plugin(driver::DriverPlugin(std::sync::Mutex::new(d)));
             }
-            Ok(Box::new(app::App::new(cc, places, settings, ports, net, play, behind)))
+            Ok(Box::new(app::App::new(cc, places, settings, ports, net, with, play, behind)))
         }),
     )
     .map_err(|e| e.to_string())

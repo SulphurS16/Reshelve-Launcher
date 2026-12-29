@@ -51,6 +51,7 @@ pub fn trouble(t: &Trouble, port: &Port) -> String {
         Trouble::NoSavesThere => tr(if port.console() == GameKind::Ps5 { "trouble-no-saves-ps5" } else { "trouble-no-saves-ps4" }),
         Trouble::SavesLocked => tr("trouble-saves-locked"),
         Trouble::SavesFull => tr("trouble-saves-full"),
+        Trouble::BadPlace => tr("trouble-bad-place"),
         Trouble::NoKey => tr("trouble-no-key"),
         Trouble::OtherKey => tr("trouble-other-key"),
         Trouble::Cancelled => String::new(),
@@ -72,6 +73,7 @@ pub fn done(d: &Done) -> String {
         Done::DlssReady => "done-dlss-ready",
         Done::Suited(card) => return tr_with("done-suited", &[("card", card)]),
         Done::KeyKept => "done-key-kept",
+        Done::CacheMoved => "done-cache-moved",
     })
 }
 

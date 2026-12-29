@@ -2,7 +2,8 @@
 
 use egui::{Align, Color32, Id, Key, Layout, Rect, Sense, Ui, UiBuilder, pos2, vec2};
 use launcher_core::text::{tr, tr_with};
-use launcher_core::words::say;
+use launcher_core::engine::needed_for_archive;
+use launcher_core::words;
 use launcher_core::{dlss, news, pc_settings, platform, trophies};
 
 use crate::app::{App, Ask};
@@ -11,7 +12,7 @@ use crate::icons;
 use crate::say;
 use crate::screens::game;
 use crate::theme::{medium, p, regular};
-use crate::widgets::{Button, Kind, dialog, dialog_of, fact, field, icon_button_on_picture, switch, text, words};
+use crate::widgets::{Button, Kind, dialog, dialog_of, fact, field, icon_button_on_picture, switch, text, words as label};
 
 pub fn show(app: &mut App, ctx: &egui::Context) {
     let Some(ask) = app.ask.clone() else { return };
@@ -22,7 +23,7 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
             let close = dialog(ctx, "install", &tr_with("install-title", &[("game", &port.game)]), |ui| {
                 ui.horizontal(|ui| {
                     ui.set_min_height(44.0);
-                    words(ui, &tr("folder"), regular(15.0), p().dim);
+                    label(ui, &tr("folder"), regular(15.0), p().dim);
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                         if Button::new(&tr("change"), Kind::Plain).icon(icons::FOLDER_OPEN).show(ui).clicked()
                             && let Some(parent) = crate::dialogs::folder(&folder)
@@ -54,7 +55,7 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
             let close = dialog(ctx, "uninstall", &tr_with("uninstall-title", &[("port", &port.port)]), |ui| {
                 ui.horizontal(|ui| {
                     ui.set_min_height(44.0);
-                    words(ui, &tr("remove-saves-too"), regular(16.0), p().text);
+                    label(ui, &tr("remove-saves-too"), regular(16.0), p().text);
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| switch(ui, &mut saves, &tr("remove-saves-too")));
                 });
                 ui.add_space(22.0);
@@ -164,8 +165,8 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
             let mut go = false;
             let number = || app.typed.trim().replace(',', ".").parse::<f64>().ok().filter(|n| (own.range[0]..=own.range[1]).contains(n));
             let mut typed = app.typed.clone();
-            let close = dialog(ctx, "number", &say(&row.label), |ui| {
-                let r = field(ui, &mut typed, &say(&row.label), "");
+            let close = dialog(ctx, "number", &words::say(&row.label), |ui| {
+                let r = field(ui, &mut typed, &words::say(&row.label), "");
                 start_here(ui, &r);
                 ui.add_space(10.0);
                 text(ui, &tr_with("enter-number", &[("from", &pc_settings::plain(own.range[0])), ("to", &pc_settings::plain(own.range[1]))]), regular(15.0), p().dim);
@@ -186,7 +187,47 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
             }
             close || given.is_some()
         }
-        Ask::Key { id, control, since } => game::keys::ask(app, ctx, &id, control, since),
+        Ask::Key { id, control, slot, since } => game::keys::ask(app, ctx, &id, control, slot, since),
+        Ask::Pack { id, into } => {
+            let mut go = false;
+            // How large it is has to be counted, which takes a moment.
+            let game = app.state.known.get(&id).and_then(|k| k.own.path().map(std::path::Path::to_path_buf)).unwrap_or_default();
+            let size = app.game_size(&game).map_or_else(|| "\u{2026}".to_owned(), |n| say::size(needed_for_archive(n)));
+            let close = dialog(ctx, "pack", &tr("archive"), |ui| {
+                text(ui, &tr_with("ask-archive", &[("size", &size)]), regular(16.0), p().dim);
+                ui.add_space(24.0);
+                buttons(ui, |ui| {
+                    let b = Button::new(&tr("start"), Kind::Main).show(ui);
+                    start_here(ui, &b);
+                    go = b.clicked();
+                });
+            });
+            if go {
+                app.engine.pack_game(&id, &into);
+            }
+            close || go
+        }
+        Ask::PlayFrom { id, file, now, before } => {
+            let mut answer = None;
+            let close = dialog(ctx, "play-from", &tr("archive"), |ui| {
+                text(ui, &tr_with("ask-packed", &[("new", &say::size(now)), ("old", &say::size(before))]), regular(16.0), p().dim);
+                ui.add_space(24.0);
+                ui.allocate_ui_with_layout(vec2(ui.available_width(), 38.0), Layout::right_to_left(Align::Center), |ui| {
+                    let b = Button::new(&tr("yes"), Kind::Main).show(ui);
+                    start_here(ui, &b);
+                    if b.clicked() {
+                        answer = Some(true);
+                    }
+                    if Button::new(&tr("no"), Kind::Quiet).show(ui).clicked() {
+                        answer = Some(false);
+                    }
+                });
+            });
+            if answer == Some(true) {
+                app.engine.choose_game(&id, &file);
+            }
+            close || answer.is_some()
+        }
         Ask::TrophyKey { id } => {
             let (mut go, mut typed) = (false, app.typed.clone());
             let close = dialog(ctx, "trophy-key", &tr("trophy-key"), |ui| {
@@ -261,7 +302,7 @@ fn look(app: &mut App, ctx: &egui::Context, id: &str, at: usize) -> bool {
             to += 1;
         }
         let words_at = Rect::from_center_size(window.center_bottom() - vec2(0.0, 30.0), vec2(400.0, 24.0));
-        ui.scope_builder(UiBuilder::new().max_rect(words_at).layout(Layout::top_down(Align::Center)), |ui| words(ui, &say::moment(shot.at), medium(15.0), Color32::from_rgb(200, 205, 214)));
+        ui.scope_builder(UiBuilder::new().max_rect(words_at).layout(Layout::top_down(Align::Center)), |ui| label(ui, &say::moment(shot.at), medium(15.0), Color32::from_rgb(200, 205, 214)));
     });
     to += ctx.input(|i| i64::from(i.key_pressed(Key::ArrowRight)) - i64::from(i.key_pressed(Key::ArrowLeft))) as isize;
     let to = (to.max(0) as usize).min(shots.len() - 1);

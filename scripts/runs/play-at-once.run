@@ -1,0 +1,12 @@
+# Started by a shortcut, the launcher plays the game at once.
+#! github 1.0.0
+#! unzipped 1.0.0 home/Games/Testport
+#! write home/Games/Testport/stay.txt | 2
+#! write roaming/{id}/settings.toml | while-playing = "stay-open"
+#! args --play testport
+size 1200 780
+wait "Running" 20
+file "roaming/Testport/started.txt" "with []"
+gone "Running" 12
+wait "Play Time, Under a minute, Last played today"
+wait "Play"

@@ -28,7 +28,8 @@
 //! no-file "home/a.txt"     nothing is there
 //! append "home/a.txt" "x"  adds a line to a file
 //! close-game               asks the running games to close, as their windows' close buttons do
-//! open-again               starts the launcher once more on the same folder, which has to go by itself
+//! open-again "--play x"    starts the launcher once more on the same folder, which has to go by itself. With
+//!                          more words for it, as a shortcut has
 //! tell "release 1.1"       something for the stand-in for GitHub to do
 //! ```
 
@@ -390,7 +391,7 @@ impl Driver {
             "open-again" => {
                 match self.again.as_mut().map(std::process::Child::try_wait) {
                     // With a script that says nothing, so it stays behind and closes if it doesn't go.
-                    None => match open_again(&self.places, &self.out) {
+                    None => match open_again(&self.places, &self.out, word(1)) {
                         Ok(child) => self.again = Some(child),
                         Err(e) => self.fail(ctx, &format!("it can't be started: {e}")),
                     },
@@ -459,10 +460,10 @@ fn newest(root: &Path, path: &str) -> PathBuf {
     })
 }
 
-fn open_again(places: &Path, out: &Path) -> std::io::Result<std::process::Child> {
+fn open_again(places: &Path, out: &Path, words: &str) -> std::io::Result<std::process::Child> {
     let script = out.join("again.run");
     std::fs::write(&script, "")?;
-    std::process::Command::new(std::env::current_exe()?).arg("--test").arg(places).arg("--script").arg(&script).arg("--out").arg(out.join("again")).spawn()
+    std::process::Command::new(std::env::current_exe()?).arg("--test").arg(places).arg("--script").arg(&script).arg("--out").arg(out.join("again")).args(words.split_whitespace()).spawn()
 }
 
 /// Asks the stand-in for GitHub to change something.

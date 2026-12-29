@@ -1,0 +1,49 @@
+# A game's folder that the port's own program looks at, an update that lies apart from it, and every byte read.
+#! github 1.0.0
+#! with-game
+#! unzipped 1.0.0 home/Games/Testport
+#! write drive/game/game.txt | x
+#! write documents/update/update.txt | x
+#! write documents/empty/a.txt | x
+size 1200 780
+wait "Test Game, Ready" 20
+answer "documents/empty"
+click "Choose Game Folder"
+wait "The game isn't in this folder."
+never "Update Folder"
+answer "drive/game"
+click "Choose Game Folder"
+wait "Update 1.03 is missing. Put it in the game's folder or beside it."
+no-file "roaming/Testport/settings.txt"
+shot update-missing
+answer "documents/empty"
+click "Update Folder"
+wait "Update 1.03 is missing. Put it in the game's folder or beside it."
+wait "Choose Game Folder"
+answer "documents/update"
+click "Update Folder"
+wait "Game found, version 1.03"
+wait "Play"
+file "roaming/Testport/settings.txt" "update_folder = "
+click "Settings"
+wait "Update Folder"
+wait "*documents/update"
+shot apart
+click "Check Files"
+wait "Checking the game's files..."
+wait "Stop"
+click "Stop"
+wait "Play"
+append "drive/game/damaged.txt" "x"
+click "Check Files"
+wait "data.bin is damaged." 10
+shot damaged
+click "Close"
+gone "data.bin is damaged."
+click "Open"
+file "local/{id}/launcher.log" "open "
+# With the update where it belongs, the other folder isn't needed any more.
+append "drive/game/update.txt" "x"
+click "Clear"
+gone "Update Folder"
+wait "Play"

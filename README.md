@@ -58,7 +58,6 @@ Each port also has a launcher of its own, for those who play only that one. One 
 
 ## Known issues
 
-- This is the first version. It was tested by scripts on one PC.
 - Real controllers, Steam and cloud folders have not been tested.
 
 See [all known issues](docs/known-issues.md). Found a bug? Here is [how to report it](docs/report-a-bug.md). What goes wrong in a game itself belongs on the page of its port.

@@ -1,0 +1,11 @@
+# A port that isn't out yet says so. GitHub is asked about it again after ten minutes and not before, so it can be
+# installed soon after it came out.
+#! each asked a while ago | 700 | Not Installed
+#! each asked just now | 300 | Coming Soon
+#! github 1.0.0
+#! write local/{id}/github.toml | [repositories."Test/Testport"]\nasked = {ago {that}}
+size 1200 780
+wait "Test Game, {third}" 20
+sleep 1500
+expect "Test Game, {third}"
+shot there

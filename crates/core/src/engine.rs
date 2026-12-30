@@ -37,6 +37,8 @@ const PATIENCE: Duration = Duration::from_secs(6);
 /// GitHub is asked at most once an hour, and while the launcher stays open every four.
 const FRESH: i64 = 3600;
 const AGAIN: Duration = Duration::from_secs(4 * 3600);
+/// About a port that isn't out yet it is asked sooner, as people wait for that one.
+const COMING: i64 = 600;
 
 /// A job as the window shows it.
 #[derive(Clone, Debug)]
@@ -301,7 +303,15 @@ impl Engine {
             loop {
                 _ = e.ask(false);
                 e.update_by_themselves();
-                std::thread::sleep(AGAIN);
+                let since = Instant::now();
+                while since.elapsed() < AGAIN {
+                    std::thread::sleep(Duration::from_secs(COMING as u64));
+                    let s = e.state();
+                    // Not beside a game, and nothing is asked once all are out.
+                    for r in e.0.ports.iter().filter(|p| s.running.is_empty() && s.unreleased.contains(&p.id)).filter_map(|p| p.repository.as_deref()) {
+                        _ = e.ask_about(false, Some(r));
+                    }
+                }
             }
         });
         engine
@@ -452,7 +462,8 @@ impl Engine {
         for r in repositories {
             let kept = memory.repositories.entry(r.clone()).or_default();
             // A clock set back must not stop the asking for good.
-            if !now && (0..FRESH).contains(&(time - kept.asked)) {
+            let fresh = if kept.answer.is_some() { FRESH } else { COMING };
+            if !now && (0..fresh).contains(&(time - kept.asked)) {
                 continue;
             }
             match github::ask(&self.0.net, r, kept) {

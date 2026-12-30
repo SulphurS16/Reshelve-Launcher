@@ -30,7 +30,7 @@ Not affiliated with, endorsed or sponsored by Sony Interactive Entertainment or 
 | inFAMOUS Second Son | [ISS-Port](https://github.com/SulphurS16/ISS-Port) |
 | inFAMOUS First Light | [IFL-Port](https://github.com/SulphurS16/IFL-Port) |
 
-Each port also has a launcher of its own, for those who play only that one.
+Each port also has a launcher of its own, for those who play only that one. One that isn't out yet shows as Coming Soon in this launcher, and can be installed as soon as it is out.
 
 ## Features
 

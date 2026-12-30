@@ -438,6 +438,7 @@ No	否
 Shaders and Logs	Shader 與記錄檔
 Move...	移動...
 Moving, {} %	正在移動，{}%
+DLSS couldn't start. Choose it again to try it once more.	DLSS 無法啟動。再次選擇它即可重試。
 Update Folder	更新資料夾
 Checking the game's files...	正在驗證遊戲檔案...
 The game folder isn't there.	找不到遊戲資料夾。

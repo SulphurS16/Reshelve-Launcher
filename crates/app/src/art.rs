@@ -1,6 +1,7 @@
 //! Pictures: the ports' screenshots, the player's own, and the small ones of the achievements. They
-//! are read and made smaller beside the window, at the size they are shown in, and each one fades in
-//! when it is there. A port without a picture has a ground in its own colours instead.
+//! are read and made smaller beside the window, at the size they are shown in. The pages' own are made
+//! ahead, so each page has its picture the moment it is opened. A port without a picture has a ground in
+//! its own colours instead.
 
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -15,8 +16,8 @@ use launcher_core::catalog::{Colour, Picture, Port};
 
 /// The size a ground is drawn at. It is soft, so it stretches without harm.
 const GROUND: [usize; 2] = [640, 360];
-/// How long a picture takes to show once it is there.
-const FADE: f64 = 0.22;
+/// How long the window has to keep its size before pictures are made ahead for it.
+const RESTS: f64 = 0.3;
 /// Pictures not shown for so many frames are let go.
 const FORGET: u64 = 2000;
 
@@ -61,8 +62,6 @@ struct Ready {
 #[derive(Default)]
 struct Kept {
     texture: Option<TextureHandle>,
-    /// When it first came.
-    since: f64,
     /// The space it was made for, and whether another one is on its way.
     space: [u32; 2],
     coming: bool,
@@ -76,6 +75,8 @@ pub struct Art {
     ask: Sender<Job>,
     ready: Receiver<Ready>,
     frame: u64,
+    /// The size the pages have had since when.
+    rests: (Vec2, f64),
 }
 
 impl Art {
@@ -102,7 +103,7 @@ impl Art {
                 }
             });
         }
-        Art { kept: HashMap::new(), grounds: HashMap::new(), ask, ready, frame: 0 }
+        Art { kept: HashMap::new(), grounds: HashMap::new(), ask, ready, frame: 0, rests: (Vec2::ZERO, 0.0) }
     }
 
     /// Lets go of every picture. What is shown again comes again.
@@ -114,18 +115,12 @@ impl Art {
     /// Takes in what has become ready. Once a frame, before anything is drawn.
     pub fn take_in(&mut self, ctx: &Context) {
         self.frame += 1;
-        let now = ctx.input(|i| i.time);
         while let Ok(r) = self.ready.try_recv() {
             LOADING.fetch_sub(1, Ordering::SeqCst);
             let Some(k) = self.kept.get_mut(&r.key) else { continue };
             (k.coming, k.space) = (false, r.space);
             match r.picture {
-                Some(p) => {
-                    if k.texture.is_none() {
-                        k.since = now;
-                    }
-                    k.texture = Some(ctx.load_texture(format!("{:?}", r.key), p, TextureOptions::LINEAR));
-                }
+                Some(p) => k.texture = Some(ctx.load_texture(format!("{:?}", r.key), p, TextureOptions::LINEAR)),
                 None => k.broken = true,
             }
         }
@@ -134,9 +129,9 @@ impl Art {
         }
     }
 
-    /// The picture for a space of this size, and how far it has faded in. While one for another size
-    /// is there, that one is shown until the right one comes.
-    pub fn get(&mut self, ctx: &Context, source: &Source, port: Option<&Port>, space: Vec2, as_: Use) -> Option<(TextureHandle, f32)> {
+    /// The picture for a space of this size. While one for another size is there, that one is shown until
+    /// the right one comes.
+    pub fn get(&mut self, ctx: &Context, source: &Source, port: Option<&Port>, space: Vec2, as_: Use) -> Option<TextureHandle> {
         let scale = ctx.pixels_per_point();
         // In steps, so a window being resized doesn't ask for a new one at every pixel.
         let step = |v: f32| ((v * scale / 48.0).ceil().max(1.0) * 48.0) as u32;
@@ -153,12 +148,7 @@ impl Art {
             LOADING.fetch_add(1, Ordering::SeqCst);
             _ = self.ask.send(Job { key, bytes, space });
         }
-        let t = k.texture.clone()?;
-        let part = ((ctx.input(|i| i.time) - k.since) / FADE).clamp(0.0, 1.0) as f32;
-        if part < 1.0 {
-            ctx.request_repaint();
-        }
-        Some((t, part * part * (3.0 - 2.0 * part)))
+        k.texture.clone()
     }
 
     /// Whether a small picture can't be read.
@@ -168,9 +158,9 @@ impl Art {
 
     /// A small picture over its place, with round corners. `zoom` above 1 goes closer to its middle.
     pub fn small(&mut self, painter: &Painter, source: &Source, rect: Rect, corners: impl Into<CornerRadius>, zoom: f32, light: f32) {
-        if let Some((t, seen)) = self.get(painter.ctx(), source, None, rect.size(), Use::Small) {
+        if let Some(t) = self.get(painter.ctx(), source, None, rect.size(), Use::Small) {
             let uv = cover(t.resolution_vec2(), rect.size(), [0.5, 0.5]).scale_from_center(1.0 / zoom);
-            painter.add(RectShape::filled(rect, corners, Color32::WHITE.gamma_multiply(seen * light)).with_texture(t.id(), uv));
+            painter.add(RectShape::filled(rect, corners, Color32::WHITE.gamma_multiply(light)).with_texture(t.id(), uv));
         }
     }
 
@@ -180,16 +170,19 @@ impl Art {
         let corners = corners.into();
         match picture {
             Some(p) => {
-                let there = self.get(painter.ctx(), &Source::Entry(port.id.clone(), p.file.clone()), Some(port), rect.size(), as_);
-                // Something dark of the port's own until the picture is there. Not under it, as each layer of
-                // this size takes its time on a slow PC.
-                if there.as_ref().is_none_or(|(_, seen)| *seen < 1.0) {
-                    let [r, g, b] = port.art.ground[1].0;
-                    painter.rect_filled(rect, corners, Color32::from_rgb(r, g, b));
-                }
-                if let Some((t, seen)) = there {
-                    let uv = cover(t.resolution_vec2(), rect.size(), p.focus).scale_from_center(1.0 / zoom);
-                    painter.add(RectShape::filled(rect, corners, Color32::WHITE.gamma_multiply(seen)).with_texture(t.id(), uv));
+                let source = Source::Entry(port.id.clone(), p.file.clone());
+                let there = self.get(painter.ctx(), &source, Some(port), rect.size(), as_);
+                // Until it is there, the small one from the library, which is soft at this size, or something dark
+                // of the port's own. Never both, as each layer of this size takes its time on a slow PC.
+                match there.or_else(|| self.kept.get(&(source, Use::Small))?.texture.clone()) {
+                    Some(t) => {
+                        let uv = cover(t.resolution_vec2(), rect.size(), p.focus).scale_from_center(1.0 / zoom);
+                        painter.add(RectShape::filled(rect, corners, Color32::WHITE).with_texture(t.id(), uv));
+                    }
+                    None => {
+                        let [r, g, b] = port.art.ground[1].0;
+                        painter.rect_filled(rect, corners, Color32::from_rgb(r, g, b));
+                    }
                 }
             }
             None => {
@@ -203,18 +196,41 @@ impl Art {
     /// A port's picture very small. Only the part around its point, or nothing could be made out.
     pub fn thumb(&mut self, painter: &Painter, port: &Port, rect: Rect, corners: u8) {
         let Some(p) = port.art.picture.as_ref() else { return self.port(painter, port, None, Use::Small, rect, corners, 1.0) };
-        let [r, g, b] = port.art.ground[1].0;
-        painter.rect_filled(rect, corners, Color32::from_rgb(r, g, b));
-        if let Some((t, seen)) = self.get(painter.ctx(), &Source::Entry(port.id.clone(), p.file.clone()), Some(port), rect.size() / PART, Use::Small) {
-            let uv = small_part(t.resolution_vec2(), rect.size(), p);
-            painter.add(RectShape::filled(rect, corners, Color32::WHITE.gamma_multiply(seen)).with_texture(t.id(), uv));
+        match self.get(painter.ctx(), &Source::Entry(port.id.clone(), p.file.clone()), Some(port), rect.size() / PART, Use::Small) {
+            Some(t) => {
+                let uv = small_part(t.resolution_vec2(), rect.size(), p);
+                painter.add(RectShape::filled(rect, corners, Color32::WHITE).with_texture(t.id(), uv));
+            }
+            None => {
+                let [r, g, b] = port.art.ground[1].0;
+                painter.rect_filled(rect, corners, Color32::from_rgb(r, g, b));
+            }
         }
     }
 
-    /// Fetches a port's big picture ahead, when the player points at its card.
+    /// Fetches a port's big picture ahead, when the player points at its name.
     pub fn expect(&mut self, ctx: &Context, port: &Port, space: Vec2) {
         if let Some(p) = &port.art.picture {
             _ = self.get(ctx, &Source::Entry(port.id.clone(), p.file.clone()), Some(port), space, Use::Page);
+        }
+    }
+
+    /// Makes the pages' big pictures one after the other, in the sizes `all` gives for pages of this size.
+    /// It begins once nothing else is on its way and the window has kept its size for a moment.
+    pub fn ahead<'a>(&mut self, ctx: &Context, page: Vec2, all: impl Iterator<Item = (&'a Port, Vec2)>) {
+        let now = ctx.input(|i| i.time);
+        if self.rests.0 != page {
+            self.rests = (page, now);
+        }
+        let left = self.rests.1 + RESTS - now;
+        if left > 0.0 {
+            return ctx.request_repaint_after(std::time::Duration::from_secs_f64(left));
+        }
+        for (port, space) in all {
+            if LOADING.load(Ordering::SeqCst) > 0 {
+                return;
+            }
+            self.expect(ctx, port, space);
         }
     }
 }

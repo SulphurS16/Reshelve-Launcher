@@ -49,4 +49,8 @@ See [docs/building.md](docs/building.md).
 
 ## License
 
-The GNU GPL, version 3 or later, see [LICENSE](LICENSE). What came from others is in [THIRD_PARTY.md](THIRD_PARTY.md).
+Copyright (C) 2026 SulphurS16
+
+Reshelve is free software. You can redistribute it and/or modify it under the terms of the [GNU General Public License](LICENSE) as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. It is distributed in the hope that it will be useful, but without any warranty.
+
+That covers the launcher's own code, not the games. What it is built with keeps its own licenses, see [THIRD_PARTY.md](THIRD_PARTY.md).

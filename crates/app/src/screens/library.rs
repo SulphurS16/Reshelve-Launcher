@@ -38,8 +38,18 @@ pub fn show(app: &mut App, ui: &mut Ui) {
     beside.set_clip_rect(page);
     let id = app.open();
     super::game::show(app, &mut beside, &id);
+    fetch_ahead(app, ui.ctx(), page.size());
     if app.over {
         over_the_page(app, ui, all);
+    }
+}
+
+/// Makes the other pages' pictures while nothing else is to do, so each has its own the moment it is opened.
+fn fetch_ahead(app: &mut App, ctx: &egui::Context, page: egui::Vec2) {
+    // The memory is the game's while one runs.
+    if app.state.running.is_empty() {
+        let sizes: Vec<_> = app.engine.ports().iter().map(|p| super::game::picture(page, p, &app.status(p), app.state.installed(&p.id).is_some())).collect();
+        app.art.ahead(ctx, page, app.engine.ports().iter().zip(sizes));
     }
 }
 
@@ -233,7 +243,7 @@ fn game(app: &mut App, ui: &mut Ui, port: &Port, at: Rect, page: egui::Vec2) {
     }
     if r.hovered() || r.has_focus() {
         // Its page is likely next, so its picture is fetched already.
-        app.art.expect(ui.ctx(), port, super::game::picture(page, &status, app.state.installed(&port.id).is_some()));
+        app.art.expect(ui.ctx(), port, super::game::picture(page, port, &status, app.state.installed(&port.id).is_some()));
     }
     // With the keys, moving along the list opens each one, as a click does.
     if r.clicked() || (came && keys_in_use(ui.ctx())) {

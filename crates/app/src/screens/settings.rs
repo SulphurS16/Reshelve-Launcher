@@ -52,7 +52,7 @@ fn rows(app: &mut App, ui: &mut Ui) {
     row(ui, &tr("language"), |ui| {
         let mut all = vec![(None, tr("system-language"))];
         all.extend(text::languages().map(|(code, name)| (Some(code.to_owned()), name.to_owned())));
-        pick(ui, &mut app.settings.language, &all, &tr("language"), 240.0);
+        pick(ui, &mut app.settings.language, &all, &tr("language"), 240.0, &|_| false);
     });
     let folder = app.settings.library(&app.places).display().to_string();
     row_of(ui, Said { name: &tr("library-folder"), below: &folder, ..Said::default() }, 66.0, |ui| {

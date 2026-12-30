@@ -22,7 +22,6 @@ pub const GITHUB: &str = "\u{e576}";
 pub const HEART: &str = "\u{e2a8}";
 pub const IMPORT: &str = "\u{e010}";
 pub const KEY: &str = "\u{e2d6}";
-pub const LIGHTNING: &str = "\u{e2de}";
 pub const LIST: &str = "\u{e2f0}";
 pub const LOCK: &str = "\u{e2fa}";
 pub const LOGS: &str = "\u{e23a}";

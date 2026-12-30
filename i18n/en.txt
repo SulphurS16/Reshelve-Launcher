@@ -459,6 +459,7 @@ No
 Shaders and Logs
 Move...
 Moving, {} %
+DLSS couldn't start. Choose it again to try it once more.
 Update Folder
 Checking the game's files...
 The game folder isn't there.

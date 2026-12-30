@@ -11,6 +11,7 @@ use launcher_platform::Places;
 
 use crate::catalog::{Asks, Port, Shaders};
 use crate::install::Where;
+use crate::notes;
 use crate::pc_settings::Pc;
 
 /// A port's program, ready to be asked.
@@ -53,6 +54,8 @@ pub enum Made {
 const TRIES: u32 = 8;
 /// How long it may take to stop. The graphics driver finishes what it is at.
 const PATIENCE: Duration = Duration::from_secs(6);
+/// How long it may take to pick its settings. It measures the graphics card for that.
+const PATIENCE_TO_PICK: Duration = Duration::from_secs(20);
 
 impl Program<'_> {
     fn asks(&self) -> Option<&Asks> {
@@ -100,7 +103,7 @@ impl Program<'_> {
             match child.try_wait() {
                 Ok(Some(s)) => break s.code().map(|c| c as u32),
                 Ok(None) if cancel.load(Ordering::Relaxed) => {
-                    end(&mut child);
+                    self.end(&mut child);
                     break None;
                 }
                 Ok(None) => std::thread::sleep(Duration::from_millis(20)),
@@ -108,6 +111,35 @@ impl Program<'_> {
             }
         };
         Answer { code, lines: said.and_then(|s| s.join().ok()).unwrap_or_default() }
+    }
+
+    /// Asks something for which the program opens the graphics card. One that ends without a word then did so
+    /// inside the driver, most likely at the start of what DLSS runs on. It goes around that from the next time
+    /// on, so it is asked once more.
+    fn ask_card(&self, args: &[String]) -> Answer {
+        let known = |c: u32| c < 100 || self.shaders().is_some_and(|s| s.gives_up.contains(&c));
+        let never = AtomicBool::new(false);
+        let first = self.ask(args, &[], &never);
+        if first.code.is_none_or(known) {
+            return first;
+        }
+        log::warn!("{} ended with {:?} when it was asked {args:?}", self.port.port, first.code);
+        self.ask(args, &[], &never)
+    }
+
+    /// Closes a program's input, which asks it to end, and ends it by force when it takes too long.
+    fn end(&self, child: &mut Child) {
+        drop(child.stdin.take());
+        let since = Instant::now();
+        while matches!(child.try_wait(), Ok(None)) && since.elapsed() < PATIENCE {
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        if matches!(child.try_wait(), Ok(None)) {
+            log::warn!("a program didn't end by itself and is ended");
+            _ = child.kill();
+            _ = child.wait();
+            notes::ended_by_somebody(self.port, self.at);
+        }
     }
 
     /// Whether a folder holds a copy of the game the port can use, and what is wrong with it otherwise. None:
@@ -140,7 +172,7 @@ impl Program<'_> {
         let program = self.port.here().map(|r| self.folder.join(&r.program)).unwrap_or_default();
         let word = asks.suits.as_ref().and_then(|s| s.word.as_deref());
         if when(&file) < when(&program) {
-            let a = self.ask(&asks.pc, &[], &AtomicBool::new(false));
+            let a = self.ask_card(&asks.pc);
             log::info!("{} looked at this PC and ended with {:?}", self.port.port, a.code);
             // Some say it and leave the file to the game.
             if a.lines.iter().any(|l| l.starts_with("fsr ")) {
@@ -152,7 +184,7 @@ impl Program<'_> {
 
     /// The settings that suit this PC, and what its graphics card is called.
     pub fn suits(&self, pc: &Pc) -> Option<(Vec<(String, String)>, String)> {
-        let s = self.asks()?.suits.as_ref()?;
+        let s = self.asks()?.suits.as_ref().filter(|s| !s.by_start)?;
         let with = s.with.iter().map(|(k, v)| (k.clone(), v.clone()));
         if s.word.is_some() {
             return (!pc.first.is_empty()).then(|| (pc.first.iter().cloned().chain(with).collect(), pc.cards.first().cloned().unwrap_or_default()));
@@ -163,6 +195,49 @@ impl Program<'_> {
         Some((set, about.split(" (").next().unwrap_or_default().trim().to_owned()))
     }
 
+    /// Whether the settings that suit this PC are only picked as the game starts.
+    pub fn picks_by_start(&self) -> bool {
+        self.asks().and_then(|a| a.suits.as_ref()).is_some_and(|s| s.by_start)
+    }
+
+    /// Has them picked by a start that is ended as soon as they are in the settings' `file`. Nothing of it is
+    /// seen but a window behind all others for a moment. Whether they are there.
+    pub fn pick_by_start(&self, file: &Path) -> bool {
+        let start = self.port.starts().cloned().unwrap_or_default();
+        let args: Vec<String> = start.args.iter().chain(&start.unprepared).cloned().collect();
+        let Some(mut c) = self.command(&args, &[]) else { return false };
+        let mut child = match c.envs(&start.quiet).args(&start.quiet_args).spawn() {
+            Ok(c) => c,
+            Err(e) => {
+                log::warn!("{} can't be started to pick its settings: {e}", self.port.port);
+                return false;
+            }
+        };
+        let since = Instant::now();
+        let long = || file.metadata().map_or(0, |m| m.len());
+        let mut last = 0;
+        let there = loop {
+            std::thread::sleep(Duration::from_millis(40));
+            // Written to its end once it grows no more.
+            let now = long();
+            if now > 0 && now == last {
+                break true;
+            }
+            last = now;
+            if !matches!(child.try_wait(), Ok(None)) || since.elapsed() > PATIENCE_TO_PICK {
+                break long() > 0;
+            }
+        };
+        log::info!("{} picked its settings: {there}, after {} ms", self.port.port, since.elapsed().as_millis());
+        _ = child.kill();
+        _ = child.wait();
+        notes::ended_by_somebody(self.port, self.at);
+        for l in self.asks().and_then(|a| a.suits.as_ref()).iter().flat_map(|s| &s.leaves) {
+            _ = std::fs::remove_file(l.replace("{cache}", &self.at.cache.to_string_lossy()));
+        }
+        there
+    }
+
     fn shaders(&self) -> Option<&Shaders> {
         self.asks()?.shaders.as_ref()
     }
@@ -171,7 +246,7 @@ impl Program<'_> {
     /// is nothing to make, or it can't be said.
     pub fn is_made(&self) -> Option<bool> {
         let s = self.shaders()?;
-        let a = self.ask(&s.made, &[], &AtomicBool::new(false));
+        let a = self.ask_card(&s.made);
         if !a.fine() {
             log::info!("{} can't say whether its shaders are made: {:?}", self.port.port, a.code);
             return None;
@@ -256,7 +331,7 @@ impl Program<'_> {
                 if let Some(s) = &stop {
                     _ = std::fs::write(s, "stop\n");
                 }
-                end(&mut child);
+                self.end(&mut child);
                 break None;
             }
             std::thread::sleep(Duration::from_millis(60));
@@ -275,20 +350,6 @@ fn part(line: &str) -> Option<f32> {
     match (w.next(), w.next(), w.next()) {
         (Some(Ok(n)), Some(Ok(of)), None) if of > 0.0 => Some((n / of).clamp(0.0, 1.0) as f32),
         _ => None,
-    }
-}
-
-/// Closes a program's input, which asks it to end, and ends it by force when it takes too long.
-fn end(child: &mut Child) {
-    drop(child.stdin.take());
-    let since = Instant::now();
-    while matches!(child.try_wait(), Ok(None)) && since.elapsed() < PATIENCE {
-        std::thread::sleep(Duration::from_millis(20));
-    }
-    if matches!(child.try_wait(), Ok(None)) {
-        log::warn!("a program didn't end by itself and is ended");
-        _ = child.kill();
-        _ = child.wait();
     }
 }
 

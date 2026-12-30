@@ -438,6 +438,7 @@ No	아니요
 Shaders and Logs	Shader 및 로그
 Move...	이동...
 Moving, {} %	이동 중 ({} %)
+DLSS couldn't start. Choose it again to try it once more.	DLSS를 시작하지 못했습니다. 다시 선택하면 한 번 더 시도합니다.
 Update Folder	업데이트 폴더
 Checking the game's files...	게임 파일 검사 중...
 The game folder isn't there.	게임 폴더를 찾을 수 없습니다.

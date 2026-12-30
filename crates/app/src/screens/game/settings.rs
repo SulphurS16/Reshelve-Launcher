@@ -26,6 +26,8 @@ const OWN: &str = "\u{1}";
 /// What the player did.
 enum Change {
     Set(String, String),
+    /// DLSS once more, which couldn't start.
+    Try(String, String),
     Ask(Ask),
 }
 
@@ -38,7 +40,7 @@ pub fn show(app: &mut App, ui: &mut Ui, port: &Port, status: &Status) {
         app.page = GAME.to_owned();
     }
     if pages(ui, &mut app.page, &all) {
-        app.new_part(ui.ctx());
+        app.new_part();
     }
     ui.add_space(16.0);
 
@@ -139,7 +141,8 @@ fn list(app: &mut App, ui: &mut Ui, port: &Port, known: &Known, rows: &[Row], of
                     look(r, &mut |h| {
                         let (name, idle) = (say(&r.label), h.idle(s, r));
                         let hint = r.hint.as_ref().map(|t| say(t)).unwrap_or_default();
-                        let said = Said { name: &name, below: idle.as_deref().unwrap_or_default(), hint: &hint, idle: idle.is_some() };
+                        let failed = dlss_failed(r, h, known).then(|| tr("dlss-failed"));
+                        let said = Said { name: &name, below: idle.as_ref().or(failed.as_ref()).map_or("", String::as_str), hint: &hint, idle: idle.is_some() };
                         row_of(ui, said, ROW, |ui| new.extend(control(ui, port, s, r, h, known, &name, (wide * 0.46).clamp(180.0, 270.0))));
                     });
                 }
@@ -149,6 +152,7 @@ fn list(app: &mut App, ui: &mut Ui, port: &Port, known: &Known, rows: &[Row], of
     for c in new {
         match c {
             Change::Set(row, value) => app.engine.set(&port.id, &row, &value),
+            Change::Try(row, value) => app.engine.try_dlss(&port.id, &row, &value),
             Change::Ask(a) => {
                 app.typed.clear();
                 app.ask = Some(a);
@@ -183,18 +187,28 @@ fn control(ui: &mut Ui, port: &Port, s: &Settings, r: &Row, here: &Here, known: 
         return steps(ui, at, &names, name, width).map(|n| Change::Set(r.id().to_owned(), all[n].0.clone()));
     }
     let mut value = now;
-    if !pick(ui, &mut value, &all, name, width) {
+    // DLSS that couldn't start is tried again by choosing it, though it is chosen already.
+    let dlss = |v: &str| r.needs.get(v) == Some(&Need::Dlss) && port.dlss.is_some();
+    let failed = dlss_failed(r, here, known);
+    if !pick(ui, &mut value, &all, name, width, &|v| failed && dlss(v)) {
         return None;
     }
     let id = port.id.clone();
     let row = r.id().to_owned();
     Some(if value == OWN {
         Change::Ask(Ask::Number { id, row })
-    } else if r.needs.get(&value) == Some(&Need::Dlss) && port.dlss.is_some() && !known.dlss {
+    } else if dlss(&value) && !known.dlss {
         Change::Ask(Ask::Dlss { id, row, value })
+    } else if dlss(&value) && failed {
+        Change::Try(row, value)
     } else {
         Change::Set(row, value)
     })
+}
+
+/// Whether this is the setting with DLSS among its choices, which this PC can do and which couldn't start.
+fn dlss_failed(r: &Row, here: &Here, known: &Known) -> bool {
+    known.dlss_failed && here.pc.dlss && r.needs.values().any(|n| *n == Need::Dlss)
 }
 
 /// Whether these are many numbers from the least to the most, which are quicker to choose on a line.

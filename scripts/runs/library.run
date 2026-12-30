@@ -3,7 +3,7 @@
 size 1200 780
 wait "Demon's Souls, Not Installed"
 chosen "Demon's Souls, Not Installed"
-wait "Shadow of the Colossus, Coming Soon"
+wait "inFAMOUS Second Son, Coming Soon"
 expect "GitHub"
 expect "Discord"
 expect "Report a Bug"
@@ -11,15 +11,13 @@ wait "New in *" 20
 never "Overview"
 never "More"
 shot library
-hover "Shadow of the Colossus, Coming Soon"
+hover "inFAMOUS Second Son, Coming Soon"
 shot pointed-at
-# A calm fade from one game to the next.
-click "Shadow of the Colossus, Coming Soon"
-glance fade-1
-glance fade-2
-glance fade-3
-wait "SOTC-Port *"
-chosen "Shadow of the Colossus, Coming Soon"
+# Another page is there at once, without a fade.
+turns "The Last Guardian, Not Installed"
+turns "inFAMOUS Second Son, Coming Soon"
+wait "ISS-Port *"
+chosen "inFAMOUS Second Son, Coming Soon"
 never "Report a Bug"
 never "Install"
 shot coming
@@ -37,14 +35,14 @@ wait "Demon's Souls, Not Installed"
 file "roaming/{id}/settings.toml" "library-open = true"
 click "Demon's Souls, Not Installed"
 wait "New in *" 20
-click "Settings"
+turns "Settings"
 wait "Library Folder"
 chosen "Dark"
 shot settings
 click "Light"
 chosen "Light"
 shot settings-light
-click "Back"
+turns "Back"
 wait "Demon's Souls, Not Installed"
 shot library-light
 click "Close the Library"
@@ -60,10 +58,10 @@ size 760 520
 gone "Demon's Souls, Not Installed"
 shot narrow
 click "Library"
-wait "Shadow of the Colossus, Coming Soon"
+wait "inFAMOUS Second Son, Coming Soon"
 shot narrow-over
-click "Shadow of the Colossus, Coming Soon"
-wait "SOTC-Port *"
+click "inFAMOUS Second Son, Coming Soon"
+wait "ISS-Port *"
 gone "Demon's Souls, Not Installed"
 key Escape
 wait "Demon's Souls, Not Installed"

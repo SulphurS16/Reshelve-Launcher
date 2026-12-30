@@ -48,7 +48,7 @@ unprepared = "--unprepared"
 # Only in the launcher's own test runs, silent and behind every other window.
 quiet-args = ["--behind"]
 # What is said when it ends with one of these codes. Any other one just stopped with an error.
-ends = { 1 = "The game was closed by another program.", 2 = "The game was started the wrong way. Use the launcher.", 3 = "The graphics driver stopped responding. Updating it may help.", 4 = "The game is already running.", 5 = "The game's files weren't found.", 6 = "The game's files are incomplete or damaged.", 7 = "The port needs Shadow of the Colossus with update 1.01.", 8 = "The game needs Vulkan 1.3. Updating your graphics driver may help.", 9 = "The port can't write to its folder. The disk may be full.", 10 = "Another program is blocking the game. Close overlays and try again.", 11 = "Your processor is too old for the game.", 12 = "The game couldn't start. The logs show what happened.", 13 = "Your PC ran out of memory. Close other programs and try again.", 14 = "This version of the game isn't supported yet. Please report it.", 101 = "The game crashed. The logs show what happened." }
+ends = { 1 = "The game was closed by another program.", 3221225786 = "The game was closed by another program.", 1073807364 = "The game was closed by another program.", 2 = "The game was started the wrong way. Use the launcher.", 3 = "The graphics driver stopped responding. Updating it may help.", 4 = "The game is already running.", 5 = "The game's files weren't found.", 6 = "The game's files are incomplete or damaged.", 7 = "The port needs Shadow of the Colossus with update 1.01.", 8 = "The game needs Vulkan 1.3. Updating your graphics driver may help.", 9 = "The port can't write to its folder. The disk may be full.", 10 = "Another program is blocking the game. Close overlays and try again.", 11 = "Your processor is too old for the game.", 12 = "The game couldn't start. The logs show what happened.", 13 = "Your PC ran out of memory. Close other programs and try again.", 14 = "This version of the game isn't supported yet. Please report it.", 101 = "The game crashed. The logs show what happened." }
 
 [asks.windows]
 check = ["--check-game", "{game}"]
@@ -76,6 +76,12 @@ key = "trophy-key.txt"
 folder = "{cache}/upscalers"
 beside = "upscalers"
 files = ["nvngx_dlss.dll"]
+
+# Notes about what the graphics driver is at, so that the next start goes around what ended this one.
+[notes]
+dlss-failed = ["{cache}/native-upscaler-lacks-dlss.txt"]
+dlss-tried = ["{cache}/native-upscaler-trial-dlss.txt", "{cache}/native-upscaler-ended-dlss.txt"]
+at-work = { "{cache}/native-upscaler-trial-*" = 20, "{cache}/native-binaries.now" = 600 }
 
 [saves]
 folder = "saves"

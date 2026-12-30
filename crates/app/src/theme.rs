@@ -140,7 +140,9 @@ pub fn apply(ctx: &egui::Context, look: Look) {
             (TextStyle::Monospace, regular(14.0)),
         ]
         .into();
-        s.animation_time = 0.12;
+        // Nothing of egui's own fades in, such as its menus and dialogs. The controls' soft changes have a time of
+        // their own (`widgets::SOON`).
+        s.animation_time = 0.0;
         s.interaction.selectable_labels = false;
         s.interaction.tooltip_delay = 0.45;
         s.spacing.item_spacing = Vec2::new(12.0, 8.0);

@@ -11,6 +11,8 @@
 //! wait "Install" 20        until something with that name is there (10 seconds if none are given)
 //! gone "Installing"        until nothing has that name
 //! click "Settings" 2       with the mouse, the second one of that name from the top
+//! turns "Settings"         clicks it, and every frame from then on has the old page whole or the new one whole,
+//!                          never anything between the two
 //! hover "Install"
 //! key Tab                  a key, by egui's names
 //! pad South                a button of a controller only this run has. More of them one after the other
@@ -77,6 +79,29 @@ struct Named {
     over: bool,
 }
 
+/// A page that is being turned, frame by frame.
+struct Turn {
+    /// The pictures so far, by their number, and how many were asked for.
+    shots: Arc<Mutex<std::collections::BTreeMap<u32, egui::ColorImage>>>,
+    asked: u32,
+    since: Instant,
+}
+
+impl Turn {
+    /// Asks for a picture of the next frame.
+    fn look(&mut self, ctx: &Context) {
+        let (shots, n, again) = (self.shots.clone(), self.asked, ctx.clone());
+        self.asked += 1;
+        ctx.send_viewport_cmd(ViewportCommand::Screenshot(egui::ScreenshotCallback::new(move |picture| {
+            shots.lock().unwrap().insert(n, (*picture).clone());
+            again.request_repaint();
+        })));
+    }
+}
+
+/// How many frames are looked at after a click. A fade of a tenth of a second would show in them.
+const FRAMES: u32 = 14;
+
 pub struct Driver {
     steps: VecDeque<Step>,
     /// The test folder, which the paths in a script start from.
@@ -102,6 +127,7 @@ pub struct Driver {
     idle: Option<(Instant, u32)>,
     /// While its pace is taken: since when, the frames so far, when the last one was and the longest wait.
     pace: Option<(Instant, u32, Instant, Duration)>,
+    turn: Option<Turn>,
     /// What it was drawn for then, and how often.
     causes: std::collections::BTreeMap<String, u32>,
     done: bool,
@@ -142,6 +168,7 @@ impl Driver {
             screen: Rect::NOTHING,
             idle: None,
             pace: None,
+            turn: None,
             causes: Default::default(),
             done: false,
             said: false,
@@ -247,6 +274,63 @@ impl Driver {
         })));
     }
 
+    /// Clicks and looks at every frame that follows. Says how it went once it is over.
+    fn turning(&mut self, ctx: &Context, name: &str) -> Option<Result<String, String>> {
+        let calm = crate::art::LOADING.load(Ordering::SeqCst) == 0;
+        let Some(turn) = &mut self.turn else {
+            // The mouse goes there first, and everything comes to rest.
+            let Some(at) = self.find(name, 1).map(|x| x.rect.center()) else {
+                return (self.since.elapsed() > Duration::from_secs(5)).then(|| Err("nothing has that name".into()));
+            };
+            if self.mouse != at {
+                self.move_to(at);
+                self.since = Instant::now();
+            } else if !calm {
+                self.since = Instant::now();
+            } else if self.since.elapsed() > Duration::from_millis(500) {
+                self.turn = Some(Turn { shots: Arc::default(), asked: 0, since: Instant::now() });
+            }
+            return None;
+        };
+        // One as it was, one of every frame from the press on, and one when all is at rest.
+        if turn.asked <= FRAMES {
+            if turn.asked == 1 {
+                for pressed in [true, false] {
+                    self.queue.push_back(vec![Event::PointerButton { pos: self.mouse, button: PointerButton::Primary, pressed, modifiers: Modifiers::NONE }]);
+                }
+            }
+            turn.look(ctx);
+            (turn.since, self.settle) = (Instant::now(), 0);
+            return None;
+        }
+        if turn.asked == FRAMES + 1 {
+            if !calm {
+                turn.since = Instant::now();
+            } else if turn.since.elapsed() > Duration::from_millis(600) {
+                turn.look(ctx);
+            }
+            return None;
+        }
+        let shots = turn.shots.lock().unwrap();
+        if (shots.len() as u32) < turn.asked {
+            return None;
+        }
+        let (old, new) = (&shots[&0], &shots[&(FRAMES + 1)]);
+        let whole = apart(old, new);
+        // Which of the two each frame is, by the share of it that is something else. A light that comes up under the
+        // mouse is less than that.
+        let seen: Vec<(f32, f32)> = (1..=FRAMES).map(|n| (apart(&shots[&n], old), apart(&shots[&n], new))).collect();
+        let same = (whole / 4.0).min(0.02);
+        let first = seen.iter().position(|(_, new)| *new < same);
+        let told = seen.iter().map(|(old, new)| format!("{:.1}/{:.1}", old * 100.0, new * 100.0)).collect::<Vec<_>>().join(" ");
+        Some(match first {
+            _ if whole < 0.005 => Err("the page stayed the same".into()),
+            // The first frame may have the press alone, and the next one has the click.
+            Some(n) if n <= 1 && seen[..n].iter().all(|(old, _)| *old < same) && seen[n..].iter().all(|(_, new)| *new < same) => Ok(format!("there at once ({told})")),
+            _ => Err(format!("something else was seen on the way, in percent apart from the old and the new page in each frame {told}")),
+        })
+    }
+
     fn move_to(&mut self, to: Pos2) {
         // Two moves, as a real mouse never jumps onto a button in one.
         let half = self.mouse + (to - self.mouse) * 0.5;
@@ -343,6 +427,19 @@ impl Driver {
                     _ => {}
                 }
             }
+            "turns" => match self.turning(ctx, word(1)) {
+                None => {}
+                Some(done) => {
+                    self.turn = None;
+                    match done {
+                        Ok(said) => {
+                            self.say(&said);
+                            self.next();
+                        }
+                        Err(why) => self.fail(ctx, &why),
+                    }
+                }
+            },
             "key" => match Key::from_name(word(1)) {
                 Some(key) => {
                     self.next();
@@ -546,6 +643,15 @@ fn fits(name: &str, text: &str) -> bool {
         left = &left[at + p.len()..];
     }
     left.ends_with(last)
+}
+
+/// The share of two pictures that isn't the same to the eye.
+fn apart(a: &egui::ColorImage, b: &egui::ColorImage) -> f32 {
+    if a.resolution() != b.resolution() {
+        return 1.0;
+    }
+    let other = a.as_raw().chunks_exact(4).zip(b.as_raw().chunks_exact(4)).filter(|(x, y)| x.iter().zip(*y).any(|(p, q)| p.abs_diff(*q) > 12)).count();
+    other as f32 / (a.as_raw().len() / 4).max(1) as f32
 }
 
 /// A path in which a folder called `*` is the one that was written in last.

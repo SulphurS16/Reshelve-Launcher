@@ -438,6 +438,7 @@ No	Ei
 Shaders and Logs	Shaderit ja lokit
 Move...	Siirrä...
 Moving, {} %	Siirretään, {} %
+DLSS couldn't start. Choose it again to try it once more.	DLSS ei käynnistynyt. Valitse se uudelleen, niin sitä yritetään vielä kerran.
 Update Folder	Päivityksen kansio
 Checking the game's files...	Tarkistetaan pelin tiedostoja...
 The game folder isn't there.	Pelikansiota ei löydy.

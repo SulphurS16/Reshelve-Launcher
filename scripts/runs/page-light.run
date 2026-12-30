@@ -8,29 +8,31 @@
 # Wide enough for Prepare Shaders and the star beside each other.
 size 1600 900
 wait "Demon's Souls, Ready" 20
-wait "New in 0.3.0" 20
+wait "New in 0.3.*" 20
 wait "Achievements, 17 of 37"
 wait "Liked it? Star it on GitHub" 5
 shot overview
+idle 1500
 click "More"
 wait "Uninstall"
 shot more
 key Escape
-click "Settings"
+# Each part is there at once, without a fade.
+turns "Settings"
 wait "Game Folder"
-click "Graphics"
+turns "Graphics"
 wait "Upscaling"
 shot settings
 scroll -700
 shot settings-down
-click "Achievements"
+turns "Achievements"
 wait "17 of 37"
 shot achievements
-click "Saves"
+turns "Saves"
 wait "Back Up Now"
 shot saves
-click "Shadow of the Colossus, *"
-wait "SOTC-Port *"
+turns "inFAMOUS Second Son, *"
+wait "ISS-Port *"
 shot coming
 click "Demon's Souls, Ready"
 size 760 520

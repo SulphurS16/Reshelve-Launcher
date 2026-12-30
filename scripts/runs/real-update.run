@@ -1,0 +1,54 @@
+# The real thing: a port in an older version, unzipped by hand as players have it, taken to the newest one by its
+# own page on GitHub, played, taken back and forward again. The player's own things stay. What GitHub says is its last
+# answer, so a run that asks comes first (real-install.run), and the older versions lie beside the finished
+# packages. Wants local/samples, and to be started with --one. Not while somebody plays or measures on this PC.
+#! minutes 12
+#! each Demon's Souls | regaliant | Regaliant-0.2.3.zip
+#! each Demon's Souls | regaliant | Regaliant-0.3.1.zip
+#! each The Last Guardian | tlg | TLG-Port-0.8.3.zip
+#! release {third} home/Games/Port
+#! write roaming/{id}/settings.toml | while-playing = "stay-open"
+#! write home/Games/Port/upscalers/nvngx_dlss.dll | the player's own
+#! write roaming/Regaliant/pcsettings.txt | Setting_PC_Bloom = 0\nSetting_PC_AntiAliasing = 2\n
+#! write roaming/Regaliant/saves/9/PPSA01341/SAVEDATA0PlayerProfile0/USR-DATA | a save
+#! write roaming/TLG/settings.txt | bloom = off\n
+#! write roaming/TLG/saves/9/CUSA03627/sdmemory/memory.dat | a save
+size 1200 780
+wait "{this}, Update Available" 30
+click "{this}, Update Available"
+wait "Update"
+wait "New in *"
+shot before
+click "Update"
+wait "Version * is installed." 300
+wait "{this}, Ready"
+shot after
+# As in real-install.run.
+append "home/Games/Port/{that}-release.txt" "x"
+file "home/Games/Port/upscalers/nvngx_dlss.dll" "the player's own"
+remove "home/Games/Port/upscalers/nvngx_dlss.dll"
+click "Saves"
+wait "Today *, Before an Update"
+click "Overview"
+answer "{first {that}-game.txt}"
+click "Choose Game Folder"
+wait "Prepare Shaders" 90
+click "Play"
+wait "Play Anyway"
+click "Play Anyway"
+wait "Running" 10
+sleep 40000
+shot running
+close-game
+gone "Running" 60
+never "Open Logs"
+wait "Play Time, *, Last played today"
+click "More"
+wait "Go Back to 0.*"
+click "Go Back to 0.*"
+wait "Version 0.* is installed." 60
+wait "{this}, Update Available"
+shot back
+click "Update"
+wait "Version * is installed." 300
+wait "{this}, Ready"

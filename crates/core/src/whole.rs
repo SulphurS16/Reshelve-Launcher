@@ -92,7 +92,7 @@ pub fn lacking(list: &FileList, files: &mut Files, cancel: &AtomicBool) -> io::R
     const LONGEST: usize = 259;
     let long = |n: &&&str| folders.iter().any(|f| f.to_string_lossy().encode_utf16().count() + 1 + n.len() > LONGEST);
     let too_long = cfg!(windows) && gone.iter().filter(long).count() * 2 > gone.len();
-    let mut gone: Vec<&str> = if too_long { gone } else { without_other_voices(list, &all, gone) };
+    let mut gone: Vec<&str> = if too_long { gone } else { without_other_voices(list, &all, without_shadows(list, &all, gone)) };
     gone.sort_unstable();
     Ok(gone.first().map(|f| Lacking { files: gone.len(), first: (*f).to_owned(), too_long }))
 }
@@ -115,6 +115,22 @@ fn without_other_voices<'a>(list: &FileList, all: &BTreeSet<&'a str>, gone: Vec<
         return gone;
     }
     gone.into_iter().filter(|n| language(n).is_none_or(|l| !none.contains(l))).collect()
+}
+
+/// The shape a marked one is made of: `wall.cmsh` for `wall_d97b4a9f.cmsh`.
+fn unmarked(name: &str) -> Option<String> {
+    let (stem, ending) = name.rsplit_once('.')?;
+    let (shape, mark) = stem.rsplit_once('_')?;
+    (mark.len() == 8 && mark.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))).then(|| format!("{shape}.{ending}"))
+}
+
+/// Leaves out shapes that only cast a shadow, where the one each is made of is there. Many copies have lost one
+/// such file, the one with the longest path of them all, and play as well without it.
+fn without_shadows<'a>(list: &FileList, all: &BTreeSet<&'a str>, gone: Vec<&'a str>) -> Vec<&'a str> {
+    let Some(word) = &list.shadows else { return gone };
+    let lost: HashSet<&str> = gone.iter().copied().collect();
+    let there = |n: &str| all.contains(n) && !lost.contains(n);
+    gone.iter().copied().filter(|n| !(n.contains(word.as_str()) && unmarked(n).is_some_and(|o| there(&o)))).collect()
 }
 
 /// What tells one copy from another, so that one found whole isn't gone through again.
@@ -142,7 +158,7 @@ mod tests {
         let root = std::env::temp_dir().join(format!("launcher-whole-{}", std::process::id()));
         _ = std::fs::remove_dir_all(&root);
         let (game, update) = (root.join("game"), root.join("update"));
-        let list = FileList { file: "work/list".into(), voices: Some("voices/".into()) };
+        let list = FileList { file: "work/list".into(), voices: Some("voices/".into()), shadows: Some("_shade_".into()) };
         let all = ["top.txt", "ui/a.x", "ui/B.x", "voices/en/1", "voices/en/2", "voices/fr/1", "voices/fr/2"];
         // Numbers stand before the names, some of which look like the beginning of one.
         let mut text = vec![4, 0, b'$', b'/', 1, 0];
@@ -166,6 +182,19 @@ mod tests {
         assert_eq!(Lacking { files: 2, first: String::new(), too_long: true }.said(Path::new("D:/x"))[1], "The folder's path is too long. Copy the game again to a short one, such as D:\\Games.");
         assert!(mark(&list, &update).unwrap().contains("update"));
         _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn a_shadow_nobody_misses_is_not_missing() {
+        assert_eq!(unmarked("a/wall_shade_d97b4a9f.cmsh").as_deref(), Some("a/wall_shade.cmsh"));
+        assert_eq!([unmarked("a/wall_shade.cmsh"), unmarked("a/wall_D97B4A9F.cmsh"), unmarked("a/wall_basement.cmsh"), unmarked("wall")], [None, None, None, None]);
+        let list = FileList { file: String::new(), voices: None, shadows: Some("_shade_".into()) };
+        let (shadow, seen) = ("a/wall_shade_d97b4a9f.cmsh", "a/wall_950cdca5.cmsh");
+        let all = BTreeSet::from([shadow, seen, "a/wall_shade.cmsh", "a/wall.cmsh"]);
+        assert!(without_shadows(&list, &all, vec![shadow]).is_empty());
+        // One that is seen has lost its colours, and a shadow without the shape it is made of is gone for good.
+        assert_eq!(without_shadows(&list, &all, vec![seen]), [seen]);
+        assert_eq!(without_shadows(&list, &all, vec![shadow, "a/wall_shade.cmsh"]), [shadow, "a/wall_shade.cmsh"]);
     }
 
     /// The player's own copy, `GAME`. Only reads.

@@ -47,6 +47,8 @@ struct Faults {
     limit: bool,
     gone: bool,
     none: bool,
+    /// GitHub's servers for files can't be reached, and something else answers in their place.
+    no_files: bool,
     own_dead: bool,
     own_dies: bool,
 }
@@ -142,7 +144,7 @@ impl Github {
     }
 
     /// The fake port's entry, as the launcher's catalog holds the real ones.
-    pub fn write_catalog(&self, folder: &Path, with_game: bool) -> std::io::Result<()> {
+    pub fn write_catalog(&self, folder: &Path, with_game: bool, picks: bool) -> std::io::Result<()> {
         std::fs::create_dir_all(folder.join("testport"))?;
         std::fs::write(folder.join("ports.toml"), "ports = [\"testport\"]\n")?;
         let key = self.public_key();
@@ -153,7 +155,10 @@ impl Github {
         } else {
             ("", "")
         };
-        let entry = entry.replace("GAME-CHECK", check).replace("GAME-FILES", files);
+        // Such a port keeps the game's folder apart from its settings.
+        let files = if picks { "[game-files]\nrecord = \"game.txt\"\nversion = \"1.03\"" } else { files };
+        let suits = if picks { "suits = { by-start = true, leaves = [\"{cache}/running.txt\"] }" } else { "" };
+        let entry = entry.replace("GAME-CHECK", check).replace("GAME-FILES", files).replace("SUITS", suits);
         std::fs::write(folder.join("testport/port.toml"), entry)
     }
 
@@ -202,6 +207,7 @@ impl Github {
             "slow" => s.faults.slow = Some(number()?),
             "limit" => s.faults.limit = true,
             "gone" => s.faults.gone = true,
+            "no-files" => s.faults.no_files = true,
             "own-dead" => s.faults.own_dead = true,
             "own-dies" => s.faults.own_dies = true,
             _ => return Err(format!("{what}: no such thing")),
@@ -261,7 +267,14 @@ impl Github {
                 }
             } else if let Some(p) = self.packages.iter().find(|p| path == format!("/repos/{}/releases/latest", p.repository)) {
                 self.package(&mut to, p, &faults)?;
-            } else if let Some(name) = path.strip_prefix("/NVIDIA/").and_then(|p| p.rsplit('/').next()) {
+            } else if path.starts_with("/NVIDIA/") && faults.no_files {
+                // The line's owner sends a page of its own instead.
+                answer(&mut to, "200 OK", &[], b"<html>Not here</html>")?;
+            } else if let Some(name) = path.strip_prefix("/NVIDIA/").or(path.strip_prefix("/repos/NVIDIA/")).and_then(|p| p.split('?').next()?.rsplit('/').next()) {
+                if path.starts_with("/repos/") && !heads.get("accept").is_some_and(|a| a.contains("raw")) {
+                    answer(&mut to, "200 OK", &[("content-type", "application/json")], b"{\"encoding\":\"none\"}")?;
+                    continue;
+                }
                 match self.nvidia.as_ref().and_then(|f| std::fs::read(f.join(name)).ok()) {
                     Some(bytes) if !self.file(&mut to, &bytes, range.as_deref(), &faults)? => return Ok(()),
                     Some(_) => {}

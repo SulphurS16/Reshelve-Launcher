@@ -438,6 +438,7 @@ No	Nie
 Shaders and Logs	Shadery i logi
 Move...	Przenieś...
 Moving, {} %	Przenoszenie, {} %
+DLSS couldn't start. Choose it again to try it once more.	Nie udało się uruchomić DLSS. Wybierz je ponownie, aby spróbować jeszcze raz.
 Update Folder	Folder aktualizacji
 Checking the game's files...	Sprawdzanie plików gry...
 The game folder isn't there.	Nie ma folderu gry.

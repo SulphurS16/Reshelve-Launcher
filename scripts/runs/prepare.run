@@ -27,6 +27,16 @@ wait "Play"
 wait "Prepare Shaders"
 file "home/Games/Testport/unprepared.txt"
 no-file "roaming/Testport/started.txt"
+# A program that doesn't end when it is asked to is ended, and what its graphics driver was at then isn't what ended
+# it. So its note about that goes too.
+append "home/Games/Testport/stuck.txt" "x"
+click "Prepare Shaders"
+wait "Preparing shaders, *"
+file "local/Testport/trial-shader.txt"
+click "Stop"
+wait "Prepare Shaders" 15
+no-file "local/Testport/trial-shader.txt"
+remove "home/Games/Testport/stuck.txt"
 # It goes on where it was, over a crash.
 append "home/Games/Testport/crash-at.txt" "35"
 click "Settings"

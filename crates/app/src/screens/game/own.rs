@@ -190,7 +190,7 @@ pub fn shaders(app: &App, ui: &mut Ui, port: &Port, status: &Status, known: &Kno
             }
         } else if matches!(now, Shaders::Missing | Shaders::Nearly) || !known.own.ready() {
             ui.add_enabled_ui(*status == Status::Ready && known.own.ready(), |ui| {
-                if Button::new(&tr("prepare"), Kind::Plain).icon(icons::LIGHTNING).show(ui).clicked() {
+                if Button::new(&tr("prepare"), Kind::Plain).show(ui).clicked() {
                     app.engine.prepare(&port.id);
                 }
             });

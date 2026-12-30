@@ -17,5 +17,7 @@ accepted = [
     "Unlicense",
 ]
 targets = ["x86_64-pc-windows-msvc"]
+# The launcher itself is under the GNU GPL, whose text is the package's LICENSE.txt.
+private = { ignore = true }
 ignore-build-dependencies = true
 ignore-dev-dependencies = true

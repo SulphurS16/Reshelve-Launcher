@@ -1,7 +1,8 @@
 # Third-party parts
 
 What in this repository isn't SulphurS16's own, where it came from and under which license. The
-launcher itself is under the GNU General Public License, version 3 or later (`LICENSE`).
+launcher itself is under the GNU General Public License, version 3 or later (`LICENSE`), and each license here goes
+with that.
 
 | Part | Where | From | License |
 | --- | --- | --- | --- |

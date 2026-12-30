@@ -438,6 +438,7 @@ No	Non
 Shaders and Logs	Shaders et logs
 Move...	Déplacer...
 Moving, {} %	Déplacement, {} %
+DLSS couldn't start. Choose it again to try it once more.	Le DLSS n'a pas pu démarrer. Choisissez-le de nouveau pour réessayer.
 Update Folder	Dossier de la mise à jour
 Checking the game's files...	Vérification des fichiers du jeu...
 The game folder isn't there.	Le dossier du jeu est introuvable.

@@ -1,0 +1,54 @@
+# The real thing: each port that is out, got from its own page on GitHub as a player gets it, and then played with
+# the player's own copy of the game, silent and behind every other window. A key changed here reaches the game.
+# Wants local/samples, and to be started with --one. Not while somebody plays or measures on this PC.
+#! ask
+#! minutes 12
+#! each Demon's Souls | regaliant | Regaliant
+#! each The Last Guardian | tlg | TLG-Port
+#! each Shadow of the Colossus | sotc | SOTC-Port
+#! write roaming/{id}/settings.toml | while-playing = "stay-open"
+size 1200 780
+wait "{this}, Not Installed" 30
+click "{this}, Not Installed"
+wait "New in *" 20
+shot before
+click "Install"
+wait "Install {this}"
+wait "Download"
+shot ask
+click "Install"
+wait "Downloading*" 30
+wait "{this}, Ready" 300
+wait "Choose Game Folder" 20
+file "home/Games/{third}/README.txt" "0."
+# Below this project's folder two of them would take it for their own. This says that they are a release.
+append "home/Games/{third}/{that}-release.txt" "x"
+shot installed
+answer "{first {that}-game.txt}"
+click "Choose Game Folder"
+wait "Prepare Shaders" 90
+shot chosen
+click "Settings"
+click "Key Bindings"
+click "Move Forward"
+wait "Press the new key*"
+key I
+gone "Press the new key*"
+click "Overview"
+click "Prepare Shaders"
+wait "Preparing shaders, *" 60
+sleep 4000
+shot preparing
+click "Stop"
+wait "Play" 30
+click "Play"
+wait "Play Anyway"
+click "Play Anyway"
+wait "Running" 10
+sleep 40000
+shot running
+close-game
+gone "Running" 60
+never "Open Logs"
+wait "Play Time, *, Last played today"
+shot played

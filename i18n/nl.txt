@@ -438,6 +438,7 @@ No	Nee
 Shaders and Logs	Shaders en logs
 Move...	Verplaatsen...
 Moving, {} %	Verplaatsen, {} %
+DLSS couldn't start. Choose it again to try it once more.	DLSS kon niet starten. Kies het opnieuw om het nog eens te proberen.
 Update Folder	Updatemap
 Checking the game's files...	Gamebestanden controleren...
 The game folder isn't there.	De gamemap is er niet.

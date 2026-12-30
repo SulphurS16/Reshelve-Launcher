@@ -124,6 +124,7 @@ moving = Moving, {percent} %
 
 # DLSS
 ask-dlss = DLSS needs a file from NVIDIA. Download it now? By doing so you accept NVIDIA's license.
+dlss-failed = DLSS couldn't start. Choose it again to try it once more.
 download = Download
 license = License
 fetching-dlss = Downloading DLSS, {percent} %

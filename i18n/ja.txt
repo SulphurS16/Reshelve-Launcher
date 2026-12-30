@@ -438,6 +438,7 @@ No	いいえ
 Shaders and Logs	Shaderとログ
 Move...	移動...
 Moving, {} %	移動中 ({} %)
+DLSS couldn't start. Choose it again to try it once more.	DLSSを開始できませんでした。もう一度選ぶと再試行します。
 Update Folder	アップデートのフォルダー
 Checking the game's files...	ゲームのファイルを確認中...
 The game folder isn't there.	ゲームフォルダーが見つかりません。

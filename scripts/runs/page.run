@@ -6,9 +6,9 @@
 #! write roaming/{id}/play-time.toml | games.regaliant = [{ start = {ago 400000}, seconds = 12600 }, { start = {ago 180000}, seconds = 21600 }, { start = {ago 20000}, seconds = 9300 }]
 size 1200 780
 wait "Demon's Souls, Ready" 20
-wait "Regaliant 0.3.0"
+wait "Regaliant 0.3.*"
 wait "Choose Game Folder"
-wait "New in 0.3.0" 20
+wait "New in 0.3.*" 20
 shot no-game-folder
 answer "{first regaliant-game.txt}"
 click "Choose Game Folder"
@@ -25,7 +25,7 @@ wait "Demon's Souls, Ready"
 # Left alone, it draws nothing once the word about the found game is gone.
 sleep 4500
 idle 2000
-click "New in 0.3.0"
+click "New in 0.3.*"
 wait "Close"
 shot new-in
 click "Close"
@@ -47,9 +47,9 @@ wait "Uninstall"
 expect "Logs"
 shot more
 key Escape
-click "Settings"
+turns "Settings"
 wait "Game Folder"
-click "Graphics"
+turns "Graphics"
 wait "Upscaling"
 shot settings
 scroll -700

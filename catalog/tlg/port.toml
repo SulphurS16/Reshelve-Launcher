@@ -39,7 +39,7 @@ portable = { file = "portable.txt", folder = "{folder}/user" }
 saves-setting = { key = "save_folder", usual = "default", folder = "{path}", own = "The Last Guardian" }
 settings = ["settings.txt*", "input.txt*", "settings-backups", "trophy-key.txt", "shortcuts.txt"]
 saves = ["saves", "save-backups"]
-caches = ["logs", "programs", "runtime", "upscalers", "last-run.txt", "last-run-behind.txt", "this-pc.txt", "pipeline-cache.bin", "translation-cache.bin"]
+caches = ["logs", "programs", "runtime", "upscalers", "ngx", "dlss", "last-run.txt", "last-run-behind.txt", "running.txt", "this-pc.txt", "driver.now", "driver.crashed", "pipeline-cache.bin", "pipeline-manifest.*", "native-pipelines.*", "translation-cache.bin"]
 # Never removed, wherever it lies, and neither is a folder that holds one.
 never = ["eboot.bin", "*.psarc", "*.pkg", "game"]
 
@@ -80,6 +80,11 @@ key = "trophy-key.txt"
 folder = "{cache}/upscalers"
 beside = "upscalers"
 files = ["nvngx_dlss.dll"]
+
+# Notes about what the graphics driver is at, so that the next start goes around what ended this one.
+[notes]
+dlss-failed = ["{cache}/dlss/failed.txt", "{cache}/dlss/*.now"]
+at-work = { "{cache}/dlss/*.now" = 20, "{cache}/driver.now" = 600 }
 
 [saves]
 folder = "saves"

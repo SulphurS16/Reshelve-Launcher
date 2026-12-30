@@ -47,6 +47,7 @@ pub struct Port {
     pub keys: Option<Keys>,
     /// NVIDIA's files for DLSS, which no port may bring along.
     pub dlss: Option<Dlss>,
+    pub notes: Option<Notes>,
     pub achievements: Option<Achievements>,
     pub saves: Option<Saves>,
     /// The files beside its entry.
@@ -232,6 +233,13 @@ pub struct Suits {
     /// Settings that go with them.
     #[serde(default)]
     pub with: BTreeMap<String, String>,
+    /// Or it picks them only as the game starts, into its settings file. It is started for that and ended as
+    /// soon as they are there, before the game itself begins.
+    #[serde(default)]
+    pub by_start: bool,
+    /// What such a start leaves, which says that a game was cut off. `{cache}` stands for the cache folder.
+    #[serde(default)]
+    pub leaves: Vec<String>,
 }
 
 /// Making the game's shaders for the player's graphics card before it is played.
@@ -263,6 +271,24 @@ pub struct Dlss {
     /// Where the player may have put them already, in the port's folder.
     pub beside: String,
     pub files: Vec<String>,
+}
+
+/// Notes the port leaves while the graphics driver is at something that may end it, so that its next start
+/// goes around that (`notes`). `{player}` and `{cache}` stand for the port's folders, and `*` in a file's name
+/// for anything.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "kebab-case")]
+pub struct Notes {
+    /// DLSS couldn't start the last time while one of these is there.
+    #[serde(default)]
+    pub dlss_failed: Vec<String>,
+    /// These go too when the player chooses it again.
+    #[serde(default)]
+    pub dlss_tried: Vec<String>,
+    /// What the driver is at just now, with the seconds after which it hangs. They go when somebody ended the
+    /// program, because then it wasn't the driver.
+    #[serde(default)]
+    pub at_work: BTreeMap<String, u64>,
 }
 
 /// The player's own copy of the game: how the port is told where it is, and what it has to hold.
@@ -307,6 +333,9 @@ pub struct FileList {
     pub file: String,
     /// The folder with a folder of voices for each language, of which a copy may hold some only.
     pub voices: Option<String>,
+    /// Shapes with this in their name only cast a shadow. Nobody misses one while the shape it is made of is
+    /// there, which has the same name without the mark at its end.
+    pub shadows: Option<String>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
@@ -677,12 +706,12 @@ impl Port {
         rules.or(self.achievements.as_ref().map(|a| a.kind)).unwrap_or(GameKind::Ps4)
     }
 
-    /// Its release for the system the launcher runs on.
     /// The game's own list of its files.
     pub fn file_list(&self) -> Option<&FileList> {
         self.game_files.as_ref()?.rules.as_ref()?.list.as_ref()
     }
 
+    /// Its release for the system the launcher runs on.
     pub fn here(&self) -> Option<&Release> {
         self.release.get(launcher_platform::SYSTEM)
     }
@@ -836,6 +865,9 @@ mod tests {
             for t in texts(&p) {
                 assert!(words::known(&t), "{id}: {t:?} isn't in i18n/en.txt");
                 assert!(!t.contains([':', ';']) || t.len() <= 5, "{id}: {t:?} has a colon or a semicolon");
+            }
+            for n in p.notes.iter().flat_map(|n| n.dlss_failed.iter().chain(&n.dlss_tried).chain(n.at_work.keys())) {
+                assert!((n.starts_with("{cache}/") || n.starts_with("{player}/")) && !n.contains("..") && !n.contains('\\'), "{id}: {n}");
             }
             if let Some(r) = &p.repository {
                 assert_eq!(r.split('/').count(), 2, "{id}: {r}");

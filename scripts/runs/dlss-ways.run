@@ -1,0 +1,18 @@
+# Where GitHub's servers for files can't be reached and a page of the line's owner comes in place of NVIDIA's file, it
+# is fetched by GitHub's interface for programs instead. What came first is thrown away.
+#! github 1.0.0
+#! tell no-files
+#! unzipped 1.0.0 home/Games/Testport
+size 1200 780
+wait "Test Game, Ready" 20
+click "Settings"
+click "Graphics"
+click "Upscaling"
+click "NVIDIA DLSS"
+wait "DLSS needs a file from NVIDIA*"
+click "Download"
+wait "DLSS is ready." 40
+file "local/Testport/upscalers/nvngx_dlss.dll"
+no-file "local/Testport/upscalers/nvngx_dlss.dll.download.part"
+file "roaming/Testport/settings.txt" "upscaling = dlss"
+file "local/{id}/launcher.log" "something else came in place of nvngx_dlss.dll"

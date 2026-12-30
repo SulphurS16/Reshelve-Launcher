@@ -438,6 +438,7 @@ No	Hayır
 Shaders and Logs	Shader'lar ve Loglar
 Move...	Taşı...
 Moving, {} %	Taşınıyor, %{}
+DLSS couldn't start. Choose it again to try it once more.	DLSS başlatılamadı. Yeniden denemek için tekrar seç.
 Update Folder	Güncelleme Klasörü
 Checking the game's files...	Oyun dosyaları doğrulanıyor...
 The game folder isn't there.	Oyun klasörü bulunamadı.

@@ -438,6 +438,7 @@ No	Nej
 Shaders and Logs	Shaders och loggar
 Move...	Flytta...
 Moving, {} %	Flyttar, {} %
+DLSS couldn't start. Choose it again to try it once more.	DLSS kunde inte starta. Välj det igen för att försöka en gång till.
 Update Folder	Uppdateringsmapp
 Checking the game's files...	Kontrollerar spelets filer...
 The game folder isn't there.	Spelmappen finns inte.

@@ -26,30 +26,46 @@ pub fn forget(to: &Path) {
     _ = std::fs::remove_file(to);
 }
 
+/// One way to a file, and what it has to be asked for as.
+#[derive(Clone, Debug)]
+pub struct Way {
+    pub url: String,
+    pub accept: Option<&'static str>,
+}
+
 /// Fetches the whole file to `to`. `progress` gets the bytes there so far.
 pub fn fetch(net: &Net, asset: &Asset, to: &Path, cancel: &AtomicBool, progress: &mut dyn FnMut(u64)) -> Result<PathBuf, Trouble> {
+    fetch_by(net, &asset.name, asset.size, &[Way { url: asset.url.clone(), accept: None }], to, cancel, progress)?;
+    Ok(to.to_path_buf())
+}
+
+/// The same for a file there is more than one way to. When one breaks off, it goes on by the next.
+pub fn fetch_by(net: &Net, name: &str, size: u64, ways: &[Way], to: &Path, cancel: &AtomicBool, progress: &mut dyn FnMut(u64)) -> Result<(), Trouble> {
     let part = beside(to, "part");
     std::fs::create_dir_all(to.parent().unwrap_or(to)).map_err(|e| disk("the download has no place", &e))?;
     let mut file = OpenOptions::new().create(true).read(true).write(true).truncate(false).open(&part).map_err(|e| disk("the download can't be written", &e))?;
     let mut done = file.seek(SeekFrom::End(0)).map_err(|e| disk("the download can't be read", &e))?;
-    if done > asset.size {
+    if done > size {
         file.set_len(0).map_err(|e| disk("the download can't be written", &e))?;
         done = 0;
     }
     if done > 0 {
-        log::info!("{} goes on at {done} of {}", asset.name, asset.size);
+        log::info!("{name} goes on at {done} of {size}");
     }
-    let mut at = asset.url.clone();
+    let mut way = ways.iter().cycle();
+    let Some(mut by) = way.next() else { return Err(Trouble::NoRelease) };
+    let mut at = by.url.clone();
     let (mut tries, mut last) = (0, done);
-    while done < asset.size {
-        match piece(net, asset, &mut at, &mut file, &mut done, cancel, progress) {
+    while done < size {
+        match piece(net, name, size, by, &mut at, &mut file, &mut done, cancel, progress) {
             Ok(()) => tries = 0,
             Err(Trouble::Offline) if tries < TRIES => {
                 // As long as it gets further each time, it goes on for ever.
                 tries = if done > last { 1 } else { tries + 1 };
                 last = done;
-                at = asset.url.clone();
-                log::info!("{} broke off at {done}, try {tries}", asset.name);
+                by = way.next().unwrap_or(by);
+                at = by.url.clone();
+                log::info!("{name} broke off at {done}, try {tries}");
                 pause(Duration::from_millis(400 << tries), cancel)?;
             }
             Err(e) => return Err(e),
@@ -57,8 +73,7 @@ pub fn fetch(net: &Net, asset: &Asset, to: &Path, cancel: &AtomicBool, progress:
     }
     file.sync_all().map_err(|e| disk("the download can't be written", &e))?;
     drop(file);
-    std::fs::rename(&part, to).map_err(|e| disk("the download can't be renamed", &e))?;
-    Ok(to.to_path_buf())
+    std::fs::rename(&part, to).map_err(|e| disk("the download can't be renamed", &e))
 }
 
 fn pause(long: Duration, cancel: &AtomicBool) -> Result<(), Trouble> {
@@ -71,31 +86,39 @@ fn pause(long: Duration, cancel: &AtomicBool) -> Result<(), Trouble> {
     Ok(())
 }
 
-fn piece(net: &Net, asset: &Asset, at: &mut String, file: &mut std::fs::File, done: &mut u64, cancel: &AtomicBool, progress: &mut dyn FnMut(u64)) -> Result<(), Trouble> {
-    let last = (*done + PIECE).min(asset.size) - 1;
-    let (mut answer, ended) = net.get(at, &[("range", &format!("bytes={done}-{last}"))])?;
+#[expect(clippy::too_many_arguments)]
+fn piece(net: &Net, name: &str, size: u64, by: &Way, at: &mut String, file: &mut std::fs::File, done: &mut u64, cancel: &AtomicBool, progress: &mut dyn FnMut(u64)) -> Result<(), Trouble> {
+    let last = (*done + PIECE).min(size) - 1;
+    let range = format!("bytes={done}-{last}");
+    let heads: Vec<(&str, &str)> = std::iter::once(("range", range.as_str())).chain(by.accept.map(|a| ("accept", a))).collect();
+    let (mut answer, ended) = net.get(at, &heads)?;
     let code = answer.status().as_u16();
     let whole = match code {
         206 => {
             let said = answer.headers().get("content-range").and_then(|v| v.to_str().ok()).unwrap_or("").to_owned();
-            if !said.starts_with(&format!("bytes {done}-")) || !said.ends_with(&format!("/{}", asset.size)) {
-                log::error!("a piece of {} isn't the one asked for ({said})", asset.name);
+            if !said.starts_with(&format!("bytes {done}-")) || !said.ends_with(&format!("/{size}")) {
+                log::error!("a piece of {name} isn't the one asked for ({said})");
                 return Err(Trouble::BadDownload);
             }
             false
         }
         // Somebody on the way doesn't do pieces: the whole file comes, from its start.
         200 => {
+            let long = answer.headers().get("content-length").and_then(|v| v.to_str().ok()?.parse::<u64>().ok());
+            if long.is_some_and(|n| n != size) {
+                log::warn!("something else came in place of {name}");
+                return Err(Trouble::Offline);
+            }
             file.set_len(0).and_then(|()| file.seek(SeekFrom::Start(0))).map_err(|e| disk("the download can't be written", &e))?;
             *done = 0;
             true
         }
         // The address GitHub sent us on to has run out: ask for a new one.
-        401 | 403 if *at != asset.url => return Err(Trouble::Offline),
+        401 | 403 if *at != by.url => return Err(Trouble::Offline),
         _ => return Err(refused(&answer)),
     };
     *at = ended;
-    let most = if whole { asset.size } else { last + 1 - *done };
+    let most = if whole { size } else { last + 1 - *done };
     let mut body = answer.body_mut().with_config().limit(most + 1).reader();
     let (mut got, mut piece) = (0, vec![0; 64 << 10]);
     while got < most {

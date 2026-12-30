@@ -175,7 +175,7 @@ pub fn belongs(list: &[String], name: &str) -> bool {
 }
 
 /// `*` stands for any letters except a slash.
-fn fits(pattern: &str, name: &str) -> bool {
+pub fn fits(pattern: &str, name: &str) -> bool {
     match pattern.split_once('*') {
         None => pattern == name,
         Some((before, after)) => name.strip_prefix(before).is_some_and(|rest| (0..=rest.len()).filter(|i| rest.is_char_boundary(*i) && !rest[..*i].contains('/')).any(|i| fits(after, &rest[i..]))),

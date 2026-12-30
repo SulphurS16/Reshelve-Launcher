@@ -20,6 +20,7 @@ pub mod log;
 pub mod moving;
 pub mod net;
 pub mod news;
+pub mod notes;
 pub mod own_update;
 pub mod package;
 pub mod pc_settings;

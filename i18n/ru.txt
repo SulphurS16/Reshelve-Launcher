@@ -438,6 +438,7 @@ No	Нет
 Shaders and Logs	Shaders и логи
 Move...	Переместить...
 Moving, {} %	Перемещение, {} %
+DLSS couldn't start. Choose it again to try it once more.	Не удалось запустить DLSS. Выберите его снова, чтобы повторить попытку.
 Update Folder	Папка обновления
 Checking the game's files...	Проверка файлов игры...
 The game folder isn't there.	Папка игры не найдена.

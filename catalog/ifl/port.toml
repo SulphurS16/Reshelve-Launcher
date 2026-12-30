@@ -75,6 +75,10 @@ folder = "{cache}/upscalers"
 beside = "upscalers"
 files = ["nvngx_dlss.dll"]
 
+# Notes about what the graphics driver is at, so that the next start goes around what ended this one.
+[notes]
+at-work = { "{cache}/programs/driver.now" = 600 }
+
 [saves]
 folder = "saves"
 also = ["trophies.txt", "settings.ini"]

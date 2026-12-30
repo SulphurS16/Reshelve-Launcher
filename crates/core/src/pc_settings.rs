@@ -356,7 +356,8 @@ impl Pc {
         for (k, v) in text.lines().filter(|l| !l.trim_start().starts_with('#')).filter_map(|l| l.split_once('=')).map(|(k, v)| (k.trim(), v.trim())) {
             let on = v == "on";
             match k {
-                "dlss" => pc.dlss |= on || v == "file",
+                // `file`: only NVIDIA's file is missing. `failed`: it couldn't start the last time.
+                "dlss" => pc.dlss |= on || v == "file" || v == "failed",
                 "rtx" => pc.dlss |= on,
                 "fsr" => pc.fsr = on,
                 "xess" => pc.xess = on,
@@ -732,7 +733,7 @@ mod tests {
         let pc = Pc::read("# What the game found\ndlss = file\nfsr = on\nxess = off\nrays = on\nreflex = on\nantilag = off\ncard = NVIDIA GeForce RTX 4090\nfirst = upscaler dlss\nfirst = shadows high\n", Some("first"));
         assert!(pc.known && pc.dlss && pc.fsr && !pc.xess && pc.rays && pc.reflex && !pc.anti_lag);
         assert_eq!((pc.cards.len(), pc.first.len(), pc.first[1].1.as_str()), (1, 2, "high"));
-        assert!(Pc::read("dlss = off\nrtx = on\n", None).dlss && !Pc::read("", None).known);
+        assert!(Pc::read("dlss = off\nrtx = on\n", None).dlss && Pc::read("dlss = failed\n", None).dlss && !Pc::read("", None).known);
         let pc = Pc::guess(&["NVIDIA GeForce RTX 2070 with Max-Q Design".into()], |f| f.contains("libxess"));
         assert!(pc.dlss && pc.reflex && pc.xess && !pc.fsr && !pc.anti_lag);
     }

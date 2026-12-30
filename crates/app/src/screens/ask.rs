@@ -153,7 +153,7 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
                 text(ui, &tr("ask-prepare"), regular(16.0), p().dim);
                 ui.add_space(24.0);
                 buttons(ui, |ui| {
-                    let b = Button::new(&tr("prepare"), Kind::Main).icon(icons::LIGHTNING).show(ui);
+                    let b = Button::new(&tr("prepare"), Kind::Main).show(ui);
                     start_here(ui, &b);
                     prepare = b.clicked();
                     play = Button::new(&tr("play-anyway"), Kind::Plain).show(ui).clicked();
@@ -337,9 +337,9 @@ fn look(app: &mut App, ctx: &egui::Context, id: &str, at: usize) -> bool {
         // A press beside the picture leads back, as it does in most programs.
         let beside = ui.interact(window, ui.scope_id().with("beside"), Sense::click());
         let mut on_picture = false;
-        if let Some((t, seen)) = app.art.get(ctx, &Source::File(shot.path.clone()), None, space.size(), Use::Whole) {
+        if let Some(t) = app.art.get(ctx, &Source::File(shot.path.clone()), None, space.size(), Use::Whole) {
             let place = art::fit(t.resolution_vec2(), space, ctx.pixels_per_point().min(1.0));
-            ui.painter().add(egui::epaint::RectShape::filled(place, 8, Color32::WHITE.gamma_multiply(seen)).with_texture(t.id(), Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0))));
+            ui.painter().add(egui::epaint::RectShape::filled(place, 8, Color32::WHITE).with_texture(t.id(), Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0))));
             on_picture = beside.interact_pointer_pos().is_some_and(|p| place.contains(p));
         }
         close = beside.clicked() && !on_picture;

@@ -40,6 +40,9 @@ GOOD TO KNOW
 - Remove Everything in the settings takes it off your PC, with all it put there.
 
 
-Reshelve is free software under the GNU GPL, version 3 or later. All licenses are in the folder
-licenses. Its source is at https://github.com/SulphurS16/Reshelve. It is not
-affiliated with the makers of the games.
+Copyright (C) 2026 SulphurS16
+Reshelve is free software under the GNU General Public License, version 3 or
+later (LICENSE.txt), and comes without any warranty. Its source is at
+https://github.com/SulphurS16/Reshelve, and what it is built with keeps its own
+licenses, in the folder licenses. It is not affiliated with the makers of the
+games.

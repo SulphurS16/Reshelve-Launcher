@@ -52,7 +52,7 @@ impl Net {
     /// Where a file of another repository on GitHub is. A test run's server has them too.
     pub fn place(&self, url: &str) -> String {
         match &self.test {
-            Some(t) => url.replacen("https://raw.githubusercontent.com/", t, 1),
+            Some(t) => url.replacen("https://raw.githubusercontent.com/", t, 1).replacen("https://api.github.com/", t, 1),
             None => url.to_owned(),
         }
     }

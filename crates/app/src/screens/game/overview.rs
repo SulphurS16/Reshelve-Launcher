@@ -147,7 +147,7 @@ fn latest(app: &mut App, ui: &Ui, port: &Port, rect: Rect) {
         ui.interact(at, r.id.with(a.id), Sense::hover()).on_hover_text(&a.name);
     }
     if r.clicked() {
-        app.open_tab(Tab::Achievements, ui.ctx());
+        app.open_tab(Tab::Achievements);
     }
 }
 

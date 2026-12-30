@@ -1,0 +1,48 @@
+# A port that picks the settings that suit this PC only as its game starts, and ends by itself in a start that did.
+# So a start of its own has them picked: once the game's folder is chosen, after a reset, and before the game where
+# there are none for another reason. Never in the game's own start.
+#! github 1.0.0
+#! with-game
+#! picks
+#! unzipped 1.0.0 home/Games/Testport
+#! write home/Games/Testport/picks.txt | x
+#! write home/Games/Testport/stay.txt | 1
+#! write drive/game/game.txt | x
+#! write drive/game/update.txt | x
+#! write roaming/{id}/settings.toml | while-playing = "stay-open"
+size 1200 780
+wait "Test Game, Ready" 20
+no-file "roaming/Testport/settings.txt"
+answer "drive/game"
+click "Choose Game Folder"
+wait "Play" 20
+file "roaming/Testport/settings.txt" "upscaling = fsr"
+no-file "local/Testport/running.txt"
+no-file "roaming/Testport/started.txt"
+click "Settings"
+click "Graphics"
+wait "AMD FSR"
+shot picked
+click "Overview"
+click "Play"
+file "roaming/Testport/started.txt" "with []" 10
+wait "Play Time, *, Last played today" 20
+never "Open Logs"
+# After a reset they are picked anew, and what the player had set is gone.
+click "Settings"
+click "Graphics"
+click "Upscaling"
+click "Off"
+file "roaming/Testport/settings.txt" "upscaling = off"
+click "Reset Settings"
+click "Reset"
+file "roaming/Testport/settings.txt" "upscaling = fsr" 10
+# Taken away by somebody, they come back before the game starts.
+remove "roaming/Testport/settings.txt"
+remove "roaming/Testport/started.txt"
+click "Overview"
+click "Play"
+file "roaming/Testport/started.txt" "with []" 10
+file "roaming/Testport/settings.txt" "upscaling = fsr"
+gone "Running" 10
+never "Open Logs"

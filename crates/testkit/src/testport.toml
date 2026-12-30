@@ -25,7 +25,7 @@ portable = { file = "portable.txt", folder = "{folder}/user" }
 settings = ["settings.txt", "keys.txt"]
 saves = ["saves"]
 saves-setting = { key = "save_folder", folder = "{path}", own = "Test Game" }
-caches = ["logs", "this-pc.txt"]
+caches = ["logs", "this-pc.txt", "lacks-dlss.txt", "trial-dlss.txt"]
 never = ["*.zar"]
 [start.SYSTEM]
 safe-mode = "--safe"
@@ -34,6 +34,7 @@ quiet = { TESTPORT_QUIET = "yes" }
 ends = { 7 = "Your PC ran out of memory. Close other programs and try again." }
 [asks.SYSTEM]
 pc = ["--this-pc"]
+SUITS
 GAME-CHECK
 pc-file = "this-pc.txt"
 [asks.SYSTEM.shaders]
@@ -46,6 +47,10 @@ GAME-FILES
 folder = "{cache}/upscalers"
 beside = "upscalers"
 files = ["nvngx_dlss.dll"]
+[notes]
+dlss-failed = ["{cache}/lacks-dlss.txt"]
+dlss-tried = ["{cache}/trial-dlss.txt"]
+at-work = { "{cache}/trial-*" = 20 }
 [saves]
 folder = "saves"
 ours = ["1"]

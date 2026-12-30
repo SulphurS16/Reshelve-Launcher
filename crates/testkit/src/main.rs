@@ -21,6 +21,7 @@
 //!                                    stand-in for GitHub
 //! #! discord                         a stand-in for Discord, which writes discord.log beside the pictures
 //! #! with-game                       that port wants a game's folder, one with a game.txt and an update.txt
+//! #! picks                           that port picks its first settings only as it starts
 //! #! made-up regaliant drive/game    a copy of a real port's game with nothing in it, that passes for one
 //! #! unzipped 1.0.0 downloads/Port   a copy of the fake port unzipped by hand
 //! #! release X-1.0.zip downloads/X    a real port's release, kept in local/downloads/ports
@@ -33,7 +34,8 @@
 //! #! args --play testport            more words for the launcher itself
 //! #! ask                             GitHub is really asked. Else its last answer is used, which spares it
 //! #! minutes 10                      longest time
-//! #! each cut 100 | It is broken      the script once for each such line, as {this} and {that}
+//! #! each cut 100 | It is broken      the script once for each such line, as {this} and {that}, and {third} where
+//!                                    there is one more
 //! ```
 //!
 //! Where the finished packages are, `local/packages/list.txt` says, a line for each, `<id> | <repository> |
@@ -154,11 +156,12 @@ fn main() -> ExitCode {
 /// A script with lines `#! each <this> | <that>` runs once for each of them, with `{this}` and
 /// `{that}` filled in.
 fn each(text: &str) -> Vec<(Option<String>, String)> {
-    let all: Vec<(&str, &str)> = text.lines().filter_map(|l| l.strip_prefix("#! each ")?.split_once('|')).map(|(a, b)| (a.trim(), b.trim())).collect();
+    let all: Vec<Vec<&str>> = text.lines().filter_map(|l| l.strip_prefix("#! each ")).map(|l| l.split('|').map(str::trim).collect()).collect();
     if all.is_empty() {
         return vec![(None, text.to_owned())];
     }
-    all.into_iter().map(|(a, b)| (Some(a.to_owned()), text.replace("{this}", a).replace("{that}", b))).collect()
+    let word = |all: &[&str], i: usize| all.get(i).copied().unwrap_or_default().to_owned();
+    all.iter().map(|a| (Some(word(a, 0)), text.replace("{this}", &word(a, 0)).replace("{that}", &word(a, 1)).replace("{third}", &word(a, 2)))).collect()
 }
 
 /// Fills in what stands in braces and is only known now.
@@ -346,7 +349,7 @@ fn prepare(text: &str, places_root: &Path, folder: Option<&Path>) -> Result<Vec<
             github.tell(what)?;
         }
         let catalog = folder.join("catalog");
-        github.write_catalog(&catalog, first("with-game").is_some()).map_err(|e| e.to_string())?;
+        github.write_catalog(&catalog, first("with-game").is_some(), first("picks").is_some()).map_err(|e| e.to_string())?;
         if first("own").is_some() {
             command.push(github.public_key().into());
         }

@@ -7,6 +7,12 @@
 //! its shaders are made, which they are unless `unprepared.txt` is beside it, and `--prepare` makes them.
 //! That file holds how many are made already. With `crash-at.txt` it breaks off once at that number.
 //!
+//! While `no-dlss.txt` is beside it, its graphics card can't be opened with DLSS: with that chosen it ends in it
+//! once and notes that, as the real ones do. `stuck.txt` keeps `--prepare` from ending when it is asked to.
+//!
+//! With `picks.txt` beside it, it picks its first settings as it starts where there are none, and a start that did so
+//! ends after a second, as a real one's does.
+//!
 //! `--check-game <folder>` looks for `game.txt` there, and for the update's `update.txt` there or in the folder
 //! its settings name. `--whole` takes two seconds and finds `damaged.txt`.
 
@@ -54,6 +60,16 @@ fn main() {
         _ = std::fs::write(cache.join("this-pc.txt"), "dlss = file\nfsr = on\nxess = off\nrays = off\nreflex = on\nantilag = off\ncard = Test Card\n");
         return;
     }
+    let (trial, lacks) = (cache.join("trial-dlss.txt"), cache.join("lacks-dlss.txt"));
+    if (asked("--prepared") || asked("--prepare")) && std::fs::read_to_string(player.join("settings.txt")).is_ok_and(|t| t.contains("upscaling = dlss")) && !lacks.is_file() {
+        _ = std::fs::create_dir_all(&cache);
+        if trial.is_file() {
+            _ = std::fs::rename(&trial, &lacks);
+        } else if folder.join("no-dlss.txt").is_file() {
+            _ = std::fs::write(&trial, "1");
+            std::process::exit(0xC000_0005_u32 as i32);
+        }
+    }
     if asked("--prepared") {
         println!("{}", if left.is_file() { format!("{} {ALL}", number("unprepared.txt")) } else { "ready".into() });
         return;
@@ -61,6 +77,12 @@ fn main() {
     if asked("--prepare") {
         // Closing its input stops it, as with the real ones.
         let stop = Arc::new(AtomicBool::new(false));
+        if folder.join("stuck.txt").is_file() {
+            _ = std::fs::create_dir_all(&cache);
+            _ = std::fs::write(cache.join("trial-shader.txt"), "1");
+            println!("1 {ALL}");
+            std::thread::sleep(Duration::from_secs(60));
+        }
         let s = stop.clone();
         std::thread::spawn(move || {
             _ = std::io::stdin().read_to_end(&mut Vec::new());
@@ -81,6 +103,15 @@ fn main() {
         _ = std::fs::remove_file(&left);
         println!("ready");
         return;
+    }
+    let settings = player.join("settings.txt");
+    if folder.join("picks.txt").is_file() && !settings.is_file() {
+        _ = std::fs::create_dir_all(&cache);
+        _ = std::fs::write(cache.join("running.txt"), "1");
+        std::thread::sleep(Duration::from_millis(300));
+        _ = std::fs::write(&settings, "upscaling = fsr\nbloom = 0\n");
+        std::thread::sleep(Duration::from_secs(1));
+        std::process::exit(0xC000_0409_u32 as i32);
     }
     _ = std::fs::write(player.join("started.txt"), format!("with [{}] quiet {}", args.join(" "), std::env::var("TESTPORT_QUIET").unwrap_or_default()));
     std::thread::sleep(Duration::from_secs_f64(number("stay.txt").clamp(0.0, 600.0)));

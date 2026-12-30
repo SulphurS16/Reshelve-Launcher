@@ -438,6 +438,7 @@ No	Nein
 Shaders and Logs	Shader und Logs
 Move...	Verschieben...
 Moving, {} %	Wird verschoben, {} %
+DLSS couldn't start. Choose it again to try it once more.	DLSS konnte nicht starten. Wähl es noch einmal, um es erneut zu versuchen.
 Update Folder	Update-Ordner
 Checking the game's files...	Spieldateien werden geprüft...
 The game folder isn't there.	Der Spielordner ist nicht da.

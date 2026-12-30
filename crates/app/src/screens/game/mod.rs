@@ -90,9 +90,19 @@ fn head(window: egui::Vec2, status: &Status, there: bool) -> f32 {
     }
 }
 
-/// The size its picture will have in a window of this size, near enough to fetch it ahead.
-pub fn picture(window: egui::Vec2, status: &Status, there: bool) -> egui::Vec2 {
-    vec2(window.x, head(window, status, there) + if p().dark && *status != Status::Coming { SPILL } else { 0.0 })
+/// How much of it the line of the parts' names takes. Without more than one part there is none.
+fn bar(port: &Port, there: bool) -> f32 {
+    if there && Tab::all(port).len() > 1 { BAR } else { 0.0 }
+}
+
+/// The size a port's picture has on its page in a window of this size.
+pub fn picture(window: egui::Vec2, port: &Port, status: &Status, there: bool) -> egui::Vec2 {
+    let head = head(window, status, there);
+    vec2(window.x, match (p().dark, status) {
+        (_, Status::Coming) => head,
+        (true, _) => head + SPILL,
+        (false, _) => head - bar(port, there),
+    })
 }
 
 pub fn show(app: &mut App, ui: &mut Ui, id: &str) {
@@ -110,7 +120,7 @@ pub fn show(app: &mut App, ui: &mut Ui, id: &str) {
         app.tab = Tab::Overview;
     }
     buttons(app, ui.ctx(), &port, &status, &tabs);
-    let bar = if tabs.len() > 1 { BAR } else { 0.0 };
+    let bar = bar(&port, there);
     let head = head(window.size(), &status, there);
 
     let mut area = egui::ScrollArea::vertical().id_salt(("page", id)).auto_shrink(false);
@@ -132,7 +142,8 @@ pub fn show(app: &mut App, ui: &mut Ui, id: &str) {
             at.bottom()
         } else {
             if top.bottom() > clip.top() {
-                header(app, &mut free, &port, &status, top, bar, edge);
+                let picture = Rect::from_min_size(top.min, picture(window.size(), &port, &status, there));
+                header(app, &mut free, &port, &status, top, picture, bar, edge);
             }
             if bar > 0.0 {
                 parts(app, &mut free, &port, &status, &tabs, place, edge, false);
@@ -149,8 +160,6 @@ pub fn show(app: &mut App, ui: &mut Ui, id: &str) {
                 ui.set_width(window.width() - 2.0 * edge);
                 // What is scrolled under the line can't be seen or pressed.
                 ui.set_clip_rect(clip.with_min_y(below));
-                let seen = app.tab_fade.at(ui.ctx());
-                ui.multiply_opacity(seen);
                 if let Status::Working(stage) = &status {
                     working(app, ui, &port, stage);
                 }
@@ -180,14 +189,14 @@ fn buttons(app: &mut App, ctx: &egui::Context, port: &Port, status: &Status, tab
             Press::Start if *status == Status::NotInstalled => app.ask_install(port),
             Press::LeftShoulder | Press::RightShoulder if tabs.len() > 1 => {
                 let now = tabs.iter().position(|t| *t == app.tab).unwrap_or(0);
-                app.open_tab(tabs[step(now, tabs.len(), b == Press::RightShoulder)], ctx);
+                app.open_tab(tabs[step(now, tabs.len(), b == Press::RightShoulder)]);
                 app.show_tab = true;
             }
             Press::LeftTrigger | Press::RightTrigger if app.tab == Tab::Settings => {
                 let all = settings::names(port);
                 let now = all.iter().position(|(id, _)| *id == app.page).unwrap_or(0);
                 app.page.clone_from(&all[step(now, all.len(), b == Press::RightTrigger)].0);
-                app.new_part(ctx);
+                app.new_part();
             }
             Press::Back => {
                 let open = app.closed < 0.5;
@@ -227,7 +236,7 @@ fn parts(app: &mut App, ui: &mut Ui, port: &Port, status: &Status, tabs: &[Tab],
         x += wide + 32.0;
         let r = tab(ui, place, &name, *t == app.tab);
         if r.clicked() && *t != app.tab {
-            app.open_tab(*t, ui.ctx());
+            app.open_tab(*t);
         }
         // Reached by the controller's shoulders, the way on is down from its name.
         if *t == app.tab && std::mem::take(&mut app.show_tab) {
@@ -239,15 +248,11 @@ fn parts(app: &mut App, ui: &mut Ui, port: &Port, status: &Status, tabs: &[Tab],
     ui.painter().hline(line, at.bottom() - 0.5, Stroke::new(1.0, c.line));
 }
 
-fn header(app: &mut App, ui: &mut Ui, port: &Port, status: &Status, rect: Rect, bar: f32, edge: f32) {
+#[expect(clippy::too_many_arguments)]
+fn header(app: &mut App, ui: &mut Ui, port: &Port, status: &Status, rect: Rect, picture: Rect, bar: f32, edge: f32) {
     let c = p();
     let coming = *status == Status::Coming;
     let painter = ui.painter().clone();
-    let picture = match (c.dark, coming) {
-        (_, true) => rect,
-        (true, _) => rect.with_max_y(rect.bottom() + SPILL),
-        (false, _) => rect.with_max_y(rect.bottom() - bar),
-    };
     app.art.port(&painter, port, port.art.picture.as_ref(), Use::Page, picture, 0, 1.0);
     // Darker where the words are, and into the page's own ground where the picture ends.
     let night = if c.dark { c.ground } else { Color32::from_rgb(9, 11, 15) };
@@ -398,7 +403,7 @@ fn update_button(app: &App, ui: &mut Ui, port: &Port, status: &Status) {
 /// Beside Play while the shaders aren't made and there is room. Play asks about them anyway.
 fn prepare_button(app: &App, ui: &mut Ui, port: &Port, status: &Status) {
     let words = tr("prepare");
-    let b = Button::new(&words, Kind::Glass).icon(icons::LIGHTNING).big();
+    let b = Button::new(&words, Kind::Glass).big();
     let after = 5.0 * (50.0 + ui.spacing().item_spacing.x);
     if *status == Status::Ready && ready(app, port) && app.engine.unprepared(&port.id) && b.size(ui).x + after <= ui.available_width() && b.show(ui).clicked() {
         app.engine.prepare(&port.id);

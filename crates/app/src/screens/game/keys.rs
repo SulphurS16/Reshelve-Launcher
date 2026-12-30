@@ -66,7 +66,7 @@ pub fn show(app: &mut App, ui: &mut Ui, port: &Port, known: &Known, off: bool) {
                         if let (true, Some(one)) = (button.len() > 1, pad.iter_mut().find(|(n, _)| *n == now)) {
                             one.1 = all_of(k, &button);
                         }
-                        if pick(ui, &mut now, &pad, &format!("{label}, {}", tr("controller")), cell_wide) {
+                        if pick(ui, &mut now, &pad, &format!("{label}, {}", tr("controller")), cell_wide, &|_| false) {
                             new = Some((i, Some(now.clone()).filter(|n| !n.is_empty())));
                         }
                     });

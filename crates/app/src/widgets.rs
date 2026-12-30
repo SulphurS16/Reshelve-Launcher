@@ -8,6 +8,9 @@ use crate::art::smooth;
 use crate::icons;
 use crate::theme::{BUTTON_RADIUS, CARD_RADIUS, ON_PICTURE, bold, icon, icon_full, medium, mix, p, regular};
 
+/// How long a control takes to light up under the mouse, and a switch to go over.
+const SOON: f32 = 0.12;
+
 #[derive(Clone, Copy, PartialEq)]
 pub enum Kind {
     /// The one that matters most on the screen.
@@ -199,7 +202,7 @@ pub fn switch(ui: &mut Ui, on: &mut bool, name: &str) -> Response {
     }
     response.widget_info(|| WidgetInfo::selected(Role::Switch, true, *on, name));
     let c = p();
-    let t = ui.ctx().animate_bool(response.id.with("on"), *on);
+    let t = ui.ctx().animate_bool_with_time(response.id.with("on"), *on, SOON);
     let off = mix(c.raised_hover, c.dim, 0.25 + 0.2 * hover(ui, &response));
     ui.painter().rect_filled(rect, 13, mix(off, c.accent, t));
     let x = egui::lerp(rect.left() + 13.0..=rect.right() - 13.0, t);
@@ -228,9 +231,10 @@ pub fn choices<T: Copy + PartialEq>(ui: &mut Ui, value: &mut T, all: &[(T, Strin
         }
         let chosen = *value == *v;
         response.widget_info(|| WidgetInfo::selected(Role::RadioButton, true, chosen, label));
-        let t = ui.ctx().animate_bool(response.id.with("chosen"), chosen);
-        ui.painter().rect_filled(part, BUTTON_RADIUS - 3, mix(c.raised_hover.gamma_multiply(0.6 * hover(ui, &response)), c.accent, t));
-        ui.painter().text(part.center(), Align2::CENTER_CENTER, label, font.clone(), mix(mix(c.dim, c.text, hover(ui, &response)), c.on_accent, t));
+        let t = hover(ui, &response);
+        let (ground, words) = if chosen { (c.accent, c.on_accent) } else { (c.raised_hover.gamma_multiply(0.6 * t), mix(c.dim, c.text, t)) };
+        ui.painter().rect_filled(part, BUTTON_RADIUS - 3, ground);
+        ui.painter().text(part.center(), Align2::CENTER_CENTER, label, font.clone(), words);
         focus_ring(ui, &response, part, BUTTON_RADIUS - 3);
     }
     changed
@@ -252,8 +256,9 @@ pub fn cell(ui: &mut Ui, holds: &str, name: &str, width: f32) -> Response {
     if cut { response.on_hover_text(holds) } else { response }
 }
 
-/// One choice out of a list that opens.
-pub fn pick<T: Clone + PartialEq>(ui: &mut Ui, value: &mut T, all: &[(T, String)], name: &str, width: f32) -> bool {
+/// One choice out of a list that opens. `again` says of which the chosen one counts too when it is taken
+/// once more.
+pub fn pick<T: Clone + PartialEq>(ui: &mut Ui, value: &mut T, all: &[(T, String)], name: &str, width: f32, again: &dyn Fn(&T) -> bool) -> bool {
     let c = p();
     let now = all.iter().find(|(v, _)| v == value).map_or("", |(_, l)| l.as_str()).to_owned();
     let (rect, response) = place(ui, vec2(width, 38.0), name, Sense::click());
@@ -290,7 +295,7 @@ pub fn pick<T: Clone + PartialEq>(ui: &mut Ui, value: &mut T, all: &[(T, String)
                     r.request_focus();
                 }
                 if r.clicked() {
-                    changed = !chosen;
+                    changed = !chosen || again(v);
                     *value = v.clone();
                     ui.close();
                 }
@@ -395,10 +400,9 @@ pub fn pages(ui: &mut Ui, open: &mut String, all: &[(String, String)]) -> bool {
                 let (rect, r) = place(ui, vec2(wide, 36.0), id, Sense::click());
                 let on = open == id;
                 r.widget_info(|| WidgetInfo::selected(Role::Tab, true, on, name));
-                let t = ui.ctx().animate_bool(r.id.with("on"), on);
-                let h = hover(ui, &r);
-                ui.painter().rect_filled(rect, 18, mix(c.raised_hover.gamma_multiply(0.6 * h), c.raised_hover, t));
-                ui.painter().text(rect.center(), Align2::CENTER_CENTER, name, medium(15.0), mix(c.dim, c.text, t.max(h)));
+                let t = hover(ui, &r);
+                ui.painter().rect_filled(rect, 18, if on { c.raised_hover } else { c.raised_hover.gamma_multiply(0.6 * t) });
+                ui.painter().text(rect.center(), Align2::CENTER_CENTER, name, medium(15.0), if on { c.text } else { mix(c.dim, c.text, t) });
                 focus_ring(ui, &r, rect, 18);
                 if r.clicked() && !on {
                     open.clone_from(id);
@@ -415,11 +419,11 @@ pub fn tab(ui: &Ui, rect: Rect, name: &str, open: bool) -> Response {
     let response = ui.interact(rect, ui.scope_id().with(("tab", name)), Sense::click());
     response.widget_info(|| WidgetInfo::selected(Role::Tab, true, open, name));
     let c = p();
-    let t = ui.ctx().animate_bool(response.id.with("open"), open);
-    let colour = mix(c.dim, c.text, t.max(hover(ui, &response)));
-    ui.painter().text(rect.center(), Align2::CENTER_CENTER, name, medium(16.0), colour);
-    let line = Rect::from_center_size(pos2(rect.center().x, rect.bottom() - 1.5), vec2(rect.width() * t, 3.0));
-    ui.painter().rect_filled(line, 1, c.accent.gamma_multiply(t));
+    let t = hover(ui, &response);
+    ui.painter().text(rect.center(), Align2::CENTER_CENTER, name, medium(16.0), if open { c.text } else { mix(c.dim, c.text, t) });
+    if open {
+        ui.painter().rect_filled(rect.with_min_y(rect.bottom() - 3.0), 1, c.accent);
+    }
     if response.has_focus() && keys_in_use(ui.ctx()) {
         ui.painter().rect_stroke(rect.shrink2(vec2(-8.0, 7.0)), CornerRadius::same(8), Stroke::new(2.0, c.accent), StrokeKind::Middle);
         ui.scroll_to_rect(rect.expand(24.0), None);
@@ -599,20 +603,20 @@ pub fn fact(ui: &mut Ui, name: &str, value: &str) {
     });
 }
 
-/// A short word at the bottom that goes by itself, for something that went well. `since` is when it
-/// came. Says whether it is still there.
+/// A short word at the bottom that goes by itself, for something that went well. It slides in from under
+/// the window's edge and out again. `since` is when it came. Says whether it is still there.
 pub fn notice(ctx: &egui::Context, text: &str, since: f64) -> bool {
     const STAYS: f64 = 3.5;
-    const FADE: f64 = 0.25;
+    const SLIDES: f64 = 0.24;
     let t = ctx.input(|i| i.time) - since;
     if t > STAYS {
         return false;
     }
-    let seen = (t / FADE).min((STAYS - t) / FADE).clamp(0.0, 1.0) as f32;
-    if seen < 1.0 { ctx.request_repaint() } else { ctx.request_repaint_after(std::time::Duration::from_secs_f64(STAYS - FADE - t)) }
+    let up = smooth(0.0, 1.0, (t.min(STAYS - t) / SLIDES) as f32);
+    if up < 1.0 { ctx.request_repaint() } else { ctx.request_repaint_after(std::time::Duration::from_secs_f64(STAYS - SLIDES - t)) }
     let c = p();
-    egui::Area::new(Id::unique("notice")).order(egui::Order::Tooltip).interactable(false).anchor(Align2::CENTER_BOTTOM, vec2(0.0, -28.0)).show(ctx, |ui| {
-        ui.set_opacity(seen);
+    let place = vec2(0.0, egui::lerp(50.0..=-28.0, up));
+    egui::Area::new(Id::unique("notice")).order(egui::Order::Tooltip).interactable(false).constrain(false).anchor(Align2::CENTER_BOTTOM, place).show(ctx, |ui| {
         egui::Frame::new().fill(c.raised).stroke(Stroke::new(1.0, c.line)).corner_radius(22).inner_margin(egui::Margin::symmetric(20, 12)).show(ui, |ui| {
             ui.horizontal(|ui| {
                 words(ui, icons::CHECK, icon(17.0), c.good);
@@ -625,7 +629,7 @@ pub fn notice(ctx: &egui::Context, text: &str, since: f64) -> bool {
 
 /// How much a control is pointed at or chosen, from 0 to 1, moving softly.
 pub fn hover(ui: &Ui, r: &Response) -> f32 {
-    ui.ctx().animate_bool(r.id.with("hover"), r.hovered() || (r.has_focus() && keys_in_use(ui.ctx())))
+    ui.ctx().animate_bool_with_time(r.id.with("hover"), r.hovered() || (r.has_focus() && keys_in_use(ui.ctx())), SOON)
 }
 
 /// Whether the player moves with the keyboard or a controller right now. Only then is the chosen

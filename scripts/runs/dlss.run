@@ -42,3 +42,27 @@ click "Upscaling"
 click "NVIDIA DLSS"
 file "roaming/Testport/settings.txt" "upscaling = dlss"
 never "DLSS needs a file from NVIDIA*"
+never "DLSS couldn't start*"
+# A graphics card that can't be opened with it: the port ends in it once, is asked again and goes around it. The
+# setting says so, and choosing DLSS once more has it tried again.
+append "home/Games/Testport/no-dlss.txt" "x"
+click "Upscaling"
+click "Off"
+click "Upscaling"
+click "NVIDIA DLSS"
+click "Overview"
+click "Play"
+wait "Play Time, *, Last played today" 20
+file "local/Testport/lacks-dlss.txt"
+no-file "local/Testport/trial-dlss.txt"
+click "Settings"
+click "Graphics"
+wait "DLSS couldn't start. Choose it again to try it once more."
+shot failed
+remove "home/Games/Testport/no-dlss.txt"
+click "Upscaling"
+# The first one of that name is the setting itself.
+click "NVIDIA DLSS" 2
+gone "DLSS couldn't start*"
+no-file "local/Testport/lacks-dlss.txt"
+file "roaming/Testport/settings.txt" "upscaling = dlss"

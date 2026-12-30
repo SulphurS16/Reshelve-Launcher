@@ -7,7 +7,6 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, channel};
 use std::time::{Duration, Instant};
 
-use egui::epaint::ClippedShape;
 use egui::{Context, Key, PointerButton, Ui, ViewportCommand};
 use launcher_core::catalog::Port;
 use launcher_core::discord::{Discord, Showing};
@@ -22,7 +21,7 @@ use launcher_core::shortcuts;
 use launcher_core::text::{self, tr, tr_with};
 use launcher_pad::{Button, Event, Family, Pads};
 
-use crate::art::{Art, smooth};
+use crate::art::Art;
 use crate::dialogs::Browser;
 use crate::screens::game::Tab;
 use crate::{say, screens, theme, widgets};
@@ -78,33 +77,6 @@ pub enum Ask {
     PlayFrom { id: String, file: PathBuf, now: u64, before: u64 },
     TrophyKey { id: String },
 }
-
-/// Something new that comes up softly.
-#[derive(Clone, Copy, Default)]
-pub struct Fade {
-    since: Option<f64>,
-    long: f64,
-}
-
-impl Fade {
-    fn start(&mut self, ctx: &Context, long: f64) {
-        (self.since, self.long) = (Some(ctx.input(|i| i.time)), long);
-    }
-
-    /// How much of it is there, from 0 to 1.
-    pub fn at(&self, ctx: &Context) -> f32 {
-        let Some(since) = self.since else { return 1.0 };
-        let t = ((ctx.input(|i| i.time) - since) / self.long) as f32;
-        if t < 1.0 {
-            ctx.request_repaint();
-        }
-        smooth(0.0, 1.0, t)
-    }
-}
-
-/// How long a page takes to come up over the one before it, and a part of a page.
-const PAGE: f64 = 0.28;
-const PART: f64 = 0.16;
 
 type Sounds = Vec<(String, String)>;
 
@@ -162,15 +134,12 @@ pub struct App {
     /// The part of a game's page that is open, and the page of its settings by its English name.
     pub tab: Tab,
     pub page: String,
-    pub tab_fade: Fade,
     /// Where the page is to be scrolled to next.
     pub scroll_to: Option<f32>,
     /// How far it is scrolled, and how far it has to be for its parts' names to stay at the top.
     pub scrolled: (f32, f32),
-    /// The page coming up, and what was on the screen before it.
-    fade: Fade,
-    left: Vec<ClippedShape>,
-    leaving: bool,
+    /// Something else was opened in this frame.
+    turned: bool,
     /// What the player writes into a dialog's field.
     pub typed: String,
     /// Steam started this one for a game, and shows that game as running until this one goes.
@@ -271,12 +240,9 @@ impl App {
             over: false,
             tab: Tab::Overview,
             page: String::new(),
-            tab_fade: Fade::default(),
             scroll_to: None,
             scrolled: (0.0, 0.0),
-            fade: Fade::default(),
-            left: Vec::new(),
-            leaving: false,
+            turned: false,
             typed: String::new(),
             for_steam: false,
             counted: None,
@@ -504,14 +470,14 @@ impl App {
         }
         log::debug!("to {to:?}");
         self.before.push(std::mem::replace(&mut self.screen, to));
-        (self.first, self.leaving) = (None, true);
+        (self.first, self.turned) = (None, true);
     }
 
     pub fn back(&mut self) {
         if let Some(s) = self.before.pop() {
             log::debug!("back to {s:?}");
             self.screen = s;
-            (self.first, self.leaving) = (None, true);
+            (self.first, self.turned) = (None, true);
         }
     }
 
@@ -522,11 +488,11 @@ impl App {
         self.taken.clone().or_else(last).unwrap_or_else(|| ports[0].id.clone())
     }
 
-    /// Opens a game's page, over the one before it.
+    /// Opens a game's page.
     pub fn choose(&mut self, id: &str) {
         log::debug!("to {id}");
         self.taken = Some(id.to_owned());
-        (self.tab, self.scroll_to, self.leaving) = (Tab::Overview, Some(0.0), true);
+        (self.tab, self.scroll_to, self.turned) = (Tab::Overview, Some(0.0), true);
         self.page.clear();
         self.engine.look_into(id);
     }
@@ -565,15 +531,15 @@ impl App {
         self.save_settings();
     }
 
-    pub fn open_tab(&mut self, tab: Tab, ctx: &Context) {
+    pub fn open_tab(&mut self, tab: Tab) {
         log::debug!("part {tab:?}");
         self.tab = tab;
-        self.new_part(ctx);
+        self.new_part();
     }
 
     /// What is under the parts' names is something else now.
-    pub fn new_part(&mut self, ctx: &Context) {
-        self.tab_fade.start(ctx, PART);
+    pub fn new_part(&mut self) {
+        self.turned = true;
         // A part begins at its top, with the parts' names where they are now.
         let (now, stays) = self.scrolled;
         if now > stays {
@@ -778,21 +744,6 @@ impl eframe::App for App {
         // The window is wiped with the ground already (`clear_color`).
         egui::CentralPanel::default().frame(egui::Frame::new()).show(ui, |ui| {
             ui.spacing_mut().item_spacing.y = 0.0;
-            let seen = self.fade.at(&ctx);
-            if seen < 1.0 {
-                // The new page comes up over the one before it.
-                let layer = ui.layer_id();
-                ctx.graphics_mut(|g| {
-                    let list = g.entry(layer);
-                    for s in &self.left {
-                        list.add(s.clip_rect, s.shape.clone());
-                    }
-                });
-                ui.painter().rect_filled(ui.max_rect(), 0, theme::p().ground.gamma_multiply(seen));
-                ui.multiply_opacity(seen);
-            } else {
-                self.left.clear();
-            }
             let whole = ui.max_rect();
             let bar = if self.pad { screens::hints::HIGH } else { 0.0 };
             if self.ask.is_some() || self.browser.is_some() || self.screen == Screen::Settings {
@@ -810,14 +761,15 @@ impl eframe::App for App {
             if bar > 0.0 {
                 screens::hints::show(self, ui, whole.with_min_y(page.bottom()));
             }
-            if std::mem::take(&mut self.leaving) {
-                self.left = ctx.graphics(|g| g.get(ui.layer_id()).map(|l| l.all_entries().cloned().collect())).unwrap_or_default();
-                self.fade.start(&ctx, PAGE);
-                ctx.request_repaint();
-            }
         });
         screens::ask::show(self, &ctx);
         screens::browse::show(self, &ctx);
+        if std::mem::take(&mut self.turned) {
+            // This frame is thrown away and drawn anew at once, so the first one the player sees has the new page
+            // whole, at its top and with nothing left of the old one.
+            ctx.request_discard("another page");
+            ctx.request_repaint();
+        }
         if std::mem::take(&mut self.rest) {
             self.art.forget();
             std::thread::spawn(|| {

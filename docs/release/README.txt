@@ -39,6 +39,8 @@ GOOD TO KNOW
   in %LOCALAPPDATA%\Reshelve. With a file named portable.txt beside Reshelve.exe
   all of it is in the folder data there.
 - To update by hand, unzip the new version over the old one.
+- Something is wrong with the launcher? Report a Bug and Open Logs are in its
+  settings. What goes wrong in a game belongs on the page of its port.
 - Remove Everything in the settings takes it off your PC, with all it put there.
 
 

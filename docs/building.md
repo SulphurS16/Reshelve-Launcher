@@ -1,4 +1,8 @@
-# Building Reshelve Launcher
+# Building from source
+
+[Back to the main page](../README.md)
+
+No game files, game code or keys are in the sources or needed to build them.
 
 ## Tools
 - Rust 1.96.0, target `x86_64-pc-windows-msvc`. For a compile check of the other systems also
@@ -37,3 +41,8 @@ are left out there.
 `local/release`. It wants the key from `local/keys`, which `launcher-test key` makes, with its public half in
 `branding.toml`. The program has Microsoft's C runtime inside, so it starts on a new Windows too. `sh scripts/package.sh
 try` builds the same program with the scripted runs in it, for `launcher-test run --release <script> ...`.
+
+`scripts/try-zip.ps1` tries the finished zip the way a player gets it. It unzips it, installs a port from GitHub with
+the program inside, plays it and starts the launcher once more. The program of a release has no scripted runs, but it
+knows two words for this. `--test <folder>` keeps everything it reads and writes in that folder, and `--behind` keeps its
+window and the games' behind all others, silent.

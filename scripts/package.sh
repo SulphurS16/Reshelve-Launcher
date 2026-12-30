@@ -25,3 +25,5 @@ mkdir -p local/release
 cargo build --release --no-default-features --features build-sdl -p launcher
 unset CFLAGS CXXFLAGS RUSTFLAGS
 cargo run -q -p launcher-testkit --bin launcher-test -- pack local/release
+# Which commit it was made from, for whoever publishes it.
+git describe --always --dirty --abbrev=12 --exclude '*' > local/release/commit.txt 2>/dev/null || true

@@ -1,0 +1,174 @@
+# Tries a finished release the way a player gets it (docs/building.md): unzips it, starts the program that is in it,
+# gets a port from GitHub with it, plays that, and starts it once more. The program has no scripts of its own, so it
+# is worked through the names it gives to screen readers. It keeps to a test folder and stays behind every other
+# window, and so does the game.
+#
+#   powershell -ExecutionPolicy Bypass -File scripts\try-zip.ps1 -Zip <the zip> -Out <a new folder> -Port "The Last Guardian" -Game <the game's folder>
+#
+# Without -Game nothing is played. Pictures and the launcher's logs are in the folder afterwards.
+param([Parameter(Mandatory)][string]$Zip, [Parameter(Mandatory)][string]$Out, [string]$Port = "The Last Guardian", [string]$Game = "", [int]$Seconds = 40)
+$ErrorActionPreference = "Stop"
+Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Drawing
+Add-Type -ReferencedAssemblies System.Drawing @"
+using System;
+using System.Drawing;
+using System.Runtime.InteropServices;
+using System.Text;
+public static class Win {
+    [StructLayout(LayoutKind.Sequential)] public struct Rect { public int L, T, R, B; }
+    public delegate bool Each(IntPtr w, IntPtr p);
+    [DllImport("user32")] public static extern bool EnumWindows(Each e, IntPtr p);
+    [DllImport("user32")] public static extern uint GetWindowThreadProcessId(IntPtr w, out uint pid);
+    [DllImport("user32")] public static extern bool IsWindowVisible(IntPtr w);
+    [DllImport("user32")] public static extern bool GetWindowRect(IntPtr w, out Rect r);
+    [DllImport("user32")] public static extern bool PrintWindow(IntPtr w, IntPtr dc, uint how);
+    [DllImport("user32")] public static extern bool PostMessage(IntPtr w, uint m, IntPtr a, IntPtr b);
+    [DllImport("user32")] public static extern IntPtr GetForegroundWindow();
+    [DllImport("user32")] public static extern bool SetProcessDpiAwarenessContext(IntPtr c);
+    [DllImport("user32", CharSet = CharSet.Unicode)] public static extern int GetWindowText(IntPtr w, StringBuilder t, int n);
+    public static IntPtr Of(uint pid) {
+        IntPtr found = IntPtr.Zero;
+        EnumWindows((w, p) => { uint of; GetWindowThreadProcessId(w, out of); var t = new StringBuilder(200); GetWindowText(w, t, 200);
+            if (of == pid && IsWindowVisible(w) && t.Length > 0) { found = w; return false; } return true; }, IntPtr.Zero);
+        return found;
+    }
+    public static string Title(IntPtr w) { var t = new StringBuilder(200); GetWindowText(w, t, 200); return t.ToString(); }
+    public static void Shot(IntPtr w, string file) {
+        Rect r; GetWindowRect(w, out r);
+        using (var b = new Bitmap(r.R - r.L, r.B - r.T)) { using (var g = Graphics.FromImage(b)) { IntPtr dc = g.GetHdc(); PrintWindow(w, dc, 2); g.ReleaseHdc(dc); } b.Save(file); }
+    }
+}
+"@
+[void][Win]::SetProcessDpiAwarenessContext([IntPtr]-4)
+$auto = [System.Windows.Automation.AutomationElement]
+
+if (Test-Path $Out) { throw "$Out is there already" }
+$Out = (New-Item -ItemType Directory $Out).FullName
+$folder = Join-Path $Out "Reshelve"
+$pc = Join-Path $Out "pc"
+$own = Join-Path $pc "local\Reshelve\launcher.log"
+$start = Get-Date
+$shots = 0
+$script:launcher = $null
+
+function Say($what) { "{0,6:n1} {1}" -f ((Get-Date) - $start).TotalSeconds, $what }
+
+# Everything in the window that has this name, or one like it.
+function Named($name) {
+    $w = [Win]::Of($script:launcher.Id)
+    if ($w -eq [IntPtr]::Zero) { return }
+    $all = $auto::FromHandle($w).FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
+    foreach ($e in $all) { try { if ($e.Current.Name -like $name) { $e } } catch {} }
+}
+
+function Await($name, $seconds = 20) {
+    $end = (Get-Date).AddSeconds($seconds)
+    while ((Get-Date) -lt $end) {
+        if ($script:launcher.HasExited) { throw "the launcher ended with $($script:launcher.ExitCode) before '$name'" }
+        $e = @(Named $name)
+        if ($e.Count) { return $e }
+        Start-Sleep -Milliseconds 250
+    }
+    Shot "nothing"
+    throw "'$name' didn't come within $seconds seconds"
+}
+
+# The last one of that name, which is the one in a dialog where there is one, or the first, which is the library's.
+function Press($name, $seconds = 20, [switch]$First) {
+    $e = @(Await $name $seconds)[$(if ($First) { 0 } else { -1 })]
+    Say "press '$($e.Current.Name)'"
+    $how = $null
+    if ($e.TryGetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern, [ref]$how)) { $how.Invoke() }
+    elseif ($e.TryGetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern, [ref]$how)) { $how.Toggle() }
+    else { throw "'$name' can't be pressed" }
+    Start-Sleep -Milliseconds 500
+}
+
+function Shot($name) {
+    Start-Sleep -Milliseconds 600
+    $script:shots++
+    if ([Win]::GetForegroundWindow() -eq [Win]::Of($script:launcher.Id)) { throw "it came in front" }
+    [Win]::Shot([Win]::Of($script:launcher.Id), (Join-Path $Out ("{0:d2}-{1}.png" -f $script:shots, $name)))
+}
+
+function Open-Launcher {
+    $script:launcher = Start-Process (Join-Path $folder "Reshelve.exe") -ArgumentList "--test", "`"$pc`"", "--behind" -PassThru
+    [void]$script:launcher.Handle
+    [void](Await "Home" 30)
+    Say "started, its title is '$([Win]::Title([Win]::Of($script:launcher.Id)))'"
+}
+
+function Close-Launcher {
+    [void][Win]::PostMessage([Win]::Of($script:launcher.Id), 0x10, [IntPtr]::Zero, [IntPtr]::Zero)
+    if (-not $script:launcher.WaitForExit(15000)) { throw "it doesn't close" }
+    Say "closed, with $($script:launcher.ExitCode)"
+    Copy-Item $own (Join-Path $Out "launcher-$($script:shots).log")
+}
+
+try {
+    Expand-Archive $Zip $folder
+    $listed = Get-Content (Join-Path $folder "files.txt") | Where-Object { $_ }
+    $there = Get-ChildItem $folder -Recurse -File | ForEach-Object { $_.FullName.Substring($folder.Length + 1).Replace("\", "/") }
+    if (Compare-Object $listed $there) { throw "files.txt doesn't name what is in the zip" }
+    $sum = (Get-FileHash (Join-Path $folder "Reshelve.exe") -Algorithm SHA256).Hash.ToLower()
+    if (-not (Select-String -Path (Join-Path $folder "README.txt") -SimpleMatch $sum -Quiet)) { throw "README.txt has another SHA-256 than the program" }
+    Say "unzipped, $($there.Count) files, the program is the one README.txt names"
+
+    Open-Launcher
+    Shot "home"
+    Press "$Port, Not Installed" 30
+    [void](Await "Install" 30)
+    Shot "page"
+    Press "Install"
+    [void](Await "Install $Port")
+    Shot "ask"
+    Press "Install"
+    [void](Await "$Port, Ready" 300)
+    Shot "installed"
+    Say "installed from GitHub"
+    if ($Game) {
+        # The launcher's own window for folders comes up on a big screen, and Windows' own would be in front of everybody.
+        [void](New-Item -ItemType Junction (Join-Path $pc "drive\Game") -Target $Game)
+        Get-ChildItem (Join-Path $pc "home\Games") -Directory | ForEach-Object { Get-ChildItem $_.FullName -Filter "*.exe" | Where-Object Name -NotLike "*-*" | ForEach-Object { Set-Content (Join-Path $_.DirectoryName "$($_.BaseName)-release.txt") "x" } }
+        Press "Settings" -First
+        Press "Big Screen"
+        Press "Back"
+        Shot "big"
+        Press "Choose Game Folder"
+        Press ".."
+        Press "drive"
+        Press "Game"
+        Shot "folder"
+        Press "Select"
+        [void](Await "Prepare Shaders" 90)
+        Shot "chosen"
+        Press "Play"
+        Press "Play Anyway"
+        [void](Await "$Port, Running" 60)
+        Start-Sleep $Seconds
+        Shot "running"
+        $games = Get-Process | Where-Object { $_.Path -and $_.Path.StartsWith("$pc\", [StringComparison]::OrdinalIgnoreCase) }
+        foreach ($g in $games) { [void][Win]::PostMessage([Win]::Of($g.Id), 0x10, [IntPtr]::Zero, [IntPtr]::Zero) }
+        [void](Await "$Port, Ready" 60)
+        if (@(Named "Open Logs").Count) { throw "the game ended with an error" }
+        [void](Await "Play Time*")
+        Shot "played"
+        Say "played and closed"
+        Press "Settings" -First
+        Press "Big Screen"
+        Press "Back"
+    }
+    Close-Launcher
+    Open-Launcher
+    [void](Await "$Port, Ready" 30)
+    Shot "again"
+    Press "Settings" -First
+    [void](Await "Version")
+    Shot "settings"
+    Close-Launcher
+    Say "all of it worked"
+} finally {
+    if ($script:launcher -and -not $script:launcher.HasExited) { $script:launcher.Kill() }
+    Get-Process | Where-Object { $_.Path -and $_.Path.StartsWith("$pc\", [StringComparison]::OrdinalIgnoreCase) } | Stop-Process -Force
+    if (Test-Path (Join-Path $pc "drive\Game")) { [IO.Directory]::Delete((Join-Path $pc "drive\Game")) }
+}

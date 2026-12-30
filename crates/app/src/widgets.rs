@@ -33,6 +33,19 @@ fn place(ui: &mut Ui, size: Vec2, name: &str, sense: Sense) -> (Rect, Response) 
     (rect, ui.interact(rect, id, sense))
 }
 
+/// The control that was drawn last.
+pub fn last_placed(ui: &Ui) -> Option<Id> {
+    ui.data(|d| d.get_temp(Id::unique("last-placed")))
+}
+
+/// For the arrow keys the last control is as wide as its line. Otherwise they would miss it on the way from
+/// something on the other side.
+pub fn widen(ui: &Ui, line: Rect) {
+    if let Some(id) = last_placed(ui) {
+        ui.ctx().check_for_id_clash(id, line, "line");
+    }
+}
+
 pub struct Button<'a> {
     pub label: &'a str,
     pub icon: Option<&'a str>,
@@ -217,14 +230,23 @@ pub fn choices<T: Copy + PartialEq>(ui: &mut Ui, value: &mut T, all: &[(T, Strin
     let font = medium(14.5);
     let widths: Vec<f32> = all.iter().map(|(_, l)| ui.painter().layout_no_wrap(l.clone(), font.clone(), c.text).size().x + 30.0).collect();
     let size = vec2(widths.iter().sum::<f32>() + 6.0, 38.0);
-    let (rect, whole) = place(ui, size, name, Sense::hover());
+    // One stop for the keys, where left and right take another one, and Enter the next.
+    let (rect, whole) = place(ui, size, name, Sense::focusable_noninteractive());
     ui.painter().rect(rect, BUTTON_RADIUS, c.raised, Stroke::new(1.0, c.line), StrokeKind::Inside);
     let mut changed = false;
+    if whole.has_focus() {
+        ui.memory_mut(|m| m.set_focus_lock_filter(whole.id, egui::EventFilter { horizontal_arrows: true, ..Default::default() }));
+        let now = all.iter().position(|(v, _)| v == value).unwrap_or(0);
+        let (by, on) = ui.input(|i| (i.num_presses(egui::Key::ArrowRight) as isize - i.num_presses(egui::Key::ArrowLeft) as isize, i.key_pressed(egui::Key::Enter) || i.key_pressed(egui::Key::Space)));
+        let to = if on { (now + 1) % all.len() } else { now.saturating_add_signed(by).min(all.len() - 1) };
+        changed = to != now;
+        *value = all[to].0;
+    }
     let mut x = rect.left() + 3.0;
     for (i, ((v, label), w)) in all.iter().zip(&widths).enumerate() {
         let part = Rect::from_min_size(pos2(x, rect.top() + 3.0), vec2(*w, rect.height() - 6.0));
         x += w;
-        let response = ui.interact(part, whole.id.with(i), Sense::click());
+        let response = ui.interact(part, whole.id.with(i), Sense::CLICK);
         if response.clicked() && *value != *v {
             *value = *v;
             changed = true;
@@ -235,8 +257,9 @@ pub fn choices<T: Copy + PartialEq>(ui: &mut Ui, value: &mut T, all: &[(T, Strin
         let (ground, words) = if chosen { (c.accent, c.on_accent) } else { (c.raised_hover.gamma_multiply(0.6 * t), mix(c.dim, c.text, t)) };
         ui.painter().rect_filled(part, BUTTON_RADIUS - 3, ground);
         ui.painter().text(part.center(), Align2::CENTER_CENTER, label, font.clone(), words);
-        focus_ring(ui, &response, part, BUTTON_RADIUS - 3);
     }
+    whole.widget_info(|| WidgetInfo::labeled(Role::RadioGroup, ui.is_enabled(), name));
+    focus_ring(ui, &whole, rect, BUTTON_RADIUS);
     changed
 }
 
@@ -514,12 +537,8 @@ pub fn row_of(ui: &mut Ui, said: Said, height: f32, control: impl FnOnce(&mut Ui
         ui.painter().galley(pos2(room.left(), room.center().y + 2.5), below, c.dim);
         ui.interact(room.with_min_y(room.center().y), ui.scope_id().with(("below", said.name)), Sense::hover()).widget_info(|| WidgetInfo::labeled(Role::Label, true, said.below));
     }
-    // For the arrow keys the control is as wide as its line. Otherwise they would miss it on the way
-    // down from something on the left.
-    let control = ui.data(|d| d.get_temp::<Id>(Id::unique("last-placed")));
-    if let Some(id) = control {
-        ui.ctx().check_for_id_clash(id, whole, "line");
-    }
+    let control = last_placed(ui);
+    widen(ui, whole);
     let on = if keys_in_use(ui.ctx()) { control.is_some_and(|id| ui.ctx().memory(|m| m.has_focus(id))) } else { ui.rect_contains_pointer(whole) };
     let said_there = said.hint.is_empty() || on && explain(ui, r.id, room, taken, !said.below.is_empty(), said.hint);
     // Where words were cut off, they are read in full in a box under the line, and what it does where the line
@@ -638,7 +657,7 @@ pub fn notice(ctx: &egui::Context, text: &str, since: f64) -> bool {
         return false;
     }
     let up = smooth(0.0, 1.0, (t.min(STAYS - t) / SLIDES) as f32);
-    if up < 1.0 { ctx.request_repaint() } else { ctx.request_repaint_after(std::time::Duration::from_secs_f64(STAYS - SLIDES - t)) }
+    if up < 1.0 { ctx.request_repaint() } else { ctx.request_repaint_after(std::time::Duration::from_secs_f64((STAYS - SLIDES - t).max(0.0))) }
     let c = p();
     let place = vec2(0.0, egui::lerp(50.0..=-28.0, up));
     egui::Area::new(Id::unique("notice")).order(egui::Order::Tooltip).interactable(false).constrain(false).anchor(Align2::CENTER_BOTTOM, place).show(ctx, |ui| {

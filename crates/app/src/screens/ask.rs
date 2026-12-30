@@ -12,7 +12,7 @@ use crate::icons;
 use crate::say;
 use crate::screens::game;
 use crate::theme::{medium, p, regular};
-use crate::widgets::{Button, Kind, dialog, dialog_of, fact, field, icon_button_on_picture, switch, text, words as label};
+use crate::widgets::{Button, Kind, dialog, dialog_of, fact, field, icon_button_on_picture, switch, text, widen, words as label};
 
 pub fn show(app: &mut App, ctx: &egui::Context) {
     let Some(ask) = app.ask.clone().filter(|_| app.browser.is_none()) else { return };
@@ -52,13 +52,9 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
             let Some(port) = app.engine.port(&id).cloned() else { return app.ask = None };
             let (mut saves, mut go) = (with_saves, false);
             let close = dialog(ctx, "uninstall", &tr_with("uninstall-title", &[("port", &port.port)]), |ui| {
-                ui.horizontal(|ui| {
-                    ui.set_min_height(44.0);
-                    label(ui, &tr("remove-saves-too"), regular(16.0), p().text);
-                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| switch(ui, &mut saves, &tr("remove-saves-too")));
-                });
+                saves_too(ui, &mut saves);
                 ui.add_space(22.0);
-                buttons(ui, |ui| go = Button::new(&tr("uninstall"), Kind::Danger).show(ui).clicked());
+                careful(ui, |ui| go = Button::new(&tr("uninstall"), Kind::Danger).show(ui).clicked());
             });
             if saves != with_saves {
                 app.ask = Some(Ask::Uninstall { id: id.clone(), with_saves: saves });
@@ -90,7 +86,7 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
             let close = dialog(ctx, "reset", &port.game, |ui| {
                 text(ui, &tr("reset-title"), regular(16.0), p().dim);
                 ui.add_space(24.0);
-                buttons(ui, |ui| go = Button::new(&tr("reset"), Kind::Danger).show(ui).clicked());
+                careful(ui, |ui| go = Button::new(&tr("reset"), Kind::Danger).show(ui).clicked());
             });
             if go {
                 app.engine.reset_settings(&id);
@@ -105,13 +101,9 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
         Ask::RemoveEverything { with_saves } => {
             let (mut saves, mut go) = (with_saves, false);
             let close = dialog(ctx, "remove-everything", &tr("remove-everything-title"), |ui| {
-                ui.horizontal(|ui| {
-                    ui.set_min_height(44.0);
-                    label(ui, &tr("remove-saves-too"), regular(16.0), p().text);
-                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| switch(ui, &mut saves, &tr("remove-saves-too")));
-                });
+                saves_too(ui, &mut saves);
                 ui.add_space(22.0);
-                buttons(ui, |ui| go = Button::new(&tr("remove-everything"), Kind::Danger).show(ui).clicked());
+                careful(ui, |ui| go = Button::new(&tr("remove-everything"), Kind::Danger).show(ui).clicked());
             });
             if saves != with_saves {
                 app.ask = Some(Ask::RemoveEverything { with_saves: saves });
@@ -372,13 +364,32 @@ fn look(app: &mut App, ctx: &egui::Context, id: &str, at: usize) -> bool {
 }
 
 /// The last line of a dialog: its one action on the right, and Cancel beside it.
-fn buttons(ui: &mut Ui, action: impl FnOnce(&mut Ui)) {
-    ui.allocate_ui_with_layout(vec2(ui.available_width(), 38.0), Layout::right_to_left(Align::Center), |ui| {
+fn buttons(ui: &mut Ui, action: impl FnOnce(&mut Ui)) -> egui::Response {
+    let row = ui.allocate_ui_with_layout(vec2(ui.available_width(), 38.0), Layout::right_to_left(Align::Center), |ui| {
         action(ui);
-        if Button::new(&tr("cancel"), Kind::Quiet).show(ui).clicked() {
+        let cancel = Button::new(&tr("cancel"), Kind::Quiet).show(ui);
+        if cancel.clicked() {
             ui.close();
         }
+        cancel
     });
+    row.inner
+}
+
+/// The same for something that takes away. The keyboard and the controller begin on Cancel then.
+fn careful(ui: &mut Ui, action: impl FnOnce(&mut Ui)) {
+    let cancel = buttons(ui, action);
+    start_here(ui, &cancel);
+}
+
+/// Whether the saves go as well.
+fn saves_too(ui: &mut Ui, saves: &mut bool) {
+    let line = ui.horizontal(|ui| {
+        ui.set_min_height(44.0);
+        label(ui, &tr("remove-saves-too"), regular(16.0), p().text);
+        ui.with_layout(Layout::right_to_left(Align::Center), |ui| switch(ui, saves, &tr("remove-saves-too")));
+    });
+    widen(ui, line.response.rect);
 }
 
 /// Puts the keyboard and the controller on a dialog's main button when it opens.

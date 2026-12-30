@@ -1,0 +1,20 @@
+# Somebody new changes a setting before anything else. The ones that suit their PC are there first, so the change comes
+# on top of them and doesn't take their place.
+#! github 1.0.0
+#! with-game
+#! picks
+#! unzipped 1.0.0 home/Games/Testport
+#! write home/Games/Testport/picks.txt | asked
+size 1200 780
+wait "Test Game, Ready" 20
+click "Test Game, Ready"
+click "Settings"
+no-file "roaming/Testport/settings.txt"
+click "Display"
+click "V-Sync"
+file "roaming/Testport/settings.txt" "sync = off" 10
+file "roaming/Testport/settings.txt" "upscaling = fsr"
+click "Graphics"
+wait "AMD FSR"
+no-file "roaming/Testport/started.txt"
+no-file "roaming/Testport/settings.txt.kept"

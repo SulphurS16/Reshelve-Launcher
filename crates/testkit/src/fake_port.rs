@@ -11,7 +11,8 @@
 //! once and notes that, as the real ones do. `stuck.txt` keeps `--prepare` from ending when it is asked to.
 //!
 //! With `picks.txt` beside it, it picks its first settings as it starts where there are none, and a start that did so
-//! ends after a second, as a real one's does.
+//! ends after a second, as a real one's does. With `asked` in that file it also writes them when it is asked to, by
+//! `--first-settings`. Without it that ends with 2, as with every word it doesn't know.
 //!
 //! `--check-game <folder>` looks for `game.txt` there, and for the update's `update.txt` there or in the folder
 //! its settings name. `--whole` takes two seconds and finds `damaged.txt`.
@@ -105,6 +106,16 @@ fn main() {
         return;
     }
     let settings = player.join("settings.txt");
+    if asked("--first-settings") {
+        if !std::fs::read_to_string(folder.join("picks.txt")).is_ok_and(|t| t.trim() == "asked") {
+            std::process::exit(2);
+        }
+        if !settings.is_file() {
+            _ = std::fs::write(&settings, "upscaling = fsr\nbloom = 0\n");
+        }
+        println!("Test Card (a card of its own), upscaled");
+        return;
+    }
     if folder.join("picks.txt").is_file() && !settings.is_file() {
         _ = std::fs::create_dir_all(&cache);
         _ = std::fs::write(cache.join("running.txt"), "1");

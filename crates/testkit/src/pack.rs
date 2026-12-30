@@ -46,7 +46,12 @@ fn signer(at: &Path) -> Done<KeyPair> {
     Ok(KeyPair { pk: sk.public_key(), sk })
 }
 
-const PRIVATE: [&str; 0] = [];
+/// What has no place in a release: names from its maker's PC, a line for each in a file that stays there, and what
+/// only development has.
+fn private(project: &Path) -> Vec<String> {
+    let own = std::fs::read_to_string(project.join("scripts/private.txt")).unwrap_or_default();
+    own.lines().map(str::trim).filter(|l| !l.is_empty()).chain(["there is no step called"]).map(str::to_owned).collect()
+}
 
 /// Makes the release in a folder. The names of what it made.
 pub fn pack(project: &Path, to: &Path) -> Done<Vec<PathBuf>> {
@@ -93,11 +98,12 @@ pub fn pack(project: &Path, to: &Path) -> Done<Vec<PathBuf>> {
     names.sort();
     files.push(("files.txt".into(), plain(names.join("\n") + "\n")));
     let secret: String = keys.sk.to_pem().lines().filter(|l| !l.starts_with("--")).collect();
+    let private = private(project);
     for (name, bytes) in &files {
         if [secret.as_bytes(), &keys.sk.seed()[..]].iter().any(|s| bytes.windows(s.len()).any(|x| x == *s)) {
             return Err(format!("{name} has the secret half of the key in it"));
         }
-        for p in PRIVATE {
+        for p in &private {
             // Windows has its texts in two bytes for each letter.
             let wide: Vec<u8> = p.encode_utf16().flat_map(u16::to_le_bytes).collect();
             let found = |w: &[u8]| bytes.windows(w.len()).position(|x| x.eq_ignore_ascii_case(w));
@@ -115,7 +121,10 @@ pub fn pack(project: &Path, to: &Path) -> Done<Vec<PathBuf>> {
     }
     let zip = z.finish().map_err(|e| e.to_string())?.into_inner();
     let signature = keys.sk.sign(&zip, None);
+    // What it has and what is known of it is said once, on the front page.
+    let front = text(&docs.join("README.md"))?;
     let page = text(&docs.join("page.md"))?.replace("@VERSION@", v).replace("@CHANGES@", &changes).replace("@ZIP@", &hash(&zip));
+    let page = page.replace("@FEATURES@", &points(&front, "Features")?).replace("@KNOWN@", &points(&front, "Known issues")?);
     let name = format!("{}-{v}", release_name());
     let made = [(format!("{name}.zip"), zip), (format!("{name}.zip.sig"), signature.to_vec()), (format!("{name}-page.md"), page.into_bytes())];
     let mut out = Vec::new();
@@ -142,6 +151,12 @@ fn taken(zip: &Path, signature: &[u8]) -> Done<()> {
         Some(i) if i.version.to_string() == version() => Ok(()),
         _ => Err("the launcher doesn't know it once it is unpacked".into()),
     }
+}
+
+/// The list in one part of the front page.
+fn points(page: &str, part: &str) -> Done<String> {
+    let all: Vec<&str> = page.split("\n## ").find_map(|p| p.strip_prefix(part)).unwrap_or("").lines().filter(|l| l.starts_with("- ")).collect();
+    if all.is_empty() { Err(format!("the front page has no list under {part}")) } else { Ok(all.join("\n")) }
 }
 
 /// What changed, from the changelog: the version's own part, or what isn't released yet.

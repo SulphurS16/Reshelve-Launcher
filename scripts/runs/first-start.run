@@ -1,11 +1,14 @@
 # A port that picks the settings that suit this PC only as its game starts, and ends by itself in a start that did.
 # So a start of its own has them picked: once the game's folder is chosen, after a reset, and before the game where
-# there are none for another reason. Never in the game's own start.
+# there are none for another reason. Never in the game's own start. A later version of it writes them when it is
+# asked, at the same times.
+#! each by a start | x
+#! each when it is asked | asked
 #! github 1.0.0
 #! with-game
 #! picks
 #! unzipped 1.0.0 home/Games/Testport
-#! write home/Games/Testport/picks.txt | x
+#! write home/Games/Testport/picks.txt | {that}
 #! write home/Games/Testport/stay.txt | 1
 #! write drive/game/game.txt | x
 #! write drive/game/update.txt | x
@@ -17,6 +20,7 @@ no-file "roaming/Testport/settings.txt"
 answer "drive/game"
 click "Choose Game Folder"
 wait "Play" 20
+wait "Settings chosen for your Test Card."
 file "roaming/Testport/settings.txt" "upscaling = fsr"
 no-file "local/Testport/running.txt"
 no-file "roaming/Testport/started.txt"

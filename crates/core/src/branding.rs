@@ -13,6 +13,11 @@ pub fn release_name() -> &'static str {
     REPOSITORY.rsplit('/').next().unwrap_or(ID)
 }
 
+/// Where a fault of the launcher itself is reported.
+pub fn new_issue_page() -> String {
+    format!("https://github.com/{REPOSITORY}/issues/new/choose")
+}
+
 /// In a test run the same program can pass for another version.
 static OTHER: std::sync::OnceLock<String> = std::sync::OnceLock::new();
 

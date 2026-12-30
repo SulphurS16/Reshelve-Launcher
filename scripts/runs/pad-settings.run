@@ -1,0 +1,103 @@
+# The launcher's own settings by controller alone, in a window too low for all of them, and the three questions before
+# something is taken away. They begin on Cancel, so nothing is lost by a hasty press.
+#! github 1.0.0
+#! unzipped 1.0.0 home/Games/Testport
+#! write roaming/Testport/settings.txt | bloom = 0
+size 1200 600
+wait "Test Game, Ready" 20
+sleep 800
+# From Home over the game to the settings.
+pad Down
+pad Down
+pad Down
+marked "Settings"
+pad South
+wait "Library Folder"
+sleep 300
+# The first press only shows where the player is, on the first setting. Left and right take another choice there.
+pad Down
+sleep 300
+marked "Look"
+wait "Dark or light colors."
+shot first
+pad Right
+sleep 300
+chosen "Light"
+pad Right
+chosen "Light"
+pad Left
+sleep 300
+chosen "Dark"
+pad South
+sleep 300
+chosen "Light"
+pad South
+pad Down
+marked "Language"
+pad Down
+marked "Change"
+pad Down
+marked "While a Game Runs"
+wait "What the launcher does while you play."
+pad Right
+chosen "Stay Open"
+pad Down
+marked "Big Screen"
+pad Down
+marked "Desktop Shortcut"
+pad South
+file "desktop/Reshelve Launcher.lnk"
+chosen "Desktop Shortcut"
+pad Down
+marked "Start Menu Shortcut"
+pad Down
+marked "Update Automatically"
+sleep 500
+shot below
+pad Down
+marked "Remove Everything"
+pad Left
+marked "Open Logs"
+pad Left
+marked "Report a Bug"
+pad Right Right
+marked "Remove Everything"
+pad South
+wait "Remove Everything the Launcher Put on This PC"
+sleep 300
+marked "Cancel"
+shot remove
+pad South
+gone "Remove Everything the Launcher Put on This PC"
+# And back to where the player came from, where a game's settings are reset and it is uninstalled.
+pad East
+wait "Test Game, Ready"
+sleep 500
+pad RightShoulder
+wait "Reset Settings"
+pad Down Down Down Down Down Down Down
+marked "Reset Settings"
+pad South
+wait "Put all settings back to default?"
+sleep 300
+pad Left
+marked "Cancel"
+pad Right
+marked "Reset"
+pad South
+wait "All settings are back to default."
+no-file "roaming/Testport/settings.txt"
+click "More"
+click "Uninstall"
+wait "Uninstall Testport"
+sleep 300
+pad Left
+marked "Cancel"
+pad Up
+marked "Delete saves too"
+pad Down
+pad Right
+marked "Uninstall"
+pad South
+wait "Test Game, Not Installed" 20
+file "roaming/{id}/settings.toml" "stay-open"

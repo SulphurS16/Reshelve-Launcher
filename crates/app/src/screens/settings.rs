@@ -10,7 +10,7 @@ use super::game::own;
 use crate::app::{App, Ask};
 use crate::{icons, letters, say};
 use crate::theme::{EDGE, bold, p};
-use crate::widgets::{Button, Kind, Said, choices, icon_button, pick, row_of, switch, words};
+use crate::widgets::{Button, Kind, Said, choices, icon_button, last_placed, pick, row_of, switch, words};
 
 pub fn show(app: &mut App, ui: &mut Ui) {
     let width = ui.available_width();
@@ -58,6 +58,8 @@ fn rows(app: &mut App, ui: &mut Ui) {
     row(ui, "look", "look-hint", |ui| {
         choices(ui, &mut app.settings.look, &[(Look::Dark, tr("dark")), (Look::Light, tr("light"))], &tr("look"));
     });
+    // The keys and a controller come to the page here.
+    app.first = last_placed(ui);
     row(ui, "language", "language-hint", |ui| {
         let mut all = vec![(None, tr("system-language"))];
         all.extend(text::languages().map(|(code, name)| (Some(code.to_owned()), name.to_owned())));
@@ -97,9 +99,17 @@ fn rows(app: &mut App, ui: &mut Ui) {
     });
     ui.add_space(26.0);
     let free = app.state.jobs.is_empty() && app.state.running.is_empty();
-    if Button::new(&tr("remove-everything"), Kind::Plain).icon(icons::TRASH).enabled(free).show(ui).clicked() {
-        app.ask = Some(Ask::RemoveEverything { with_saves: false });
-    }
+    ui.horizontal_wrapped(|ui| {
+        if Button::new(&tr("report-a-bug"), Kind::Plain).icon(icons::BUG).show(ui).clicked() {
+            crate::open(&branding::new_issue_page());
+        }
+        if Button::new(&tr("open-logs"), Kind::Plain).icon(icons::LOGS).show(ui).clicked() {
+            crate::open_folder(&app.places.own_cache);
+        }
+        if Button::new(&tr("remove-everything"), Kind::Plain).icon(icons::TRASH).enabled(free).show(ui).clicked() {
+            app.ask = Some(Ask::RemoveEverything { with_saves: false });
+        }
+    });
 }
 
 /// The launcher itself on the desktop, in the system's menu and in Steam.

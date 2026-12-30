@@ -856,6 +856,7 @@ impl Engine {
         self.later(move |e| {
             let Some((port, i, at)) = e.there(&name) else { return };
             saves::settle(&port, &at);
+            put_back(&port, &at);
             let own = game_files::now(&port, &at.player);
             let settings = pc_settings::read(&port, &at.player);
             let bound = keys::read(&port, &at.player);
@@ -1088,46 +1089,53 @@ impl Engine {
     /// game starts. (Regaliant 0.3.2 ends after some 20 seconds when it picks them in a start that goes on.)
     fn suit_by_start(&self, port: &Port, i: &Installed, at: &Where) {
         let program = self.program(port, i, at);
-        let Some(s) = port.settings.as_ref().filter(|_| program.picks_by_start()) else { return };
-        if !only_kept(port, at) || !game_files::now(port, &at.player).ready() {
+        if !program.picks_by_start() || !unset(port, at) || !game_files::now(port, &at.player).ready() {
             return;
         }
-        // The game picks nothing while there is a file, so what a reset has left waits beside it.
-        let file = at.player.join(&s.file);
-        let aside = beside(&file, "kept");
-        let kept: Vec<(&str, String)> = s.keeps.iter().filter_map(|k| Some((k.as_str(), pc_settings::line(port, &file, k)?))).collect();
-        let away = file.exists() && std::fs::rename(&file, &aside).is_ok();
-        if program.pick_by_start(&file) {
-            let kept: Vec<(&str, &str)> = kept.iter().map(|(k, v)| (*k, v.as_str())).collect();
-            if !kept.is_empty()
-                && let Err(x) = pc_settings::put(port, &file, &kept)
-            {
-                self.badly(&port.id, "what the settings had can't be put back", &x);
+        // Without its settings it takes the usual save folder for the one in use, writes that down and copies the
+        // saves there from the one it had written down. So it doesn't find that, and it is back afterwards.
+        let told = saves_file(port, at);
+        let had = told.as_ref().is_some_and(|f| f.exists());
+        if let Some(f) = told.as_ref().filter(|_| had)
+            && let Err(x) = std::fs::rename(f, beside(f, ASIDE))
+        {
+            return log::warn!("{} can't be set aside: {x}", f.display());
+        }
+        let card = pick_anew(port, at, |file| {
+            let picked = program.pick_by_start(file);
+            if let Some(f) = told.as_ref().filter(|_| !had) {
+                _ = std::fs::remove_file(f);
             }
-            _ = std::fs::remove_file(&aside);
-            if let Some(card) = program.pc().cards.first().cloned() {
-                self.well(Done::Suited(card));
-            }
-        } else if away {
-            _ = std::fs::rename(&aside, &file);
+            // Which of several cards it went by isn't known.
+            picked.then(|| if let [one] = &program.pc().cards[..] { one.clone() } else { String::new() })
+        });
+        self.suited(card);
+    }
+
+    /// Settings were picked for this graphics card, if its name is known.
+    fn suited(&self, card: Option<String>) {
+        if let Some(card) = card.filter(|c| !c.is_empty()) {
+            self.well(Done::Suited(card));
         }
     }
 
     /// Writes the settings that suit this PC where there are none yet, as the port's own launcher does.
     fn suit(&self, port: &Port, i: &Installed, at: &Where) {
-        let Some(s) = port.settings.as_ref().filter(|s| !at.player.join(&s.file).exists() || only_kept(port, at)) else { return };
+        put_back(port, at);
+        let Some(s) = port.settings.as_ref().filter(|_| unset(port, at)) else { return };
         let program = self.program(port, i, at);
         let pc = Arc::new(program.pc());
         self.learn(&port.id, |k| k.pc = pc.clone());
+        if program.writes_itself() {
+            return self.suited(pick_anew(port, at, |file| program.write_suiting(file)));
+        }
         let Some((set, card)) = program.suits(&pc) else { return };
         let set: Vec<(&str, &str)> = set.iter().map(|(k, v)| (k.as_str(), v.as_str())).collect();
         log::info!("{} settings suit this PC, {} of them", port.port, set.len());
         if let Err(x) = pc_settings::put(port, &at.player.join(&s.file), &set) {
             return self.badly(&port.id, "the first settings can't be written", &x);
         }
-        if !card.is_empty() {
-            self.well(Done::Suited(card));
-        }
+        self.suited(Some(card));
     }
 
     /// Looks what this PC can do, for the settings that depend on it. The port's program says it, once.
@@ -1586,7 +1594,9 @@ impl Engine {
         let (name, chosen) = (id.to_owned(), chosen.to_path_buf());
         self.dismiss(id);
         self.later(move |e| {
-            let Some((port, _, at)) = e.there(&name) else { return };
+            let Some((port, i, at)) = e.there(&name) else { return };
+            // Some hand them over by a setting, and with one there a port picks no others.
+            e.suit(&port, &i, &at);
             match saves::import(&port, &e.0.places, &at, &chosen) {
                 Ok(Taken::None) => e.fail(&name, Trouble::NoSavesThere),
                 Ok(Taken::Locked) => e.fail(&name, Trouble::SavesLocked),
@@ -1643,6 +1653,7 @@ impl Engine {
             }
             let name = id.to_owned();
             return self.later(move |e| {
+                e.suit(&port, &i, &at);
                 e.suit_by_start(&port, &i, &at);
                 e.look_into(&name);
                 e.start_now(&name, safe, at_once);
@@ -1858,12 +1869,61 @@ fn untested(lines: &[String]) -> Vec<String> {
     lines.iter().filter(|l| l.contains("untested")).cloned().collect()
 }
 
-/// Whether a port's settings hold nothing but what a reset leaves in them.
-fn only_kept(port: &Port, at: &Where) -> bool {
+/// Whether a port has no settings yet, or nothing but what a reset leaves in them. Of a file that can't be read
+/// nobody knows that.
+fn unset(port: &Port, at: &Where) -> bool {
     let Some(s) = &port.settings else { return false };
-    let text = std::fs::read_to_string(at.player.join(&s.file)).unwrap_or_default();
+    let text = match std::fs::read(at.player.join(&s.file)) {
+        Ok(b) => String::from_utf8_lossy(&b).into_owned(),
+        Err(e) => return e.kind() == std::io::ErrorKind::NotFound,
+    };
     let said: Vec<&str> = text.lines().filter_map(|l| l.split_once('=')).map(|(k, _)| k.trim()).collect();
     said.iter().all(|k| s.keeps.iter().any(|o| o.rsplit('.').next().is_some_and(|o| o.eq_ignore_ascii_case(k))))
+}
+
+/// What is set aside while a port picks its settings has this behind its name.
+const ASIDE: &str = "kept";
+
+/// The file a port writes its save folder down in, if it does.
+fn saves_file(port: &Port, at: &Where) -> Option<PathBuf> {
+    Some(at.player.join(port.keeps()?.saves_file.as_ref()?))
+}
+
+/// Has a port pick its settings into a new file, as it picks none while there is one. What a reset had left in the
+/// old one is in the new one afterwards. What `pick` says once they are there.
+fn pick_anew(port: &Port, at: &Where, pick: impl FnOnce(&Path) -> Option<String>) -> Option<String> {
+    let file = at.player.join(&port.settings.as_ref()?.file);
+    let picked = match std::fs::rename(&file, beside(&file, ASIDE)) {
+        Err(x) if file.exists() => {
+            log::warn!("{}'s settings can't be set aside: {x}", port.port);
+            None
+        }
+        _ => pick(&file),
+    };
+    put_back(port, at);
+    picked
+}
+
+/// Puts back what was set aside for that, also when it broke off.
+fn put_back(port: &Port, at: &Where) {
+    let settings = port.settings.as_ref().map(|s| at.player.join(&s.file));
+    for (file, whole) in settings.map(|f| (f, false)).into_iter().chain(saves_file(port, at).map(|f| (f, true))) {
+        let aside = beside(&file, ASIDE);
+        if !aside.is_file() {
+            continue;
+        }
+        let done = if whole || !file.exists() {
+            crate::swap::rename(&aside, &file)
+        } else {
+            let keeps = port.settings.iter().flat_map(|s| &s.keeps);
+            let kept: Vec<(&str, String)> = keeps.filter_map(|k| Some((k.as_str(), pc_settings::line(port, &aside, k)?))).collect();
+            let kept: Vec<(&str, &str)> = kept.iter().map(|(k, v)| (*k, v.as_str())).collect();
+            pc_settings::put(port, &file, &kept).and_then(|()| std::fs::remove_file(&aside))
+        };
+        if let Err(x) = done {
+            log::error!("{} can't be put back: {x}", aside.display());
+        }
+    }
 }
 
 /// The room an archive of so many bytes may take. Most games come to two thirds.
@@ -1923,4 +1983,64 @@ impl Pace {
 /// How a port in the library came there, for the window.
 pub fn found(i: &Installed) -> bool {
     i.origin == Origin::Found
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Regaliant picks its first settings into a new file, and a start that does so writes down another save folder.
+    #[test]
+    fn what_is_set_aside_for_a_pick_comes_back() {
+        let root = std::env::temp_dir().join(format!("launcher-pick-{}", std::process::id()));
+        _ = std::fs::remove_dir_all(&root);
+        let port = crate::catalog::load().into_iter().find(|p| p.id == "regaliant").unwrap();
+        let at = Where { player: root.clone(), cache: root.join("cache"), logs: None, saves: None };
+        std::fs::create_dir_all(&root).unwrap();
+        let (settings, told) = (root.join("pcsettings.txt"), saves_file(&port, &at).unwrap());
+        let read = |f: &Path| std::fs::read_to_string(f).unwrap_or_default();
+        let picks = |f: &Path| {
+            assert!(!f.exists());
+            std::fs::write(f, "Setting_PC_Upscaling = 3\nSetting_PC_SaveFolder = 0\n").unwrap();
+            Some("a card".to_owned())
+        };
+        assert!(unset(&port, &at));
+        assert_eq!(pick_anew(&port, &at, picks).as_deref(), Some("a card"));
+        assert!(!unset(&port, &at));
+
+        // What a reset leaves goes into the new file. One that picks nothing changes nothing.
+        let kept = "Setting_PC_SaveFolder = 1\n";
+        std::fs::write(&settings, kept).unwrap();
+        assert!(unset(&port, &at));
+        assert_eq!(pick_anew(&port, &at, |_| None), None);
+        assert_eq!(read(&settings), kept);
+        std::fs::write(&told, "D:\\Saves\n").unwrap();
+        std::fs::rename(&told, beside(&told, ASIDE)).unwrap();
+        pick_anew(&port, &at, |f| {
+            std::fs::write(&told, "the usual one\n").unwrap();
+            picks(f)
+        });
+        assert_eq!((read(&settings).contains("Upscaling = 3"), pc_settings::one(&port, &root, "Setting_PC_SaveFolder").as_deref()), (true, Some("1")));
+        assert_eq!(read(&told), "D:\\Saves\n");
+
+        // Broken off before anything was picked, and after it.
+        for picked in [false, true] {
+            std::fs::write(beside(&settings, ASIDE), kept).unwrap();
+            std::fs::write(beside(&told, ASIDE), "D:\\Saves\n").unwrap();
+            std::fs::write(&told, "the usual one\n").unwrap();
+            _ = std::fs::remove_file(&settings);
+            if picked {
+                picks(&settings);
+            }
+            put_back(&port, &at);
+            assert_eq!((read(&settings).contains("Upscaling"), pc_settings::one(&port, &root, "Setting_PC_SaveFolder").as_deref()), (picked, Some("1")));
+            assert_eq!(read(&told), "D:\\Saves\n");
+            assert!(!beside(&settings, ASIDE).exists() && !beside(&told, ASIDE).exists());
+        }
+
+        // A file nobody can read isn't an empty one.
+        std::fs::write(&settings, [0xff, 0xfe, b'S', 0, b'=', 0, b'1', 0]).unwrap();
+        assert!(!unset(&port, &at));
+        _ = std::fs::remove_dir_all(&root);
+    }
 }

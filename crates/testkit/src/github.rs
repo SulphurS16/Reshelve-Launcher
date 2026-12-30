@@ -17,7 +17,7 @@
 //! bad-name             a name in the zip that leads out of the folder
 //! cut 3000000          every answer breaks off after so many bytes, once for each piece
 //! slow 2000000         so many bytes a second
-//! limit                no more requests allowed
+//! limit                no more questions allowed, only files
 //! gone                 nobody answers
 //! own-dead             the launcher's own next version ends at once
 //! own-dies             it begins to start and never comes up
@@ -157,7 +157,7 @@ impl Github {
         };
         // Such a port keeps the game's folder apart from its settings.
         let files = if picks { "[game-files]\nrecord = \"game.txt\"\nversion = \"1.03\"" } else { files };
-        let suits = if picks { "suits = { by-start = true, leaves = [\"{cache}/running.txt\"] }" } else { "" };
+        let suits = if picks { "suits = { writes = [\"--first-settings\"], by-start = true, leaves = [\"{cache}/running.txt\"] }" } else { "" };
         let entry = entry.replace("GAME-CHECK", check).replace("GAME-FILES", files).replace("SUITS", suits);
         std::fs::write(folder.join("testport/port.toml"), entry)
     }
@@ -271,6 +271,10 @@ impl Github {
                 // The line's owner sends a page of its own instead.
                 answer(&mut to, "200 OK", &[], b"<html>Not here</html>")?;
             } else if let Some(name) = path.strip_prefix("/NVIDIA/").or(path.strip_prefix("/repos/NVIDIA/")).and_then(|p| p.split('?').next()?.rsplit('/').next()) {
+                if path.starts_with("/repos/") && faults.limit {
+                    answer(&mut to, "403 Forbidden", &[("x-ratelimit-remaining", "0")], b"{}")?;
+                    continue;
+                }
                 if path.starts_with("/repos/") && !heads.get("accept").is_some_and(|a| a.contains("raw")) {
                     answer(&mut to, "200 OK", &[("content-type", "application/json")], b"{\"encoding\":\"none\"}")?;
                     continue;

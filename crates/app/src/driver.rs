@@ -21,6 +21,7 @@
 //! expect "Light"           there right now
 //! never "Error"            not there right now
 //! chosen "Light"           there, and on or chosen
+//! marked "Light"           there, and where the keyboard and the controller are
 //! shot library             a picture, shots/NN-library.png, once everything has come to rest
 //! glance fading            a picture right now
 //! sleep 500                milliseconds
@@ -75,6 +76,7 @@ struct Named {
     role: Role,
     rect: Rect,
     on: bool,
+    marked: bool,
     /// Part of a dialog or a list that is open over the page.
     over: bool,
 }
@@ -206,7 +208,7 @@ impl Driver {
             let k = f64::from(scale);
             let rect = Rect::from_min_max(pos2((b.x0 / k) as f32, (b.y0 / k) as f32), pos2((b.x1 / k) as f32, (b.y1 / k) as f32));
             let on = n.is_selected() == Some(true) || n.toggled() == Some(Toggled::True);
-            self.named.push(Named { name, value: n.value().unwrap_or_default().to_owned(), role: n.role(), rect, on, over: over.contains(id) });
+            self.named.push(Named { name, value: n.value().unwrap_or_default().to_owned(), role: n.role(), rect, on, marked: *id == update.focus, over: over.contains(id) });
         }
     }
 
@@ -250,7 +252,7 @@ impl Driver {
     fn fail(&mut self, ctx: &Context, why: &str) {
         let step = self.steps.front().map(|s| format!("line {}: {}", s.line, s.words.join(" "))).unwrap_or_default();
         self.say(&format!("FAILED at {step}: {why}"));
-        let names: Vec<String> = self.named.iter().map(|n| format!("{:?} {:?}{}", n.role, n.name, if n.on { " (on)" } else { "" })).collect();
+        let names: Vec<String> = self.named.iter().map(|n| format!("{:?} {:?}{}", n.role, n.name, if n.marked { " (marked)" } else if n.on { " (on)" } else { "" })).collect();
         self.say(&format!("on the screen: {}", names.join(", ")));
         RESULT.store(1, Ordering::Relaxed);
         self.steps.clear();
@@ -502,6 +504,14 @@ impl Driver {
                 Some(x) if x.on => self.next(),
                 Some(_) => self.fail(ctx, "it isn't chosen"),
                 None => self.fail(ctx, "it isn't there"),
+            },
+            // Several may have that name.
+            "marked" => match (1..).map_while(|n| self.find(word(1), n)).any(|x| x.marked) {
+                true => self.next(),
+                false => {
+                    let is = self.named.iter().find(|x| x.marked).map(|x| x.name.clone());
+                    self.fail(ctx, &format!("the mark is on {is:?}"));
+                }
             },
             "shot" => {
                 // Long enough for every soft movement on the screen to come to rest, and for the

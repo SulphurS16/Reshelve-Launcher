@@ -18,23 +18,23 @@ wait "Games The Last Guardian, Update Available" 20
 expect "Games Shadow of the Colossus, Ready"
 expect "Games inFAMOUS First Light, Not Installed"
 never "Games Demon's Souls*"
-wait "What's New The Last Guardian 0.9.0"
+wait "What's New The Last Guardian 0.*"
 shot home
 idle 1500
 # A game's page and the way back are there at once, with their pictures.
 turns "Games Shadow of the Colossus, Ready"
-wait "SOTC-Port 0.1.0"
+wait "SOTC-Port 0.*"
 chosen "Shadow of the Colossus, Ready"
 turns "Home"
 chosen "Home"
 wait "Last played today *"
-click "What's New The Last Guardian 0.9.0"
+click "What's New The Last Guardian 0.*"
 wait "Close"
 shot news
 click "Close"
 gone "Close"
 click "Update"
-wait "Version 0.9.0 is installed." 60
+wait "Version 0.9.* is installed." 60
 wait "Games The Last Guardian, Ready"
 never "Update"
 shot updated

@@ -1,0 +1,29 @@
+# With the library closed the keys begin on the main button of the page that is open, whatever was open before. In a
+# narrow window, where the library only lies over the page for a moment, it is the same.
+#! packages
+#! package regaliant home/Games/Regaliant
+#! write roaming/{id}/play-time.toml | games.regaliant = [{ start = {ago 20000}, seconds = 6500 }]
+#! write roaming/{id}/settings.toml | library-open = false
+size 1200 780
+wait "Choose Game Folder" 20
+never "Home"
+sleep 1500
+key ArrowDown
+marked "Choose Game Folder"
+click "Games The Last Guardian, Not Installed"
+wait "TLG-Port *"
+sleep 300
+key ArrowDown
+marked "Install"
+key ArrowRight
+marked "Locate"
+size 900 700
+sleep 300
+click "Library"
+wait "Demon's Souls, Ready"
+click "Demon's Souls, Ready"
+wait "Regaliant 0.*"
+gone "Home"
+sleep 300
+key ArrowDown
+marked "Choose Game Folder"

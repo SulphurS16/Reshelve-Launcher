@@ -35,7 +35,7 @@ cache = "{local}/IFL"
 logs = "logs"
 portable = { file = "portable.txt", folder = "{folder}/user" }
 saves-setting = { key = "saves.folder", folder = "{path}", own = "inFAMOUS First Light" }
-settings = ["settings.ini*", "settings-before-reset", "safe-mode.ini", "safe-mode-before-reset", "running.lock", "icon.png", "no-update-check.txt"]
+settings = ["settings.ini*", "settings-before-reset", "safe-mode.ini", "safe-mode-before-reset", "running.lock", "icon.png", "no-update-check.txt", "reshelve.txt"]
 saves = ["saves", "saves-backups", "saves-import", "trophies.txt"]
 caches = ["programs", "driver-cache", "ngx", "logs", "prepare.log", "upscalers", "download", "this-pc.txt", "running.lock"]
 # Never removed, wherever it lies, and neither is a folder that holds one.

@@ -1,0 +1,19 @@
+# The way to NVIDIA's file breaks off, and GitHub's interface for programs, the other one, allows no more questions this
+# hour. So it goes on by the first way, where it stopped.
+#! github 1.0.0
+#! tell limit
+#! tell cut 9000000
+#! unzipped 1.0.0 home/Games/Testport
+size 1200 780
+wait "Test Game, Ready" 20
+click "Test Game, Ready"
+click "Settings"
+click "Graphics"
+click "Upscaling"
+click "NVIDIA DLSS"
+wait "DLSS needs a file from NVIDIA*"
+click "Download"
+wait "DLSS is ready." 60
+file "local/Testport/upscalers/nvngx_dlss.dll"
+file "roaming/Testport/settings.txt" "upscaling = dlss"
+file "local/{id}/launcher.log" "nvngx_dlss.dll doesn't come this way: Busy"

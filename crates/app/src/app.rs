@@ -672,14 +672,18 @@ impl App {
         }
     }
 
-    /// Marks where the player is: the open game in the library, or the first thing of another page.
+    /// Marks where the player is: the open game in the library, or the first thing of another page. Where that isn't
+    /// there, or something lies over it, it is whatever comes first.
     fn mark(&self, ctx: &Context) {
-        if let Some(id) = self.first {
-            ctx.memory_mut(|m| {
+        let free = self.ask.is_none() && self.browser.is_none();
+        let first = self.first.filter(|id| free && ctx.read_response(*id).is_some());
+        ctx.memory_mut(|m| match first {
+            Some(id) => {
                 m.request_focus(id);
                 m.move_focus(egui::FocusDirection::None);
-            });
-        }
+            }
+            None => m.move_focus(egui::FocusDirection::Next),
+        });
     }
 
     fn remember_window(&mut self, ctx: &egui::Context) {

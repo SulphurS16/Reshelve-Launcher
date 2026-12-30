@@ -6,7 +6,7 @@
 #! write roaming/{id}/play-time.toml | games.regaliant = [{ start = {ago 20000}, seconds = 6500 }]
 size 1200 780
 wait "Demon's Souls, Ready" 20
-wait "What's New Shadow of the Colossus 0.1.0" 20
+wait "What's New Shadow of the Colossus 0.*" 20
 wait "Choose Game Folder"
 sleep 1500
 key ArrowDown

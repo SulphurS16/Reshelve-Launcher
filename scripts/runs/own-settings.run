@@ -31,6 +31,11 @@ chosen "Steam Shortcut"
 shot everywhere
 hover "Update Automatically"
 wait "Installs new versions of the launcher by itself."
+# Where a fault of the launcher itself is reported, and its log for that.
+click "Report a Bug"
+file "local/{id}/launcher.log" "open https://github.com/SulphurS16/Reshelve-Launcher/issues/new/choose"
+click "Open Logs"
+file "local/{id}/launcher.log" "places\local\{id}"
 # Out of all of them again, and the player's own files there stay.
 click "Steam Shortcut"
 click "Desktop Shortcut"

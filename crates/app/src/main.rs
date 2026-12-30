@@ -34,8 +34,12 @@ use launcher_core::text;
 #[derive(Default)]
 #[cfg_attr(not(feature = "driver"), allow(dead_code))]
 struct Args {
-    /// A test run's folder: everything the launcher reads and writes is inside it.
+    /// A test run's folder: everything the launcher reads and writes is inside it. A release knows it too, so the
+    /// very program players get can be tried without reaching anything of theirs.
     test: Option<PathBuf>,
+    /// The window stays behind every other one and never takes the keyboard, and the games it starts do the same
+    /// and are silent, so a try doesn't get in the way of somebody at the PC. Discord isn't told anything then.
+    behind: bool,
     script: Option<PathBuf>,
     out: Option<PathBuf>,
     /// A development build may use the player's real folders only when told so.
@@ -68,8 +72,8 @@ fn args() -> Result<Args, String> {
     while let Some(x) = all.next() {
         let mut path = || all.next().map(PathBuf::from).ok_or_else(|| format!("{} needs a path", x.to_string_lossy()));
         match x.to_str() {
-            #[cfg(feature = "driver")]
             Some("--test") => a.test = Some(path()?),
+            Some("--behind") => a.behind = true,
             #[cfg(feature = "driver")]
             Some("--script") => a.script = Some(path()?),
             #[cfg(feature = "driver")]
@@ -172,7 +176,7 @@ fn main() -> ExitCode {
     }
     let settings = Settings::load(&places);
     text::choose(settings.language.as_deref());
-    let behind = a.script.is_some();
+    let behind = a.behind || a.script.is_some();
     if cfg!(feature = "driver") && program.with_file_name("dies.txt").is_file() {
         return ExitCode::from(9);
     }

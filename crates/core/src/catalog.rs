@@ -234,6 +234,10 @@ pub struct Suits {
     /// Settings that go with them.
     #[serde(default)]
     pub with: BTreeMap<String, String>,
+    /// Or it writes them into its settings file itself when it is asked so, and says a line about the PC. A version
+    /// that doesn't know the words yet ends with a code of its own.
+    #[serde(default)]
+    pub writes: Vec<String>,
     /// Or it picks them only as the game starts, into its settings file. It is started for that and ended as
     /// soon as they are there, before the game itself begins.
     #[serde(default)]

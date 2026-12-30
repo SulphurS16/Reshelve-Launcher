@@ -1,5 +1,6 @@
 //! Installing a port, putting it aside again, and where it keeps its things on this PC.
 
+use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
@@ -272,11 +273,15 @@ pub fn places_of(port: &Port, places: &Places, folder: &Path) -> Option<Where> {
     Some(Where { player, cache, logs, saves })
 }
 
-/// The folder of a port's last session in its logs, or all of them when there is none. The sessions'
-/// folders are named by their time.
+/// The folders of a port's sessions in its logs, which are named by their time.
+pub fn sessions(logs: &Path) -> BTreeSet<PathBuf> {
+    let all = std::fs::read_dir(logs).into_iter().flatten().flatten().filter(|e| e.file_type().is_ok_and(|t| t.is_dir()));
+    all.filter(|e| e.file_name().to_string_lossy().starts_with(|c: char| c.is_ascii_digit())).map(|e| e.path()).collect()
+}
+
+/// The folder of a port's last session in its logs, or all of them when there is none.
 pub fn last_log(logs: &Path) -> PathBuf {
-    let sessions = std::fs::read_dir(logs).into_iter().flatten().flatten().filter(|e| e.file_type().is_ok_and(|t| t.is_dir())).map(|e| e.file_name());
-    sessions.filter(|n| n.to_string_lossy().starts_with(|c: char| c.is_ascii_digit())).max().map_or_else(|| logs.to_path_buf(), |n| logs.join(n))
+    sessions(logs).pop_last().unwrap_or_else(|| logs.to_path_buf())
 }
 
 /// Removes a port. Its settings go with it, its saves only when the player said so. The player's own

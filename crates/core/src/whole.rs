@@ -91,8 +91,10 @@ pub fn lacking(list: &FileList, files: &mut Files, cancel: &AtomicBool) -> io::R
     /// The longest path most programs can write.
     const LONGEST: usize = 259;
     let long = |n: &&&str| folders.iter().any(|f| f.to_string_lossy().encode_utf16().count() + 1 + n.len() > LONGEST);
+    // The one file many copies have lost has the longest path of all, and nobody misses it.
+    let gone = without_shadows(list, &all, gone);
     let too_long = cfg!(windows) && gone.iter().filter(long).count() * 2 > gone.len();
-    let mut gone: Vec<&str> = if too_long { gone } else { without_other_voices(list, &all, without_shadows(list, &all, gone)) };
+    let mut gone: Vec<&str> = if too_long { gone } else { without_other_voices(list, &all, gone) };
     gone.sort_unstable();
     Ok(gone.first().map(|f| Lacking { files: gone.len(), first: (*f).to_owned(), too_long }))
 }
@@ -195,6 +197,23 @@ mod tests {
         // One that is seen has lost its colours, and a shadow without the shape it is made of is gone for good.
         assert_eq!(without_shadows(&list, &all, vec![seen]), [seen]);
         assert_eq!(without_shadows(&list, &all, vec![shadow, "a/wall_shade.cmsh"]), [shadow, "a/wall_shade.cmsh"]);
+    }
+
+    /// Its path is the longest of all, so in a long folder it is the only one that is too long.
+    #[test]
+    #[cfg(windows)]
+    fn nobody_misses_it_in_a_long_folder_either() {
+        let root = std::env::temp_dir().join(format!("launcher-shadow-{}", std::process::id()));
+        _ = std::fs::remove_dir_all(&root);
+        let game = root.join("g".repeat(120));
+        let list = FileList { file: "work/list".into(), voices: None, shadows: Some("_shade_".into()) };
+        let (shadow, shape) = (format!("a/{}_shade_d97b4a9f.cmsh", "w".repeat(150)), format!("a/{}_shade.cmsh", "w".repeat(150)));
+        put(&game, &["work/list"], format!("$/{shadow}\0$/{shape}\0").as_bytes());
+        let look = || lacking(&list, &mut Files::Folders(vec![game.clone()]), &AtomicBool::new(false)).unwrap();
+        assert!(look().is_some_and(|l| l.too_long && l.files == 2));
+        put(&game, &[&shape], b"x");
+        assert_eq!(look(), None);
+        _ = std::fs::remove_dir_all(&root);
     }
 
     /// The player's own copy, `GAME`. Only reads.

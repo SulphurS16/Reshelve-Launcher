@@ -35,7 +35,7 @@ logs = "logs"
 portable = { file = "portable.txt", folder = "{folder}/user" }
 saves-setting = { key = "save_dir", folder = "{path}/saves", own = "Shadow of the Colossus" }
 screenshots = "screenshots"
-settings = ["settings.txt*", "input.txt*", "trophy-key.txt", "no-update-check.txt", "shortcuts.txt"]
+settings = ["settings.txt*", "input.txt*", "trophy-key.txt", "no-update-check.txt", "reshelve.txt", "shortcuts.txt"]
 saves = ["saves", "save-backups", "screenshots"]
 caches = ["logs", "runtime", "preparing", "trophies", "upscalers", "nvcache", "native-*", "running.txt", "this-pc.txt", "*-cache.bin", "pipeline-manifest.*"]
 # Never removed, wherever it lies, and neither is a folder that holds one.

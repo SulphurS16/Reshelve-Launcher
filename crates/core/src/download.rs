@@ -52,19 +52,25 @@ pub fn fetch_by(net: &Net, name: &str, size: u64, ways: &[Way], to: &Path, cance
     if done > 0 {
         log::info!("{name} goes on at {done} of {size}");
     }
-    let mut way = ways.iter().cycle();
-    let Some(mut by) = way.next() else { return Err(Trouble::NoRelease) };
-    let mut at = by.url.clone();
+    let (mut ways, mut by) = (ways.to_vec(), 0);
+    let Some(mut at) = ways.first().map(|w| w.url.clone()) else { return Err(Trouble::NoRelease) };
     let (mut tries, mut last) = (0, done);
     while done < size {
-        match piece(net, name, size, by, &mut at, &mut file, &mut done, cancel, progress) {
+        match piece(net, name, size, &ways[by], &mut at, &mut file, &mut done, cancel, progress) {
             Ok(()) => tries = 0,
+            // One way may be closed while another one is open.
+            Err(t @ (Trouble::Busy(_) | Trouble::NoRelease)) if ways.len() > 1 => {
+                log::info!("{name} doesn't come this way: {t:?}");
+                ways.remove(by);
+                by %= ways.len();
+                at = ways[by].url.clone();
+            }
             Err(Trouble::Offline) if tries < TRIES => {
                 // As long as it gets further each time, it goes on for ever.
                 tries = if done > last { 1 } else { tries + 1 };
                 last = done;
-                by = way.next().unwrap_or(by);
-                at = by.url.clone();
+                by = (by + 1) % ways.len();
+                at = ways[by].url.clone();
                 log::info!("{name} broke off at {done}, try {tries}");
                 pause(Duration::from_millis(400 << tries), cancel)?;
             }

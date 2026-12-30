@@ -43,7 +43,7 @@ no-file "roaming/Regaliant/game.txt"
 click "Close"
 gone "*still encrypted*"
 click "Shadow of the Colossus, Ready"
-wait "SOTC-Port 0.1.0"
+wait "SOTC-Port 0.*"
 answer "downloads/empty"
 click "Choose Game Folder"
 wait "Close" 30

@@ -384,7 +384,8 @@ pub fn main_button(app: &mut App, ui: &mut Ui, port: &Port, status: &Status, big
         Status::Working(_) | Status::Coming => return,
     };
     if big {
-        app.first.get_or_insert(main.id);
+        // The library's entry comes first while there is a library. Without it the page of before may have left one.
+        if app.closed >= 1.0 && !app.over { app.first = Some(main.id) } else { _ = app.first.get_or_insert(main.id) }
     }
 }
 

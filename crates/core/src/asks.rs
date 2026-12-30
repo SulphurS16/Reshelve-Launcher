@@ -10,7 +10,7 @@ use std::time::{Duration, Instant};
 use launcher_platform::Places;
 
 use crate::catalog::{Asks, Port, Shaders};
-use crate::install::Where;
+use crate::install::{self, Where};
 use crate::notes;
 use crate::pc_settings::Pc;
 
@@ -56,6 +56,13 @@ const TRIES: u32 = 8;
 const PATIENCE: Duration = Duration::from_secs(6);
 /// How long it may take to pick its settings. It measures the graphics card for that.
 const PATIENCE_TO_PICK: Duration = Duration::from_secs(40);
+/// How long an answer that needs the graphics card may take. A driver that never answers mustn't hold everything up.
+const PATIENCE_WITH_CARD: Duration = Duration::from_secs(60);
+
+/// What a graphics card is called, out of a port's line about the PC.
+fn card(about: &str) -> String {
+    about.split(" (").next().unwrap_or_default().trim().to_owned()
+}
 
 impl Program<'_> {
     fn asks(&self) -> Option<&Asks> {
@@ -82,6 +89,10 @@ impl Program<'_> {
 
     /// Asks something and waits for the end of it. `cancel` ends the program.
     fn ask(&self, args: &[String], fill: &[(&str, &Path)], cancel: &AtomicBool) -> Answer {
+        self.ask_within(args, fill, cancel, None)
+    }
+
+    fn ask_within(&self, args: &[String], fill: &[(&str, &Path)], cancel: &AtomicBool, longest: Option<Duration>) -> Answer {
         let nothing = Answer { code: None, lines: Vec::new() };
         let Some(mut c) = self.command(args, fill) else { return nothing };
         let mut child = match c.stdout(Stdio::piped()).spawn() {
@@ -99,10 +110,11 @@ impl Program<'_> {
                 String::from_utf8_lossy(&b).lines().map(|l| l.trim_end().to_owned()).collect::<Vec<_>>()
             })
         });
+        let since = Instant::now();
         let code = loop {
             match child.try_wait() {
                 Ok(Some(s)) => break s.code().map(|c| c as u32),
-                Ok(None) if cancel.load(Ordering::Relaxed) => {
+                Ok(None) if cancel.load(Ordering::Relaxed) || longest.is_some_and(|l| since.elapsed() > l) => {
                     self.end(&mut child);
                     break None;
                 }
@@ -119,12 +131,12 @@ impl Program<'_> {
     fn ask_card(&self, args: &[String]) -> Answer {
         let known = |c: u32| c < 100 || self.shaders().is_some_and(|s| s.gives_up.contains(&c));
         let never = AtomicBool::new(false);
-        let first = self.ask(args, &[], &never);
+        let first = self.ask_within(args, &[], &never, Some(PATIENCE_WITH_CARD));
         if first.code.is_none_or(known) {
             return first;
         }
         log::warn!("{} ended with {:?} when it was asked {args:?}", self.port.port, first.code);
-        self.ask(args, &[], &never)
+        self.ask_within(args, &[], &never, Some(PATIENCE_WITH_CARD))
     }
 
     /// Closes a program's input, which asks it to end, and ends it by force when it takes too long.
@@ -184,15 +196,29 @@ impl Program<'_> {
 
     /// The settings that suit this PC, and what its graphics card is called.
     pub fn suits(&self, pc: &Pc) -> Option<(Vec<(String, String)>, String)> {
-        let s = self.asks()?.suits.as_ref().filter(|s| !s.by_start)?;
+        let s = self.asks()?.suits.as_ref().filter(|s| !s.by_start && s.writes.is_empty())?;
         let with = s.with.iter().map(|(k, v)| (k.clone(), v.clone()));
         if s.word.is_some() {
             return (!pc.first.is_empty()).then(|| (pc.first.iter().cloned().chain(with).collect(), pc.cards.first().cloned().unwrap_or_default()));
         }
-        let a = self.ask(&s.args, &[], &AtomicBool::new(false));
+        let a = self.ask_within(&s.args, &[], &AtomicBool::new(false), Some(PATIENCE_WITH_CARD));
         let about = a.lines.first().filter(|_| a.fine())?;
         let set = a.lines[1..].iter().filter_map(|l| l.split_once(" = ")).map(|(k, v)| (k.trim().to_owned(), v.trim().to_owned())).chain(with).collect();
-        Some((set, about.split(" (").next().unwrap_or_default().trim().to_owned()))
+        Some((set, card(about)))
+    }
+
+    /// Whether it may have words to write them itself.
+    pub fn writes_itself(&self) -> bool {
+        self.asks().and_then(|a| a.suits.as_ref()).is_some_and(|s| !s.writes.is_empty())
+    }
+
+    /// Has it write the settings that suit this PC into its settings' `file`, which nothing of a game is started
+    /// for. What the graphics card is called, once they are there.
+    pub fn write_suiting(&self, file: &Path) -> Option<String> {
+        let words = &self.asks()?.suits.as_ref()?.writes;
+        let a = self.ask_card(words);
+        log::info!("{} was asked for its first settings and ended with {:?}", self.port.port, a.code);
+        (a.fine() && file.is_file()).then(|| a.lines.first().map(|l| card(l)).unwrap_or_default())
     }
 
     /// Whether the settings that suit this PC are only picked as the game starts.
@@ -206,6 +232,8 @@ impl Program<'_> {
         let start = self.port.starts().cloned().unwrap_or_default();
         let args: Vec<String> = start.args.iter().chain(&start.unprepared).cloned().collect();
         let Some(mut c) = self.command(&args, &[]) else { return false };
+        let sessions = || self.at.logs.as_ref().map(|l| install::sessions(l)).unwrap_or_default();
+        let before = sessions();
         let mut child = match c.envs(&start.quiet).args(&start.quiet_args).spawn() {
             Ok(c) => c,
             Err(e) => {
@@ -234,6 +262,10 @@ impl Program<'_> {
         notes::ended_by_somebody(self.port, self.at);
         for l in self.asks().and_then(|a| a.suits.as_ref()).iter().flat_map(|s| &s.leaves) {
             _ = std::fs::remove_file(l.replace("{cache}", &self.at.cache.to_string_lossy()));
+        }
+        // Its log would pass for the one of the last game.
+        for own in sessions().difference(&before).filter(|_| there) {
+            _ = crate::swap::remove_folder(own);
         }
         there
     }

@@ -311,6 +311,9 @@ pub struct GameFiles {
     pub archive: bool,
     /// The version of the game the port takes, as a player knows it.
     pub version: String,
+    /// The numbers of the game's releases, in the port's own order. Of a folder around several games they tell its own.
+    #[serde(default)]
+    pub ids: Vec<String>,
     /// How the launcher checks it where the port's program doesn't answer that.
     pub rules: Option<Rules>,
 }

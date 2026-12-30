@@ -14,8 +14,9 @@
 //! ends after a second, as a real one's does. With `asked` in that file it also writes them when it is asked to, by
 //! `--first-settings`. Without it that ends with 2, as with every word it doesn't know.
 //!
-//! `--check-game <folder>` looks for `game.txt` there, and for the update's `update.txt` there or in the folder
-//! its settings name. `--whole` takes two seconds and finds `damaged.txt`.
+//! `--check-game <folder>` looks for `game.txt` there or in a folder in it, and for the update's `update.txt` beside
+//! that. Without a folder it is the one its settings name, and the update's they name. `--whole` takes two seconds and
+//! finds `damaged.txt`.
 
 use std::io::Read as _;
 use std::path::PathBuf;
@@ -40,7 +41,10 @@ fn main() {
         let set = |name: &str| settings.lines().filter_map(|l| l.split_once('=')).find(|(k, _)| k.trim() == name).map(|(_, v)| v.trim()).filter(|v| !v.is_empty()).map(PathBuf::from);
         let given = args.iter().skip_while(|a| *a != "--check-game").nth(1).filter(|a| !a.starts_with("--")).map(PathBuf::from);
         let update = if given.is_some() { None } else { set("update_folder") };
-        let game = given.or_else(|| set("game_folder")).unwrap_or_default();
+        // Asked about the folder around the game's it means the game's, and about its settings only what they say.
+        let below = |f: &PathBuf| std::fs::read_dir(f).into_iter().flatten().flatten().map(|e| e.path()).find(|p| p.join("game.txt").is_file());
+        let meant = given.map(|f| if f.join("game.txt").is_file() { f } else { below(&f).unwrap_or(f) });
+        let game = meant.or_else(|| set("game_folder")).unwrap_or_default();
         if asked("--whole") {
             std::thread::sleep(Duration::from_secs(2));
         }

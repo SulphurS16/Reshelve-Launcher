@@ -95,7 +95,7 @@ pub fn now(port: &Port, player: &Path) -> Own {
         _ => None,
     };
     match said.filter(|p| !p.is_empty()).map(PathBuf::from) {
-        Some(p) if p.exists() => Own::Here(p),
+        Some(p) if p.exists() => Own::Here(own_folder(&g.ids, p)),
         Some(p) => Own::Gone(p),
         None => Own::NotChosen,
     }
@@ -128,11 +128,25 @@ fn title(folder: &Path) -> Option<String> {
     about.and_then(|b| found(&b)).or_else(|| found(folder.file_name()?.to_string_lossy().as_bytes()))
 }
 
+/// Whether a folder is a game's or an update's itself, and not one around it.
+fn is_part(f: &Path) -> bool {
+    f.join("sce_sys").is_dir() || f.join("eboot.bin").is_file()
+}
+
+/// Of a folder around several games this one's own, as the ports choose it: the first of its releases that is there.
+/// Any other folder is what it is.
+pub fn own_folder(ids: &[String], said: PathBuf) -> PathBuf {
+    if ids.is_empty() || !said.is_dir() || is_part(&said) {
+        return said;
+    }
+    let all: Vec<(PathBuf, Option<String>)> = parts(&said).into_iter().skip(1).map(|f| (f.clone(), title(&f))).collect();
+    ids.iter().find_map(|i| all.iter().find(|(_, t)| t.as_ref() == Some(i))).map(|(f, _)| f.clone()).unwrap_or(said)
+}
+
 /// The folders a copy may be spread over, the one that was chosen first: folders in it, and the same
 /// game's others beside it, where its update may be.
 pub fn parts(copy: &Path) -> Vec<PathBuf> {
     let mut all = vec![copy.to_path_buf()];
-    let is_part = |f: &Path| f.join("sce_sys").is_dir() || f.join("eboot.bin").is_file();
     if is_part(copy) {
         if let (Some(id), Some(parent)) = (title(copy), copy.parent()) {
             all.extend(below(parent).into_iter().filter(|f| f != copy && is_part(f) && title(f).as_ref() == Some(&id)));
@@ -374,6 +388,12 @@ pub mod tests {
         assert_eq!(parts(&update), [update.clone(), game.clone()]);
         assert_eq!(parts(&root.join("games")).len(), 4);
         let player = root.join("player");
+        // Of the folder around both games each port has its own.
+        choose(&port, &player, &root.join("games")).unwrap();
+        assert_eq!(now(&port, &player), Own::Here(game.clone()));
+        let first_light = super::tests::port("ifl");
+        choose(&first_light, &player, &root.join("games")).unwrap();
+        assert_eq!(now(&first_light, &player), Own::Here(other.clone()));
         choose(&port, &player, &update).unwrap();
         assert!(std::fs::read_to_string(player.join("settings.ini")).unwrap().starts_with("[game]\nfolder = "));
         let own = now(&port, &player);

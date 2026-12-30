@@ -66,6 +66,7 @@ gives-up = [1, 4, 5, 8, 9, 11]
 [game-files]
 setting = "game.folder"
 version = "1.07"
+ids = ["CUSA00004", "CUSA00263", "CUSA00223", "CUSA00305", "CUSA00309"]
 
 [achievements]
 kind = "ps4"

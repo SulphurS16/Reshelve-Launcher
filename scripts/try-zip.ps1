@@ -38,6 +38,8 @@ public static class Win {
     public static void Click(IntPtr w, int x, int y) {
         var p = new Place { X = x, Y = y }; ScreenToClient(w, ref p);
         var at = new IntPtr((p.Y << 16) | (p.X & 0xffff));
+        // A mouse that is where it was last says nothing, so it comes from beside that.
+        PostMessage(w, 0x200, IntPtr.Zero, new IntPtr(((p.Y + 2) << 16) | ((p.X + 2) & 0xffff)));
         PostMessage(w, 0x200, IntPtr.Zero, at); PostMessage(w, 0x201, new IntPtr(1), at); PostMessage(w, 0x202, IntPtr.Zero, at);
     }
     public static string Title(IntPtr w) { var t = new StringBuilder(200); GetWindowText(w, t, 200); return t.ToString(); }

@@ -953,7 +953,7 @@ impl Engine {
             // Some ports keep the game's folder with their settings, and a file without what suits this PC
             // would keep them from choosing that themselves.
             e.suit(&port, &i, &at);
-            match game_files::choose(&port, &at.player, &copy) {
+            match e.note_game(&port, &i, &at, &copy) {
                 Ok(()) => e.well(Done::GameFound(g.version.clone())),
                 Err(x) => return e.badly(&name, "the game folder can't be written down", &x),
             }
@@ -962,6 +962,25 @@ impl Engine {
             e.look_into(&name);
             e.look_at_shaders(&name);
         });
+    }
+
+    /// Writes down where the player's copy is. A port that can be told of an update apart takes the folder around the
+    /// game's, and the update's own, for right when it is asked about them, and means the game's near by. It plays only
+    /// from that one, so it is asked about what is written down, too.
+    fn note_game(&self, port: &Port, i: &Installed, at: &Where, copy: &Path) -> std::io::Result<()> {
+        let apart = port.game_files.as_ref().and_then(|g| g.setting.as_ref().zip(g.update.as_ref())).zip(port.settings.as_ref());
+        let Some(((game, update), s)) = apart else { return game_files::choose(port, &at.player, copy) };
+        let (file, program) = (at.player.join(&s.file), self.program(port, i, at));
+        // The update is the one it finds by itself now.
+        let note = |f: &Path| pc_settings::put(port, &file, &[(game.as_str(), &f.to_string_lossy()), (update.as_str(), "")]);
+        let ids = port.game_files.as_ref().map(|g| g.ids.as_slice()).unwrap_or_default();
+        for f in game_files::parts(&game_files::own_folder(ids, copy.to_path_buf())) {
+            note(&f)?;
+            if program.check_own(false, &AtomicBool::new(false)).is_none_or(|a| a.fine()) {
+                return Ok(());
+            }
+        }
+        note(copy)
     }
 
     /// Tells the port where the game's update is, apart from the game, or that it isn't apart any more. It

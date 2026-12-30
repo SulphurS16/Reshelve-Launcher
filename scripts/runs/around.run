@@ -1,0 +1,20 @@
+# Somebody picks the folder around the game's. The port finds the game in it when it is asked, but plays only from the
+# game's own folder, so that is the one written down.
+#! github 1.0.0
+#! with-game
+#! unzipped 1.0.0 home/Games/Testport
+#! write drive/around/another/eboot.bin | x
+#! write drive/around/the game/eboot.bin | x
+#! write drive/around/the game/game.txt | x
+#! write drive/around/the game/update.txt | x
+size 1200 780
+wait "Test Game, Ready" 20
+click "Test Game, Ready"
+answer "drive/around"
+click "Choose Game Folder"
+wait "Game found, version 1.03"
+wait "Play"
+file "roaming/Testport/settings.txt" "the game"
+click "Settings"
+wait "*around/the game*"
+shot chosen

@@ -10,6 +10,8 @@ fn main() {
     println!("cargo:rerun-if-changed=../../branding.toml");
     #[cfg(windows)]
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {
+        // So other programs can see it (`main.rs`).
+        println!("cargo:rustc-link-arg-bins=/EXPORT:RTSSHooksCompatibility,DATA");
         windows();
     }
 }

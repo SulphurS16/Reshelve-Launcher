@@ -31,6 +31,14 @@ use launcher_core::settings::Settings;
 use launcher_core::shortcuts;
 use launcher_core::text;
 
+/// RivaTuner, which many players have for their games' frame rates, draws over every program that uses the graphics
+/// card. It looks for this word in a program and leaves it alone where it says 0. The games keep it. (`build.rs`)
+#[cfg(windows)]
+#[allow(non_upper_case_globals)]
+#[used]
+#[unsafe(no_mangle)]
+pub static RTSSHooksCompatibility: u32 = 0;
+
 #[derive(Default)]
 #[cfg_attr(not(feature = "driver"), allow(dead_code))]
 struct Args {

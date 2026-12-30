@@ -134,7 +134,8 @@ try {
     Say "installed from GitHub"
     if ($Game) {
         # The launcher's own window for folders comes up on a big screen, and Windows' own would be in front of everybody.
-        [void](New-Item -ItemType Junction (Join-Path $pc "drive\Game") -Target $Game)
+        # The folder around the game's, as an update may lie beside it.
+        [void](New-Item -ItemType Junction (Join-Path $pc "drive\Games") -Target (Split-Path $Game))
         Get-ChildItem (Join-Path $pc "home\Games") -Directory | ForEach-Object { Get-ChildItem $_.FullName -Filter "*.exe" | Where-Object Name -NotLike "*-*" | ForEach-Object { Set-Content (Join-Path $_.DirectoryName "$($_.BaseName)-release.txt") "x" } }
         Press "Settings" -First
         Press "Big Screen" -First
@@ -143,7 +144,8 @@ try {
         Press "Choose Game Folder"
         Press ".."
         Press "drive"
-        Press "Game"
+        Press "Games"
+        Press (Split-Path -Leaf $Game)
         Shot "folder"
         Press "Select"
         [void](Await "Prepare Shaders" 90)
@@ -176,5 +178,6 @@ try {
 } finally {
     if ($script:launcher -and -not $script:launcher.HasExited) { $script:launcher.Kill() }
     Get-Process | Where-Object { $_.Path -and $_.Path.StartsWith("$pc\", [StringComparison]::OrdinalIgnoreCase) } | Stop-Process -Force
-    if (Test-Path (Join-Path $pc "drive\Game")) { [IO.Directory]::Delete((Join-Path $pc "drive\Game")) }
+    # Only the link goes, never what it leads to.
+    if (Test-Path (Join-Path $pc "drive\Games")) { [IO.Directory]::Delete((Join-Path $pc "drive\Games")) }
 }

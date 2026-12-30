@@ -13,7 +13,7 @@
 
 1. Download `Reshelve-Launcher-<version>.zip` from the [latest release](https://github.com/SulphurS16/Reshelve-Launcher/releases/latest).
 2. Unzip it into a folder of its own, for example `C:\Games\Reshelve`. Don't use Program Files, where it can't update itself.
-3. Start `Reshelve.exe`. If Windows says "Windows protected your PC", click **More info**, then **Run anyway**. The program has no certificate from Microsoft.
+3. Start `Reshelve.exe`. If Windows says "Windows protected your PC", click **More info**, then **Run anyway**. The program has no certificate that Windows knows.
 
 ## Get a port and play
 

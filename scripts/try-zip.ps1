@@ -137,7 +137,7 @@ try {
         [void](New-Item -ItemType Junction (Join-Path $pc "drive\Game") -Target $Game)
         Get-ChildItem (Join-Path $pc "home\Games") -Directory | ForEach-Object { Get-ChildItem $_.FullName -Filter "*.exe" | Where-Object Name -NotLike "*-*" | ForEach-Object { Set-Content (Join-Path $_.DirectoryName "$($_.BaseName)-release.txt") "x" } }
         Press "Settings" -First
-        Press "Big Screen"
+        Press "Big Screen" -First
         Press "Back"
         Shot "big"
         Press "Choose Game Folder"
@@ -161,7 +161,7 @@ try {
         Shot "played"
         Say "played and closed"
         Press "Settings" -First
-        Press "Big Screen"
+        Press "Big Screen" -First
         Press "Back"
     }
     Close-Launcher

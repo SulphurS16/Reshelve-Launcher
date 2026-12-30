@@ -83,6 +83,11 @@ fn main() -> ExitCode {
         && word == "fill"
     {
         let to = std::path::absolute(folder).unwrap_or_else(|_| PathBuf::from(folder));
+        // What somebody did in there, such as the shaders they had made, and the logs that say how it went.
+        if std::fs::read_dir(&to).is_ok_and(|mut d| d.next().is_some()) {
+            eprintln!("{}: somebody may have used it already. Read what it holds, then take it away or name another one", to.display());
+            return ExitCode::from(1);
+        }
         let done = std::fs::read_to_string(script).map_err(|e| e.to_string()).and_then(|t| prepare(&fill(&t, &to)?, &to, None));
         return match done {
             Ok(_) => ExitCode::SUCCESS,

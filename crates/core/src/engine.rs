@@ -14,7 +14,7 @@ use launcher_platform::Places;
 use crate::achievements::{self, Achievements};
 use crate::asks::{Made, Program};
 use crate::catalog::{FileList, Need, Port};
-use crate::files::{read_own, size_of, write_own};
+use crate::files::{beside, read_own, size_of, write_own};
 use crate::game_files::{self, Files, Own};
 use crate::github::{self, Memory, Remote};
 use crate::install::{self, Job, Stage, Where};
@@ -161,6 +161,8 @@ pub struct State {
     pub shaders: BTreeMap<String, Shaders>,
     /// Play was pressed for these before it was known whether their shaders are made.
     pub pressed: BTreeMap<String, bool>,
+    /// The first settings are picked for these, and the game starts right after that.
+    pub starting: BTreeSet<String>,
     /// The launcher asks whether to prepare the shaders first, for one start in safe mode or not.
     pub ask_first: Option<(String, bool)>,
     /// A game's folder is one file now. The launcher asks whether to play from it: the port, the file, how large
@@ -1050,12 +1052,28 @@ impl Engine {
     /// game starts. (Regaliant 0.3.2 ends after some 20 seconds when it picks them in a start that goes on.)
     fn suit_by_start(&self, port: &Port, i: &Installed, at: &Where) {
         let program = self.program(port, i, at);
-        let Some(file) = port.settings.as_ref().map(|s| at.player.join(&s.file)).filter(|f| program.picks_by_start() && !f.exists()) else { return };
-        if game_files::now(port, &at.player).ready()
-            && program.pick_by_start(&file)
-            && let Some(card) = program.pc().cards.first().cloned()
-        {
-            self.well(Done::Suited(card));
+        let Some(s) = port.settings.as_ref().filter(|_| program.picks_by_start()) else { return };
+        if !only_kept(port, at) || !game_files::now(port, &at.player).ready() {
+            return;
+        }
+        // The game picks nothing while there is a file, so what a reset has left waits beside it.
+        let file = at.player.join(&s.file);
+        let aside = beside(&file, "kept");
+        let kept: Vec<(&str, String)> = s.keeps.iter().filter_map(|k| Some((k.as_str(), pc_settings::line(port, &file, k)?))).collect();
+        let away = file.exists() && std::fs::rename(&file, &aside).is_ok();
+        if program.pick_by_start(&file) {
+            let kept: Vec<(&str, &str)> = kept.iter().map(|(k, v)| (*k, v.as_str())).collect();
+            if !kept.is_empty()
+                && let Err(x) = pc_settings::put(port, &file, &kept)
+            {
+                self.badly(&port.id, "what the settings had can't be put back", &x);
+            }
+            _ = std::fs::remove_file(&aside);
+            if let Some(card) = program.pc().cards.first().cloned() {
+                self.well(Done::Suited(card));
+            }
+        } else if away {
+            _ = std::fs::rename(&aside, &file);
         }
     }
 
@@ -1580,13 +1598,16 @@ impl Engine {
         let Some((port, i, at)) = self.there(id) else { return };
         // Without any settings yet they are picked first.
         let unset = || port.settings.as_ref().is_some_and(|s| !at.player.join(&s.file).exists());
-        if !safe && self.program(&port, &i, &at).picks_by_start() && unset() && self.change(|s| s.pressed.insert(id.to_owned(), safe).is_none()) {
+        if !safe && self.program(&port, &i, &at).picks_by_start() && unset() {
+            if !self.change(|s| s.starting.insert(id.to_owned())) {
+                return;
+            }
             let name = id.to_owned();
             return self.later(move |e| {
                 e.suit_by_start(&port, &i, &at);
                 e.look_into(&name);
                 e.start_now(&name, safe, at_once);
-                e.change(|s| _ = s.pressed.remove(&name));
+                e.change(|s| _ = s.starting.remove(&name));
             });
         }
         self.start_now(id, safe, at_once);

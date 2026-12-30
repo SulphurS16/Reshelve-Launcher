@@ -34,9 +34,12 @@ click "Graphics"
 click "Upscaling"
 click "Off"
 file "roaming/Testport/settings.txt" "upscaling = off"
+append "roaming/Testport/settings.txt" "update_folder = kept"
 click "Reset Settings"
 click "Reset"
 file "roaming/Testport/settings.txt" "upscaling = fsr" 10
+file "roaming/Testport/settings.txt" "update_folder = kept"
+no-file "roaming/Testport/settings.txt.kept"
 # Taken away by somebody, they come back before the game starts.
 remove "roaming/Testport/settings.txt"
 remove "roaming/Testport/started.txt"

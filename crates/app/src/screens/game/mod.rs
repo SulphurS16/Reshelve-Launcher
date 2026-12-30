@@ -324,7 +324,7 @@ fn main_button(app: &mut App, ui: &mut Ui, port: &Port, status: &Status, big: bo
     let main = match status {
         Status::Ready if ready => {
             // It takes a moment until the port has said whether its shaders are made.
-            let waits = app.state.pressed.contains_key(&port.id);
+            let waits = app.state.pressed.contains_key(&port.id) || app.state.starting.contains(&port.id);
             let play = button(&tr(if waits { "starting" } else { "play" }), Kind::Main, icons::PLAY, ui);
             if play.clicked() && !waits {
                 app.engine.play(&port.id, false);

@@ -55,7 +55,7 @@ const TRIES: u32 = 8;
 /// How long it may take to stop. The graphics driver finishes what it is at.
 const PATIENCE: Duration = Duration::from_secs(6);
 /// How long it may take to pick its settings. It measures the graphics card for that.
-const PATIENCE_TO_PICK: Duration = Duration::from_secs(20);
+const PATIENCE_TO_PICK: Duration = Duration::from_secs(40);
 
 impl Program<'_> {
     fn asks(&self) -> Option<&Asks> {

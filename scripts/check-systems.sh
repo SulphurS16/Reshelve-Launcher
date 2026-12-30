@@ -13,6 +13,6 @@ bad=0
 for target in x86_64-unknown-linux-gnu aarch64-apple-darwin; do
     name=$(echo "$target" | tr - _)
     export "CC_$name=$stub" "CXX_$name=$stub" "AR_$name=$stub"
-    if cargo check --manifest-path "$root/Cargo.toml" -p launcher --target "$target" "$@"; then echo "ok      $target"; else echo "FAILED  $target"; bad=1; fi
+    if cargo check --manifest-path "$root/Cargo.toml" -p launcher --no-default-features --features driver --target "$target" "$@"; then echo "ok      $target"; else echo "FAILED  $target"; bad=1; fi
 done
 exit $bad

@@ -1,7 +1,8 @@
 # Tries a finished release the way a player gets it (docs/building.md): unzips it, starts the program that is in it,
-# gets a port from GitHub with it, plays that, and starts it once more. The program has no scripts of its own, so it
-# is worked through the names it gives to screen readers. It keeps to a test folder and stays behind every other
-# window, and so does the game.
+# gets a port from GitHub with it, plays that, and starts it once more. The program has no scripts of its own, so
+# things are found by the names it gives to screen readers, and clicked by handing its window the mouse's messages.
+# (Pressed the screen readers' way they would bring the window to the front.) It keeps to a test folder and stays
+# behind every other window, and so does the game.
 #
 #   powershell -ExecutionPolicy Bypass -File scripts\try-zip.ps1 -Zip <the zip> -Out <a new folder> -Port "The Last Guardian" -Game <the game's folder>
 #
@@ -31,6 +32,13 @@ public static class Win {
         EnumWindows((w, p) => { uint of; GetWindowThreadProcessId(w, out of); var t = new StringBuilder(200); GetWindowText(w, t, 200);
             if (of == pid && IsWindowVisible(w) && t.Length > 0) { found = w; return false; } return true; }, IntPtr.Zero);
         return found;
+    }
+    [StructLayout(LayoutKind.Sequential)] public struct Place { public int X, Y; }
+    [DllImport("user32")] public static extern bool ScreenToClient(IntPtr w, ref Place p);
+    public static void Click(IntPtr w, int x, int y) {
+        var p = new Place { X = x, Y = y }; ScreenToClient(w, ref p);
+        var at = new IntPtr((p.Y << 16) | (p.X & 0xffff));
+        PostMessage(w, 0x200, IntPtr.Zero, at); PostMessage(w, 0x201, new IntPtr(1), at); PostMessage(w, 0x202, IntPtr.Zero, at);
     }
     public static string Title(IntPtr w) { var t = new StringBuilder(200); GetWindowText(w, t, 200); return t.ToString(); }
     public static void Shot(IntPtr w, string file) {
@@ -77,10 +85,8 @@ function Await($name, $seconds = 20) {
 function Press($name, $seconds = 20, [switch]$First) {
     $e = @(Await $name $seconds)[$(if ($First) { 0 } else { -1 })]
     Say "press '$($e.Current.Name)'"
-    $how = $null
-    if ($e.TryGetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern, [ref]$how)) { $how.Invoke() }
-    elseif ($e.TryGetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern, [ref]$how)) { $how.Toggle() }
-    else { throw "'$name' can't be pressed" }
+    $r = $e.Current.BoundingRectangle
+    [Win]::Click([Win]::Of($script:launcher.Id), [int]($r.X + $r.Width / 2), [int]($r.Y + $r.Height / 2))
     Start-Sleep -Milliseconds 500
 }
 

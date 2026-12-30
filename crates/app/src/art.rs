@@ -39,6 +39,9 @@ pub enum Source {
 pub enum Use {
     /// The top of a page, filled, with what doesn't fit cut off.
     Page,
+    /// The same on the first page, and one of the games below it there.
+    Large,
+    Card,
     /// A card, one of a row, an icon. Filled too.
     Small,
     /// All of it, as large as fits.
@@ -208,16 +211,16 @@ impl Art {
         }
     }
 
-    /// Fetches a port's big picture ahead, when the player points at its name.
-    pub fn expect(&mut self, ctx: &Context, port: &Port, space: Vec2) {
+    /// Has a port's picture made ahead.
+    pub fn expect(&mut self, ctx: &Context, port: &Port, as_: Use, space: Vec2) {
         if let Some(p) = &port.art.picture {
-            _ = self.get(ctx, &Source::Entry(port.id.clone(), p.file.clone()), Some(port), space, Use::Page);
+            _ = self.get(ctx, &Source::Entry(port.id.clone(), p.file.clone()), Some(port), space, as_);
         }
     }
 
-    /// Makes the pages' big pictures one after the other, in the sizes `all` gives for pages of this size.
-    /// It begins once nothing else is on its way and the window has kept its size for a moment.
-    pub fn ahead<'a>(&mut self, ctx: &Context, page: Vec2, all: impl Iterator<Item = (&'a Port, Vec2)>) {
+    /// Makes the pages' pictures one after the other, each as it is used and in its size on a page of this
+    /// size. It begins once nothing else is on its way and the window has kept its size for a moment.
+    pub fn ahead<'a>(&mut self, ctx: &Context, page: Vec2, all: impl Iterator<Item = (&'a Port, Use, Vec2)>) {
         let now = ctx.input(|i| i.time);
         if self.rests.0 != page {
             self.rests = (page, now);
@@ -226,11 +229,11 @@ impl Art {
         if left > 0.0 {
             return ctx.request_repaint_after(std::time::Duration::from_secs_f64(left));
         }
-        for (port, space) in all {
+        for (port, as_, space) in all {
             if LOADING.load(Ordering::SeqCst) > 0 {
                 return;
             }
-            self.expect(ctx, port, space);
+            self.expect(ctx, port, as_, space);
         }
     }
 }
@@ -275,16 +278,38 @@ fn small_part(picture: Vec2, space: Vec2, p: &Picture) -> Rect {
     Rect::from_min_size(pos2(start(x, size.x), start(y, size.y)), size)
 }
 
-/// The file with a port's picture as the icon of its shortcuts: on Windows one with every size in it.
-pub fn shortcut_icon(port: &Port) -> Option<Vec<u8>> {
+/// The file with an icon for shortcuts: on Windows one with every size in it.
+fn icon_file(drawn: impl Fn(u32) -> image::RgbaImage) -> Option<Vec<u8>> {
     use image::codecs::ico::{IcoEncoder, IcoFrame};
-    use image::{ExtendedColorType, imageops::FilterType};
+    let mut out = std::io::Cursor::new(Vec::new());
+    if cfg!(windows) {
+        let frames: Option<Vec<IcoFrame>> = [16, 24, 32, 48, 64, 256].iter().map(|s| IcoFrame::as_png(&drawn(*s), *s, *s, image::ExtendedColorType::Rgba8).ok()).collect();
+        IcoEncoder::new(&mut out).encode_images(&frames?).ok()?;
+    } else {
+        drawn(256).write_to(&mut out, image::ImageFormat::Png).ok()?;
+    }
+    Some(out.into_inner())
+}
+
+/// The launcher's own icon, so large.
+pub fn own_icon(size: u32) -> image::RgbaImage {
+    image::RgbaImage::from_raw(size, size, crate::icon::draw(size, crate::icon::CASE)).unwrap_or_default()
+}
+
+/// The icon of the launcher's own shortcuts.
+pub fn own_shortcut_icon() -> Option<Vec<u8>> {
+    icon_file(own_icon)
+}
+
+/// The icon of a game's shortcuts, out of the port's picture.
+pub fn shortcut_icon(port: &Port) -> Option<Vec<u8>> {
+    use image::imageops::FilterType;
     let p = port.art.picture.as_ref()?;
     let whole = image::load_from_memory(port.art_file(&p.file)?).ok()?;
     let part = small_part(vec2(whole.width() as f32, whole.height() as f32), Vec2::splat(1.0), p);
     let of = |v: f32, all: u32| (v * all as f32).round() as u32;
     let piece = whole.crop_imm(of(part.left(), whole.width()), of(part.top(), whole.height()), of(part.width(), whole.width()), of(part.height(), whole.height()));
-    let drawn = |size: u32| {
+    icon_file(|size| {
         let mut i = piece.resize_exact(size, size, FilterType::CatmullRom).into_rgba8();
         let (n, round) = (size as f32, size as f32 * 0.18);
         for (x, y, c) in i.enumerate_pixels_mut() {
@@ -293,15 +318,7 @@ pub fn shortcut_icon(port: &Port) -> Option<Vec<u8>> {
             c[3] = ((round - far(x).hypot(far(y)) + 0.5).clamp(0.0, 1.0) * 255.0) as u8;
         }
         i
-    };
-    let mut out = std::io::Cursor::new(Vec::new());
-    if cfg!(windows) {
-        let frames: Option<Vec<IcoFrame>> = [16, 24, 32, 48, 64, 256].iter().map(|s| IcoFrame::as_png(&drawn(*s), *s, *s, ExtendedColorType::Rgba8).ok()).collect();
-        IcoEncoder::new(&mut out).encode_images(&frames?).ok()?;
-    } else {
-        drawn(256).write_to(&mut out, image::ImageFormat::Png).ok()?;
-    }
-    Some(out.into_inner())
+    })
 }
 
 fn draw_ground(port: &Port) -> ColorImage {

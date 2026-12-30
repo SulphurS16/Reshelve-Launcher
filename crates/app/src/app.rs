@@ -9,7 +9,7 @@ use std::time::{Duration, Instant};
 
 use egui::{Context, Key, PointerButton, Ui, ViewportCommand};
 use launcher_core::catalog::Port;
-use launcher_core::discord::{Discord, Showing};
+use launcher_core::discord::{self, Discord, Showing};
 use launcher_core::engine::{Engine, State, Test};
 use launcher_core::install::Stage;
 use launcher_core::net::Net;
@@ -19,6 +19,7 @@ use launcher_core::saves::Backup;
 use launcher_core::settings::{Settings, WhilePlaying, WindowSize};
 use launcher_core::shortcuts;
 use launcher_core::text::{self, tr, tr_with};
+use launcher_core::trouble::Trouble;
 use launcher_pad::{Button, Event, Family, Pads};
 
 use crate::art::Art;
@@ -28,6 +29,8 @@ use crate::{say, screens, theme, widgets};
 
 #[derive(Clone, PartialEq, Debug)]
 pub enum Screen {
+    /// The first page, beside the library.
+    Home,
     /// The library and the page of the open game.
     Games,
     Settings,
@@ -234,7 +237,7 @@ impl App {
             ask: None,
             art: Art::new(&cc.egui_ctx),
             devices: Devices::default(),
-            screen: Screen::Games,
+            screen: Screen::Home,
             taken: None,
             closed: 0.0,
             over: false,
@@ -351,7 +354,7 @@ impl App {
                 let version = self.state.installed(&p.id).map(|i| i.version.to_string()).unwrap_or_default();
                 Some(Showing { game: Some(p.game.clone()), more: format!("{} {version}", p.port), picture: p.id.clone(), since: Some(began) })
             }
-            None => open.then(|| Showing { game: None, more: tr("library"), picture: "launcher".into(), since: None }),
+            None => open.then(|| Showing { game: None, more: tr("library"), picture: discord::ICON.into(), since: None }),
         };
         if now != self.told {
             d.show(now.clone());
@@ -467,6 +470,7 @@ impl App {
         if to == Screen::Settings {
             // The languages are listed there by their own names.
             crate::letters::prepare();
+            self.engine.look_at_itself();
         }
         log::debug!("to {to:?}");
         self.before.push(std::mem::replace(&mut self.screen, to));
@@ -481,17 +485,33 @@ impl App {
         }
     }
 
-    /// The game whose page is open: the one the player took, or the one played last.
+    /// The game whose page is open, or was: the one the player took, or the one the first page shows.
     pub fn open(&self) -> String {
+        self.taken.clone().unwrap_or_else(|| self.latest())
+    }
+
+    /// The game the first page shows large: the one played last of those that are there, else the first that
+    /// is there or can be got.
+    pub fn latest(&self) -> String {
         let ports = self.engine.ports();
-        let last = || ports.iter().filter_map(|p| Some((self.state.times.last(&p.id)?, &p.id))).max().map(|(_, id)| id.clone());
-        self.taken.clone().or_else(last).unwrap_or_else(|| ports[0].id.clone())
+        let there = |p: &&Port| self.state.installed(&p.id).is_some();
+        let last = ports.iter().filter(there).filter_map(|p| Some((self.state.times.last(&p.id)?, p))).max_by_key(|(at, _)| *at).map(|(_, p)| p);
+        let first = last.or_else(|| ports.iter().find(there)).or_else(|| ports.iter().find(|p| self.status(p) != Status::Coming));
+        first.unwrap_or(&ports[0]).id.clone()
+    }
+
+    /// Opens the first page.
+    pub fn go_home(&mut self) {
+        log::debug!("to the first page");
+        self.screen = Screen::Home;
+        (self.scroll_to, self.turned) = (Some(0.0), true);
     }
 
     /// Opens a game's page.
     pub fn choose(&mut self, id: &str) {
         log::debug!("to {id}");
         self.taken = Some(id.to_owned());
+        self.screen = Screen::Games;
         (self.tab, self.scroll_to, self.turned) = (Tab::Overview, Some(0.0), true);
         self.page.clear();
         self.engine.look_into(id);
@@ -580,6 +600,11 @@ impl App {
                 log::info!("the game Steam started is over, and so is this");
                 return ctx.send_viewport_cmd(ViewportCommand::Close);
             }
+            // What went wrong, and what can be done about it, is on the game's own page.
+            let ended = self.state.troubles.iter().find(|(_, t)| matches!(t, Trouble::Ended(_))).map(|(id, _)| id.clone());
+            if let Some(id) = ended.filter(|_| !playing && self.screen == Screen::Home) {
+                self.choose(&id);
+            }
             self.out_of_the_way(ctx, playing);
             // The memory is the game's while the window isn't there.
             self.rest = playing && self.settings.while_playing != WhilePlaying::StayOpen;
@@ -636,8 +661,8 @@ impl App {
             self.pad = false;
         }
         if back && self.ask.is_none() && self.browser.is_none() && !self.over && !egui::Popup::is_any_open(ctx) {
-            // From a game the way back is to the library, which may be closed.
-            if self.screen != Screen::Games {
+            // From a game and the first page the way back is to the library, which may be closed.
+            if self.screen == Screen::Settings {
                 self.back();
             } else if self.closed > 0.0 {
                 screens::library::open(self, ctx);
@@ -754,7 +779,7 @@ impl eframe::App for App {
             ui.scope_builder(egui::UiBuilder::new().max_rect(page), |ui| {
                 ui.set_clip_rect(page);
                 match self.screen.clone() {
-                    Screen::Games => screens::library::show(self, ui),
+                    Screen::Home | Screen::Games => screens::library::show(self, ui),
                     Screen::Settings => screens::settings::show(self, ui),
                 }
             });

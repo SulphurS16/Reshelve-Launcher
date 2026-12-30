@@ -1,21 +1,30 @@
 Game	Gra
 Language	Język
+The language of the menus and texts.	Język menu i tekstów.
 Automatic	Automatycznie
 Subtitles	Napisy
+The language of the subtitles.	Język napisów.
 Same as Above	Jak wyżej
 Voices	Głosy
+The language the characters speak.	Język, którym mówią postacie.
 Display	Ekran
 Window Mode	Tryb wyświetlania
+Alt+Enter switches between a window and the whole screen.	Alt+Enter przełącza między oknem a pełnym ekranem.
 Windowed	W oknie
 Borderless	Okno bez ramki
 Fullscreen	Pełny ekran
 Monitor	Monitor
+The screen the game is on.	Monitor, na którym wyświetlana jest gra.
 You have only one screen.	Podłączony jest tylko jeden monitor.
 Resolution	Rozdzielczość
+Automatic matches your screen.	Automatycznie dopasowuje się do monitora.
 Refresh Rate	Częstotliwość odświeżania
+How often your screen shows a new picture.	Ile razy na sekundę monitor odświeża obraz.
 Only used in Fullscreen.	Działa tylko na pełnym ekranie.
 Aspect Ratio	Proporcje obrazu
+The shape of the picture.	Proporcje boków obrazu.
 Frame Rate Limit	Limit FPS
+The highest FPS the game may reach, frames in between included.	Maksymalna liczba FPS w grze, razem z Frames In Between.
 Match Screen	Odświeżanie monitora
 Unlimited	Bez limitu
 Custom	Własna
@@ -32,6 +41,7 @@ Low Latency	Low Latency
 Makes the game react faster to what you press.	Gra szybciej reaguje na to, co wciskasz.
 Graphics	Grafika
 Upscaling	Upscaling
+Raises the FPS by rendering fewer pixels and filling in the rest. Also smooths edges.	Zwiększa FPS, renderując mniej pikseli i uzupełniając resztę. Wygładza też krawędzie.
 Upscaling Quality	Jakość upscalingu
 Native AA renders at full resolution and looks best. Ultra Performance is fastest.	Native AA działa w pełnej rozdzielczości i wygląda najlepiej. Najszybszy jest Ultra Performance.
 Native AA	Native AA
@@ -41,6 +51,7 @@ Performance	Performance
 Ultra Performance	Ultra Performance
 Only used with Upscaling.	Działa tylko z upscalingiem.
 Render Scale	Render Scale
+Higher is sharper, lower is faster.	Im wyżej, tym ostrzej. Im niżej, tym szybciej.
 Visual Mode	Tryb obrazu
 {} % (Native)	{} % (natywna)
 {} % (Supersampling)	{} % (supersampling)
@@ -50,7 +61,9 @@ The AI model DLSS uses. Default leaves the choice to NVIDIA.	Model AI używany p
 Default	Domyślne
 Only used with DLSS.	Działa tylko z DLSS.
 Anti-Aliasing	Anti-Aliasing
+Smooths jagged edges.	Wygładza postrzępione krawędzie.
 Quality Preset	Jakość grafiki
+Sets textures, shadows and detail together.	Zmienia jednocześnie tekstury, cienie i szczegóły.
 Low	Niska
 Original (PS5)	Jak na PS5
 High	Wysoka
@@ -58,31 +71,45 @@ Max	Maksymalna
 Texture Quality	Jakość tekstur
 Low uses less VRAM.	Niska jakość zużywa mniej pamięci karty graficznej.
 Texture Filtering	Filtrowanie tekstur
+Keeps textures sharp at an angle.	Zachowuje ostrość tekstur widzianych pod kątem.
 Shadow Quality	Jakość cieni
+How sharp shadows are.	Określa ostrość cieni.
 Shadow Distance	Zasięg cieni
+How far away shadows are drawn.	Określa, z jak daleka widać cienie.
 {} % (Original)	{} % (PS4)
 Detail Distance	Zasięg szczegółów
+How far away objects keep their detail.	Określa, z jak daleka widać szczegóły obiektów.
 Geometry Detail	Szczegóły geometrii
 How finely stone and walls are shaped.	Jak dokładnie ukształtowane są kamienie i mury.
 Field of View	Pole widzenia
+How much you see at once.	Określa, ile widać na ekranie.
 {} (Original)	{} (PS4)
 Camera Distance	Odległość kamery
+How far the camera stays behind you.	Określa odległość kamery od postaci.
 Effects	Efekty
 Sharpening	Wyostrzanie
+Makes the picture crisper.	Zwiększa ostrość obrazu.
 Depth of Field	Głębia ostrości
+Blurs what is out of focus.	Rozmywa wszystko, co jest poza ostrością.
 Bloom	Bloom
+A glow around bright lights.	Poświata wokół jasnych świateł.
 Vignette	Winietowanie
+Darker corners of the picture.	Przyciemnia rogi obrazu.
 Audio	Dźwięk
 Audio Device	Urządzenie audio
+Where the sound comes out.	Urządzenie, które odtwarza dźwięk gry.
 Speaker Setup	Głośniki
+Automatic matches your audio device.	Automatycznie dopasowuje się do urządzenia audio.
 Headphones	Słuchawki
 Stereo	Stereo
 5.1 Surround	5.1 Surround
 7.1 Surround	7.1 Surround
 Mute in Background	Wycisz w tle
+Mutes the game while another window is in front.	Wycisza grę, gdy używasz innego okna.
 The game already pauses in the background.	Gra jest już wstrzymywana w tle.
 Interface	Interfejs
 HUD Size	Rozmiar HUD-u
+The size of the HUD.	Zmienia rozmiar HUD-u.
 HUD Width	Szerokość HUD-u
 How far the HUD spreads out on an ultrawide screen.	Określa, jak szeroko rozstawiony jest HUD na ekranie ultrawide.
 Full Width	Pełna szerokość
@@ -90,24 +117,34 @@ Only used on an ultrawide screen.	Działa tylko na ekranie ultrawide.
 HUD Edge Distance	Margines HUD-u
 How far the HUD stays from the edges of the screen.	Odstęp HUD-u od krawędzi ekranu.
 Menu Size	Rozmiar menu
+The size of the menus.	Zmienia rozmiar menu.
 Performance Overlay	Overlay wydajności
+Shows the FPS and more in the corner.	Pokazuje FPS i inne dane w rogu ekranu.
 FPS Only	Tylko FPS
 Detailed	Szczegółowy
 Skip Intro Logos	Pomiń logo na starcie
+Starts at the title screen.	Gra zaczyna się od razu od ekranu tytułowego.
 Pause in Background	Pauza w tle
+Pauses the game while another window is in front.	Wstrzymuje grę, gdy używasz innego okna.
 Controls	Sterowanie
 Mouse Sensitivity	Czułość myszy
+How fast the mouse turns the camera.	Określa, jak szybko mysz obraca kamerę.
 Vertical Sensitivity	Czułość w pionie
+How fast the mouse looks up and down.	Określa, jak szybko mysz obraca kamerę w górę i w dół.
 Invert Mouse X	Odwróć oś X myszy
+Moving the mouse right looks left.	Ruch myszy w prawo obraca kamerę w lewo.
 Invert Mouse Y	Odwróć oś Y myszy
+Moving the mouse forward looks down.	Ruch myszy do przodu obraca kamerę w dół.
 Button Prompts	Ikony przycisków
 The buttons the game shows. Automatic follows what you play with.	Przyciski, które pokazuje gra. Automatycznie dopasowują się do tego, na czym grasz.
 Keyboard & Mouse	Klawiatura i mysz
 Saves	Zapisy
 Save Folder	Folder zapisów
+Where your saves are kept.	Tu trafiają zapisy gry.
 Documents	Dokumenty
 Saved Games Folder	Folder systemowy
 Backups to Keep	Kopie zapasowe
+How many backups to keep.	Ile kopii zapasowych przechowywać.
 Move Forward	Ruch do przodu
 Move Back	Ruch do tyłu
 Move Left	Ruch w lewo
@@ -122,7 +159,7 @@ Two-Handed	Oburącz
 Use Item	Użyj przedmiotu
 Interact	Interakcja
 Lock On	Namierz cel
-Left Stick Press	Wciśnięcie lewego drążka
+Left Stick Press	Wciśnięcie lewej gałki
 Tool Belt	Pas z narzędziami
 Touch Pad Right	Prawa strona touchpada
 Menu	Menu
@@ -149,22 +186,33 @@ Another program is blocking the game. Close overlays and try again.	Inny program
 The game needs Vulkan 1.3. Updating your graphics driver may help.	Gra wymaga Vulkan 1.3. Spróbuj zaktualizować sterownik karty graficznej.
 The game couldn't start. The logs show what happened.	Gra się nie uruchomiła. Szczegóły znajdziesz w logach.
 The game crashed. The logs show what happened.	Gra uległa awarii. Szczegóły znajdziesz w logach.
+Hidden Trophies	Ukryte trofea
+Shows the names of hidden trophies.	Pokazuje nazwy ukrytych trofeów.
+Brighter lights and richer colors on an HDR screen.	Jaśniejsze światła i żywsze kolory na ekranie HDR.
 Turn on HDR in your system's display settings first.	Najpierw włącz HDR w systemowych ustawieniach ekranu.
 HDR Brightness	Jasność HDR
+The brightness of white in HDR.	Określa jasność bieli w HDR.
 Match Desktop	Jak na pulpicie
 Only used with HDR.	Działa tylko z HDR.
 Original (PS4)	Jak na PS4
 Foliage Distance	Zasięg roślinności
+How far away grass and plants are drawn.	Jak daleko widać trawę i rośliny.
 Ray-Traced Shadows	Cienie z ray tracingiem
+More realistic shadows from the sun. Needs a fast graphics card.	Bardziej realistyczne cienie rzucane przez słońce. Wymaga mocnej karty graficznej.
 This graphics card has no ray tracing.	Ta karta graficzna nie obsługuje ray tracingu.
 Ray-Traced AO	AO z ray tracingiem
+More realistic shading in corners. Needs a fast graphics card.	Bardziej realistyczne cienie w zakamarkach. Wymaga mocnej karty graficznej.
 Motion Blur	Rozmycie w ruchu
+Blurs fast movement.	Rozmywa obraz przy szybkim ruchu.
 Film Grain	Ziarno filmowe
+Fine noise over the picture.	Drobny szum nałożony na obraz.
 Volume	Głośność
+How loud the game is.	Ogólna głośność gry.
 Centered	Na środku
 Cutscene Bars	Pasy w przerywnikach
 Black bars in cutscenes. Automatic hides them on an ultrawide screen.	Czarne pasy w przerywnikach. Automatycznie ukrywa je na ekranie ultrawide.
 Vibration	Wibracje
+How strongly the controller vibrates.	Jak mocno wibruje kontroler.
 Stick Dead Zone	Martwa strefa drążków
 How far a stick has to move before the game reacts.	Jak mocno trzeba wychylić drążek, żeby gra zareagowała.
 Jump, Confirm	Skok, zatwierdzanie
@@ -192,19 +240,29 @@ The game's files weren't found.	Nie znaleziono plików gry.
 The port needs Shadow of the Colossus with update 1.01.	Port wymaga Shadow of the Colossus z aktualizacją 1.01.
 The port can't write to its folder. The disk may be full.	Port nie może zapisywać w swoim folderze. Możliwe, że dysk jest pełny.
 This version of the game isn't supported yet. Please report it.	To wydanie gry nie jest jeszcze obsługiwane. Daj nam znać.
+The language of voices, subtitles and menus.	Język dialogów, napisów i menu.
 Allow Overlays (Discord, Steam)	Zezwalaj na nakładki (Discord, Steam)
 Other programs may draw over the game. Turn it off if the game crashes.	Inne programy mogą rysować na grze. Wyłącz, jeśli gra się zawiesza.
 {} nits (Original)	{} nits (PS4)
 Graphics Card	Karta graficzna
+The card that draws the game.	Karta, która rysuje grę.
 Ambient Occlusion	Ambient Occlusion
+Soft shading in corners.	Miękkie cienie w kątach.
 Half Resolution	Połowa rozdzielczości
 Full Resolution	Pełna rozdzielczość
 Chromatic Aberration	Aberracja chromatyczna
+Color fringes in light shafts.	Kolorowe obwódki w promieniach światła.
 Reflections	Odbicia
+Reflections on water and wet surfaces.	Odbicia na wodzie i mokrych powierzchniach.
 Volumetric Fog	Mgła wolumetryczna
+Fog that light shines through.	Mgła, przez którą prześwieca światło.
 Light Shafts	Snopy światła
+Rays of light through mist and gaps.	Snopy światła przez mgłę i szczeliny.
 Mouse Look	Rozglądanie się myszą
 The mouse turns the camera.	Mysz obraca kamerę.
+Controller Layout	Układ kontrolera
+What the controller's buttons do.	Działanie przycisków kontrolera.
+Modern	Nowoczesny
 Extras	Dodatki
 Trico's Drool	Ślina Trico
 Trico drools over the smell pots. Cut before release.	Trico ślini się na widok pachnących dzbanów. Wycięte przed premierą.
@@ -214,17 +272,19 @@ E3 Slow Motion	Spowolnienie z E3
 The jump at the collapsing bridge slows down as in the E3 demo.	Skok na walącym się moście zwalnia jak w demie z E3.
 Trico Plays	Trico się bawi
 Trico now and then sniffs and paws the boy. Cut before release.	Trico czasem obwąchuje i trąca chłopca łapą. Wycięte przed premierą.
-Walk (Hold)	Chód (Przytrzymaj)
+Walk (Hold)	Chód (przytrzymaj)
 Jump (Triangle)	Skok (Trójkąt)
-Grab (Circle)	Chwyt (Kółko)
-Crouch (Cross)	Kucnij (Krzyżyk)
-Throw (Square)	Rzuć (Kwadrat)
-Pause / Back	Pauza / wstecz
+Grab (Circle)	Chwyt (Okrąg)
+Crouch (Cross)	Kucnięcie (Krzyżyk)
+Throw (Square)	Rzut (Kwadrat)
+Pause / Back	Pauza / Wstecz
 Options	Opcje
 Free the Mouse	Uwolnij mysz
+Keeps textures sharp at an angle, such as roads.	Zachowuje ostrość tekstur widzianych pod kątem, np. dróg.
 Nearby Only	Tylko w pobliżu
 Everywhere	Wszędzie
 Lens Flares	Odblaski obiektywu
+Reflections of bright lights in the lens.	Odbicia jasnych świateł w obiektywie kamery.
 Surround	Surround
 Main Attack	Główny atak
 Zoom	Przybliżenie
@@ -236,6 +296,20 @@ Melee	Atak wręcz
 Karmic Actions	Działania karmiczne
 Karmic Attack	Atak karmiczny
 Scan	Skanowanie
+Walks, runs and climbs.	Chodzi, biega i wspina się.
+Shoots where you aim.	Strzela tam, gdzie celujesz.
+Aims closer while held.	Przytrzymaj, aby celować z przybliżeniem.
+Fires a strong shot.	Oddaje potężny strzał.
+Your power's special attack.	Atak specjalny aktywnej mocy.
+Jumps. Hold it in the air to glide.	Skacze. Przytrzymaj w powietrzu, aby szybować.
+Dashes. With neon, hold it for light speed.	Wykonuje doskok. Z mocą neonu przytrzymaj, aby biec z prędkością światła.
+Hits nearby enemies.	Uderza pobliskich przeciwników.
+Subdues or executes enemies on the ground.	Obezwładnia lub wykańcza powalonych przeciwników.
+Drains power. Also works as the touchpad.	Wysysa moc i zastępuje panel dotykowy.
+Your strongest attack, once charged.	Twój najsilniejszy atak, gdy jest naładowany.
+Shows what is nearby and where to go.	Pokazuje, co jest w pobliżu i dokąd iść.
+Map, upgrades and options.	Mapa, ulepszenia i opcje.
+Used where the game asks for it.	Używany, gdy gra o to prosi.
 The port needs inFAMOUS Second Son with update 1.07.	Port wymaga inFAMOUS Second Son z aktualizacją 1.07.
 Controller Sounds	Dźwięki kontrolera
 Plays the sounds meant for the PS4 controller's speaker.	Odtwarza dźwięki przeznaczone dla głośnika kontrolera PS4.
@@ -243,6 +317,11 @@ Stasis Attack	Atak stazy
 Melee Finisher	Wykończenie wręcz
 Neon Singularity	Neonowa osobliwość
 Ping	Namierzanie
+Holds enemies in the air.	Zatrzymuje przeciwników w powietrzu.
+Dashes. Hold it for light speed.	Wykonuje doskok. Przytrzymaj, aby biec z prędkością światła.
+Finishes off a nearby enemy.	Wykańcza pobliskiego przeciwnika.
+Drains neon. Also works as the touchpad.	Wysysa neon i zastępuje panel dotykowy.
+Starts missions, races and graffiti.	Rozpoczyna misje, wyścigi i graffiti.
 The port needs inFAMOUS First Light with update 1.04.	Port wymaga inFAMOUS First Light z aktualizacją 1.04.
 Space	Spacja
 Enter	Enter
@@ -274,6 +353,7 @@ Mouse Button 4	Przycisk myszy 4
 Mouse Button 5	Przycisk myszy 5
 Wheel Up	Rolka w górę
 Wheel Down	Rolka w dół
+Needs a game restart.	Wymaga ponownego uruchomienia gry.
 Automatic ({})	Automatycznie ({})
 Match Screen ({})	Odświeżanie monitora ({})
 {} (Super Ultrawide)	{} (super ultrawide)
@@ -355,6 +435,9 @@ Start Menu Shortcut	Skrót w menu Start
 Support	Wesprzyj
 Copy the game again.	Skopiuj grę ponownie.
 The folder's path is too long. Copy the game again to a short one, such as {}.	Ścieżka folderu jest za długa. Skopiuj grę ponownie do krótkiej, na przykład {}.
+Home|page	Strona główna
+Games	Gry
+What's New	Nowości
 Library	Biblioteka
 Open the Library	Otwórz bibliotekę
 Close the Library	Zamknij bibliotekę
@@ -517,3 +600,21 @@ Big Screen	Duży ekran
 Remove Everything	Usuń wszystko
 Remove Everything the Launcher Put on This PC	Usuń wszystko, co launcher umieścił na tym komputerze
 Version	Wersja
+The folder that holds the game and its update.	Folder z grą i jej aktualizacją.
+The folder of update {}. Empty if the game folder holds it.	Folder aktualizacji {}. Pusty, jeśli jest w folderze gry.
+Prepared once for your graphics card, so the game doesn't stutter.	Przygotowywane raz dla twojej karty graficznej, żeby gra się nie przycinała.
+Where both are kept, on another drive if you like.	Miejsce obu, jeśli chcesz, na innym dysku.
+Installs new versions by itself while the game is closed.	Samo instaluje nowe wersje, gdy gra jest zamknięta.
+Starts the game from the desktop.	Uruchamia grę z pulpitu.
+Starts the game from the Start menu.	Uruchamia grę z menu Start.
+Puts the game into your Steam library. Close Steam first.	Dodaje grę do twojej biblioteki Steam. Najpierw zamknij Steam.
+Dark or light colors.	Ciemne lub jasne kolory.
+The language of the launcher. Each game has its own.	Język launchera. Każda gra ma własny.
+Where new games are installed.	Miejsce, w którym instalowane są nowe gry.
+What the launcher does while you play.	Co robi launcher, gdy grasz.
+Full screen and everything larger, for a TV and a controller.	Pełny ekran i wszystko większe, do telewizora i kontrolera.
+Shows in Discord which game you are playing.	Pokazuje na Discordzie, w co grasz.
+Installs new versions of the launcher by itself.	Samo instaluje nowe wersje launchera.
+Opens the launcher from the desktop.	Otwiera launcher z pulpitu.
+Opens the launcher from the Start menu.	Otwiera launcher z menu Start.
+Puts the launcher into your Steam library. Close Steam first.	Dodaje launcher do twojej biblioteki Steam. Najpierw zamknij Steam.

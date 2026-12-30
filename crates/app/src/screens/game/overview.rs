@@ -143,7 +143,7 @@ fn latest(app: &mut App, ui: &Ui, port: &Port, rect: Rect) {
     let newest: Vec<&Achievement> = all.newest_first().into_iter().filter(|a| if some > 0 { a.at.is_some() } else { !a.hidden }).take(fit).collect();
     for (i, a) in newest.into_iter().enumerate() {
         let at = Rect::from_min_size(pos2(rect.left() + PAD + i as f32 * (ICON + 10.0), rect.bottom() - PAD - ICON), vec2(ICON, ICON));
-        icon(app, ui, a, at);
+        icon(app, ui, a, at, false);
         ui.interact(at, r.id.with(a.id), Sense::hover()).on_hover_text(&a.name);
     }
     if r.clicked() {
@@ -151,12 +151,12 @@ fn latest(app: &mut App, ui: &Ui, port: &Port, rect: Rect) {
     }
 }
 
-/// An achievement's own picture, pale until it is unlocked. A cup stands in where there is none.
-pub fn icon(app: &mut App, ui: &Ui, a: &Achievement, at: Rect) {
+/// An achievement's own picture, pale until it is unlocked. A cup stands in where there is none, and for a secret
+/// one.
+pub fn icon(app: &mut App, ui: &Ui, a: &Achievement, at: Rect, secret: bool) {
     let c = p();
     ui.painter().rect_filled(at, 9, if c.dark { c.line } else { c.raised_hover });
     let source = a.icon.clone().map(Source::Piece).filter(|s| !app.art.broken(s));
-    let secret = a.hidden && a.at.is_none();
     match source {
         Some(s) if !secret => app.art.small(ui.painter(), &s, at, 9, 1.0, if a.at.is_some() { 1.0 } else { 0.32 }),
         _ => {

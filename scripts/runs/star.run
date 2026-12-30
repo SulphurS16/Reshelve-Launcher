@@ -5,6 +5,8 @@
 #! write home/Games/Testport/stay.txt | 2
 #! write roaming/{id}/play-time.toml | games.testport = [{ start = {ago 9000}, seconds = 7199 }]
 size 1200 780
+wait "Test Game, Ready" 20
+click "Test Game, Ready"
 wait "Play Time, 1 h 59 min, *" 20
 sleep 1500
 expect "GitHub"

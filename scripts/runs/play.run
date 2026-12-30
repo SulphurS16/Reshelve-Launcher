@@ -6,6 +6,7 @@
 #! write home/Games/Testport/does.txt | settings.txt | window = 2 // bloom = 0 // new = 5
 size 1200 780
 wait "Test Game, Ready" 20
+click "Test Game, Ready"
 click "Play"
 # Nothing is drawn while it is minimized, so the script goes on once it is back.
 file "local/{id}/launcher.log" "back from" 12

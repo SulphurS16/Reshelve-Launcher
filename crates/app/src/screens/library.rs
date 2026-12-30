@@ -3,16 +3,17 @@
 
 use egui::accesskit::Role;
 use egui::emath::easing::cubic_in_out;
-use egui::text::{LayoutJob, TextWrapping};
-use egui::{Align, Align2, Area, Color32, CornerRadius, FontId, Id, Layout, Modal, Painter, Pos2, Rect, Sense, Shadow, Stroke, Ui, UiBuilder, WidgetInfo, pos2, vec2};
+use egui::text::LayoutJob;
+use egui::{Align, Align2, Area, Color32, CornerRadius, Id, Layout, Modal, Rect, Response, Sense, Shadow, Stroke, Ui, UiBuilder, WidgetInfo, pos2, vec2};
 use launcher_core::catalog::Port;
 use launcher_core::text::{tr, tr_with};
 
 use crate::app::{App, Ask, Screen, Status, part, status_words};
+use crate::art::Use;
 use crate::icons;
 use crate::say;
 use crate::theme::{bold, icon, medium, mix, p, regular};
-use crate::widgets::{focus_ring, hover, icon_button, keys_in_use, progress, words};
+use crate::widgets::{Button, Kind, focus_ring, hover, icon_button, keys_in_use, line, progress, words};
 
 const WIDE: f32 = 264.0;
 /// A window narrower than this has no room for both.
@@ -36,8 +37,12 @@ pub fn show(app: &mut App, ui: &mut Ui) {
     }
     let mut beside = ui.new_child(UiBuilder::new().max_rect(page).id_salt("page"));
     beside.set_clip_rect(page);
-    let id = app.open();
-    super::game::show(app, &mut beside, &id);
+    if app.screen == Screen::Home {
+        super::home::show(app, &mut beside);
+    } else {
+        let id = app.open();
+        super::game::show(app, &mut beside, &id);
+    }
     fetch_ahead(app, ui.ctx(), page.size());
     if app.over {
         over_the_page(app, ui, all);
@@ -48,8 +53,9 @@ pub fn show(app: &mut App, ui: &mut Ui) {
 fn fetch_ahead(app: &mut App, ctx: &egui::Context, page: egui::Vec2) {
     // The memory is the game's while one runs.
     if app.state.running.is_empty() {
-        let sizes: Vec<_> = app.engine.ports().iter().map(|p| super::game::picture(page, p, &app.status(p), app.state.installed(&p.id).is_some())).collect();
-        app.art.ahead(ctx, page, app.engine.ports().iter().zip(sizes));
+        let of_games = app.engine.ports().iter().map(|p| (p.id.clone(), Use::Page, super::game::picture(page, p, &app.status(p), app.state.installed(&p.id).is_some())));
+        let all: Vec<_> = of_games.chain(super::home::pictures(app, page)).collect();
+        app.art.ahead(ctx, page, all.iter().filter_map(|(id, as_, size)| Some((app.engine.port(id)?, *as_, *size))));
     }
 }
 
@@ -58,10 +64,22 @@ pub fn open(app: &mut App, ctx: &egui::Context) {
     if ctx.content_rect().width() < NARROW { app.over = true } else { app.keep_library(true) }
 }
 
+/// Where the library was, a button with its name brings it back. `at` is the top of the page.
+pub fn way_back(app: &mut App, ui: &mut Ui, at: Rect) {
+    if app.closed > 0.0 {
+        ui.scope_builder(UiBuilder::new().max_rect(Rect::from_min_size(at.min + vec2(24.0, 20.0), vec2(200.0, 38.0))), |ui| {
+            ui.multiply_opacity(app.closed);
+            if Button::new(&tr("library"), Kind::Glass).icon(icons::SIDEBAR).show(ui).clicked() {
+                open(app, ui.ctx());
+            }
+        });
+    }
+}
+
 fn over_the_page(app: &mut App, ui: &Ui, all: Rect) {
     let at = all.with_max_x(all.left() + WIDE);
     let area = Area::new(Id::unique("library-over")).fixed_pos(at.min).constrain(false);
-    let before = app.open();
+    let before = (app.screen.clone(), app.open());
     let shown = Modal::new(Id::unique("library-over")).area(area).frame(egui::Frame::NONE).backdrop_color(Color32::from_black_alpha(140)).show(ui.ctx(), |ui| {
         ui.set_min_size(at.size());
         ui.painter().add(Shadow { offset: [0, 0], blur: 40, spread: 0, color: Color32::from_black_alpha(160) }.as_shape(at, 0));
@@ -69,7 +87,7 @@ fn over_the_page(app: &mut App, ui: &Ui, all: Rect) {
         list(app, ui, at, all.size());
     });
     // One was taken, or the player wants none.
-    if shown.should_close() || app.open() != before {
+    if shown.should_close() || (app.screen.clone(), app.open()) != before {
         app.over = false;
     }
 }
@@ -108,7 +126,9 @@ fn list(app: &mut App, ui: &mut Ui, at: Rect, page: egui::Vec2) {
     });
     let high = words.as_ref().map_or(0.0, |w| w.size().y + 27.0).max(settings.height());
     let above = Rect::from_min_max(pos2(settings.left(), settings.top() - 4.0 - high), pos2(settings.right(), settings.top() - 4.0));
-    let games = Rect::from_min_max(pos2(at.left() + 10.0, at.top() + 70.0), pos2(at.right() - 11.0, if next.is_some() { above.top() } else { settings.top() } - 8.0));
+    let home = Rect::from_min_size(pos2(at.left() + 10.0, at.top() + 72.0), vec2(WIDE - 21.0, 46.0));
+    first_page(app, &ui, home);
+    let games = Rect::from_min_max(pos2(at.left() + 10.0, home.bottom() + 4.0), pos2(at.right() - 11.0, if next.is_some() { above.top() } else { settings.top() } - 8.0));
     ui.scope_builder(UiBuilder::new().max_rect(games), |ui| {
         egui::ScrollArea::vertical().id_salt("games").auto_shrink(false).show(ui, |ui| {
             ui.spacing_mut().item_spacing.y = 4.0;
@@ -156,6 +176,71 @@ fn list(app: &mut App, ui: &mut Ui, at: Rect, page: egui::Vec2) {
     }
 }
 
+/// The way to the first page, above the games.
+fn first_page(app: &mut App, ui: &Ui, at: Rect) {
+    let c = p();
+    let on = app.screen == Screen::Home;
+    let r = ui.interact(at, ui.scope_id().with("home"), Sense::click());
+    r.widget_info(|| WidgetInfo::selected(Role::Link, true, on, tr("home")));
+    if on {
+        app.first = Some(r.id);
+    }
+    let t = hover(ui, &r);
+    mark(ui, at, on, t);
+    let colour = if on { c.text } else { mix(c.dim, c.text, 0.35 + 0.65 * t) };
+    // In line with the pictures and the names of the games.
+    ui.painter().text(pos2(at.left() + 32.0, at.center().y), Align2::CENTER_CENTER, icons::HOUSE, icon(22.0), colour);
+    ui.painter().text(pos2(at.left() + 65.0, at.center().y), Align2::LEFT_CENTER, tr("home"), medium(15.0), colour);
+    focus_ring(ui, &r, at, ROUND);
+    let came = came(ui, &r);
+    if !on && (r.clicked() || came) {
+        app.go_home();
+    }
+}
+
+/// What is under a line of the list: the open one is marked, and one that is pointed at lights up.
+fn mark(ui: &Ui, at: Rect, on: bool, t: f32) {
+    let c = p();
+    if on || t > 0.0 {
+        ui.painter().rect_filled(at, ROUND, if on { c.raised_hover } else { c.raised_hover.gamma_multiply(0.55 * t) });
+    }
+    if on {
+        ui.painter().rect_filled(Rect::from_center_size(pos2(at.left() + 1.5, at.center().y), vec2(3.0, at.height() * 0.44)), CornerRadius::same(2), c.accent);
+    }
+}
+
+/// Whether the keys have just come to a line of the list, which opens it as a click does. The window library
+/// moves the mark after everything is drawn, so it can't be asked.
+fn came(ui: &Ui, r: &Response) -> bool {
+    let here = r.has_focus();
+    let came = ui.data_mut(|d| {
+        let last = d.get_temp_mut_or(Id::unique("walked-to"), Id::NULL);
+        let came = here && *last != r.id;
+        if here {
+            *last = r.id;
+        } else if *last == r.id {
+            *last = Id::NULL;
+        }
+        came
+    });
+    came && keys_in_use(ui.ctx())
+}
+
+/// How a game is, in a word or two, and the colour of the dot before that.
+pub fn says(app: &App, port: &Port, status: &Status) -> (String, Color32) {
+    let c = p();
+    if let Some(t) = app.state.troubles.get(&port.id) {
+        return (say::trouble(t, port), c.bad);
+    }
+    let colour = match status {
+        Status::Ready | Status::Running => c.good,
+        Status::Working(_) => c.accent,
+        _ => c.dim,
+    };
+    let newer = *status == Status::Ready && app.state.newer(&port.id).is_some();
+    (if newer { tr("update-waiting") } else { status_words(status) }, colour)
+}
+
 /// A line under the games. Says whether it was pressed.
 fn entry(ui: &Ui, at: Rect, picture: &str, name: &str) -> bool {
     let c = p();
@@ -190,16 +275,8 @@ fn next_version(app: &App) -> Option<(String, Option<Option<f32>>, bool)> {
 fn game(app: &mut App, ui: &mut Ui, port: &Port, at: Rect, page: egui::Vec2) {
     let c = p();
     let status = app.status(port);
-    let trouble = app.state.troubles.get(&port.id).map(|t| say::trouble(t, port));
-    let colour = match (&trouble, &status) {
-        (Some(_), _) => c.bad,
-        (_, Status::Ready | Status::Running) => c.good,
-        (_, Status::Working(_)) => c.accent,
-        _ => c.dim,
-    };
-    let newer = status == Status::Ready && app.state.newer(&port.id).is_some();
-    let says = trouble.unwrap_or_else(|| if newer { tr("update-waiting") } else { status_words(&status) });
-    let on = app.open() == port.id;
+    let (says, colour) = says(app, port, &status);
+    let on = app.screen != Screen::Home && app.open() == port.id;
     let r = ui.interact(at, ui.scope_id().with(&port.id), Sense::click());
     let name = format!("{}, {says}", port.game);
     r.widget_info(|| WidgetInfo::selected(Role::Link, true, on, &name));
@@ -208,12 +285,7 @@ fn game(app: &mut App, ui: &mut Ui, port: &Port, at: Rect, page: egui::Vec2) {
     }
     let t = hover(ui, &r);
     let painter = ui.painter().clone();
-    if on || t > 0.0 {
-        painter.rect_filled(at, ROUND, if on { c.raised_hover } else { c.raised_hover.gamma_multiply(0.55 * t) });
-    }
-    if on {
-        painter.rect_filled(Rect::from_center_size(pos2(at.left() + 1.5, at.center().y), vec2(3.0, 28.0)), CornerRadius::same(2), c.accent);
-    }
+    mark(ui, at, on, t);
     let picture = Rect::from_center_size(pos2(at.left() + 32.0, at.center().y), vec2(44.0, 44.0));
     app.art.thumb(&painter, port, picture, 8);
     let left = picture.right() + 11.0;
@@ -225,36 +297,15 @@ fn game(app: &mut App, ui: &mut Ui, port: &Port, at: Rect, page: egui::Vec2) {
         progress(ui, Rect::from_min_size(pos2(left, at.bottom() - 7.0), vec2(room, 3.0)), part(stage));
     }
     focus_ring(ui, &r, at, ROUND);
-    // Whether the keys have just come here. The window library moves the mark after everything is drawn, so
-    // it can't be asked.
-    let here = r.has_focus();
-    let came = ui.data_mut(|d| {
-        let last = d.get_temp_mut_or(Id::unique("walked-to"), Id::NULL);
-        let came = here && *last != r.id;
-        if here {
-            *last = r.id;
-        } else if *last == r.id {
-            *last = Id::NULL;
-        }
-        came
-    });
+    let came = came(ui, &r);
     if on {
         return;
     }
     if r.hovered() || r.has_focus() {
         // Its page is likely next, so its picture is fetched already.
-        app.art.expect(ui.ctx(), port, super::game::picture(page, port, &status, app.state.installed(&port.id).is_some()));
+        app.art.expect(ui.ctx(), port, Use::Page, super::game::picture(page, port, &status, app.state.installed(&port.id).is_some()));
     }
-    // With the keys, moving along the list opens each one, as a click does.
-    if r.clicked() || (came && keys_in_use(ui.ctx())) {
+    if r.clicked() || came {
         app.choose(&port.id);
     }
-}
-
-/// Words on a line from here, that end in dots where the room does.
-fn line(painter: &Painter, at: Pos2, room: f32, text: &str, font: FontId, colour: Color32) {
-    let mut job = LayoutJob::simple_singleline(text.to_owned(), font, colour);
-    job.wrap = TextWrapping::truncate_at_width(room.max(0.0));
-    let words = painter.layout_job(job);
-    painter.galley(at - vec2(0.0, words.size().y / 2.0), words, colour);
 }

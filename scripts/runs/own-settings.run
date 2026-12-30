@@ -1,0 +1,45 @@
+# The launcher's own settings: what each does while it is pointed at, and the launcher itself on the desktop, in
+# the Start menu and in Steam under its full name. The Steam here is only a folder of this run.
+#! github 1.0.0
+#! write steam/userdata/22202/config/localconfig.vdf | x
+#! write steam/config/loginusers.vdf | "users"\n{\n"76561197960287930"\n{\n"MostRecent" "1"\n}\n}
+size 1200 860
+wait "Test Game, Not Installed" 20
+click "Settings"
+wait "Look"
+hover "Look"
+wait "Dark or light colors."
+hover "Library Folder"
+wait "Where new games are installed."
+shot library-folder
+hover "While a Game Runs"
+wait "What the launcher does while you play."
+hover "Big Screen"
+wait "Full screen and everything larger, for a TV and a controller."
+shot big-screen
+click "Desktop Shortcut"
+file "desktop/Reshelve Launcher.lnk"
+wait "Opens the launcher from the desktop."
+click "Start Menu Shortcut"
+file "start-menu/Reshelve Launcher.lnk"
+click "Steam Shortcut"
+file "steam/userdata/22202/config/shortcuts.vdf" "Reshelve Launcher"
+file "roaming/{id}/icons/{id}.ico"
+chosen "Desktop Shortcut"
+chosen "Start Menu Shortcut"
+chosen "Steam Shortcut"
+shot everywhere
+hover "Update Automatically"
+wait "Installs new versions of the launcher by itself."
+# Out of all of them again, and the player's own files there stay.
+click "Steam Shortcut"
+click "Desktop Shortcut"
+no-file "desktop/Reshelve Launcher.lnk"
+sleep 500
+chosen "Start Menu Shortcut"
+click "Remove Everything"
+wait "Remove Everything the Launcher Put on This PC"
+shot remove
+click "Remove Everything"
+closes 20
+no-file "start-menu/Reshelve Launcher.lnk"

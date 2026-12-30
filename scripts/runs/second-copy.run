@@ -5,6 +5,7 @@
 #! write home/OneDrive/x.txt | x
 size 1200 780
 wait "Test Game, Ready" 20
+click "Test Game, Ready"
 click "Saves"
 wait "Second Copy"
 click "Back Up Now"
@@ -22,6 +23,7 @@ remove "local/{id}/backups"
 restart
 size 1200 780
 wait "Test Game, Ready" 20
+click "Test Game, Ready"
 click "Saves"
 wait "Today *, By Hand"
 append "roaming/Testport/saves/1/save.dat" "more"

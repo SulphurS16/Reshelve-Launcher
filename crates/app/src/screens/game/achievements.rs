@@ -55,6 +55,8 @@ pub fn show(app: &mut App, ui: &mut Ui, port: &Port) {
         ui.add_space(8.0);
     }
 
+    // Some ports let the player see the hidden ones too, and the game shows them then.
+    let shown = port.achievements.as_ref().and_then(|a| a.hidden.as_ref()).is_some_and(|(key, is)| app.state.known.get(&port.id).is_some_and(|k| k.settings.get(key) == Some(is)));
     let across = if width >= 860.0 { 2 } else { 1 };
     let wide = (width - GAP * (across - 1) as f32) / across as f32;
     let sorted = all.newest_first();
@@ -63,18 +65,18 @@ pub fn show(app: &mut App, ui: &mut Ui, port: &Port) {
         let at = Rect::from_min_size(place.min + vec2((i % across) as f32 * (wide + GAP), (i / across) as f32 * ROW), vec2(wide, ROW));
         // Those out of sight are only room, so a long list costs nothing.
         if ui.is_rect_visible(at) {
-            entry(app, ui, a, at);
+            entry(app, ui, a, at, a.hidden && a.at.is_none() && !shown);
         }
     }
 }
 
-fn entry(app: &mut App, ui: &Ui, a: &Achievement, at: Rect) {
+/// One of them. A secret one says no more than that it is there.
+fn entry(app: &mut App, ui: &Ui, a: &Achievement, at: Rect, secret: bool) {
     let c = p();
-    let secret = a.hidden && a.at.is_none();
     let name = if secret { tr("hidden-achievement") } else { a.name.clone() };
     let r = ui.interact(at, ui.scope_id().with(("achievement", a.id)), Sense::hover());
     r.widget_info(|| egui::WidgetInfo::labeled(egui::accesskit::Role::Label, true, &name));
-    icon(app, ui, a, Rect::from_min_size(at.min + vec2(0.0, 13.0), vec2(60.0, 60.0)));
+    icon(app, ui, a, Rect::from_min_size(at.min + vec2(0.0, 13.0), vec2(60.0, 60.0)), secret);
 
     // On the right the day it was unlocked, or how far it is.
     let right = match (a.at, a.progress) {

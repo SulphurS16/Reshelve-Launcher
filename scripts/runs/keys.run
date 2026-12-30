@@ -4,6 +4,7 @@
 #! write roaming/{id}/play-time.toml | games.testport = [{ start = {ago 9000}, seconds = 4000 }]
 size 1200 780
 wait "Test Game, Ready" 20
+click "Test Game, Ready"
 key ArrowDown
 shot first-chosen
 key ArrowRight

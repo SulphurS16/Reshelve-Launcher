@@ -7,6 +7,7 @@
 #! write roaming/{id}/settings.toml | while-playing = "stay-open"
 size 1200 780
 wait "Test Game, Ready" 20
+click "Test Game, Ready"
 wait "Prepare Shaders"
 shot page
 click "Play"

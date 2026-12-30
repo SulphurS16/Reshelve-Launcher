@@ -73,12 +73,19 @@ fn put(text: &str, with: &[&str]) -> String {
     out
 }
 
+/// A text without what tells it from another one that is the same in English: `Home|page`, as there is a key
+/// of that name too.
+fn shown(english: &str) -> &str {
+    english.split_once('|').map_or(english, |(text, _)| text)
+}
+
 /// A text in the player's language, English where it has none.
 pub fn say(english: &str) -> String {
-    let Some(words) = table(text::language()) else { return english.to_owned() };
+    let Some(words) = table(text::language()) else { return shown(english).to_owned() };
     if let Some(t) = words.get(english) {
         return (*t).to_owned();
     }
+    let english = shown(english);
     let (pattern, numbers) = pattern(english);
     words.get(pattern.as_str()).map_or_else(|| english.to_owned(), |t| put(t, &numbers))
 }
@@ -129,6 +136,7 @@ mod tests {
         assert_eq!(taken("{} is missing.", "eboot.bin is damaged."), None);
         assert_eq!(put("{} von {}", &["1", "2"]), "1 von 2");
         assert_eq!(put("{2}{1}日", &["29", "12月"]), "12月29日");
+        assert_eq!((shown("Home|page"), shown("Home"), known("Home|page")), ("Home", "Home", true));
     }
 
     /// The places in a text that are filled in, by their numbers.

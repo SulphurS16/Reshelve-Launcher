@@ -1,0 +1,63 @@
+# The first page for somebody who plays: the game played last at the top, the others below it and what is new, with
+# an update that is taken there. Both looks, the library closed, and small and large windows. The ports are the
+# finished packages, one of them in an older version, which lies beside its own.
+#! packages
+#! package regaliant home/Games/Regaliant
+#! package sotc home/Games/SOTC-Port
+#! release TLG-Port-0.8.3.zip home/Games/TLG-Port
+#! package iss home/Games/ISS-Port
+#! sample regaliant | roaming/Regaliant
+#! write roaming/Regaliant/game.txt | {first regaliant-game.txt}
+#! write roaming/{id}/play-time.toml | games.regaliant = [{ start = {ago 777600}, seconds = 14400 }, { start = {ago 432000}, seconds = 9300 }, { start = {ago 20000}, seconds = 6500 }]\ngames.sotc = [{ start = {ago 259200}, seconds = 5200 }, { start = {ago 88400}, seconds = 2700 }]\ngames.iss = [{ start = {ago 518400}, seconds = 4100 }]
+size 1200 780
+wait "Demon's Souls, Ready" 20
+chosen "Home"
+wait "Play"
+expect "Last played today *"
+wait "Games The Last Guardian, Update Available" 20
+expect "Games Shadow of the Colossus, Ready"
+expect "Games inFAMOUS First Light, Not Installed"
+never "Games Demon's Souls*"
+wait "What's New The Last Guardian 0.9.0"
+shot home
+idle 1500
+# A game's page and the way back are there at once, with their pictures.
+turns "Games Shadow of the Colossus, Ready"
+wait "SOTC-Port 0.1.0"
+chosen "Shadow of the Colossus, Ready"
+turns "Home"
+chosen "Home"
+wait "Last played today *"
+click "What's New The Last Guardian 0.9.0"
+wait "Close"
+shot news
+click "Close"
+gone "Close"
+click "Update"
+wait "Version 0.9.0 is installed." 60
+wait "Games The Last Guardian, Ready"
+never "Update"
+shot updated
+click "Settings"
+wait "Library Folder"
+click "Light"
+click "Back"
+wait "Last played today *"
+shot light
+click "Close the Library"
+gone "Home"
+expect "Games The Last Guardian, Ready"
+shot alone
+size 760 520
+sleep 500
+shot small
+scroll -600
+shot small-down
+size 1000 700
+sleep 500
+shot middle
+click "Library"
+wait "Home"
+size 1900 1050
+sleep 500
+shot large

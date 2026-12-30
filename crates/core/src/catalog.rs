@@ -9,6 +9,7 @@ use std::sync::Arc;
 use serde::Deserialize;
 
 use crate::branding::PORTS;
+use crate::words::say;
 
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "kebab-case")]
@@ -356,6 +357,8 @@ pub struct Achievements {
     pub file: String,
     /// Where the port wants the player's own trophy key, which opens the names of a PS4 game's.
     pub key: Option<String>,
+    /// The setting that has the game show the hidden ones too, and what it is then.
+    pub hidden: Option<(String, String)>,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -469,8 +472,11 @@ pub struct Page {
 #[serde(deny_unknown_fields, rename_all = "kebab-case")]
 pub struct Row {
     pub label: String,
-    /// Said while the mouse rests on it, only where the name isn't clear.
-    pub hint: Option<String>,
+    /// What it does, as the port's own launcher explains it. Said while the line is pointed at.
+    pub hint: String,
+    /// The game reads it at its start, so a change waits for the next one. Said behind the hint.
+    #[serde(default)]
+    pub restart: bool,
     #[serde(default)]
     pub kind: Kind,
     pub file: Option<String>,
@@ -519,7 +525,8 @@ pub struct Row {
     /// It leads the port to the player's own big folders, so a run in a test folder doesn't have it.
     #[serde(default)]
     pub outside: bool,
-    /// For a preset: what each choice sets.
+    /// For a preset: what each choice sets. For a layout: the buttons it gives a control instead of those the
+    /// control comes with.
     #[serde(default)]
     pub sets: BTreeMap<String, BTreeMap<String, String>>,
 }
@@ -540,6 +547,8 @@ pub enum Kind {
     FrameRate,
     /// Sets several others at once.
     Preset,
+    /// Gives the controller's buttons all at once.
+    Layout,
     /// Anything the player writes, such as a folder. Not shown as a row.
     Text,
 }
@@ -662,14 +671,27 @@ pub enum KeyNames {
 pub struct Control {
     pub id: String,
     pub label: String,
+    /// What it is good for, where the port says so.
+    pub hint: Option<String>,
     /// What it comes with.
     #[serde(default)]
     pub keys: String,
     #[serde(default)]
     pub pad: String,
+    /// The buttons a file means that has other lines but none for this one, where those aren't what it comes with.
+    pub unsaid: Option<String>,
 }
 
+/// Said of a setting the game reads at its start, as the ports say it.
+const RESTART: &str = "Needs a game restart.";
+
 impl Row {
+    /// What it does, in the player's language.
+    pub fn explained(&self) -> String {
+        let does = say(&self.hint);
+        if self.restart { format!("{does} {}", say(RESTART)) } else { does }
+    }
+
     /// What it is known by in the launcher.
     pub fn id(&self) -> &str {
         self.key.as_deref().or(self.file.as_deref()).unwrap_or(&self.label)
@@ -797,8 +819,7 @@ mod tests {
         for page in p.settings.iter().flat_map(|s| &s.pages) {
             all.push(page.name.clone());
             for r in &page.rows {
-                all.push(r.label.clone());
-                all.extend(r.hint.clone());
+                all.extend([r.label.clone(), r.hint.clone()]);
                 // Languages are called by their own names.
                 if r.there.is_none() {
                     all.extend(r.choices.iter().map(|c| c.1.clone()));
@@ -807,7 +828,8 @@ mod tests {
                 all.extend(r.idle.iter().map(|i| i.says.clone()));
             }
         }
-        all.extend(p.keys.iter().flat_map(|k| &k.controls).map(|c| c.label.clone()));
+        all.push(RESTART.into());
+        all.extend(p.keys.iter().flat_map(|k| &k.controls).flat_map(|c| std::iter::once(c.label.clone()).chain(c.hint.clone())));
         all.extend(p.keys.iter().flat_map(|k| &k.pad).map(|c| c.1.clone()));
         all.sort();
         all.dedup();
@@ -829,8 +851,9 @@ mod tests {
                 for r in &rows {
                     let at = format!("{id}: {}", r.label);
                     assert_eq!(rows.iter().filter(|o| o.id() == r.id()).count(), 1, "{at} is there twice");
-                    let listed = matches!(r.kind, Kind::Choice | Kind::Preset);
+                    let listed = matches!(r.kind, Kind::Choice | Kind::Preset | Kind::Layout);
                     assert!(!listed || !r.choices.is_empty(), "{at} has no choices");
+                    assert!(r.hint.ends_with('.'), "{at} doesn't say what it does");
                     if r.kind == Kind::Choice {
                         assert!(r.choices.iter().any(|c| c.0 == r.default), "{at} has no choice for its default {}", r.default);
                     }
@@ -845,6 +868,11 @@ mod tests {
                     assert!(r.needs.keys().all(|c| r.choices.iter().any(|(v, _)| v == c)), "{at} needs something for what it hasn't got");
                     assert!(r.idle.iter().filter_map(|i| i.key.as_ref()).chain(&r.clears).all(|k| has(k)), "{at} goes by a setting there isn't");
                     assert!(r.there.iter().flat_map(|t| t.names.keys()).all(|v| r.choices.iter().any(|c| c.0 == *v)), "{at}");
+                    if r.kind == Kind::Layout {
+                        assert!(r.choices.iter().all(|c| r.sets.contains_key(&c.0)), "{at} gives nothing for a choice");
+                        let k = p.keys.as_ref().unwrap();
+                        assert!(r.sets.values().flatten().all(|(c, b)| k.controls.iter().any(|o| o.id == *c) && k.pad.iter().any(|(n, _)| n == b)), "{at}");
+                    }
                     if r.kind == Kind::Preset {
                         assert!(r.choices.iter().all(|c| r.sets.contains_key(&c.0)), "{at} sets nothing for a choice");
                         for (k, v) in r.sets.values().flatten() {
@@ -857,11 +885,12 @@ mod tests {
             if let Some(k) = &p.keys {
                 for c in &k.controls {
                     assert_eq!(k.controls.iter().filter(|o| o.id == c.id).count(), 1, "{id}: {} is there twice", c.id);
-                    for b in c.pad.split(',').map(str::trim).filter(|b| !b.is_empty()) {
+                    for b in c.pad.split(',').chain(c.unsaid.iter().flat_map(|u| u.split(','))).map(str::trim).filter(|b| !b.is_empty()) {
                         assert!(k.pad.iter().any(|(n, _)| n == b), "{id}: there is no button {b}");
                     }
                 }
             }
+            assert!(p.achievements.iter().filter_map(|a| a.hidden.as_ref()).all(|(k, _)| p.row(k).is_some()), "{id}");
             for t in texts(&p) {
                 assert!(words::known(&t), "{id}: {t:?} isn't in i18n/en.txt");
                 assert!(!t.contains([':', ';']) || t.len() <= 5, "{id}: {t:?} has a colon or a semicolon");

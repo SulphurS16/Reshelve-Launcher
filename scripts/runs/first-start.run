@@ -12,6 +12,7 @@
 #! write roaming/{id}/settings.toml | while-playing = "stay-open"
 size 1200 780
 wait "Test Game, Ready" 20
+click "Test Game, Ready"
 no-file "roaming/Testport/settings.txt"
 answer "drive/game"
 click "Choose Game Folder"

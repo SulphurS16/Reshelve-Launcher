@@ -8,7 +8,7 @@ click "Update to 0.9.0"
 wait "What is new in 0.9.0"
 click "Update"
 wait "The update didn't start. The version before is back." 60
-file "home/Reshelve/README.txt" "Reshelve 0.1.0"
+file "home/Reshelve/README.txt" "Reshelve Launcher 0.1.0"
 shot is-back
 click "The update didn't start. The version before is back."
 wait "Update to 0.9.0"

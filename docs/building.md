@@ -1,4 +1,4 @@
-# Building Reshelve
+# Building Reshelve Launcher
 
 ## Tools
 - Rust 1.96.0, target `x86_64-pc-windows-msvc`. For a compile check of the other systems also

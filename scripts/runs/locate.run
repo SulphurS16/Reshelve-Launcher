@@ -3,6 +3,7 @@
 #! unzipped 1.0.0 far/away/from/everything/at all/Testport
 size 1200 780
 wait "Test Game, Not Installed"
+click "Test Game, Not Installed"
 answer "documents"
 click "Locate"
 wait "Testport isn't in that folder."

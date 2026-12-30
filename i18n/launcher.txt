@@ -1,7 +1,13 @@
 # The launcher's own texts by the names the program has for them, in English. The other languages have them by
 # the English, in <language>.txt.
-# Short and plain, no colons and no semicolons, no descriptions. Names of buttons and the like have large first
-# letters, as in the ports' own launchers. A sentence is one, with its full stop.
+# Short and plain, no colons and no semicolons. Names of buttons and the like have large first letters, as in the
+# ports' own launchers. A sentence is one, with its full stop. What a setting does is said while it is pointed at,
+# in a text called like its name with -hint behind it. The ports' own settings have theirs from the ports.
+
+# The first page. What is behind a | tells a text from another one that is the same in English, and isn't shown.
+home = Home|page
+games = Games
+whats-new = What's New
 
 # The library
 library = Library
@@ -250,3 +256,26 @@ big-screen = Big Screen
 remove-everything = Remove Everything
 remove-everything-title = Remove Everything the Launcher Put on This PC
 version = Version
+
+# What each line of a game's settings and saves does
+game-folder-hint = The folder that holds the game and its update.
+update-folder-hint = The folder of update {version}. Empty if the game folder holds it.
+shaders-hint = Prepared once for your graphics card, so the game doesn't stutter.
+shaders-and-logs-hint = Where both are kept, on another drive if you like.
+update-automatically-hint = Installs new versions by itself while the game is closed.
+desktop-shortcut-hint = Starts the game from the desktop.
+menu-shortcut-hint = Starts the game from the Start menu.
+steam-shortcut-hint = Puts the game into your Steam library. Close Steam first.
+save-folder-hint = Where your saves are kept.
+
+# And of the launcher's own
+look-hint = Dark or light colors.
+language-hint = The language of the launcher. Each game has its own.
+library-folder-hint = Where new games are installed.
+while-playing-hint = What the launcher does while you play.
+big-screen-hint = Full screen and everything larger, for a TV and a controller.
+discord-status-hint = Shows in Discord which game you are playing.
+own-update-hint = Installs new versions of the launcher by itself.
+own-desktop-shortcut-hint = Opens the launcher from the desktop.
+own-menu-shortcut-hint = Opens the launcher from the Start menu.
+own-steam-shortcut-hint = Puts the launcher into your Steam library. Close Steam first.

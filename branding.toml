@@ -1,19 +1,21 @@
 # The launcher's name and everything that follows from it. This is the one place to change it.
 
-# Shown in the window, the menus, the shortcuts and Discord.
-name = "Reshelve"
+# Its full name, the same in every language. Shown wherever people see what it is, so in the window, its
+# shortcuts, Steam, Discord, on GitHub and in the release.
+name = "Reshelve Launcher"
 
-# The launcher's own folders on the player's PC and the program's file name in a release.
+# The short one, for the launcher's own folders on the player's PC and the program's file name in a release.
 # Letters, digits and hyphens only.
 id = "Reshelve"
 
 # Where the launcher's own releases are, as owner/name on GitHub, and the public half of the key they are signed
-# with. Without the key it doesn't look for updates of its own. The other half never goes into Git.
-repository = "SulphurS16/Reshelve"
+# with. Without the key it doesn't look for updates of its own. The other half never goes into Git. A release's
+# files are called like the repository.
+repository = "SulphurS16/Reshelve-Launcher"
 update_key = "MCowBQYDK2VwAyEAgfSdCUEeRRUAYPkVnMJyzHl+TwawaAPivlLnxAJUsF4="
 
-# The launcher's Discord app, from Discord's developer site. Empty until the owner has made it.
-discord_app = ""
+# The number of the launcher's Discord app, from Discord's developer site.
+discord_app = "1587901269945618555"
 
 # Earlier names it was released under, so its old folders can be found and moved once. There is none:
 # "Launcher" was only its working name, and a folder called that may be another program's.

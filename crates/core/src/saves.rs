@@ -132,7 +132,7 @@ fn zips(folder: &Path) -> Vec<Backup> {
 /// Where the second copies of a port's backups are, in the folder the player chose for them.
 pub fn copies(port: &Port, chosen: &Path) -> PathBuf {
     let name: String = port.game.chars().filter(|c| !r#"\/:*?"<>|"#.contains(*c)).collect();
-    chosen.join(crate::branding::NAME).join(name)
+    chosen.join(crate::branding::ID).join(name)
 }
 
 /// So many second copies are kept. They may be those of several PCs.

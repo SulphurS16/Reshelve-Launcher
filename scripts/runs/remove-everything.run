@@ -4,6 +4,7 @@
 #! write documents/mine.txt | mine
 size 1200 780
 wait "Test Game, Not Installed" 20
+click "Test Game, Not Installed"
 click "Install"
 wait "Install Test Game"
 click "Install"
@@ -24,6 +25,7 @@ closes 20
 restart
 size 1200 780
 wait "Test Game, Not Installed" 20
+click "Test Game, Not Installed"
 no-file "home/Games/Testport"
 no-file "home/Games"
 no-file "desktop/Test Game.lnk"

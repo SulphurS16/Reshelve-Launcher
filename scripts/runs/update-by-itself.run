@@ -4,6 +4,7 @@
 #! unzipped 1.0.0 home/Games/Testport
 size 1200 780
 wait "Test Game, Update Available" 20
+click "Test Game, Update Available"
 click "Settings"
 wait "Update Automatically"
 click "Update Automatically"
@@ -21,6 +22,7 @@ expect "Testport 1.0.0"
 restart
 size 1200 780
 wait "Test Game, Update Available" 20
+click "Test Game, Update Available"
 sleep 2500
 expect "Testport 1.0.0"
 file "home/Games/Testport/README.txt" "Testport 1.0.0"

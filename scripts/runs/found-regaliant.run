@@ -6,6 +6,7 @@
 #! write local/Regaliant/shaders/prepared.txt | x
 size 1200 780
 wait "Demon's Souls, Update Available" 20
+click "Demon's Souls, Update Available"
 wait "Regaliant 0.2.3"
 wait "Choose Game Folder"
 shot page

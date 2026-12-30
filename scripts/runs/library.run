@@ -2,6 +2,8 @@
 # narrow window it lies over the page. Real ports, nothing installed.
 size 1200 780
 wait "Demon's Souls, Not Installed"
+chosen "Home"
+click "Demon's Souls, Not Installed"
 chosen "Demon's Souls, Not Installed"
 wait "inFAMOUS Second Son, Coming Soon"
 expect "GitHub"

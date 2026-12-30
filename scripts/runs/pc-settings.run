@@ -5,6 +5,7 @@
 #! write roaming/Testport/settings.txt | # mine\nwindow = 1\nunknown = here\n
 size 1200 780
 wait "Test Game, Ready" 20
+click "Test Game, Ready"
 click "Settings"
 wait "Shaders"
 shot game

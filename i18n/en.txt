@@ -62,6 +62,7 @@ Invert Mouse Y
 Button Prompts
 Save Folder
 Backups to Keep
+Hidden Trophies
 HDR Brightness
 Foliage Distance
 Ray-Traced Shadows
@@ -80,12 +81,93 @@ Reflections
 Volumetric Fog
 Light Shafts
 Mouse Look
+Controller Layout
 Trico's Drool
 Cut Narration
 E3 Slow Motion
 Trico Plays
 Lens Flares
 Controller Sounds
+
+# Hints
+The language of the menus and texts.
+The language of the subtitles.
+The language the characters speak.
+Alt+Enter switches between a window and the whole screen.
+The screen the game is on.
+Automatic matches your screen.
+How often your screen shows a new picture.
+The shape of the picture.
+The highest FPS the game may reach, frames in between included.
+Stops screen tearing. Off reacts fastest.
+Extra real frames drawn by the graphics card. Automatic adds them when it has power to spare.
+Adds generated frames for a higher FPS. 3x and 4x need an RTX 50 card.
+Makes the game react faster to what you press.
+Raises the FPS by rendering fewer pixels and filling in the rest. Also smooths edges.
+Native AA renders at full resolution and looks best. Ultra Performance is fastest.
+Higher is sharper, lower is faster.
+The AI model DLSS uses. Default leaves the choice to NVIDIA.
+Smooths jagged edges.
+Sets textures, shadows and detail together.
+Low uses less VRAM.
+Keeps textures sharp at an angle.
+How sharp shadows are.
+How far away shadows are drawn.
+How far away objects keep their detail.
+How finely stone and walls are shaped.
+How much you see at once.
+How far the camera stays behind you.
+Makes the picture crisper.
+Blurs what is out of focus.
+A glow around bright lights.
+Darker corners of the picture.
+Where the sound comes out.
+Automatic matches your audio device.
+Mutes the game while another window is in front.
+The size of the HUD.
+How far the HUD spreads out on an ultrawide screen.
+How far the HUD stays from the edges of the screen.
+The size of the menus.
+Shows the FPS and more in the corner.
+Starts at the title screen.
+Pauses the game while another window is in front.
+How fast the mouse turns the camera.
+How fast the mouse looks up and down.
+Moving the mouse right looks left.
+Moving the mouse forward looks down.
+The buttons the game shows. Automatic follows what you play with.
+Where your saves are kept.
+How many backups to keep.
+Shows the names of hidden trophies.
+Brighter lights and richer colors on an HDR screen.
+The brightness of white in HDR.
+How far away grass and plants are drawn.
+More realistic shadows from the sun. Needs a fast graphics card.
+More realistic shading in corners. Needs a fast graphics card.
+Blurs fast movement.
+Fine noise over the picture.
+How loud the game is.
+Black bars in cutscenes. Automatic hides them on an ultrawide screen.
+How strongly the controller vibrates.
+How far a stick has to move before the game reacts.
+The language of voices, subtitles and menus.
+Other programs may draw over the game. Turn it off if the game crashes.
+The card that draws the game.
+Soft shading in corners.
+Color fringes in light shafts.
+Reflections on water and wet surfaces.
+Fog that light shines through.
+Rays of light through mist and gaps.
+The mouse turns the camera.
+What the controller's buttons do.
+Trico drools over the smell pots. Cut before release.
+Hints cut before release. They don't count for the hints trophy.
+The jump at the collapsing bridge slows down as in the E3 demo.
+Trico now and then sniffs and paws the boy. Cut before release.
+Keeps textures sharp at an angle, such as roads.
+Reflections of bright lights in the lens.
+Plays the sounds meant for the PS4 controller's speaker.
+Needs a game restart.
 
 # What they can be
 Automatic
@@ -130,6 +212,7 @@ Centered
 {} nits (Original)
 Half Resolution
 Full Resolution
+Modern
 Nearby Only
 Everywhere
 Surround
@@ -145,28 +228,6 @@ Only used on an ultrawide screen.
 Turn on HDR in your system's display settings first.
 Only used with HDR.
 This graphics card has no ray tracing.
-
-# Hints
-Stops screen tearing. Off reacts fastest.
-Extra real frames drawn by the graphics card. Automatic adds them when it has power to spare.
-Adds generated frames for a higher FPS. 3x and 4x need an RTX 50 card.
-Makes the game react faster to what you press.
-Native AA renders at full resolution and looks best. Ultra Performance is fastest.
-The AI model DLSS uses. Default leaves the choice to NVIDIA.
-Low uses less VRAM.
-How finely stone and walls are shaped.
-How far the HUD spreads out on an ultrawide screen.
-How far the HUD stays from the edges of the screen.
-The buttons the game shows. Automatic follows what you play with.
-Black bars in cutscenes. Automatic hides them on an ultrawide screen.
-How far a stick has to move before the game reacts.
-Other programs may draw over the game. Turn it off if the game crashes.
-The mouse turns the camera.
-Trico drools over the smell pots. Cut before release.
-Hints cut before release. They don't count for the hints trophy.
-The jump at the collapsing bridge slows down as in the E3 demo.
-Trico now and then sniffs and paws the boy. Cut before release.
-Plays the sounds meant for the PS4 controller's speaker.
 
 # What a player does
 Move Forward
@@ -294,6 +355,27 @@ This version of the game isn't supported yet. Please report it.
 The port needs inFAMOUS Second Son with update 1.07.
 The port needs inFAMOUS First Light with update 1.04.
 
+# And what it is good for
+Walks, runs and climbs.
+Shoots where you aim.
+Aims closer while held.
+Fires a strong shot.
+Your power's special attack.
+Jumps. Hold it in the air to glide.
+Dashes. With neon, hold it for light speed.
+Hits nearby enemies.
+Subdues or executes enemies on the ground.
+Drains power. Also works as the touchpad.
+Your strongest attack, once charged.
+Shows what is nearby and where to go.
+Map, upgrades and options.
+Used where the game asks for it.
+Holds enemies in the air.
+Dashes. Hold it for light speed.
+Finishes off a nearby enemy.
+Drains neon. Also works as the touchpad.
+Starts missions, races and graffiti.
+
 # The launcher's own
 Automatic ({})
 Match Screen ({})
@@ -376,6 +458,9 @@ Start Menu Shortcut
 Support
 Copy the game again.
 The folder's path is too long. Copy the game again to a short one, such as {}.
+Home|page
+Games
+What's New
 Library
 Open the Library
 Close the Library
@@ -538,3 +623,21 @@ Big Screen
 Remove Everything
 Remove Everything the Launcher Put on This PC
 Version
+The folder that holds the game and its update.
+The folder of update {}. Empty if the game folder holds it.
+Prepared once for your graphics card, so the game doesn't stutter.
+Where both are kept, on another drive if you like.
+Installs new versions by itself while the game is closed.
+Starts the game from the desktop.
+Starts the game from the Start menu.
+Puts the game into your Steam library. Close Steam first.
+Dark or light colors.
+The language of the launcher. Each game has its own.
+Where new games are installed.
+What the launcher does while you play.
+Full screen and everything larger, for a TV and a controller.
+Shows in Discord which game you are playing.
+Installs new versions of the launcher by itself.
+Opens the launcher from the desktop.
+Opens the launcher from the Start menu.
+Puts the launcher into your Steam library. Close Steam first.

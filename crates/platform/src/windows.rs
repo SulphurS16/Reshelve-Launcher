@@ -459,7 +459,7 @@ impl Line {
 pub const SHORTCUT: &str = ".lnk";
 
 /// Makes a shortcut that starts a program with these words.
-pub fn make_shortcut(at: &Path, program: &Path, args: &str, icon: Option<&Path>) -> std::io::Result<()> {
+pub fn make_shortcut(at: &Path, program: &Path, args: &str, about: &str, icon: Option<&Path>) -> std::io::Result<()> {
     use windows::Win32::System::Com::{CLSCTX_INPROC_SERVER, COINIT_APARTMENTTHREADED, CoCreateInstance, CoInitializeEx, CoUninitialize, IPersistFile};
     use windows::Win32::UI::Shell::{IShellLinkW, ShellLink};
     use windows::core::{HSTRING, Interface};
@@ -469,6 +469,7 @@ pub fn make_shortcut(at: &Path, program: &Path, args: &str, icon: Option<&Path>)
             let link: IShellLinkW = CoCreateInstance(&ShellLink, None, CLSCTX_INPROC_SERVER)?;
             link.SetPath(&HSTRING::from(program))?;
             link.SetArguments(&HSTRING::from(args))?;
+            link.SetDescription(&HSTRING::from(about))?;
             if let Some(f) = program.parent() {
                 link.SetWorkingDirectory(&HSTRING::from(f))?;
             }

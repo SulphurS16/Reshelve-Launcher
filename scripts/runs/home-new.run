@@ -1,0 +1,23 @@
+# The first page for somebody who has never used the launcher: nothing is there and nothing was played. The first game
+# is at the top and can be installed there. The packages come from the stand-in for GitHub.
+#! packages
+size 1200 780
+wait "Demon's Souls, Not Installed" 20
+chosen "Home"
+wait "Regaliant 0.3.*" 20
+expect "Install"
+expect "Locate"
+wait "Games inFAMOUS Second Son, Not Installed" 20
+wait "What's New *"
+never "Play"
+never "Last played*"
+sleep 1500
+shot first-start
+click "Install"
+wait "Install Demon's Souls"
+click "Install"
+wait "Downloading*" 30
+wait "Demon's Souls, Ready" 90
+wait "Not Played Yet"
+wait "Choose Game Folder"
+shot installed

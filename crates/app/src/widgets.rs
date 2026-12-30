@@ -473,17 +473,13 @@ pub struct Said<'a> {
     pub name: &'a str,
     /// Smaller, under the name.
     pub below: &'a str,
-    /// Comes up while the line is pointed at or chosen with the keys.
+    /// What it does. Said while the line is pointed at or chosen with the keys.
     pub hint: &'a str,
     /// The control does nothing as things are.
     pub idle: bool,
 }
 
 /// A line of a page: its name on the left, its control on the right.
-pub fn row(ui: &mut Ui, name: &str, control: impl FnOnce(&mut Ui)) {
-    row_of(ui, Said { name, ..Said::default() }, 62.0, control);
-}
-
 pub fn row_of(ui: &mut Ui, said: Said, height: f32, control: impl FnOnce(&mut Ui)) {
     let c = p();
     let width = ui.available_width();
@@ -505,6 +501,7 @@ pub fn row_of(ui: &mut Ui, said: Said, height: f32, control: impl FnOnce(&mut Ui
     let fade = if ui.is_enabled() { 1.0 } else { 0.5 };
     let name = words(said.name, regular(16.0), if said.idle { c.dim } else { c.text }.gamma_multiply(fade));
     let mut cut = name.elided;
+    let mut taken = [name.size().x; 2];
     let r = ui.interact(room, ui.scope_id().with(("name", said.name)), Sense::hover());
     r.widget_info(|| WidgetInfo::labeled(Role::Label, true, said.name));
     if said.below.is_empty() {
@@ -512,6 +509,7 @@ pub fn row_of(ui: &mut Ui, said: Said, height: f32, control: impl FnOnce(&mut Ui
     } else {
         let below = words(said.below, regular(13.5), c.dim.gamma_multiply(fade));
         cut |= below.elided;
+        taken[1] = below.size().x;
         ui.painter().galley(pos2(room.left(), room.center().y - name.size().y - 0.5), name, c.text);
         ui.painter().galley(pos2(room.left(), room.center().y + 2.5), below, c.dim);
         ui.interact(room.with_min_y(room.center().y), ui.scope_id().with(("below", said.name)), Sense::hover()).widget_info(|| WidgetInfo::labeled(Role::Label, true, said.below));
@@ -522,29 +520,56 @@ pub fn row_of(ui: &mut Ui, said: Said, height: f32, control: impl FnOnce(&mut Ui
     if let Some(id) = control {
         ui.ctx().check_for_id_clash(id, whole, "line");
     }
-    // Where words were cut off, they are read in full here.
-    let more = [if cut { said.name } else { "" }, if cut { said.below } else { "" }, said.hint].into_iter().filter(|t| !t.is_empty()).collect::<Vec<_>>().join("\n");
+    let on = if keys_in_use(ui.ctx()) { control.is_some_and(|id| ui.ctx().memory(|m| m.has_focus(id))) } else { ui.rect_contains_pointer(whole) };
+    let said_there = said.hint.is_empty() || on && explain(ui, r.id, room, taken, !said.below.is_empty(), said.hint);
+    // Where words were cut off, they are read in full in a box under the line, and what it does where the line
+    // has no room for it.
+    let more = [if cut { said.name } else { "" }, if cut { said.below } else { "" }, if said_there { "" } else { said.hint }].into_iter().filter(|t| !t.is_empty()).collect::<Vec<_>>().join("\n");
     if !more.is_empty() {
-        hint(ui, r.id, whole, room, &more, control);
+        hint(ui, r.id, on, room, &more);
     }
     ui.painter().hline(whole.x_range(), whole.bottom() - 0.5, Stroke::new(1.0, c.line.gamma_multiply(0.7)));
 }
 
-/// A few words that come up under a line while the mouse rests anywhere on it, or its control is chosen with
-/// the keys.
-fn hint(ui: &Ui, id: Id, whole: Rect, under: Rect, text: &str, control: Option<Id>) {
+/// What a line does, in the line itself between its name and its control, so it hides nothing and is there at once.
+/// `taken` is how far the name and what is under it reach. Says whether there was room.
+fn explain(ui: &Ui, id: Id, room: Rect, taken: [f32; 2], two: bool, text: &str) -> bool {
+    const BESIDE: f32 = 28.0;
+    /// Close enough for three of them in a line of the usual height.
+    const HIGH: f32 = 16.0;
+    let of = |part: Rect, taken: f32| {
+        let at = part.with_min_x(part.left() + taken + BESIDE);
+        let mut job = egui::text::LayoutJob::simple(text.to_owned(), regular(13.5), p().dim, at.width().max(0.0));
+        job.sections.iter_mut().for_each(|s| s.format.line_height = Some(HIGH));
+        let galley = ui.painter().layout_job(job);
+        (at.width() >= 160.0 && galley.size().y <= at.height() - 6.0).then_some((at, galley))
+    };
+    // Beside both, or only beside the name, where what is under it is long.
+    let Some((at, galley)) = of(room, taken[0].max(taken[1])).or_else(|| two.then(|| of(room.with_max_y(room.center().y + 1.0), taken[0])).flatten()) else { return false };
+    let there = Align2::LEFT_CENTER.anchor_size(at.left_center(), galley.size());
+    ui.interact(there, id.with("does"), Sense::hover()).widget_info(|| WidgetInfo::labeled(Role::Label, true, text));
+    ui.painter().galley(there.min, galley, p().dim);
+    true
+}
+
+/// A few words that come up under a line once the mouse rests anywhere on it, or its control stays chosen with
+/// the keys. On the way through a page they don't, so they never hide the next line from somebody going on.
+fn hint(ui: &Ui, id: Id, on: bool, under: Rect, text: &str) {
     let ctx = ui.ctx();
     let open = id.with("hint");
-    let was = ctx.data(|d| d.get_temp::<bool>(open)).unwrap_or(false);
-    let on = if keys_in_use(ctx) { control.is_some_and(|id| ctx.memory(|m| m.has_focus(id))) } else { ui.rect_contains_pointer(whole) };
-    let rests = ctx.input(|i| i.pointer.time_since_last_movement());
+    if !on {
+        return ctx.data_mut(|d| d.remove::<(f64, bool)>(open));
+    }
+    let now = ctx.input(|i| i.time);
+    let (since, was) = ctx.data(|d| d.get_temp::<(f64, bool)>(open)).unwrap_or((now, false));
+    let rests = if keys_in_use(ctx) { (now - since) as f32 } else { ctx.input(|i| i.pointer.time_since_last_movement()) };
     let left = ui.style().interaction.tooltip_delay - rests;
     let quiet = !egui::Popup::is_any_open(ctx) && !ctx.input(|i| i.pointer.any_down());
-    if on && !was && left > 0.0 && !keys_in_use(ctx) {
+    if !was && left > 0.0 {
         ctx.request_repaint_after(std::time::Duration::from_secs_f32(left));
     }
-    let shows = on && quiet && (was || left <= 0.0 || keys_in_use(ctx));
-    ctx.data_mut(|d| d.insert_temp(open, shows));
+    let shows = quiet && (was || left <= 0.0);
+    ctx.data_mut(|d| d.insert_temp(open, (since, shows)));
     if shows {
         egui::Tooltip::always_open(ctx.clone(), ui.layer_id(), id, egui::PopupAnchor::ParentRect(under)).show(|ui| {
             ui.set_max_width(360.0);
@@ -647,6 +672,14 @@ pub fn focus_ring(ui: &Ui, r: &Response, rect: Rect, radius: u8) {
         ui.painter().rect_stroke(rect.expand(3.0), CornerRadius::same(radius.saturating_add(3)), Stroke::new(2.0, p().accent), StrokeKind::Middle);
         ui.scroll_to_rect(rect.expand(24.0), None);
     }
+}
+
+/// Words on a line from here, its middle, that end in dots where the room does.
+pub fn line(painter: &egui::Painter, at: egui::Pos2, room: f32, text: &str, font: egui::FontId, colour: Color32) {
+    let mut job = egui::text::LayoutJob::simple_singleline(text.to_owned(), font, colour);
+    job.wrap = egui::text::TextWrapping::truncate_at_width(room.max(0.0));
+    let words = painter.layout_job(job);
+    painter.galley(at - vec2(0.0, words.size().y / 2.0), words, colour);
 }
 
 /// Words on the page, which screen readers read too.

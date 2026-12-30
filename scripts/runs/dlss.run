@@ -4,6 +4,7 @@
 #! unzipped 1.0.0 home/Games/Testport
 size 1200 780
 wait "Test Game, Ready" 20
+click "Test Game, Ready"
 click "Settings"
 click "Graphics"
 click "Upscaling"

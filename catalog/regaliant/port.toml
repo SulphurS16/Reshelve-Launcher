@@ -133,89 +133,89 @@ keeps = ["Setting_PC_SaveFolder", "Setting_PC_SaveBackups", "Setting_PC_Language
 [[settings.pages]]
 name = "Game"
 rows = [
-    { label = "Language", key = "Setting_PC_Language", default = "0", choices = [["0", "Automatic"], ["9", "English"], ["10", "English (UK)"], ["14", "Deutsch"], ["12", "Français"], ["18", "Italiano"], ["27", "Español (España)"], ["28", "Español (Latinoamérica)"], ["23", "Português (Portugal)"], ["25", "Português (Brasil)"], ["8", "Nederlands"], ["7", "Dansk"], ["11", "Suomi"], ["21", "Norsk"], ["29", "Svenska"], ["22", "Polski"], ["30", "Türkçe"], ["26", "Русский"], ["1", "العربية"], ["31", "ไทย"], ["19", "日本語"], ["20", "한국어"], ["2", "繁體中文"], ["3", "简体中文"]], there = { at = "text/common/_cmn/ui.{}.ctxt", names = { 9 = "en", 10 = "en-gb", 14 = "de", 12 = "fr", 18 = "it", 27 = "es", 28 = "es-419", 23 = "pt", 25 = "pt-br", 8 = "nl", 7 = "da", 11 = "fi", 21 = "no", 29 = "sv", 22 = "pl", 30 = "tr", 26 = "ru", 1 = "ar", 31 = "th", 19 = "ja", 20 = "ko", 2 = "zh", 3 = "zh-mo" } } },
-    { label = "Subtitles", key = "Setting_PC_Subtitles", default = "0", choices = [["0", "Same as Above"], ["9", "English"], ["10", "English (UK)"], ["14", "Deutsch"], ["12", "Français"], ["18", "Italiano"], ["27", "Español (España)"], ["28", "Español (Latinoamérica)"], ["23", "Português (Portugal)"], ["25", "Português (Brasil)"], ["8", "Nederlands"], ["7", "Dansk"], ["11", "Suomi"], ["21", "Norsk"], ["29", "Svenska"], ["22", "Polski"], ["30", "Türkçe"], ["26", "Русский"], ["1", "العربية"], ["31", "ไทย"], ["19", "日本語"], ["20", "한국어"], ["2", "繁體中文"], ["3", "简体中文"]], there = { at = "text/common/_cmn/ui.{}.ctxt", names = { 9 = "en", 10 = "en-gb", 14 = "de", 12 = "fr", 18 = "it", 27 = "es", 28 = "es-419", 23 = "pt", 25 = "pt-br", 8 = "nl", 7 = "da", 11 = "fi", 21 = "no", 29 = "sv", 22 = "pl", 30 = "tr", 26 = "ru", 1 = "ar", 31 = "th", 19 = "ja", 20 = "ko", 2 = "zh", 3 = "zh-mo" } } },
-    { label = "Voices", key = "Setting_PC_Voices", default = "0", choices = [["0", "Same as Above"], ["9", "English"], ["14", "Deutsch"], ["12", "Français"], ["18", "Italiano"], ["27", "Español (España)"], ["28", "Español (Latinoamérica)"], ["25", "Português (Brasil)"], ["19", "日本語"]], there = { at = "sound/streams/02_dialogue/{}", names = { 9 = "en", 14 = "de", 12 = "fr", 18 = "it", 27 = "es", 28 = "la", 25 = "br", 19 = "jp" } } },
+    { label = "Language", key = "Setting_PC_Language", default = "0", choices = [["0", "Automatic"], ["9", "English"], ["10", "English (UK)"], ["14", "Deutsch"], ["12", "Français"], ["18", "Italiano"], ["27", "Español (España)"], ["28", "Español (Latinoamérica)"], ["23", "Português (Portugal)"], ["25", "Português (Brasil)"], ["8", "Nederlands"], ["7", "Dansk"], ["11", "Suomi"], ["21", "Norsk"], ["29", "Svenska"], ["22", "Polski"], ["30", "Türkçe"], ["26", "Русский"], ["1", "العربية"], ["31", "ไทย"], ["19", "日本語"], ["20", "한국어"], ["2", "繁體中文"], ["3", "简体中文"]], there = { at = "text/common/_cmn/ui.{}.ctxt", names = { 9 = "en", 10 = "en-gb", 14 = "de", 12 = "fr", 18 = "it", 27 = "es", 28 = "es-419", 23 = "pt", 25 = "pt-br", 8 = "nl", 7 = "da", 11 = "fi", 21 = "no", 29 = "sv", 22 = "pl", 30 = "tr", 26 = "ru", 1 = "ar", 31 = "th", 19 = "ja", 20 = "ko", 2 = "zh", 3 = "zh-mo" } }, hint = "The language of the menus and texts.", restart = true },
+    { label = "Subtitles", key = "Setting_PC_Subtitles", default = "0", choices = [["0", "Same as Above"], ["9", "English"], ["10", "English (UK)"], ["14", "Deutsch"], ["12", "Français"], ["18", "Italiano"], ["27", "Español (España)"], ["28", "Español (Latinoamérica)"], ["23", "Português (Portugal)"], ["25", "Português (Brasil)"], ["8", "Nederlands"], ["7", "Dansk"], ["11", "Suomi"], ["21", "Norsk"], ["29", "Svenska"], ["22", "Polski"], ["30", "Türkçe"], ["26", "Русский"], ["1", "العربية"], ["31", "ไทย"], ["19", "日本語"], ["20", "한국어"], ["2", "繁體中文"], ["3", "简体中文"]], there = { at = "text/common/_cmn/ui.{}.ctxt", names = { 9 = "en", 10 = "en-gb", 14 = "de", 12 = "fr", 18 = "it", 27 = "es", 28 = "es-419", 23 = "pt", 25 = "pt-br", 8 = "nl", 7 = "da", 11 = "fi", 21 = "no", 29 = "sv", 22 = "pl", 30 = "tr", 26 = "ru", 1 = "ar", 31 = "th", 19 = "ja", 20 = "ko", 2 = "zh", 3 = "zh-mo" } }, hint = "The language of the subtitles.", restart = true },
+    { label = "Voices", key = "Setting_PC_Voices", default = "0", choices = [["0", "Same as Above"], ["9", "English"], ["14", "Deutsch"], ["12", "Français"], ["18", "Italiano"], ["27", "Español (España)"], ["28", "Español (Latinoamérica)"], ["25", "Português (Brasil)"], ["19", "日本語"]], there = { at = "sound/streams/02_dialogue/{}", names = { 9 = "en", 14 = "de", 12 = "fr", 18 = "it", 27 = "es", 28 = "la", 25 = "br", 19 = "jp" } }, hint = "The language the characters speak.", restart = true },
 ]
 
 [[settings.pages]]
 name = "Display"
 rows = [
-    { label = "Window Mode", key = "Setting_PC_WindowMode", choices = [["0", "Windowed"], ["1", "Borderless"], ["2", "Fullscreen"]], default = "1" },
-    { label = "Monitor", key = "monitor", kind = "monitor", by = "id", file = "display.txt", idle = [{ lacks = "screens", says = "You have only one screen." }], clears = ["resolution", "refresh"] },
-    { label = "Resolution", key = "resolution", kind = "resolution", file = "display.txt" },
-    { label = "Refresh Rate", key = "refresh", kind = "refresh-rate", file = "display.txt", default = "0", idle = [{ key = "Setting_PC_WindowMode", not = ["2"], says = "Only used in Fullscreen." }] },
-    { label = "Aspect Ratio", key = "Setting_PC_AspectRatio", choices = [["0", "Automatic"], ["1", "16:9"], ["2", "16:10"], ["3", "21:9"], ["4", "32:9"]], default = "0" },
-    { label = "Frame Rate Limit", key = "Setting_PC_FrameLimit", choices = [["0", "30"], ["1", "60"], ["2", "90"], ["3", "120"], ["4", "144"], ["5", "165"], ["6", "240"], ["7", "Match Screen"], ["8", "Unlimited"], ["9", "Custom"]], default = "7", own = { range = [30, 500], choice = "9", key = "Setting_PC_FrameLimitNumber", default = "100" } },
+    { label = "Window Mode", key = "Setting_PC_WindowMode", choices = [["0", "Windowed"], ["1", "Borderless"], ["2", "Fullscreen"]], default = "1", hint = "Alt+Enter switches between a window and the whole screen." },
+    { label = "Monitor", key = "monitor", kind = "monitor", by = "id", file = "display.txt", idle = [{ lacks = "screens", says = "You have only one screen." }], clears = ["resolution", "refresh"], hint = "The screen the game is on." },
+    { label = "Resolution", key = "resolution", kind = "resolution", file = "display.txt", hint = "Automatic matches your screen." },
+    { label = "Refresh Rate", key = "refresh", kind = "refresh-rate", file = "display.txt", default = "0", idle = [{ key = "Setting_PC_WindowMode", not = ["2"], says = "Only used in Fullscreen." }], hint = "How often your screen shows a new picture." },
+    { label = "Aspect Ratio", key = "Setting_PC_AspectRatio", choices = [["0", "Automatic"], ["1", "16:9"], ["2", "16:10"], ["3", "21:9"], ["4", "32:9"]], default = "0", hint = "The shape of the picture.", restart = true },
+    { label = "Frame Rate Limit", key = "Setting_PC_FrameLimit", choices = [["0", "30"], ["1", "60"], ["2", "90"], ["3", "120"], ["4", "144"], ["5", "165"], ["6", "240"], ["7", "Match Screen"], ["8", "Unlimited"], ["9", "Custom"]], default = "7", own = { range = [30, 500], choice = "9", key = "Setting_PC_FrameLimitNumber", default = "100" }, hint = "The highest FPS the game may reach, frames in between included." },
     { label = "V-Sync", key = "Setting_PC_VSync", choices = [["0", "On"], ["1", "Fast"], ["2", "Off"]], default = "2", hint = "Stops screen tearing. Off reacts fastest." },
     { label = "Frames In Between", key = "Setting_PC_InBetweenFrames", choices = [["0", "Off"], ["1", "Automatic"], ["2", "2x"], ["3", "3x"], ["4", "4x"]], default = "1", hint = "Extra real frames drawn by the graphics card. Automatic adds them when it has power to spare." },
-    { label = "Frame Generation", key = "Setting_PC_FrameGeneration", choices = [["0", "Off"], ["1", "2x"], ["2", "3x"], ["3", "4x"]], default = "0", hint = "Adds generated frames for a higher FPS. 3x and 4x need an RTX 50 card.", only = { files = ["upscalers/nvngx_dlssg.dll", "upscalers/amd_fidelityfx_framegeneration_vk.dll"] } },
+    { label = "Frame Generation", key = "Setting_PC_FrameGeneration", choices = [["0", "Off"], ["1", "2x"], ["2", "3x"], ["3", "4x"]], default = "0", only = { files = ["upscalers/nvngx_dlssg.dll", "upscalers/amd_fidelityfx_framegeneration_vk.dll"] }, hint = "Adds generated frames for a higher FPS. 3x and 4x need an RTX 50 card." },
     { label = "Low Latency", key = "Setting_PC_LowLatency", choices = [["0", "Off"], ["1", "On"], ["2", "NVIDIA Reflex"], ["3", "Reflex + Boost"]], default = "1", needs = { 2 = "reflex", 3 = "reflex" }, hint = "Makes the game react faster to what you press." },
 ]
 
 [[settings.pages]]
 name = "Graphics"
 rows = [
-    { label = "Upscaling", key = "Setting_PC_Upscaling", choices = [["0", "Off"], ["2", "NVIDIA DLSS"], ["3", "AMD FSR"], ["4", "Intel XeSS"]], default = "0", needs = { 2 = "dlss", 3 = "fsr", 4 = "xess" } },
+    { label = "Upscaling", key = "Setting_PC_Upscaling", choices = [["0", "Off"], ["2", "NVIDIA DLSS"], ["3", "AMD FSR"], ["4", "Intel XeSS"]], default = "0", needs = { 2 = "dlss", 3 = "fsr", 4 = "xess" }, hint = "Raises the FPS by rendering fewer pixels and filling in the rest. Also smooths edges." },
     { label = "Upscaling Quality", key = "Setting_PC_UpscalingQuality", choices = [["0", "Native AA"], ["1", "Quality"], ["2", "Balanced"], ["3", "Performance"], ["4", "Ultra Performance"]], default = "1", idle = [{ key = "Setting_PC_Upscaling", is = ["0"], says = "Only used with Upscaling." }], hint = "Native AA renders at full resolution and looks best. Ultra Performance is fastest." },
-    { label = "Render Scale", key = "Setting_PC_Scale", kind = "number", default = "100", offers = [200, 150, 125, 100, 90, 80, 70, 60, 50, 33], unit = " %", named = { 100 = "100 % (Native)", 200 = "200 % (Supersampling)" }, choices = [["0", "Visual Mode"]], idle = [{ key = "Setting_PC_Upscaling", not = ["0"], says = "Only used without Upscaling." }] },
+    { label = "Render Scale", key = "Setting_PC_Scale", kind = "number", default = "100", offers = [200, 150, 125, 100, 90, 80, 70, 60, 50, 33], unit = " %", named = { 100 = "100 % (Native)", 200 = "200 % (Supersampling)" }, choices = [["0", "Visual Mode"]], idle = [{ key = "Setting_PC_Upscaling", not = ["0"], says = "Only used without Upscaling." }], hint = "Higher is sharper, lower is faster." },
     { label = "DLSS Model", key = "Setting_PC_DlssModel", choices = [["0", "Default"], ["1", "J"], ["2", "K"], ["3", "L"], ["4", "M"]], default = "0", only = "dlss", idle = [{ key = "Setting_PC_Upscaling", not = ["2"], says = "Only used with DLSS." }], hint = "The AI model DLSS uses. Default leaves the choice to NVIDIA." },
-    { label = "Anti-Aliasing", key = "Setting_PC_Smoothing", kind = "switch", choices = [["0", "Off"], ["1", "On"]], default = "1", idle = [{ key = "Setting_PC_Upscaling", not = ["0"], says = "Only used without Upscaling." }] },
-    { label = "Quality Preset", kind = "preset", choices = [["low", "Low"], ["ps5", "Original (PS5)"], ["high", "High"], ["max", "Max"]], sets = { low = { Setting_PC_TextureFiltering = "0", Setting_PC_ShadowQuality = "1", Setting_PC_ShadowDistance = "2", Setting_PC_DetailDistance = "75", Setting_PC_GeometryDetail = "1" }, ps5 = { Setting_PC_TextureFiltering = "0", Setting_PC_ShadowQuality = "0", Setting_PC_ShadowDistance = "0", Setting_PC_DetailDistance = "100", Setting_PC_GeometryDetail = "0" }, high = { Setting_PC_TextureFiltering = "2", Setting_PC_ShadowQuality = "2", Setting_PC_ShadowDistance = "0", Setting_PC_DetailDistance = "100", Setting_PC_GeometryDetail = "4" }, max = { Setting_PC_TextureFiltering = "2", Setting_PC_ShadowQuality = "3", Setting_PC_ShadowDistance = "5", Setting_PC_DetailDistance = "200", Setting_PC_GeometryDetail = "5" } } },
+    { label = "Anti-Aliasing", key = "Setting_PC_Smoothing", kind = "switch", choices = [["0", "Off"], ["1", "On"]], default = "1", idle = [{ key = "Setting_PC_Upscaling", not = ["0"], says = "Only used without Upscaling." }], hint = "Smooths jagged edges." },
+    { label = "Quality Preset", kind = "preset", choices = [["low", "Low"], ["ps5", "Original (PS5)"], ["high", "High"], ["max", "Max"]], sets = { low = { Setting_PC_TextureFiltering = "0", Setting_PC_ShadowQuality = "1", Setting_PC_ShadowDistance = "2", Setting_PC_DetailDistance = "75", Setting_PC_GeometryDetail = "1" }, ps5 = { Setting_PC_TextureFiltering = "0", Setting_PC_ShadowQuality = "0", Setting_PC_ShadowDistance = "0", Setting_PC_DetailDistance = "100", Setting_PC_GeometryDetail = "0" }, high = { Setting_PC_TextureFiltering = "2", Setting_PC_ShadowQuality = "2", Setting_PC_ShadowDistance = "0", Setting_PC_DetailDistance = "100", Setting_PC_GeometryDetail = "4" }, max = { Setting_PC_TextureFiltering = "2", Setting_PC_ShadowQuality = "3", Setting_PC_ShadowDistance = "5", Setting_PC_DetailDistance = "200", Setting_PC_GeometryDetail = "5" } }, hint = "Sets textures, shadows and detail together." },
     { label = "Texture Quality", key = "Setting_PC_TextureDetail", choices = [["0", "Automatic"], ["2", "Low"], ["1", "Original (PS5)"]], default = "0", hint = "Low uses less VRAM." },
-    { label = "Texture Filtering", key = "Setting_PC_TextureFiltering", choices = [["0", "Original (PS5)"], ["3", "4x"], ["1", "8x"], ["2", "16x"]], default = "0" },
-    { label = "Shadow Quality", key = "Setting_PC_ShadowQuality", choices = [["1", "Low"], ["0", "Original (PS5)"], ["2", "High"], ["3", "Max"]], default = "0" },
-    { label = "Shadow Distance", key = "Setting_PC_ShadowDistance", choices = [["3", "25 %"], ["2", "50 %"], ["1", "75 %"], ["0", "100 % (Original)"], ["4", "150 %"], ["5", "200 %"], ["6", "250 %"], ["7", "300 %"]], default = "0" },
-    { label = "Detail Distance", key = "Setting_PC_DetailDistance", kind = "number", default = "100", offers = [50, 75, 100, 150, 200, 250, 300], unit = " %", named = { 100 = "100 % (Original)" } },
+    { label = "Texture Filtering", key = "Setting_PC_TextureFiltering", choices = [["0", "Original (PS5)"], ["3", "4x"], ["1", "8x"], ["2", "16x"]], default = "0", hint = "Keeps textures sharp at an angle." },
+    { label = "Shadow Quality", key = "Setting_PC_ShadowQuality", choices = [["1", "Low"], ["0", "Original (PS5)"], ["2", "High"], ["3", "Max"]], default = "0", hint = "How sharp shadows are." },
+    { label = "Shadow Distance", key = "Setting_PC_ShadowDistance", choices = [["3", "25 %"], ["2", "50 %"], ["1", "75 %"], ["0", "100 % (Original)"], ["4", "150 %"], ["5", "200 %"], ["6", "250 %"], ["7", "300 %"]], default = "0", hint = "How far away shadows are drawn." },
+    { label = "Detail Distance", key = "Setting_PC_DetailDistance", kind = "number", default = "100", offers = [50, 75, 100, 150, 200, 250, 300], unit = " %", named = { 100 = "100 % (Original)" }, hint = "How far away objects keep their detail." },
     { label = "Geometry Detail", key = "Setting_PC_GeometryDetail", choices = [["1", "Low"], ["0", "Original (PS5)"], ["4", "High"], ["5", "Max"]], default = "0", hint = "How finely stone and walls are shaped." },
-    { label = "Field of View", key = "Setting_PC_FieldOfView", choices = [["9", "60"], ["10", "65"], ["0", "70 (Original)"], ["1", "75"], ["2", "80"], ["3", "85"], ["4", "90"], ["5", "95"], ["6", "100"], ["7", "105"], ["8", "110"]], default = "0" },
-    { label = "Camera Distance", key = "Setting_PC_CameraDistance", choices = [["8", "50 %"], ["9", "60 %"], ["1", "75 %"], ["2", "90 %"], ["0", "100 % (Original)"], ["3", "110 %"], ["4", "125 %"], ["5", "150 %"], ["6", "175 %"], ["7", "200 %"]], default = "0" },
+    { label = "Field of View", key = "Setting_PC_FieldOfView", choices = [["9", "60"], ["10", "65"], ["0", "70 (Original)"], ["1", "75"], ["2", "80"], ["3", "85"], ["4", "90"], ["5", "95"], ["6", "100"], ["7", "105"], ["8", "110"]], default = "0", hint = "How much you see at once." },
+    { label = "Camera Distance", key = "Setting_PC_CameraDistance", choices = [["8", "50 %"], ["9", "60 %"], ["1", "75 %"], ["2", "90 %"], ["0", "100 % (Original)"], ["3", "110 %"], ["4", "125 %"], ["5", "150 %"], ["6", "175 %"], ["7", "200 %"]], default = "0", hint = "How far the camera stays behind you." },
 ]
 
 [[settings.pages]]
 name = "Effects"
 rows = [
-    { label = "Sharpening", key = "Setting_PC_Sharpness", choices = [["0", "Off"], ["1", "25 %"], ["2", "50 %"], ["3", "75 %"], ["4", "100 %"]], default = "0" },
-    { label = "Depth of Field", key = "Setting_PC_DepthOfField", kind = "switch", choices = [["0", "Off"], ["1", "On"]], default = "1" },
-    { label = "Bloom", key = "Setting_PC_Bloom", kind = "switch", choices = [["0", "Off"], ["1", "On"]], default = "1" },
-    { label = "Vignette", key = "Setting_PC_Vignette", kind = "switch", choices = [["0", "Off"], ["1", "On"]], default = "1" },
+    { label = "Sharpening", key = "Setting_PC_Sharpness", choices = [["0", "Off"], ["1", "25 %"], ["2", "50 %"], ["3", "75 %"], ["4", "100 %"]], default = "0", hint = "Makes the picture crisper." },
+    { label = "Depth of Field", key = "Setting_PC_DepthOfField", kind = "switch", choices = [["0", "Off"], ["1", "On"]], default = "1", hint = "Blurs what is out of focus." },
+    { label = "Bloom", key = "Setting_PC_Bloom", kind = "switch", choices = [["0", "Off"], ["1", "On"]], default = "1", hint = "A glow around bright lights." },
+    { label = "Vignette", key = "Setting_PC_Vignette", kind = "switch", choices = [["0", "Off"], ["1", "On"]], default = "1", hint = "Darker corners of the picture." },
 ]
 
 [[settings.pages]]
 name = "Audio"
 rows = [
-    { label = "Audio Device", kind = "sound-device", by = "id", file = "audio-device.txt" },
-    { label = "Speaker Setup", key = "Setting_PC_AudioOutput", choices = [["0", "Automatic"], ["1", "Headphones"], ["2", "Stereo"], ["3", "5.1 Surround"], ["4", "7.1 Surround"], ["5", "Sonic / Atmos"]], default = "0" },
-    { label = "Mute in Background", key = "Setting_PC_MuteBackground", kind = "switch", choices = [["0", "Off"], ["1", "On"]], default = "0", idle = [{ key = "Setting_PC_PauseBackground", is = ["1"], says = "The game already pauses in the background." }] },
+    { label = "Audio Device", kind = "sound-device", by = "id", file = "audio-device.txt", hint = "Where the sound comes out." },
+    { label = "Speaker Setup", key = "Setting_PC_AudioOutput", choices = [["0", "Automatic"], ["1", "Headphones"], ["2", "Stereo"], ["3", "5.1 Surround"], ["4", "7.1 Surround"], ["5", "Sonic / Atmos"]], default = "0", hint = "Automatic matches your audio device." },
+    { label = "Mute in Background", key = "Setting_PC_MuteBackground", kind = "switch", choices = [["0", "Off"], ["1", "On"]], default = "0", idle = [{ key = "Setting_PC_PauseBackground", is = ["1"], says = "The game already pauses in the background." }], hint = "Mutes the game while another window is in front." },
 ]
 
 [[settings.pages]]
 name = "Interface"
 rows = [
-    { label = "HUD Size", key = "Setting_PC_HudSize", choices = [["5", "50 %"], ["4", "60 %"], ["3", "70 %"], ["2", "80 %"], ["1", "90 %"], ["0", "100 %"]], default = "0" },
-    { label = "HUD Width", key = "Setting_PC_HudArea", choices = [["1", "16:9"], ["2", "21:9"], ["0", "Full Width"]], default = "0", idle = [{ lacks = "wide", says = "Only used on an ultrawide screen." }], hint = "How far the HUD spreads out on an ultrawide screen." },
+    { label = "HUD Size", key = "Setting_PC_HudSize", choices = [["5", "50 %"], ["4", "60 %"], ["3", "70 %"], ["2", "80 %"], ["1", "90 %"], ["0", "100 %"]], default = "0", hint = "The size of the HUD." },
+    { label = "HUD Width", key = "Setting_PC_HudArea", choices = [["1", "16:9"], ["2", "21:9"], ["0", "Full Width"]], default = "0", idle = [{ lacks = "wide", says = "Only used on an ultrawide screen." }], hint = "How far the HUD spreads out on an ultrawide screen.", restart = true },
     { label = "HUD Edge Distance", key = "Setting_PC_HudMargin", choices = [["0", "0 %"], ["1", "5 %"], ["2", "10 %"], ["3", "15 %"], ["4", "20 %"]], default = "0", hint = "How far the HUD stays from the edges of the screen." },
-    { label = "Menu Size", key = "Setting_PC_UiSize", choices = [["3", "70 %"], ["2", "80 %"], ["1", "90 %"], ["0", "100 %"]], default = "0" },
-    { label = "Performance Overlay", key = "Setting_PC_PerfOverlay", choices = [["0", "Off"], ["1", "FPS Only"], ["2", "Detailed"]], default = "0" },
-    { label = "Skip Intro Logos", key = "Setting_PC_SkipIntro", kind = "switch", choices = [["0", "Off"], ["1", "On"]], default = "0" },
-    { label = "Pause in Background", key = "Setting_PC_PauseBackground", kind = "switch", choices = [["0", "Off"], ["1", "On"]], default = "0" },
+    { label = "Menu Size", key = "Setting_PC_UiSize", choices = [["3", "70 %"], ["2", "80 %"], ["1", "90 %"], ["0", "100 %"]], default = "0", hint = "The size of the menus." },
+    { label = "Performance Overlay", key = "Setting_PC_PerfOverlay", choices = [["0", "Off"], ["1", "FPS Only"], ["2", "Detailed"]], default = "0", hint = "Shows the FPS and more in the corner." },
+    { label = "Skip Intro Logos", key = "Setting_PC_SkipIntro", kind = "switch", choices = [["0", "Off"], ["1", "On"]], default = "0", hint = "Starts at the title screen." },
+    { label = "Pause in Background", key = "Setting_PC_PauseBackground", kind = "switch", choices = [["0", "Off"], ["1", "On"]], default = "0", hint = "Pauses the game while another window is in front." },
 ]
 
 [[settings.pages]]
 name = "Controls"
 rows = [
-    { label = "Mouse Sensitivity", key = "Setting_PC_MouseSensitivity", kind = "number", default = "1", share = true, offers = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 175, 200, 250, 300, 400, 500], unit = " %" },
-    { label = "Vertical Sensitivity", key = "Setting_PC_MouseSensitivityUpDown", kind = "number", default = "0", choices = [["0", "Same as Above"]], offers = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 175, 200, 250, 300, 400, 500], unit = " %" },
-    { label = "Invert Mouse X", key = "Setting_PC_InvertMouseX", kind = "switch", choices = [["0", "Off"], ["1", "On"]], default = "0" },
-    { label = "Invert Mouse Y", key = "Setting_PC_InvertMouseY", kind = "switch", choices = [["0", "Off"], ["1", "On"]], default = "0" },
+    { label = "Mouse Sensitivity", key = "Setting_PC_MouseSensitivity", kind = "number", default = "1", share = true, offers = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 175, 200, 250, 300, 400, 500], unit = " %", hint = "How fast the mouse turns the camera." },
+    { label = "Vertical Sensitivity", key = "Setting_PC_MouseSensitivityUpDown", kind = "number", default = "0", choices = [["0", "Same as Above"]], offers = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 175, 200, 250, 300, 400, 500], unit = " %", hint = "How fast the mouse looks up and down." },
+    { label = "Invert Mouse X", key = "Setting_PC_InvertMouseX", kind = "switch", choices = [["0", "Off"], ["1", "On"]], default = "0", hint = "Moving the mouse right looks left." },
+    { label = "Invert Mouse Y", key = "Setting_PC_InvertMouseY", kind = "switch", choices = [["0", "Off"], ["1", "On"]], default = "0", hint = "Moving the mouse forward looks down." },
     { label = "Button Prompts", key = "Setting_PC_ButtonPrompts", choices = [["0", "Automatic"], ["3", "Keyboard & Mouse"], ["2", "Xbox"], ["1", "PlayStation"]], default = "0", hint = "The buttons the game shows. Automatic follows what you play with." },
 ]
 
 [[settings.pages]]
 name = "Saves"
 rows = [
-    { label = "Save Folder", key = "Setting_PC_SaveFolder", choices = [["0", "Default"], ["1", "Documents"], ["2", "Saved Games Folder"]], default = "0", outside = true },
-    { label = "Backups to Keep", key = "Setting_PC_SaveBackups", kind = "number", default = "20", offers = [5, 10, 20, 50, 100] },
+    { label = "Save Folder", key = "Setting_PC_SaveFolder", choices = [["0", "Default"], ["1", "Documents"], ["2", "Saved Games Folder"]], default = "0", outside = true, hint = "Where your saves are kept.", restart = true },
+    { label = "Backups to Keep", key = "Setting_PC_SaveBackups", kind = "number", default = "20", offers = [5, 10, 20, 50, 100], hint = "How many backups to keep." },
 ]
 
 [keys]

@@ -8,6 +8,7 @@
 # Wide enough for Prepare Shaders and the star beside each other.
 size 1600 900
 wait "Demon's Souls, Ready" 20
+click "Demon's Souls, Ready"
 wait "New in 0.3.*" 20
 wait "Achievements, 17 of 37"
 wait "Liked it? Star it on GitHub" 5

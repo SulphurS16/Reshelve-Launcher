@@ -31,7 +31,7 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use ed25519_compact::KeyPair;
-use launcher_core::branding::{ID, NAME, REPOSITORY};
+use launcher_core::branding::{ID, NAME, REPOSITORY, release_name};
 use sha2::{Digest, Sha256};
 use zip::write::SimpleFileOptions;
 
@@ -254,7 +254,7 @@ impl Github {
                 self.latest(&mut to, &version, &faults, heads.get("if-none-match"))?;
             } else if let Some((v, program)) = self.own.as_ref().filter(|_| path == format!("/repos/{REPOSITORY}/releases/latest") || path.contains(&format!("/{ID}-"))) {
                 let made = self.own_release(v, program, &faults);
-                let name = format!("{ID}-{v}.zip");
+                let name = format!("{}-{v}.zip", release_name());
                 if path.starts_with("/repos/") {
                     let body = format!(
                         r###"{{"tag_name":"v{v}","body":"## Changes\n- What is new in {v}\n- More of it","assets":[{{"name":"{name}","size":{},"browser_download_url":"{base}/dl/{name}"}},{{"name":"{name}.sig","size":64,"browser_download_url":"{base}/dl/{name}.sig"}}]}}"###,

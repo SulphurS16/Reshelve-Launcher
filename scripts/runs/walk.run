@@ -1,10 +1,14 @@
-# Along the library by keyboard and by controller. Each game opens as it is reached.
+# Along the library by keyboard and by controller, from Home on. Each page opens as it is reached.
 #! packages
 size 1200 780
 wait "Demon's Souls, Not Installed" 20
 sleep 500
+# The first press only shows where the player is.
+key ArrowDown
+chosen "Home"
 key ArrowDown
 chosen "Demon's Souls, Not Installed"
+wait "Report a Bug"
 key ArrowDown
 chosen "Shadow of the Colossus, Not Installed"
 key ArrowDown
@@ -19,3 +23,8 @@ pad Up Up
 sleep 300
 chosen "The Last Guardian, Not Installed"
 shot last
+pad Up Up Up
+sleep 300
+chosen "Home"
+wait "Games Shadow of the Colossus, Not Installed"
+shot home

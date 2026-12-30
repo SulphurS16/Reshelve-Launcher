@@ -1,21 +1,30 @@
 Game	ゲーム
 Language	言語
+The language of the menus and texts.	メニューとテキストの言語を選びます。
 Automatic	自動
 Subtitles	字幕
+The language of the subtitles.	字幕の言語を選びます。
 Same as Above	上と同じ
 Voices	音声
+The language the characters speak.	キャラクターが話す言語を選びます。
 Display	ディスプレイ
 Window Mode	画面モード
+Alt+Enter switches between a window and the whole screen.	Alt+Enterでもウィンドウと全画面を切り替えられます。
 Windowed	ウィンドウ
 Borderless	ボーダーレス
 Fullscreen	フルスクリーン
 Monitor	モニター
+The screen the game is on.	ゲームを表示するモニターを選びます。
 You have only one screen.	モニターが1台しかありません。
 Resolution	解像度
+Automatic matches your screen.	「自動」はモニターの解像度に合わせます。
 Refresh Rate	リフレッシュレート
+How often your screen shows a new picture.	モニターが1秒間に画面を更新する回数です。
 Only used in Fullscreen.	フルスクリーンでのみ有効です。
 Aspect Ratio	アスペクト比
+The shape of the picture.	映像の縦横比。
 Frame Rate Limit	FPS制限
+The highest FPS the game may reach, frames in between included.	FPSの上限です。Frames In Betweenの分も含みます。
 Match Screen	モニターに合わせる
 Unlimited	無制限
 Custom	カスタム
@@ -32,6 +41,7 @@ Low Latency	Low Latency
 Makes the game react faster to what you press.	操作に対するゲームの反応を速くします。
 Graphics	グラフィック
 Upscaling	Upscaling
+Raises the FPS by rendering fewer pixels and filling in the rest. Also smooths edges.	低解像度で描画して補完し、FPSを上げます。輪郭も滑らかになります。
 Upscaling Quality	Upscaling品質
 Native AA renders at full resolution and looks best. Ultra Performance is fastest.	Native AAはフル解像度で描画し、最も高画質です。Ultra Performanceは最も高速です。
 Native AA	Native AA
@@ -41,6 +51,7 @@ Performance	Performance
 Ultra Performance	Ultra Performance
 Only used with Upscaling.	Upscaling使用時のみ有効です。
 Render Scale	Render Scale
+Higher is sharper, lower is faster.	高いほど鮮明に、低いほど高速になります。
 Visual Mode	ビジュアルモード
 {} % (Native)	{}% (ネイティブ)
 {} % (Supersampling)	{}% (スーパーサンプリング)
@@ -48,9 +59,11 @@ Only used without Upscaling.	Upscalingを使用しないときのみ有効です
 DLSS Model	DLSSモデル
 The AI model DLSS uses. Default leaves the choice to NVIDIA.	DLSSが使うAIモデルです。デフォルトではNVIDIAに任せます。
 Default	デフォルト
-Only used with DLSS.	DLSSがONのときのみ有効です。
+Only used with DLSS.	DLSS使用時のみ有効です。
 Anti-Aliasing	Anti-Aliasing
+Smooths jagged edges.	輪郭のギザギザをなめらかにします。
 Quality Preset	画質プリセット
+Sets textures, shadows and detail together.	テクスチャ、影、ディテールをまとめて設定します。
 Low	低
 Original (PS5)	標準 (PS5)
 High	高
@@ -58,31 +71,45 @@ Max	最高
 Texture Quality	テクスチャ品質
 Low uses less VRAM.	「低」にするとVRAMの使用量が減ります。
 Texture Filtering	テクスチャフィルタリング
+Keeps textures sharp at an angle.	斜めのテクスチャも鮮明に保ちます。
 Shadow Quality	シャドウ品質
+How sharp shadows are.	影の鮮明さを設定します。
 Shadow Distance	シャドウ距離
+How far away shadows are drawn.	影を描画する距離を設定します。
 {} % (Original)	{}% (標準)
 Detail Distance	ディテール距離
+How far away objects keep their detail.	物体の細部を描画する距離を設定します。
 Geometry Detail	ジオメトリの細かさ
 How finely stone and walls are shaped.	石や壁の形の細かさです。
 Field of View	視野角 (FOV)
+How much you see at once.	画面に映る範囲の広さを調整します。
 {} (Original)	{} (標準)
 Camera Distance	カメラ距離
+How far the camera stays behind you.	キャラクターとカメラの距離を調整します。
 Effects	エフェクト
 Sharpening	シャープネス
+Makes the picture crisper.	映像をくっきりさせます。
 Depth of Field	被写界深度
+Blurs what is out of focus.	ピントが合っていない部分をぼかします。
 Bloom	ブルーム
+A glow around bright lights.	明るい光のまわりをにじませます。
 Vignette	ビネット
+Darker corners of the picture.	画面の四隅を暗くします。
 Audio	サウンド
 Audio Device	出力デバイス
+Where the sound comes out.	音声を出力するデバイスを選びます。
 Speaker Setup	スピーカー設定
+Automatic matches your audio device.	「自動」は出力デバイスに合わせます。
 Headphones	ヘッドホン
 Stereo	ステレオ
 5.1 Surround	5.1 サラウンド
 7.1 Surround	7.1 サラウンド
 Mute in Background	非アクティブ時にミュート
+Mutes the game while another window is in front.	他のウィンドウを使用中はゲームの音を消します。
 The game already pauses in the background.	非アクティブ時はゲームが一時停止します。
 Interface	UI
 HUD Size	HUDサイズ
+The size of the HUD.	HUDの大きさを調整します。
 HUD Width	HUDの幅
 How far the HUD spreads out on an ultrawide screen.	ウルトラワイドモニターでのHUDの横幅を調整します。
 Full Width	画面全体
@@ -90,24 +117,34 @@ Only used on an ultrawide screen.	ウルトラワイドモニターでのみ有�
 HUD Edge Distance	HUDの余白
 How far the HUD stays from the edges of the screen.	画面の端とHUDの間隔を調整します。
 Menu Size	メニューサイズ
+The size of the menus.	メニューの大きさを調整します。
 Performance Overlay	パフォーマンスOverlay
+Shows the FPS and more in the corner.	画面の隅にFPSなどを表示します。
 FPS Only	FPSのみ
 Detailed	詳細
 Skip Intro Logos	起動ロゴをスキップ
+Starts at the title screen.	タイトル画面から始まります。
 Pause in Background	非アクティブ時に一時停止
+Pauses the game while another window is in front.	他のウィンドウを使用中はゲームを一時停止します。
 Controls	操作設定
 Mouse Sensitivity	マウス感度
+How fast the mouse turns the camera.	マウスで視点を動かす速さを調整します。
 Vertical Sensitivity	垂直感度
+How fast the mouse looks up and down.	マウスで視点を上下に動かす速さを調整します。
 Invert Mouse X	マウスX軸反転
+Moving the mouse right looks left.	マウスを右に動かすと左を向きます。
 Invert Mouse Y	マウスY軸反転
+Moving the mouse forward looks down.	マウスを前に動かすと下を向きます。
 Button Prompts	ボタンアイコン
 The buttons the game shows. Automatic follows what you play with.	ゲーム内のボタン表示を選びます。「自動」は使用中の機器に合わせます。
 Keyboard & Mouse	キーボードとマウス
 Saves	セーブデータ
 Save Folder	保存先フォルダー
+Where your saves are kept.	セーブデータを保存する場所です。
 Documents	ドキュメント
 Saved Games Folder	OS標準のフォルダー
 Backups to Keep	バックアップ
+How many backups to keep.	残しておくバックアップの数です。
 Move Forward	前進
 Move Back	後退
 Move Left	左移動
@@ -149,22 +186,33 @@ Another program is blocking the game. Close overlays and try again.	別のプロ
 The game needs Vulkan 1.3. Updating your graphics driver may help.	Vulkan 1.3が必要です。GPUドライバーの更新をお試しください。
 The game couldn't start. The logs show what happened.	ゲームを起動できませんでした。詳細はログをご確認ください。
 The game crashed. The logs show what happened.	ゲームがクラッシュしました。詳細はログをご確認ください。
+Hidden Trophies	隠しトロフィーの表示
+Shows the names of hidden trophies.	隠しトロフィーの名前を表示します。
+Brighter lights and richer colors on an HDR screen.	HDRモニターで光と色をより鮮やかに表示します。
 Turn on HDR in your system's display settings first.	先にOSのディスプレイ設定でHDRをONにしてください。
 HDR Brightness	HDRの明るさ
+The brightness of white in HDR.	HDRでの白の明るさを調整します。
 Match Desktop	デスクトップに合わせる
 Only used with HDR.	HDRがONのときのみ有効です。
 Original (PS4)	標準 (PS4)
 Foliage Distance	草木の描画距離
+How far away grass and plants are drawn.	草や植物を表示する距離です。
 Ray-Traced Shadows	Ray Tracing シャドウ
+More realistic shadows from the sun. Needs a fast graphics card.	太陽の影がよりリアルになります。高性能なGPUが必要です。
 This graphics card has no ray tracing.	このGPUはRay Tracingに対応していません。
 Ray-Traced AO	Ray Tracing AO
+More realistic shading in corners. Needs a fast graphics card.	隅の陰影がよりリアルになります。高性能なGPUが必要です。
 Motion Blur	モーションブラー
+Blurs fast movement.	速い動きをぼかします。
 Film Grain	フィルムグレイン
+Fine noise over the picture.	映像に細かいノイズを加えます。
 Volume	音量
+How loud the game is.	ゲーム全体の音量を調整します。
 Centered	中央寄せ
 Cutscene Bars	ムービーの黒帯
 Black bars in cutscenes. Automatic hides them on an ultrawide screen.	ムービーの上下の黒帯です。自動はウルトラワイドモニターで非表示にします。
 Vibration	振動
+How strongly the controller vibrates.	コントローラーの振動の強さ。
 Stick Dead Zone	スティックのデッドゾーン
 How far a stick has to move before the game reacts.	スティックをどこまで倒すとゲームが反応するかです。
 Jump, Confirm	ジャンプ、決定
@@ -192,19 +240,29 @@ The game's files weren't found.	ゲームのファイルが見つかりません
 The port needs Shadow of the Colossus with update 1.01.	Shadow of the Colossusとアップデート1.01が必要です。
 The port can't write to its folder. The disk may be full.	PC版のフォルダーに書き込めません。ディスクの空き容量をご確認ください。
 This version of the game isn't supported yet. Please report it.	このバージョンにはまだ対応していません。ご報告をお願いします。
+The language of voices, subtitles and menus.	音声、字幕、メニューの言語を選びます。
 Allow Overlays (Discord, Steam)	オーバーレイを許可 (Discord、Steam)
 Other programs may draw over the game. Turn it off if the game crashes.	他のプログラムがゲームの上に表示できます。ゲームが落ちるときはオフにしてください。
 {} nits (Original)	{} nits (標準)
 Graphics Card	グラフィックスカード
+The card that draws the game.	ゲームを描画するカード。
 Ambient Occlusion	Ambient Occlusion
+Soft shading in corners.	隅の柔らかい陰影。
 Half Resolution	ハーフ解像度
 Full Resolution	フル解像度
 Chromatic Aberration	色収差
+Color fringes in light shafts.	光の筋に出る色のにじみ。
 Reflections	反射
+Reflections on water and wet surfaces.	水面や濡れた面の反射。
 Volumetric Fog	ボリュメトリックフォグ
+Fog that light shines through.	光が差し込む霧。
 Light Shafts	光の筋
+Rays of light through mist and gaps.	霧や隙間を通る光の筋。
 Mouse Look	マウス視点
 The mouse turns the camera.	マウスでカメラを動かします。
+Controller Layout	コントローラー配置
+What the controller's buttons do.	コントローラーの各ボタンの操作。
+Modern	モダン
 Extras	エクストラ
 Trico's Drool	トリコのよだれ
 Trico drools over the smell pots. Cut before release.	トリコが匂いの壺によだれを垂らします。発売前にカットされました。
@@ -214,17 +272,19 @@ E3 Slow Motion	E3版スローモーション
 The jump at the collapsing bridge slows down as in the E3 demo.	崩れる橋でのジャンプがE3デモのようにスローになります。
 Trico Plays	トリコが遊ぶ
 Trico now and then sniffs and paws the boy. Cut before release.	トリコがときどき少年の匂いを嗅いだり前足で触れたりします。発売前にカットされました。
-Walk (Hold)	歩く (長押し)
-Jump (Triangle)	ジャンプ (△ボタン)
-Grab (Circle)	つかまる (○ボタン)
-Crouch (Cross)	しゃがむ (×ボタン)
-Throw (Square)	投げる (□ボタン)
+Walk (Hold)	歩く（長押し）
+Jump (Triangle)	ジャンプ（△）
+Grab (Circle)	つかむ（○）
+Crouch (Cross)	しゃがむ（×）
+Throw (Square)	投げる（□）
 Pause / Back	ポーズ / 戻る
 Options	オプション
 Free the Mouse	マウスを解放
+Keeps textures sharp at an angle, such as roads.	路面など、斜めに見えるテクスチャを鮮明に保ちます。
 Nearby Only	近くのみ
 Everywhere	全体
 Lens Flares	レンズフレア
+Reflections of bright lights in the lens.	強い光がレンズに反射する効果です。
 Surround	サラウンド
 Main Attack	メインアタック
 Zoom	ズーム
@@ -236,6 +296,20 @@ Melee	近接攻撃
 Karmic Actions	カルマアクション
 Karmic Attack	必殺技
 Scan	スキャン
+Walks, runs and climbs.	移動します。壁も登れます。
+Shoots where you aim.	狙った場所を攻撃します。
+Aims closer while held.	押している間、ズームして狙います。
+Fires a strong shot.	強力な一撃を放ちます。
+Your power's special attack.	現在のパワーの特殊攻撃です。
+Jumps. Hold it in the air to glide.	ジャンプします。空中で長押しするとホバリングします。
+Dashes. With neon, hold it for light speed.	ダッシュします。ネオンでは長押しでライトスピードになります。
+Hits nearby enemies.	近くの敵を攻撃します。
+Subdues or executes enemies on the ground.	倒れた敵を拘束するか、とどめを刺します。
+Drains power. Also works as the touchpad.	エネルギーを吸収します。タッチパッドの代わりにもなります。
+Your strongest attack, once charged.	ゲージが溜まると使える最強の技です。
+Shows what is nearby and where to go.	周囲にあるものと目的地を表示します。
+Map, upgrades and options.	マップ、パワーの強化、オプションを開きます。
+Used where the game asks for it.	ゲーム内で指示が出たときに使います。
 The port needs inFAMOUS Second Son with update 1.07.	inFAMOUS Second Sonとアップデート1.07が必要です。
 Controller Sounds	コントローラーの音
 Plays the sounds meant for the PS4 controller's speaker.	PS4コントローラーのスピーカー用の音を再生します。
@@ -243,6 +317,11 @@ Stasis Attack	ステイシス攻撃
 Melee Finisher	近接フィニッシュ
 Neon Singularity	ネオンシンギュラリティ
 Ping	探知
+Holds enemies in the air.	敵を空中に浮かせて動きを止めます。
+Dashes. Hold it for light speed.	ダッシュします。長押しでライトスピードになります。
+Finishes off a nearby enemy.	近くの敵にとどめを刺します。
+Drains neon. Also works as the touchpad.	ネオンを吸収します。タッチパッドの代わりにもなります。
+Starts missions, races and graffiti.	ミッション、レース、グラフィティを始めます。
 The port needs inFAMOUS First Light with update 1.04.	inFAMOUS First Lightとアップデート1.04が必要です。
 Space	スペース
 Enter	Enter
@@ -274,6 +353,7 @@ Mouse Button 4	マウスボタン4
 Mouse Button 5	マウスボタン5
 Wheel Up	ホイール上
 Wheel Down	ホイール下
+Needs a game restart.	ゲームの再起動後に反映されます。
 Automatic ({})	自動 ({})
 Match Screen ({})	モニターに合わせる ({})
 {} (Super Ultrawide)	{} (スーパーワイド)
@@ -347,7 +427,7 @@ Game Folder	ゲームフォルダー
 Choose...	参照...
 Open	開く
 Custom...	カスタム...
-Enter a number from {} to {}.	{}から{}までの数値を入力してください。
+Enter a number from {} to {}.	{}から{}の数値を入力してください。
 Safe Mode	セーフモード
 Starts once in a window with default settings.	デフォルト設定のウィンドウ表示で、一度だけ起動します。
 Desktop Shortcut	デスクトップにショートカットを作成
@@ -355,6 +435,9 @@ Start Menu Shortcut	スタートメニューに追加
 Support	支援する
 Copy the game again.	ゲームをもう一度コピーしてください。
 The folder's path is too long. Copy the game again to a short one, such as {}.	フォルダーのパスが長すぎます。{}のような短い場所にもう一度ゲームをコピーしてください。
+Home|page	ホーム
+Games	ゲーム
+What's New	新着情報
 Library	ライブラリ
 Open the Library	ライブラリを開く
 Close the Library	ライブラリを閉じる
@@ -517,3 +600,21 @@ Big Screen	大画面
 Remove Everything	すべて削除
 Remove Everything the Launcher Put on This PC	ランチャーがこのPCに置いたものをすべて削除
 Version	バージョン
+The folder that holds the game and its update.	ゲーム本体とアップデートが入ったフォルダーです。
+The folder of update {}. Empty if the game folder holds it.	アップデート{}のフォルダーです。ゲームフォルダーに含まれている場合は空のままにします。
+Prepared once for your graphics card, so the game doesn't stutter.	お使いのGPUに合わせて一度だけ準備し、ゲームのカクつきを防ぎます。
+Where both are kept, on another drive if you like.	Shaderとログの保存先です。別のドライブにすることもできます。
+Installs new versions by itself while the game is closed.	ゲームを閉じている間に、新しいバージョンを自動でインストールします。
+Starts the game from the desktop.	デスクトップからゲームを起動します。
+Starts the game from the Start menu.	スタートメニューからゲームを起動します。
+Puts the game into your Steam library. Close Steam first.	ゲームをSteamライブラリに追加します。先にSteamを終了してください。
+Dark or light colors.	暗い配色か明るい配色かを選びます。
+The language of the launcher. Each game has its own.	ランチャーの言語です。ゲームの言語はゲームごとに設定します。
+Where new games are installed.	新しいゲームのインストール先です。
+What the launcher does while you play.	プレイ中のランチャーの動作です。
+Full screen and everything larger, for a TV and a controller.	全画面で大きく表示します。テレビとコントローラー向けです。
+Shows in Discord which game you are playing.	プレイ中のゲームをDiscordに表示します。
+Installs new versions of the launcher by itself.	ランチャーの新しいバージョンを自動でインストールします。
+Opens the launcher from the desktop.	デスクトップからランチャーを開きます。
+Opens the launcher from the Start menu.	スタートメニューからランチャーを開きます。
+Puts the launcher into your Steam library. Close Steam first.	ランチャーをSteamライブラリに追加します。先にSteamを終了してください。

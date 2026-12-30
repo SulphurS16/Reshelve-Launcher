@@ -27,6 +27,7 @@
 #! each zh-CN | 简体中文
 size 1200 1000
 wait "Demon's Souls, Ready" 20
+click "Demon's Souls, Ready"
 sleep 2500
 shot overview
 click "Settings"
@@ -34,7 +35,12 @@ wait "Game Folder"
 shot settings
 click "Graphics"
 sleep 400
+hover "Upscaling Quality"
+sleep 700
 shot graphics
+hover "Upscaling"
+sleep 300
+shot upscaling
 click "Key Bindings"
 sleep 400
 shot keys
@@ -53,6 +59,8 @@ sleep 400
 click "Settings" 2
 wait "Library Folder"
 expect "{that}"
+hover "Big Screen"
+sleep 700
 shot own-settings
 click "Remove Everything"
 sleep 600

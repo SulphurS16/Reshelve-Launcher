@@ -16,8 +16,9 @@ archives (`zstd-sys`, BSD) and AWS-LC for secure connections (`aws-lc-sys`, ISC,
 texts are in the `licenses` folder of each release.
 
 SulphurS16's own, from other projects of theirs:
-- The names of the ports' settings, what they can be, and most of their translations (`i18n/*.txt`) are from
-  ISS-Port, IFL-Port and SOTC-Port (`crates/config/src/words`), which are under the same license.
+- The names of the ports' settings, what they can be, what they do, and most of their translations (`i18n/*.txt`,
+  `catalog/*/port.toml`) are from the five ports (`crates/config/src` in ISS-Port, IFL-Port, SOTC-Port and TLG-Port,
+  `crates/dsconfig/src` in Regaliant), which are under the same license.
 - The pictures in `catalog/` are screenshots taken in each port.
 
 DLSS is NVIDIA's and not part of the launcher. It is fetched from https://github.com/NVIDIA/DLSS for ports that can use

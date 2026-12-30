@@ -3,6 +3,7 @@
 #! write roaming/Testport/saves/1/save.dat | here
 size 1200 900
 wait "Test Game, Not Installed"
+click "Test Game, Not Installed"
 click "Install"
 wait "Install Test Game"
 answer "drive/Spiele für Jürgen 日本 Ж"

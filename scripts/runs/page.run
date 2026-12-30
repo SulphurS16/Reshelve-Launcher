@@ -6,6 +6,7 @@
 #! write roaming/{id}/play-time.toml | games.regaliant = [{ start = {ago 400000}, seconds = 12600 }, { start = {ago 180000}, seconds = 21600 }, { start = {ago 20000}, seconds = 9300 }]
 size 1200 780
 wait "Demon's Souls, Ready" 20
+click "Demon's Souls, Ready"
 wait "Regaliant 0.3.*"
 wait "Choose Game Folder"
 wait "New in 0.3.*" 20

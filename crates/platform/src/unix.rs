@@ -177,11 +177,11 @@ pub fn steam_folder() -> Option<PathBuf> {
 pub const SHORTCUT: &str = if cfg!(target_os = "macos") { "" } else { ".desktop" };
 
 /// Makes a shortcut that starts a program with these words.
-pub fn make_shortcut(at: &Path, program: &Path, args: &str, icon: Option<&Path>) -> std::io::Result<()> {
+pub fn make_shortcut(at: &Path, program: &Path, args: &str, about: &str, icon: Option<&Path>) -> std::io::Result<()> {
     use std::os::unix::fs::PermissionsExt;
     let name = at.file_stem().unwrap_or_default().to_string_lossy().into_owned();
     let icon = icon.map(|i| format!("Icon={}\n", i.display())).unwrap_or_default();
-    std::fs::write(at, format!("[Desktop Entry]\nType=Application\nName={name}\nExec=\"{}\" {args}\n{icon}Categories=Game;\n", program.display()))?;
+    std::fs::write(at, format!("[Desktop Entry]\nType=Application\nName={name}\nComment={about}\nExec=\"{}\" {args}\n{icon}Categories=Game;\n", program.display()))?;
     std::fs::set_permissions(at, std::fs::Permissions::from_mode(0o755))
 }
 

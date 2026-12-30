@@ -20,6 +20,7 @@ pub const FOLDER_UP: &str = "\u{e01e}";
 pub const GEAR: &str = "\u{e272}";
 pub const GITHUB: &str = "\u{e576}";
 pub const HEART: &str = "\u{e2a8}";
+pub const HOUSE: &str = "\u{e2c2}";
 pub const IMPORT: &str = "\u{e010}";
 pub const KEY: &str = "\u{e2d6}";
 pub const LIST: &str = "\u{e2f0}";

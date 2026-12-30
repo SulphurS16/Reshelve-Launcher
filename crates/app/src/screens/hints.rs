@@ -47,10 +47,12 @@ pub fn show(app: &App, ui: &Ui, at: Rect) {
     let c = p();
     ui.painter().rect_filled(at, 0, c.ground);
     ui.painter().hline(at.x_range(), at.top() + 0.5, Stroke::new(1.0, c.line));
-    let game = app.screen == Screen::Games && app.ask.is_none() && app.browser.is_none();
+    let page = app.screen != Screen::Settings && app.ask.is_none() && app.browser.is_none();
     let mut all: Vec<(&[Button], String)> = vec![(&[Button::South], tr("select")), (&[Button::East], tr("back"))];
-    if game {
+    if page && app.screen == Screen::Games {
         all.push((&[Button::LeftShoulder, Button::RightShoulder], tr("switch-parts")));
+    }
+    if page {
         all.push((&[Button::Start], tr("play")));
     }
     let mut x = at.right() - 24.0;

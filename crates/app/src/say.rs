@@ -36,7 +36,7 @@ pub fn trouble(t: &Trouble, port: &Port) -> String {
     general(t).unwrap_or_else(|| of_port(t, port))
 }
 
-/// What can go wrong with any download.
+/// What can go wrong with the launcher itself as with any port.
 fn general(t: &Trouble) -> Option<String> {
     Some(match t {
         Trouble::Offline => tr("trouble-offline"),
@@ -52,6 +52,7 @@ fn general(t: &Trouble) -> Option<String> {
         Trouble::BadDownload => tr("trouble-bad-download"),
         Trouble::CannotWrite => tr("trouble-cannot-write"),
         Trouble::Running => tr("trouble-running"),
+        Trouble::SteamOpen => tr("trouble-steam-open"),
         Trouble::Cancelled => String::new(),
         _ => return None,
     })
@@ -68,7 +69,6 @@ fn of_port(t: &Trouble, port: &Port) -> String {
         Trouble::NoSavesThere => tr(if port.console() == GameKind::Ps5 { "trouble-no-saves-ps5" } else { "trouble-no-saves-ps4" }),
         Trouble::SavesLocked => tr("trouble-saves-locked"),
         Trouble::SavesFull => tr("trouble-saves-full"),
-        Trouble::SteamOpen => tr("trouble-steam-open"),
         Trouble::NoCopy => tr("trouble-no-copy"),
         Trouble::BadPlace => tr("trouble-bad-place"),
         Trouble::NoKey => tr("trouble-no-key"),

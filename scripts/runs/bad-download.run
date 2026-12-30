@@ -12,6 +12,9 @@ click "Install"
 wait "Install Test Game"
 click "Install"
 wait "{that}" 30
+shot home
+click "Test Game, {that}"
+wait "{that}"
 shot page
 no-file "home/Games"
 no-file "local/{id}/downloads/Testport-1.0.0.zip"

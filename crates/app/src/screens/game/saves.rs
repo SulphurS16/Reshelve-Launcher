@@ -97,7 +97,7 @@ fn folder(app: &mut App, ui: &mut Ui, port: &Port, known: &Known, off: bool) {
     }
     let moved = known.at.as_ref().and_then(|a| a.saves.as_ref());
     let below = moved.map_or_else(|| tr("default"), |f| f.display().to_string());
-    row_of(ui, Said { name: &tr("save-folder"), below: &below, ..Said::default() }, 66.0, |ui| {
+    row_of(ui, Said { name: &tr("save-folder"), below: &below, hint: &tr("save-folder-hint"), ..Said::default() }, 66.0, |ui| {
         ui.add_enabled_ui(!off, |ui| {
             if Button::new(&tr("change"), Kind::Plain).icon(icons::FOLDER_OPEN).show(ui).clicked() {
                 let (id, from) = (port.id.clone(), moved.unwrap_or(&app.places.documents).clone());

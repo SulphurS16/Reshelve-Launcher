@@ -10,7 +10,7 @@ size 1200 780
 restart
 size 1200 780
 wait "Test Game, Not Installed" 20
-file "home/Reshelve/README.txt" "Reshelve 0.1.0"
+file "home/Reshelve/README.txt" "Reshelve Launcher 0.1.0"
 file "local/{id}/up.txt" "0.1.0"
 file "roaming/{id}/settings.toml" "declined = "
 wait "Update to 0.9.0" 20
@@ -18,4 +18,4 @@ sleep 2500
 restart
 size 1200 780
 wait "Update to 0.9.0" 20
-file "home/Reshelve/README.txt" "Reshelve 0.1.0"
+file "home/Reshelve/README.txt" "Reshelve Launcher 0.1.0"

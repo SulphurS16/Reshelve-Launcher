@@ -8,6 +8,11 @@ mod made {
 pub use made::{DISCORD_APP, ID, NAME, OLD_IDS, REPOSITORY, UPDATE_KEY};
 pub(crate) use made::{PORTS, WORDS};
 
+/// What the files of a release are called before their version, as the ports' ones are: like the repository.
+pub fn release_name() -> &'static str {
+    REPOSITORY.rsplit('/').next().unwrap_or(ID)
+}
+
 /// In a test run the same program can pass for another version.
 static OTHER: std::sync::OnceLock<String> = std::sync::OnceLock::new();
 

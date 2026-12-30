@@ -65,25 +65,25 @@ keeps = ["save_folder", "game_folder", "update_folder"]
 [[settings.pages]]
 name = "Display"
 rows = [
-    { label = "Window Mode", key = "window", choices = [["0", "Windowed"], ["1", "Borderless"], ["2", "Fullscreen"]], default = "1" },
-    { label = "Refresh Rate", key = "refresh", kind = "refresh-rate", default = "0", idle = [{ key = "window", not = ["2"], says = "Only used in Fullscreen." }] },
-    { label = "Frame Rate Limit", key = "limit", kind = "frame-rate", default = "display", offers = [30, 60, 120], choices = [["display", "Match Screen"], ["none", "Unlimited"]], own = { range = [20, 1000] } },
+    { label = "Window Mode", key = "window", choices = [["0", "Windowed"], ["1", "Borderless"], ["2", "Fullscreen"]], default = "1", hint = "Alt+Enter switches between a window and the whole screen." },
+    { label = "Refresh Rate", key = "refresh", kind = "refresh-rate", default = "0", idle = [{ key = "window", not = ["2"], says = "Only used in Fullscreen." }], hint = "How often your screen shows a new picture." },
+    { label = "Frame Rate Limit", key = "limit", kind = "frame-rate", default = "display", offers = [30, 60, 120], choices = [["display", "Match Screen"], ["none", "Unlimited"]], own = { range = [20, 1000] }, hint = "The highest FPS the game may reach, frames in between included." },
     { label = "V-Sync", key = "sync", kind = "switch", default = "on", hint = "Stops screen tearing. Off reacts fastest." },
 ]
 [[settings.pages]]
 name = "Graphics"
 rows = [
-    { label = "Upscaling", key = "upscaling", default = "off", choices = [["off", "Off"], ["dlss", "NVIDIA DLSS"], ["fsr", "AMD FSR"], ["xess", "Intel XeSS"]], needs = { dlss = "dlss", fsr = "fsr", xess = "xess" } },
-    { label = "Bloom", kind = "switch", key = "bloom", default = "1", choices = [["0", "Off"], ["1", "On"]] },
-    { label = "Ray-Traced AO", kind = "switch", key = "rays", default = "off", idle = [{ lacks = "ray-tracing", says = "This graphics card has no ray tracing." }] },
-    { label = "Field of View", key = "fov", kind = "number", default = "90", offers = [60, 65, 70, 75, 80, 85, 90, 95, 100, 105, 110], named = { 70 = "70 (Original)" } },
+    { label = "Upscaling", key = "upscaling", default = "off", choices = [["off", "Off"], ["dlss", "NVIDIA DLSS"], ["fsr", "AMD FSR"], ["xess", "Intel XeSS"]], needs = { dlss = "dlss", fsr = "fsr", xess = "xess" }, hint = "Raises the FPS by rendering fewer pixels and filling in the rest. Also smooths edges." },
+    { label = "Bloom", kind = "switch", key = "bloom", default = "1", choices = [["0", "Off"], ["1", "On"]], hint = "A glow around bright lights." },
+    { label = "Ray-Traced AO", kind = "switch", key = "rays", default = "off", idle = [{ lacks = "ray-tracing", says = "This graphics card has no ray tracing." }], hint = "More realistic shading in corners. Needs a fast graphics card." },
+    { label = "Field of View", key = "fov", kind = "number", default = "90", offers = [60, 65, 70, 75, 80, 85, 90, 95, 100, 105, 110], named = { 70 = "70 (Original)" }, hint = "How much you see at once." },
 ]
 [[settings.pages]]
 name = "Controls"
-rows = [{ label = "Mouse Sensitivity", kind = "number", key = "mouse", offers = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.1, 1.2], default = "1" }]
+rows = [{ label = "Mouse Sensitivity", kind = "number", key = "mouse", offers = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.1, 1.2], default = "1", hint = "How fast the mouse turns the camera." }]
 [[settings.pages]]
 name = "Saves"
-rows = [{ label = "Backups to Keep", kind = "number", key = "kept", offers = [5, 10, 20], default = "10" }]
+rows = [{ label = "Backups to Keep", kind = "number", key = "kept", offers = [5, 10, 20], default = "10", hint = "How many backups to keep." }]
 [keys]
 kind = "controls"
 file = "keys.txt"

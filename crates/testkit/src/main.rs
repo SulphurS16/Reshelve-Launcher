@@ -34,8 +34,8 @@
 //! #! args --play testport            more words for the launcher itself
 //! #! ask                             GitHub is really asked. Else its last answer is used, which spares it
 //! #! minutes 10                      longest time
-//! #! each cut 100 | It is broken      the script once for each such line, as {this} and {that}, and {third} where
-//!                                    there is one more
+//! #! each cut 100 | It is broken      the script once for each such line, as {this} and {that}, and {third} and
+//!                                    {fourth} where there are more
 //! ```
 //!
 //! Where the finished packages are, `local/packages/list.txt` says, a line for each, `<id> | <repository> |
@@ -154,14 +154,15 @@ fn main() -> ExitCode {
 }
 
 /// A script with lines `#! each <this> | <that>` runs once for each of them, with `{this}` and
-/// `{that}` filled in.
+/// `{that}` filled in, and `{third}` and `{fourth}`.
 fn each(text: &str) -> Vec<(Option<String>, String)> {
     let all: Vec<Vec<&str>> = text.lines().filter_map(|l| l.strip_prefix("#! each ")).map(|l| l.split('|').map(str::trim).collect()).collect();
     if all.is_empty() {
         return vec![(None, text.to_owned())];
     }
     let word = |all: &[&str], i: usize| all.get(i).copied().unwrap_or_default().to_owned();
-    all.iter().map(|a| (Some(word(a, 0)), text.replace("{this}", &word(a, 0)).replace("{that}", &word(a, 1)).replace("{third}", &word(a, 2)))).collect()
+    let filled = |a: &[&str]| ["{this}", "{that}", "{third}", "{fourth}"].iter().enumerate().fold(text.to_owned(), |t, (i, name)| t.replace(name, &word(a, i)));
+    all.iter().map(|a| (Some(word(a, 0)), filled(a))).collect()
 }
 
 /// Fills in what stands in braces and is only known now.

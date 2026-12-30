@@ -6,6 +6,7 @@
 #! write drive/Demon's Souls/ui/x.bin
 size 1200 1000
 wait "Demon's Souls, Ready" 20
+click "Demon's Souls, Ready"
 answer "drive/Demon's Souls"
 click "Choose Game Folder"
 wait "Play" 10

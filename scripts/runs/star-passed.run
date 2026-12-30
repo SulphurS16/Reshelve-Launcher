@@ -4,6 +4,9 @@
 #! write home/Games/Testport/stay.txt | 1
 #! write roaming/{id}/settings.toml | while-playing = "stay-open"
 #! write roaming/{id}/play-time.toml | games.testport = [{ start = {ago 90000}, seconds = 40000 }]
+size 1200 780
+wait "Test Game, Ready" 20
+click "Test Game, Ready"
 size 760 520
 wait "Play" 20
 # The library goes first in a narrow window, and the page moves over to its place.

@@ -1,0 +1,47 @@
+# Home by keyboard and by controller: to the main button, to the games and what is new below it, Start for the main
+# button from anywhere, and View for the library.
+#! packages
+#! package regaliant home/Games/Regaliant
+#! package sotc home/Games/SOTC-Port
+#! write roaming/{id}/play-time.toml | games.regaliant = [{ start = {ago 20000}, seconds = 6500 }]
+size 1200 780
+wait "Demon's Souls, Ready" 20
+wait "What's New Shadow of the Colossus 0.1.0" 20
+wait "Choose Game Folder"
+sleep 1500
+key ArrowDown
+chosen "Home"
+key ArrowRight
+shot main-button
+key ArrowDown
+shot first-game
+key ArrowRight
+shot second-game
+key Enter
+wait "TLG-Port *"
+chosen "The Last Guardian, Not Installed"
+click "Home"
+chosen "Home"
+sleep 500
+pad Down
+sleep 300
+chosen "Home"
+pad Right Down Down
+sleep 300
+shot news
+pad South
+wait "Close"
+pad East
+gone "Close"
+pad Start
+wait "Cancel"
+click "Cancel"
+gone "Cancel"
+# View closes the library and brings it back.
+pad Back
+gone "Home"
+sleep 400
+shot alone
+pad Back
+wait "Home"
+chosen "Home"

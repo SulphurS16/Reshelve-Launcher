@@ -5,12 +5,12 @@
 #! move home/Reshelve/README.txt | home/Reshelve/.launcher/old/README.txt
 #! move home/Reshelve/files.txt | home/Reshelve/.launcher/old/files.txt
 #! copy home/Reshelve/Reshelve.exe | home/Reshelve/.launcher/old/Reshelve.exe
-#! write home/Reshelve/.launcher/new/README.txt | Reshelve 0.9.0
+#! write home/Reshelve/.launcher/new/README.txt | Reshelve Launcher 0.9.0
 #! write home/Reshelve/.launcher/new/files.txt | README.txt
 #! write home/Reshelve/.launcher/journal.toml | old = ["README.txt", "files.txt", "Reshelve.exe"]\nnew = ["Reshelve.exe", "README.txt", "files.txt"]
 size 1200 780
 wait "Test Game, Not Installed" 20
-file "home/Reshelve/README.txt" "Reshelve 0.1.0"
+file "home/Reshelve/README.txt" "Reshelve Launcher 0.1.0"
 file "home/Reshelve/files.txt" "version.txt"
 no-file "home/Reshelve/.launcher/journal.toml"
 no-file "home/Reshelve/.launcher/new/README.txt"

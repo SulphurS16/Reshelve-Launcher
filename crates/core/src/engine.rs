@@ -123,6 +123,17 @@ pub enum Done {
     Updated(Version),
 }
 
+/// Where the launcher itself can be started from besides its folder.
+#[derive(Clone, Debug, Default)]
+pub struct Itself {
+    /// The desktop and the system's menu.
+    pub shortcuts: [bool; 2],
+    /// Steam's list. None without Steam.
+    pub steam: Option<bool>,
+    /// What kept the last change from being made, and of which shortcut. None there stands for Steam.
+    pub trouble: Option<(Option<shortcuts::On>, Trouble)>,
+}
+
 /// The launcher's own next version.
 #[derive(Clone, Debug, Default)]
 pub struct Next {
@@ -141,6 +152,7 @@ pub struct Next {
 #[derive(Clone, Debug, Default)]
 pub struct State {
     pub next: Next,
+    pub itself: Itself,
     pub library: Library,
     /// The latest release of each port that has one the launcher can use.
     pub remotes: BTreeMap<String, Remote>,
@@ -281,6 +293,7 @@ impl Engine {
         for id in engine.state().library.ports.keys() {
             engine.look_into(id);
         }
+        engine.look_at_itself();
         engine.remember(&read_own(&memory_path(&engine.0.places)));
         let e = engine.clone();
         std::thread::spawn(move || {
@@ -689,7 +702,7 @@ impl Engine {
             for (id, i) in &state.library.ports {
                 let Some(port) = e.port(id) else { continue };
                 e.change(|s| _ = s.jobs.insert(id.clone(), Working { stage: Stage::Removing, speed: 0.0, cancel: Arc::default() }));
-                shortcuts::remove(&e.0.places, port);
+                shortcuts::remove(&e.0.places, port.into());
                 let done = match i.origin {
                     Origin::Installed => install::uninstall(port, &e.0.places, i, with_saves, &|_| {}),
                     Origin::Found => {
@@ -705,6 +718,7 @@ impl Engine {
                     return;
                 }
             }
+            shortcuts::remove(&e.0.places, shortcuts::LAUNCHER);
             for f in std::fs::read_dir(&e.0.places.own_cache).into_iter().flatten().flatten().map(|f| f.path()) {
                 // Backups are saves too.
                 if with_saves || !f.ends_with("backups") {
@@ -784,7 +798,7 @@ impl Engine {
         std::thread::spawn(move || {
             let done = install::uninstall(&port, &e.0.places, &installed, with_saves, &|_| {});
             if done.is_ok() {
-                shortcuts::remove(&e.0.places, &port);
+                shortcuts::remove(&e.0.places, (&port).into());
             }
             e.change(|s| {
                 s.jobs.remove(&port.id);
@@ -851,8 +865,7 @@ impl Engine {
             let failed = dlss && notes::dlss_failed(&port, &at);
             let files = needed(&port, &i, &at);
             let before = Swap::in_folder(&i.folder).before().map(|s| s.version);
-            let steam = steam::there(&e.0.places).then(|| steam::has(&e.0.places, &port));
-            let shortcuts = [shortcuts::On::Desktop, shortcuts::On::Menu].map(|on| shortcuts::has(&e.0.places, &port, on));
+            let (shortcuts, steam) = e.starts((&port).into());
             e.learn(&name, |k| {
                 if k.own != own {
                     (k.said, k.missing) = Default::default();
@@ -1016,35 +1029,58 @@ impl Engine {
         });
     }
 
-    /// Makes a shortcut that plays the game, or takes it away. `picture` is the icon's file.
-    pub fn shortcut(&self, id: &str, on: shortcuts::On, there: bool, picture: impl FnOnce() -> Option<Vec<u8>> + Send + 'static) {
-        let name = id.to_owned();
+    /// Where a game or the launcher can be started from: the desktop, the system's menu, and Steam where it is.
+    fn starts(&self, what: shortcuts::Entry) -> ([bool; 2], Option<bool>) {
+        let p = &self.0.places;
+        ([shortcuts::On::Desktop, shortcuts::On::Menu].map(|on| shortcuts::has(p, what, on)), steam::there(p).then(|| steam::has(p, what)))
+    }
+
+    /// Changes one of these and says what came of it. By the launcher's own id it is the launcher, otherwise a game.
+    fn start_from(&self, id: &str, at: Option<shortcuts::On>, change: impl FnOnce(&Engine, shortcuts::Entry) -> Result<(), Trouble> + Send + 'static) {
+        let id = id.to_owned();
+        if at.is_none() {
+            self.dismiss(&id);
+        }
         self.later(move |e| {
-            let Some(port) = e.port(&name) else { return };
-            let picture = if there { picture() } else { None };
-            if let Err(x) = shortcuts::set(&e.0.places, port, on, there, picture.as_deref()) {
-                e.badly(&name, "the shortcut can't be made", &x);
+            let own = id == branding::ID;
+            let what = if own { Some(shortcuts::LAUNCHER) } else { e.port(&id).map(Into::into) };
+            let Some(what) = what else { return };
+            let trouble = change(e, what).err();
+            let (shortcuts, steam) = e.starts(what);
+            if own {
+                return e.change(|s| s.itself = Itself { shortcuts, steam, trouble: trouble.map(|t| (at, t)) });
             }
-            let now = [shortcuts::On::Desktop, shortcuts::On::Menu].map(|on| shortcuts::has(&e.0.places, port, on));
-            e.learn(&name, |k| k.shortcuts = now);
+            if let Some(t) = trouble {
+                e.fail(&id, t);
+            }
+            e.learn(&id, |k| (k.shortcuts, k.steam) = (shortcuts, steam));
         });
     }
 
-    /// Puts a game into Steam's list with its pictures, or takes it out again.
+    /// Looks again where the launcher itself can be started from.
+    pub fn look_at_itself(&self) {
+        self.start_from(branding::ID, None, |_, _| Ok(()));
+    }
+
+    /// Makes a shortcut that plays a game or opens the launcher, or takes it away. `picture` is the icon's file.
+    pub fn shortcut(&self, id: &str, on: shortcuts::On, there: bool, picture: impl FnOnce() -> Option<Vec<u8>> + Send + 'static) {
+        self.start_from(id, Some(on), move |e, what| {
+            let picture = if there { picture() } else { None };
+            shortcuts::set(&e.0.places, what, on, there, picture.as_deref()).map_err(|x| disk("the shortcut can't be made", &x))
+        });
+    }
+
+    /// Puts a game or the launcher into Steam's list with its pictures, or takes it out again.
     pub fn in_steam(&self, id: &str, there: bool, pictures: impl FnOnce() -> (Option<steam::Art>, Option<Vec<u8>>) + Send + 'static) {
-        let name = id.to_owned();
-        self.dismiss(id);
-        self.later(move |e| {
-            let Some(port) = e.port(&name) else { return };
+        self.start_from(id, None, move |e, what| {
             let (art, icon) = if there { pictures() } else { (None, None) };
-            let icon = shortcuts::keep_icon(&e.0.places, port, icon.as_deref()).unwrap_or_default();
-            match steam::set(&e.0.places, port, there, &art.unwrap_or_default(), &icon) {
-                Ok(()) if there => e.well(Done::InSteam),
-                Ok(()) => {}
-                Err(t) => e.fail(&name, t),
+            let icon = shortcuts::keep_icon(&e.0.places, what, icon.as_deref()).unwrap_or_default();
+            steam::set(&e.0.places, what, there, &art.unwrap_or_default(), &icon)?;
+            // The word for it is about a game.
+            if there && what.id != branding::ID {
+                e.well(Done::InSteam);
             }
-            let now = steam::has(&e.0.places, port);
-            e.learn(&name, |k| k.steam = Some(now));
+            Ok(())
         });
     }
 
@@ -1384,8 +1420,7 @@ impl Engine {
             if let Err(x) = keys::give(&port, &at.player, control, hand, slot, input.as_deref()) {
                 e.badly(&name, "the key can't be written", &x);
             }
-            let now = keys::read(&port, &at.player);
-            e.learn(&name, |k| k.keys = now);
+            e.read_again(&port, &at);
         });
     }
 
@@ -1440,13 +1475,17 @@ impl Engine {
             if let Err(x) = pc_settings::write(&port, &at.player, &row, &value) {
                 e.badly(&name, "the setting can't be written", &x);
             }
-            // Presets and what they set go together, so all of them are read again. A change the
-            // player made meanwhile comes after this one and stays.
-            if e.0.waiting.load(Ordering::SeqCst) == 1 {
-                let now = pc_settings::read(&port, &at.player);
-                e.learn(&name, |k| k.settings = now);
-            }
+            e.read_again(&port, &at);
         });
+    }
+
+    /// Reads a port's settings and keys again after a change. Presets go together with what they set, and a
+    /// controller's layout with its buttons. A change the player made meanwhile comes after this one and stays.
+    fn read_again(&self, port: &Port, at: &Where) {
+        if self.0.waiting.load(Ordering::SeqCst) == 1 {
+            let (settings, keys) = (pc_settings::read(port, &at.player), keys::read(port, &at.player));
+            self.learn(&port.id, |k| (k.settings, k.keys) = (settings, keys));
+        }
     }
 
     pub fn reset_settings(&self, id: &str) {

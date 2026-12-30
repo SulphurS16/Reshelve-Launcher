@@ -97,90 +97,90 @@ keeps = ["game.folder", "game.language", "saves.folder"]
 [[settings.pages]]
 name = "Game"
 rows = [
-    { label = "Language", key = "game.language", default = "auto", choices = [["auto", "Automatic"], ["english", "English"], ["british", "English (UK)"], ["french", "Français"], ["quebecois", "Français (Canada)"], ["german", "Deutsch"], ["italian", "Italiano"], ["spanish", "Español (España)"], ["latino", "Español (Latinoamérica)"], ["portuguese", "Português (Portugal)"], ["brazilian", "Português (Brasil)"], ["dutch", "Nederlands"], ["danish", "Dansk"], ["finnish", "Suomi"], ["norwegian", "Norsk"], ["swedish", "Svenska"], ["polish", "Polski"], ["russian", "Русский"], ["turkish", "Türkçe"], ["japanese", "日本語"], ["korean", "한국어"], ["chinese", "繁體中文"], ["chinese_s", "简体中文"], ["arabic", "العربية"]], there = { at = "art/cache/lang_{}_text.xpps", over = 1000 } },
+    { label = "Language", key = "game.language", default = "auto", choices = [["auto", "Automatic"], ["english", "English"], ["british", "English (UK)"], ["french", "Français"], ["quebecois", "Français (Canada)"], ["german", "Deutsch"], ["italian", "Italiano"], ["spanish", "Español (España)"], ["latino", "Español (Latinoamérica)"], ["portuguese", "Português (Portugal)"], ["brazilian", "Português (Brasil)"], ["dutch", "Nederlands"], ["danish", "Dansk"], ["finnish", "Suomi"], ["norwegian", "Norsk"], ["swedish", "Svenska"], ["polish", "Polski"], ["russian", "Русский"], ["turkish", "Türkçe"], ["japanese", "日本語"], ["korean", "한국어"], ["chinese", "繁體中文"], ["chinese_s", "简体中文"], ["arabic", "العربية"]], there = { at = "art/cache/lang_{}_text.xpps", over = 1000 }, hint = "The language of voices, subtitles and menus.", restart = true },
 ]
 
 [[settings.pages]]
 name = "Display"
 rows = [
-    { label = "Window Mode", key = "display.window", default = "borderless", choices = [["windowed", "Windowed"], ["borderless", "Borderless"], ["exclusive", "Fullscreen"]] },
-    { label = "Monitor", key = "display.monitor", kind = "monitor", idle = [{ lacks = "screens", says = "You have only one screen." }] },
-    { label = "Resolution", key = "display.resolution", kind = "resolution", default = "display", usual = true },
-    { label = "Refresh Rate", key = "display.refresh_rate", kind = "refresh-rate", default = "display", idle = [{ key = "display.window", not = ["exclusive"], says = "Only used in Fullscreen." }] },
-    { label = "Frame Rate Limit", key = "display.frame_limit", kind = "frame-rate", default = "display", offers = [30, 60, 90, 120, 144, 165, 240], choices = [["display", "Match Screen"], ["none", "Unlimited"]], own = { range = [20, 1000] } },
+    { label = "Window Mode", key = "display.window", default = "borderless", choices = [["windowed", "Windowed"], ["borderless", "Borderless"], ["exclusive", "Fullscreen"]], hint = "Alt+Enter switches between a window and the whole screen." },
+    { label = "Monitor", key = "display.monitor", kind = "monitor", idle = [{ lacks = "screens", says = "You have only one screen." }], hint = "The screen the game is on." },
+    { label = "Resolution", key = "display.resolution", kind = "resolution", default = "display", usual = true, hint = "Automatic matches your screen." },
+    { label = "Refresh Rate", key = "display.refresh_rate", kind = "refresh-rate", default = "display", idle = [{ key = "display.window", not = ["exclusive"], says = "Only used in Fullscreen." }], hint = "How often your screen shows a new picture." },
+    { label = "Frame Rate Limit", key = "display.frame_limit", kind = "frame-rate", default = "display", offers = [30, 60, 90, 120, 144, 165, 240], choices = [["display", "Match Screen"], ["none", "Unlimited"]], own = { range = [20, 1000] }, hint = "The highest FPS the game may reach, frames in between included." },
     { label = "V-Sync", key = "display.v_sync", default = "off", choices = [["on", "On"], ["fast", "Fast"], ["off", "Off"]], hint = "Stops screen tearing. Off reacts fastest." },
     { label = "Frames In Between", key = "display.pictures_between", default = "auto", choices = [["off", "Off"], ["auto", "Automatic"], ["2x", "2x"], ["3x", "3x"], ["4x", "4x"]], hint = "Extra real frames drawn by the graphics card. Automatic adds them when it has power to spare." },
     { label = "Low Latency", key = "display.low_latency", default = "on", choices = [["off", "Off"], ["on", "On"], ["reflex", "NVIDIA Reflex"], ["boost", "Reflex + Boost"], ["antilag", "AMD Anti-Lag 2"]], needs = { reflex = "reflex", boost = "reflex", antilag = "anti-lag" }, hint = "Makes the game react faster to what you press." },
-    { label = "HDR", key = "display.hdr", kind = "switch", default = "on", idle = [{ lacks = "hdr", says = "Turn on HDR in your system's display settings first." }] },
-    { label = "HDR Brightness", key = "display.hdr_brightness", kind = "number", default = "desktop", choices = [["desktop", "Match Desktop"]], offers = [75, 100, 125, 150, 200, 250, 300, 400], unit = " nits", idle = [{ lacks = "hdr", says = "Turn on HDR in your system's display settings first." }, { key = "display.hdr", is = ["off"], says = "Only used with HDR." }] },
+    { label = "HDR", key = "display.hdr", kind = "switch", default = "on", idle = [{ lacks = "hdr", says = "Turn on HDR in your system's display settings first." }], hint = "Brighter lights and richer colors on an HDR screen." },
+    { label = "HDR Brightness", key = "display.hdr_brightness", kind = "number", default = "desktop", choices = [["desktop", "Match Desktop"]], offers = [75, 100, 125, 150, 200, 250, 300, 400], unit = " nits", idle = [{ lacks = "hdr", says = "Turn on HDR in your system's display settings first." }, { key = "display.hdr", is = ["off"], says = "Only used with HDR." }], hint = "The brightness of white in HDR." },
 ]
 
 [[settings.pages]]
 name = "Graphics"
 rows = [
-    { label = "Upscaling", key = "graphics.upscaling", default = "off", choices = [["off", "Off"], ["dlss", "NVIDIA DLSS"], ["fsr", "AMD FSR"], ["xess", "Intel XeSS"]], needs = { dlss = "dlss", fsr = "fsr", xess = "xess" } },
+    { label = "Upscaling", key = "graphics.upscaling", default = "off", choices = [["off", "Off"], ["dlss", "NVIDIA DLSS"], ["fsr", "AMD FSR"], ["xess", "Intel XeSS"]], needs = { dlss = "dlss", fsr = "fsr", xess = "xess" }, hint = "Raises the FPS by rendering fewer pixels and filling in the rest. Also smooths edges." },
     { label = "Upscaling Quality", key = "graphics.upscaling_quality", default = "quality", choices = [["native", "Native AA"], ["quality", "Quality"], ["balanced", "Balanced"], ["performance", "Performance"], ["ultra_performance", "Ultra Performance"]], idle = [{ key = "graphics.upscaling", is = ["off"], says = "Only used with Upscaling." }], hint = "Native AA renders at full resolution and looks best. Ultra Performance is fastest." },
-    { label = "Render Scale", key = "graphics.render_scale", kind = "number", default = "100", offers = [200, 150, 125, 100, 90, 80, 70, 60, 50], unit = " %", named = { 100 = "100 % (Native)", 200 = "200 % (Supersampling)" }, idle = [{ key = "graphics.upscaling", not = ["off"], says = "Only used without Upscaling." }] },
-    { label = "Quality Preset", kind = "preset", choices = [["low", "Low"], ["game", "Original (PS4)"], ["high", "High"], ["highest", "Max"]], sets = { low = { "graphics.texture_filtering" = "game", "graphics.shadows" = "low", "graphics.shadow_distance" = "60", "graphics.detail_distance" = "70" }, game = { "graphics.texture_filtering" = "game", "graphics.shadows" = "game", "graphics.shadow_distance" = "100", "graphics.detail_distance" = "100" }, high = { "graphics.texture_filtering" = "16x", "graphics.shadows" = "high", "graphics.shadow_distance" = "100", "graphics.detail_distance" = "100" }, highest = { "graphics.texture_filtering" = "16x", "graphics.shadows" = "highest", "graphics.shadow_distance" = "200", "graphics.detail_distance" = "200" } } },
-    { label = "Texture Quality", key = "graphics.texture_detail", default = "game", choices = [["reduced", "Low"], ["game", "Original (PS4)"]], hint = "Low uses less VRAM." },
-    { label = "Texture Filtering", key = "graphics.texture_filtering", default = "game", choices = [["game", "Original (PS4)"], ["4x", "4x"], ["8x", "8x"], ["16x", "16x"]] },
-    { label = "Shadow Quality", key = "graphics.shadows", default = "game", choices = [["low", "Low"], ["game", "Original (PS4)"], ["high", "High"], ["highest", "Max"]] },
-    { label = "Shadow Distance", key = "graphics.shadow_distance", kind = "number", default = "100", offers = [50, 75, 100, 150, 200, 250, 300], unit = " %", named = { 100 = "100 % (Original)" } },
-    { label = "Detail Distance", key = "graphics.detail_distance", kind = "number", default = "100", offers = [50, 75, 100, 150, 200, 250, 300], unit = " %", named = { 100 = "100 % (Original)" } },
-    { label = "Ray-Traced Shadows", key = "graphics.ray_traced_shadows", default = "off", choices = [["off", "Off"], ["near", "Nearby Only"], ["on", "Everywhere"]], idle = [{ lacks = "ray-tracing", says = "This graphics card has no ray tracing." }] },
-    { label = "Ray-Traced AO", key = "graphics.ray_traced_occlusion", kind = "switch", default = "off", idle = [{ lacks = "ray-tracing", says = "This graphics card has no ray tracing." }] },
-    { label = "Field of View", key = "graphics.field_of_view", kind = "number", default = "70", offers = [60, 65, 70, 75, 80, 85, 90, 95, 100, 105, 110], named = { 70 = "70 (Original)" } },
-    { label = "Camera Distance", key = "graphics.camera_distance", kind = "number", default = "100", offers = [50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 175, 200], unit = " %", named = { 100 = "100 % (Original)" } },
+    { label = "Render Scale", key = "graphics.render_scale", kind = "number", default = "100", offers = [200, 150, 125, 100, 90, 80, 70, 60, 50], unit = " %", named = { 100 = "100 % (Native)", 200 = "200 % (Supersampling)" }, idle = [{ key = "graphics.upscaling", not = ["off"], says = "Only used without Upscaling." }], hint = "Higher is sharper, lower is faster." },
+    { label = "Quality Preset", kind = "preset", choices = [["low", "Low"], ["game", "Original (PS4)"], ["high", "High"], ["highest", "Max"]], sets = { low = { "graphics.texture_filtering" = "game", "graphics.shadows" = "low", "graphics.shadow_distance" = "60", "graphics.detail_distance" = "70" }, game = { "graphics.texture_filtering" = "game", "graphics.shadows" = "game", "graphics.shadow_distance" = "100", "graphics.detail_distance" = "100" }, high = { "graphics.texture_filtering" = "16x", "graphics.shadows" = "high", "graphics.shadow_distance" = "100", "graphics.detail_distance" = "100" }, highest = { "graphics.texture_filtering" = "16x", "graphics.shadows" = "highest", "graphics.shadow_distance" = "200", "graphics.detail_distance" = "200" } }, hint = "Sets textures, shadows and detail together." },
+    { label = "Texture Quality", key = "graphics.texture_detail", default = "game", choices = [["reduced", "Low"], ["game", "Original (PS4)"]], hint = "Low uses less VRAM.", restart = true },
+    { label = "Texture Filtering", key = "graphics.texture_filtering", default = "game", choices = [["game", "Original (PS4)"], ["4x", "4x"], ["8x", "8x"], ["16x", "16x"]], hint = "Keeps textures sharp at an angle, such as roads." },
+    { label = "Shadow Quality", key = "graphics.shadows", default = "game", choices = [["low", "Low"], ["game", "Original (PS4)"], ["high", "High"], ["highest", "Max"]], hint = "How sharp shadows are." },
+    { label = "Shadow Distance", key = "graphics.shadow_distance", kind = "number", default = "100", offers = [50, 75, 100, 150, 200, 250, 300], unit = " %", named = { 100 = "100 % (Original)" }, hint = "How far away shadows are drawn." },
+    { label = "Detail Distance", key = "graphics.detail_distance", kind = "number", default = "100", offers = [50, 75, 100, 150, 200, 250, 300], unit = " %", named = { 100 = "100 % (Original)" }, hint = "How far away objects keep their detail." },
+    { label = "Ray-Traced Shadows", key = "graphics.ray_traced_shadows", default = "off", choices = [["off", "Off"], ["near", "Nearby Only"], ["on", "Everywhere"]], idle = [{ lacks = "ray-tracing", says = "This graphics card has no ray tracing." }], hint = "More realistic shadows from the sun. Needs a fast graphics card." },
+    { label = "Ray-Traced AO", key = "graphics.ray_traced_occlusion", kind = "switch", default = "off", idle = [{ lacks = "ray-tracing", says = "This graphics card has no ray tracing." }], hint = "More realistic shading in corners. Needs a fast graphics card." },
+    { label = "Field of View", key = "graphics.field_of_view", kind = "number", default = "70", offers = [60, 65, 70, 75, 80, 85, 90, 95, 100, 105, 110], named = { 70 = "70 (Original)" }, hint = "How much you see at once." },
+    { label = "Camera Distance", key = "graphics.camera_distance", kind = "number", default = "100", offers = [50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 175, 200], unit = " %", named = { 100 = "100 % (Original)" }, hint = "How far the camera stays behind you." },
 ]
 
 [[settings.pages]]
 name = "Effects"
 rows = [
-    { label = "Sharpening", key = "graphics.sharpening", kind = "number", default = "0", offers = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100], unit = " %", named = { 0 = "Off" } },
-    { label = "Motion Blur", key = "graphics.motion_blur", kind = "number", default = "100", offers = [0, 25, 50, 75, 100], unit = " %", named = { 0 = "Off" } },
-    { label = "Depth of Field", key = "graphics.depth_of_field", kind = "number", default = "100", offers = [0, 25, 50, 75, 100], unit = " %", named = { 0 = "Off" } },
-    { label = "Bloom", key = "graphics.bloom", kind = "number", default = "100", offers = [0, 25, 50, 75, 100, 125, 150], unit = " %", named = { 0 = "Off" } },
-    { label = "Lens Flares", key = "graphics.lens_flares", kind = "number", default = "100", offers = [0, 25, 50, 75, 100], unit = " %", named = { 0 = "Off" } },
-    { label = "Vignette", key = "graphics.vignette", kind = "number", default = "100", offers = [0, 25, 50, 75, 100], unit = " %", named = { 0 = "Off" } },
-    { label = "Film Grain", key = "graphics.film_grain", kind = "number", default = "100", offers = [0, 25, 50, 75, 100], unit = " %", named = { 0 = "Off" } },
+    { label = "Sharpening", key = "graphics.sharpening", kind = "number", default = "0", offers = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100], unit = " %", named = { 0 = "Off" }, hint = "Makes the picture crisper." },
+    { label = "Motion Blur", key = "graphics.motion_blur", kind = "number", default = "100", offers = [0, 25, 50, 75, 100], unit = " %", named = { 0 = "Off" }, hint = "Blurs fast movement." },
+    { label = "Depth of Field", key = "graphics.depth_of_field", kind = "number", default = "100", offers = [0, 25, 50, 75, 100], unit = " %", named = { 0 = "Off" }, hint = "Blurs what is out of focus." },
+    { label = "Bloom", key = "graphics.bloom", kind = "number", default = "100", offers = [0, 25, 50, 75, 100, 125, 150], unit = " %", named = { 0 = "Off" }, hint = "A glow around bright lights." },
+    { label = "Lens Flares", key = "graphics.lens_flares", kind = "number", default = "100", offers = [0, 25, 50, 75, 100], unit = " %", named = { 0 = "Off" }, hint = "Reflections of bright lights in the lens." },
+    { label = "Vignette", key = "graphics.vignette", kind = "number", default = "100", offers = [0, 25, 50, 75, 100], unit = " %", named = { 0 = "Off" }, hint = "Darker corners of the picture." },
+    { label = "Film Grain", key = "graphics.film_grain", kind = "number", default = "100", offers = [0, 25, 50, 75, 100], unit = " %", named = { 0 = "Off" }, hint = "Fine noise over the picture." },
 ]
 
 [[settings.pages]]
 name = "Audio"
 rows = [
-    { label = "Volume", key = "sound.volume", kind = "number", default = "100", offers = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100], unit = " %" },
-    { label = "Audio Device", key = "sound.device", kind = "sound-device" },
-    { label = "Speaker Setup", key = "sound.speakers", default = "auto", choices = [["auto", "Automatic"], ["stereo", "Stereo"], ["surround", "Surround"]] },
+    { label = "Volume", key = "sound.volume", kind = "number", default = "100", offers = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100], unit = " %", hint = "How loud the game is." },
+    { label = "Audio Device", key = "sound.device", kind = "sound-device", hint = "Where the sound comes out." },
+    { label = "Speaker Setup", key = "sound.speakers", default = "auto", choices = [["auto", "Automatic"], ["stereo", "Stereo"], ["surround", "Surround"]], hint = "Automatic matches your audio device." },
     { label = "Controller Sounds", key = "sound.controller", kind = "switch", default = "on", hint = "Plays the sounds meant for the PS4 controller's speaker." },
-    { label = "Mute in Background", key = "sound.mute_behind", kind = "switch", default = "on", idle = [{ key = "game.hold_behind", is = ["on"], says = "The game already pauses in the background." }] },
+    { label = "Mute in Background", key = "sound.mute_behind", kind = "switch", default = "on", idle = [{ key = "game.hold_behind", is = ["on"], says = "The game already pauses in the background." }], hint = "Mutes the game while another window is in front." },
 ]
 
 [[settings.pages]]
 name = "Interface"
 rows = [
-    { label = "HUD Size", key = "game.hud_size", kind = "number", default = "100", offers = [50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150], unit = " %" },
+    { label = "HUD Size", key = "game.hud_size", kind = "number", default = "100", offers = [50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150], unit = " %", hint = "The size of the HUD." },
     { label = "HUD Width", key = "game.hud_width", kind = "number", default = "100", offers = [0, 25, 50, 75, 100], unit = " %", named = { 0 = "Centered", 100 = "Full Width" }, idle = [{ lacks = "wide", says = "Only used on an ultrawide screen." }], hint = "How far the HUD spreads out on an ultrawide screen." },
     { label = "HUD Edge Distance", key = "game.hud_edges", kind = "number", default = "0", offers = [0, 2, 4, 6, 8, 10, 15, 20], unit = " %", hint = "How far the HUD stays from the edges of the screen." },
-    { label = "Menu Size", key = "game.menu_size", kind = "number", default = "100", offers = [70, 80, 90, 100], unit = " %" },
-    { label = "Performance Overlay", key = "display.overlay", default = "off", choices = [["off", "Off"], ["rate", "FPS Only"], ["all", "Detailed"]] },
-    { label = "Skip Intro Logos", key = "game.skip_logos", kind = "switch", default = "off" },
-    { label = "Pause in Background", key = "game.hold_behind", kind = "switch", default = "off" },
+    { label = "Menu Size", key = "game.menu_size", kind = "number", default = "100", offers = [70, 80, 90, 100], unit = " %", hint = "The size of the menus." },
+    { label = "Performance Overlay", key = "display.overlay", default = "off", choices = [["off", "Off"], ["rate", "FPS Only"], ["all", "Detailed"]], hint = "Shows the FPS and more in the corner." },
+    { label = "Skip Intro Logos", key = "game.skip_logos", kind = "switch", default = "off", hint = "Starts at the title screen." },
+    { label = "Pause in Background", key = "game.hold_behind", kind = "switch", default = "off", hint = "Pauses the game while another window is in front." },
 ]
 
 [[settings.pages]]
 name = "Controls"
 rows = [
-    { label = "Mouse Sensitivity", key = "controls.mouse_sensitivity", kind = "number", default = "100", offers = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 175, 200, 250, 300, 400, 500], unit = " %" },
-    { label = "Vertical Sensitivity", key = "controls.mouse_sensitivity_up_down", kind = "number", default = "same", choices = [["same", "Same as Above"]], offers = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 175, 200, 250, 300, 400, 500], unit = " %" },
-    { label = "Invert Mouse X", key = "controls.mouse_invert_sideways", kind = "switch", default = "off" },
-    { label = "Invert Mouse Y", key = "controls.mouse_invert_up_down", kind = "switch", default = "off" },
+    { label = "Mouse Sensitivity", key = "controls.mouse_sensitivity", kind = "number", default = "100", offers = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 175, 200, 250, 300, 400, 500], unit = " %", hint = "How fast the mouse turns the camera." },
+    { label = "Vertical Sensitivity", key = "controls.mouse_sensitivity_up_down", kind = "number", default = "same", choices = [["same", "Same as Above"]], offers = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 175, 200, 250, 300, 400, 500], unit = " %", hint = "How fast the mouse looks up and down." },
+    { label = "Invert Mouse X", key = "controls.mouse_invert_sideways", kind = "switch", default = "off", hint = "Moving the mouse right looks left." },
+    { label = "Invert Mouse Y", key = "controls.mouse_invert_up_down", kind = "switch", default = "off", hint = "Moving the mouse forward looks down." },
     { label = "Button Prompts", key = "game.prompts", default = "auto", choices = [["auto", "Automatic"], ["keyboard", "Keyboard & Mouse"], ["xbox", "Xbox"], ["playstation", "PlayStation"]], hint = "The buttons the game shows. Automatic follows what you play with." },
 ]
 
 [[settings.pages]]
 name = "Saves"
 rows = [
-    { label = "Backups to Keep", key = "saves.backups", kind = "number", default = "20", choices = [["none", "Off"]], offers = [5, 10, 20, 50, 100] },
+    { label = "Backups to Keep", key = "saves.backups", kind = "number", default = "20", choices = [["none", "Off"]], offers = [5, 10, 20, 50, 100], hint = "How many backups to keep." },
 ]
 
 [keys]
@@ -191,24 +191,24 @@ buttons = "controller.{}"
 names = "iss"
 pad = [["A", "A"], ["B", "B"], ["X", "X"], ["Y", "Y"], ["LB", "LB"], ["RB", "RB"], ["LT", "LT"], ["RT", "RT"], ["LS", "LS"], ["RS", "RS"], ["Start", "Menu"], ["Back", "View"], ["Up", "D-pad Up"], ["Down", "D-pad Down"], ["Left", "D-pad Left"], ["Right", "D-pad Right"], ["Share", "Share"], ["Touchpad", "Touchpad"], ["Paddle1", "Paddle 1"], ["Paddle2", "Paddle 2"], ["Paddle3", "Paddle 3"], ["Paddle4", "Paddle 4"]]
 controls = [
-    { id = "move_forward", label = "Move Forward", keys = "W" },
-    { id = "move_back", label = "Move Back", keys = "S" },
-    { id = "move_left", label = "Move Left", keys = "A" },
-    { id = "move_right", label = "Move Right", keys = "D" },
-    { id = "main_attack", label = "Main Attack", keys = "Mouse1", pad = "RT" },
-    { id = "zoom", label = "Zoom", keys = "Mouse2", pad = "LT" },
-    { id = "heavy_attack", label = "Heavy Attack", keys = "R, Mouse3", pad = "RB" },
-    { id = "stasis", label = "Stasis Attack", keys = "Q", pad = "LB" },
-    { id = "jump", label = "Jump", keys = "Space", pad = "A" },
-    { id = "dash", label = "Dash", keys = "Shift", pad = "B" },
-    { id = "melee", label = "Melee", keys = "F", pad = "X" },
-    { id = "finisher", label = "Melee Finisher", keys = "T", pad = "Y" },
-    { id = "interact", label = "Interact", keys = "E", pad = "Back, Touchpad" },
-    { id = "singularity", label = "Neon Singularity", keys = "X, Down", pad = "Down" },
-    { id = "ping", label = "Ping", keys = "Tab", pad = "LS" },
-    { id = "pause", label = "Pause Menu", keys = "Escape", pad = "Start" },
-    { id = "up", label = "D-pad Up", keys = "G, Up", pad = "Up" },
-    { id = "left", label = "D-pad Left", keys = "Left", pad = "Left" },
-    { id = "right", label = "D-pad Right", keys = "Right", pad = "Right" },
-    { id = "right_stick", label = "Right Stick (Press)", keys = "C", pad = "RS" },
+    { id = "move_forward", label = "Move Forward", keys = "W", hint = "Walks, runs and climbs." },
+    { id = "move_back", label = "Move Back", keys = "S", hint = "Walks, runs and climbs." },
+    { id = "move_left", label = "Move Left", keys = "A", hint = "Walks, runs and climbs." },
+    { id = "move_right", label = "Move Right", keys = "D", hint = "Walks, runs and climbs." },
+    { id = "main_attack", label = "Main Attack", keys = "Mouse1", pad = "RT", hint = "Shoots where you aim." },
+    { id = "zoom", label = "Zoom", keys = "Mouse2", pad = "LT", hint = "Aims closer while held." },
+    { id = "heavy_attack", label = "Heavy Attack", keys = "R, Mouse3", pad = "RB", hint = "Fires a strong shot." },
+    { id = "stasis", label = "Stasis Attack", keys = "Q", pad = "LB", hint = "Holds enemies in the air." },
+    { id = "jump", label = "Jump", keys = "Space", pad = "A", hint = "Jumps. Hold it in the air to glide." },
+    { id = "dash", label = "Dash", keys = "Shift", pad = "B", hint = "Dashes. Hold it for light speed." },
+    { id = "melee", label = "Melee", keys = "F", pad = "X", hint = "Hits nearby enemies." },
+    { id = "finisher", label = "Melee Finisher", keys = "T", pad = "Y", hint = "Finishes off a nearby enemy." },
+    { id = "interact", label = "Interact", keys = "E", pad = "Back, Touchpad", hint = "Drains neon. Also works as the touchpad." },
+    { id = "singularity", label = "Neon Singularity", keys = "X, Down", pad = "Down", hint = "Your strongest attack, once charged." },
+    { id = "ping", label = "Ping", keys = "Tab", pad = "LS", hint = "Shows what is nearby and where to go." },
+    { id = "pause", label = "Pause Menu", keys = "Escape", pad = "Start", hint = "Map, upgrades and options." },
+    { id = "up", label = "D-pad Up", keys = "G, Up", pad = "Up", hint = "Starts missions, races and graffiti." },
+    { id = "left", label = "D-pad Left", keys = "Left", pad = "Left", hint = "Used where the game asks for it." },
+    { id = "right", label = "D-pad Right", keys = "Right", pad = "Right", hint = "Used where the game asks for it." },
+    { id = "right_stick", label = "Right Stick (Press)", keys = "C", pad = "RS", hint = "Used where the game asks for it." },
 ]

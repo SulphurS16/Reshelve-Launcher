@@ -1,21 +1,30 @@
 Game	Oyun
 Language	Dil
+The language of the menus and texts.	Menülerin ve metinlerin dili.
 Automatic	Otomatik
 Subtitles	Altyazılar
+The language of the subtitles.	Altyazıların dili.
 Same as Above	Üsttekiyle Aynı
 Voices	Sesler
+The language the characters speak.	Karakterlerin konuştuğu dil.
 Display	Ekran
 Window Mode	Ekran Modu
+Alt+Enter switches between a window and the whole screen.	Alt+Enter ile pencere ve tam ekran arasında geçiş yapabilirsin.
 Windowed	Pencereli
 Borderless	Kenarlıksız
 Fullscreen	Tam Ekran
 Monitor	Monitör
+The screen the game is on.	Oyunun açılacağı ekran.
 You have only one screen.	Sadece bir monitör bağlı.
 Resolution	Çözünürlük
+Automatic matches your screen.	Otomatik, ekranının çözünürlüğünü kullanır.
 Refresh Rate	Yenileme Hızı
+How often your screen shows a new picture.	Ekranının görüntüyü ne sıklıkla yenilediği.
 Only used in Fullscreen.	Sadece Tam Ekran modunda kullanılır.
 Aspect Ratio	En boy oranı
+The shape of the picture.	Görüntünün genişlik ve yükseklik oranı.
 Frame Rate Limit	FPS Sınırı
+The highest FPS the game may reach, frames in between included.	Oyunun ulaşabileceği en yüksek FPS, Frames In Between dahil.
 Match Screen	Ekranla Aynı
 Unlimited	Sınırsız
 Custom	Özel
@@ -32,6 +41,7 @@ Low Latency	Low Latency
 Makes the game react faster to what you press.	Oyunun bastığın tuşlara daha hızlı tepki vermesini sağlar.
 Graphics	Grafik
 Upscaling	Upscaling
+Raises the FPS by rendering fewer pixels and filling in the rest. Also smooths edges.	Oyunu düşük çözünürlükte çizip görüntüyü büyüterek FPS'yi artırır. Kenarları da yumuşatır.
 Upscaling Quality	Upscaling Kalitesi
 Native AA renders at full resolution and looks best. Ultra Performance is fastest.	Native AA tam çözünürlükte çalışır ve en iyi görüntüyü verir. En hızlısı Ultra Performance.
 Native AA	Native AA
@@ -41,6 +51,7 @@ Performance	Performance
 Ultra Performance	Ultra Performance
 Only used with Upscaling.	Sadece Upscaling açıkken kullanılır.
 Render Scale	Render Scale
+Higher is sharper, lower is faster.	Yükselttikçe görüntü netleşir, düşürdükçe FPS artar.
 Visual Mode	Görsel mod
 {} % (Native)	%{} (Native)
 {} % (Supersampling)	%{} (Supersampling)
@@ -50,7 +61,9 @@ The AI model DLSS uses. Default leaves the choice to NVIDIA.	DLSS'in kullandığ
 Default	Varsayılan
 Only used with DLSS.	Sadece DLSS açıkken kullanılır.
 Anti-Aliasing	Anti-Aliasing
+Smooths jagged edges.	Tırtıklı kenarları yumuşatır.
 Quality Preset	Grafik Ön Ayarı
+Sets textures, shadows and detail together.	Doku, gölge ve detay ayarlarını tek seferde değiştirir.
 Low	Düşük
 Original (PS5)	Orijinal (PS5)
 High	Yüksek
@@ -58,31 +71,45 @@ Max	Maksimum
 Texture Quality	Doku Kalitesi
 Low uses less VRAM.	Düşük ayar daha az VRAM kullanır.
 Texture Filtering	Doku Filtreleme
+Keeps textures sharp at an angle.	Açılı görülen dokuları keskin tutar.
 Shadow Quality	Gölge Kalitesi
+How sharp shadows are.	Gölgelerin ne kadar net görüneceği.
 Shadow Distance	Gölge Mesafesi
+How far away shadows are drawn.	Gölgelerin ne kadar uzaktan görüneceği.
 {} % (Original)	%{} (Orijinal)
 Detail Distance	Detay Mesafesi
+How far away objects keep their detail.	Nesnelerin ne kadar uzaktan detaylı görüneceği.
 Geometry Detail	Geometri ayrıntısı
 How finely stone and walls are shaped.	Taşların ve duvarların ne kadar ince işlendiği.
 Field of View	Görüş Alanı
+How much you see at once.	Ekranda ne kadar geniş bir alan göreceğin.
 {} (Original)	{} (Orijinal)
 Camera Distance	Kamera Mesafesi
+How far the camera stays behind you.	Kameranın karakterden ne kadar uzakta duracağı.
 Effects	Efektler
 Sharpening	Keskinleştirme
+Makes the picture crisper.	Görüntüyü daha net gösterir.
 Depth of Field	Alan Derinliği
+Blurs what is out of focus.	Odak dışında kalanları bulanıklaştırır.
 Bloom	Bloom
+A glow around bright lights.	Parlak ışıkların çevresine ışıltı ekler.
 Vignette	Vinyet
+Darker corners of the picture.	Görüntünün köşelerini karartır.
 Audio	Ses
 Audio Device	Ses Cihazı
+Where the sound comes out.	Sesin çıkacağı cihaz.
 Speaker Setup	Hoparlör Düzeni
+Automatic matches your audio device.	Otomatik, ses cihazına göre ayarlanır.
 Headphones	Kulaklık
 Stereo	Stereo
 5.1 Surround	5.1 Surround
 7.1 Surround	7.1 Surround
 Mute in Background	Arka Planda Sesi Kapat
+Mutes the game while another window is in front.	Başka bir pencereye geçtiğinde oyunun sesini kapatır.
 The game already pauses in the background.	Oyun arka planda zaten duraklatılıyor.
 Interface	Arayüz
 HUD Size	HUD Boyutu
+The size of the HUD.	HUD'un boyutu.
 HUD Width	HUD Genişliği
 How far the HUD spreads out on an ultrawide screen.	Ultra geniş ekranda HUD'un yanlara ne kadar açılacağı.
 Full Width	Tam Genişlik
@@ -90,24 +117,34 @@ Only used on an ultrawide screen.	Sadece ultra geniş ekranda kullanılır.
 HUD Edge Distance	HUD Kenar Boşluğu
 How far the HUD stays from the edges of the screen.	HUD'un ekran kenarlarına olan mesafesi.
 Menu Size	Menü Boyutu
+The size of the menus.	Menülerin boyutu.
 Performance Overlay	Performans Overlay'i
+Shows the FPS and more in the corner.	Ekranın köşesinde FPS ve diğer bilgileri gösterir.
 FPS Only	Sadece FPS
 Detailed	Detaylı
 Skip Intro Logos	Açılış Logolarını Geç
+Starts at the title screen.	Oyun doğrudan başlangıç ekranında açılır.
 Pause in Background	Arka Planda Duraklat
+Pauses the game while another window is in front.	Başka bir pencereye geçtiğinde oyunu duraklatır.
 Controls	Kontroller
 Mouse Sensitivity	Fare Hassasiyeti
+How fast the mouse turns the camera.	Farenin kamerayı ne kadar hızlı döndüreceği.
 Vertical Sensitivity	Dikey Hassasiyet
+How fast the mouse looks up and down.	Fareyle yukarı ve aşağı bakma hızı.
 Invert Mouse X	Fare X Eksenini Ters Çevir
+Moving the mouse right looks left.	Fareyi sağa çekince kamera sola döner.
 Invert Mouse Y	Fare Y Eksenini Ters Çevir
+Moving the mouse forward looks down.	Fareyi ileri itince kamera aşağı bakar.
 Button Prompts	Tuş Simgeleri
 The buttons the game shows. Automatic follows what you play with.	Oyunda gösterilen tuşlar. Otomatik, kullandığın cihaza göre değişir.
 Keyboard & Mouse	Klavye ve Fare
 Saves	Kayıtlar
 Save Folder	Kayıt Klasörü
+Where your saves are kept.	Kayıtlarının tutulduğu yer.
 Documents	Belgeler
 Saved Games Folder	Sistem Kayıt Klasörü
 Backups to Keep	Kayıt Yedekleri
+How many backups to keep.	Kaç yedek saklanacağı.
 Move Forward	İleri Git
 Move Back	Geri Git
 Move Left	Sola Git
@@ -149,22 +186,33 @@ Another program is blocking the game. Close overlays and try again.	Başka bir p
 The game needs Vulkan 1.3. Updating your graphics driver may help.	Oyun Vulkan 1.3 gerektiriyor. Ekran kartı sürücünü güncellemek işe yarayabilir.
 The game couldn't start. The logs show what happened.	Oyun açılamadı. Nedenini loglarda görebilirsin.
 The game crashed. The logs show what happened.	Oyun çöktü. Nedenini loglarda görebilirsin.
+Hidden Trophies	Gizli Kupalar
+Shows the names of hidden trophies.	Gizli kupaların adlarını gösterir.
+Brighter lights and richer colors on an HDR screen.	HDR ekranlarda daha parlak ışıklar ve daha zengin renkler.
 Turn on HDR in your system's display settings first.	Önce sisteminin ekran ayarlarından HDR'yi aç.
 HDR Brightness	HDR Parlaklığı
+The brightness of white in HDR.	HDR'de beyazın ne kadar parlak görüneceği.
 Match Desktop	Masaüstüyle Aynı
 Only used with HDR.	Sadece HDR açıkken kullanılır.
 Original (PS4)	Orijinal (PS4)
 Foliage Distance	Bitki Örtüsü Uzaklığı
+How far away grass and plants are drawn.	Çimlerin ve bitkilerin ne kadar uzaktan görüneceği.
 Ray-Traced Shadows	Ray Tracing Gölgeleri
+More realistic shadows from the sun. Needs a fast graphics card.	Daha gerçekçi güneş gölgeleri. Güçlü bir ekran kartı gerektirir.
 This graphics card has no ray tracing.	Bu ekran kartı ray tracing desteklemiyor.
 Ray-Traced AO	Ray Tracing AO
+More realistic shading in corners. Needs a fast graphics card.	Köşelerde daha gerçekçi gölgelendirme. Güçlü bir ekran kartı gerektirir.
 Motion Blur	Hareket Bulanıklığı
+Blurs fast movement.	Hızlı hareketleri bulanıklaştırır.
 Film Grain	Film Greni
+Fine noise over the picture.	Görüntüye ince bir kumlanma ekler.
 Volume	Ses Seviyesi
+How loud the game is.	Oyunun genel ses seviyesi.
 Centered	Ortada
 Cutscene Bars	Sinematik Şeritleri
 Black bars in cutscenes. Automatic hides them on an ultrawide screen.	Sinematiklerdeki siyah şeritler. Otomatik, ultra geniş ekranda gizler.
 Vibration	Titreşim
+How strongly the controller vibrates.	Kumandanın titreşim gücü.
 Stick Dead Zone	Çubuk Ölü Bölgesi
 How far a stick has to move before the game reacts.	Oyunun tepki vermesi için çubuğun ne kadar oynaması gerektiği.
 Jump, Confirm	Zıpla, Onayla
@@ -192,19 +240,29 @@ The game's files weren't found.	Oyun dosyaları bulunamadı.
 The port needs Shadow of the Colossus with update 1.01.	Port için Shadow of the Colossus ve 1.01 güncellemesi gerekiyor.
 The port can't write to its folder. The disk may be full.	Port kendi klasörüne yazamıyor. Disk dolu olabilir.
 This version of the game isn't supported yet. Please report it.	Oyunun bu sürümü henüz desteklenmiyor. Lütfen bize bildir.
+The language of voices, subtitles and menus.	Seslendirme, altyazı ve menü dili.
 Allow Overlays (Discord, Steam)	Overlaylere izin ver (Discord, Steam)
 Other programs may draw over the game. Turn it off if the game crashes.	Diğer programlar oyunun üzerine çizebilir. Oyun çökerse kapatın.
 {} nits (Original)	{} nits (Orijinal)
 Graphics Card	Ekran kartı
+The card that draws the game.	Oyunu çizen kart.
 Ambient Occlusion	Ambient Occlusion
+Soft shading in corners.	Köşelerde yumuşak gölge.
 Half Resolution	Yarım çözünürlük
 Full Resolution	Tam çözünürlük
 Chromatic Aberration	Renk sapması
+Color fringes in light shafts.	Işık huzmelerinde renk saçakları.
 Reflections	Yansımalar
+Reflections on water and wet surfaces.	Suda ve ıslak yüzeylerde yansımalar.
 Volumetric Fog	Hacimsel sis
+Fog that light shines through.	İçinden ışık geçen sis.
 Light Shafts	Işık huzmeleri
+Rays of light through mist and gaps.	Sis ve aralıklardan süzülen ışık huzmeleri.
 Mouse Look	Fareyle bakış
 The mouse turns the camera.	Fare kamerayı döndürür.
+Controller Layout	Kontrolcü Düzeni
+What the controller's buttons do.	Kontrolcü düğmelerinin ne yaptığı.
+Modern	Modern
 Extras	Ekstralar
 Trico's Drool	Trico'nun salyası
 Trico drools over the smell pots. Cut before release.	Trico koku küplerine salya akıtır. Çıkıştan önce kesildi.
@@ -214,17 +272,19 @@ E3 Slow Motion	E3 ağır çekim
 The jump at the collapsing bridge slows down as in the E3 demo.	Çöken köprüdeki atlayış E3 demosundaki gibi yavaşlar.
 Trico Plays	Trico oynar
 Trico now and then sniffs and paws the boy. Cut before release.	Trico arada bir çocuğu koklar ve patiler. Çıkıştan önce kesildi.
-Walk (Hold)	Yürü (Basılı tut)
-Jump (Triangle)	Sıçra (Üçgen)
-Grab (Circle)	Tutun (Daire)
-Crouch (Cross)	Eğil (Çarpı)
+Walk (Hold)	Yürü (Basılı Tut)
+Jump (Triangle)	Zıpla (Üçgen)
+Grab (Circle)	Tutun (Yuvarlak)
+Crouch (Cross)	Çömel (Çarpı)
 Throw (Square)	Fırlat (Kare)
 Pause / Back	Duraklat / Geri
 Options	Seçenekler
 Free the Mouse	Fareyi Serbest Bırak
+Keeps textures sharp at an angle, such as roads.	Yollar gibi açılı görünen dokuları net tutar.
 Nearby Only	Yakın Mesafe
 Everywhere	Her Yerde
 Lens Flares	Mercek Parlaması
+Reflections of bright lights in the lens.	Parlak ışıkların mercekteki yansımaları.
 Surround	Surround
 Main Attack	Ana Saldırı
 Zoom	Yaklaştır
@@ -236,6 +296,20 @@ Melee	Yakın Saldırı
 Karmic Actions	Karma Eylemleri
 Karmic Attack	Karma Saldırısı
 Scan	Çevreyi Tara
+Walks, runs and climbs.	Yürür, koşar ve tırmanır.
+Shoots where you aim.	Nişan aldığın yere ateş eder.
+Aims closer while held.	Basılı tutarsan yakından nişan alırsın.
+Fires a strong shot.	Güçlü bir atış yapar.
+Your power's special attack.	Kullandığın gücün özel saldırısı.
+Jumps. Hold it in the air to glide.	Sıçrar. Havada basılı tutarsan süzülürsün.
+Dashes. With neon, hold it for light speed.	Atılır. Neon gücünde basılı tutarsan Işık Hızında koşarsın.
+Hits nearby enemies.	Yakındaki düşmanlara vurur.
+Subdues or executes enemies on the ground.	Yerdeki düşmanları etkisiz hale getirir veya infaz eder.
+Drains power. Also works as the touchpad.	Güç kaynaklarını içine çeker, dokunmatik yüzeyin yerini tutar.
+Your strongest attack, once charged.	Dolduğunda kullanabileceğin en güçlü saldırı.
+Shows what is nearby and where to go.	Çevrende ne olduğunu ve nereye gideceğini gösterir.
+Map, upgrades and options.	Harita, geliştirmeler ve seçenekler.
+Used where the game asks for it.	Oyun istediğinde kullanılır.
 The port needs inFAMOUS Second Son with update 1.07.	Port için inFAMOUS Second Son ve 1.07 güncellemesi gerekiyor.
 Controller Sounds	Kontrolcü Sesleri
 Plays the sounds meant for the PS4 controller's speaker.	PS4 kontrolcüsünün hoparlörü için yapılmış sesleri çalar.
@@ -243,6 +317,11 @@ Stasis Attack	Stasis Saldırısı
 Melee Finisher	Yakın Dövüş Bitirişi
 Neon Singularity	Neon Tekilliği
 Ping	Tarama
+Holds enemies in the air.	Düşmanları havada tutar.
+Dashes. Hold it for light speed.	Atılır. Basılı tutarsan Işık Hızında koşarsın.
+Finishes off a nearby enemy.	Yakındaki bir düşmanın işini bitirir.
+Drains neon. Also works as the touchpad.	Neonu içine çeker, dokunmatik yüzeyin yerini tutar.
+Starts missions, races and graffiti.	Görevleri, yarışları ve grafitileri başlatır.
 The port needs inFAMOUS First Light with update 1.04.	Port için inFAMOUS First Light ve 1.04 güncellemesi gerekiyor.
 Space	Boşluk
 Enter	Enter
@@ -274,6 +353,7 @@ Mouse Button 4	Fare Tuşu 4
 Mouse Button 5	Fare Tuşu 5
 Wheel Up	Tekerlek Yukarı
 Wheel Down	Tekerlek Aşağı
+Needs a game restart.	Oyun yeniden başlatılınca geçerli olur.
 Automatic ({})	Otomatik ({})
 Match Screen ({})	Ekranla Aynı ({})
 {} (Super Ultrawide)	{} (Süper Ultra Geniş)
@@ -355,6 +435,9 @@ Start Menu Shortcut	Başlat Menüsü Kısayolu
 Support	Destekle
 Copy the game again.	Oyunu yeniden kopyala.
 The folder's path is too long. Copy the game again to a short one, such as {}.	Klasörün yolu çok uzun. Oyunu {} gibi kısa bir yola yeniden kopyala.
+Home|page	Ana Sayfa
+Games	Oyunlar
+What's New	Yenilikler
 Library	Kütüphane
 Open the Library	Kütüphaneyi Aç
 Close the Library	Kütüphaneyi Kapat
@@ -517,3 +600,21 @@ Big Screen	Büyük Ekran
 Remove Everything	Her Şeyi Kaldır
 Remove Everything the Launcher Put on This PC	Launcher'ın bu bilgisayara koyduğu her şeyi kaldır
 Version	Sürüm
+The folder that holds the game and its update.	Oyunun ve güncellemesinin bulunduğu klasör.
+The folder of update {}. Empty if the game folder holds it.	{} güncellemesinin klasörü. Oyun klasöründeyse boş kalır.
+Prepared once for your graphics card, so the game doesn't stutter.	Ekran kartın için bir kez hazırlanır, böylece oyun takılmaz.
+Where both are kept, on another drive if you like.	İkisinin de bulunduğu yer, istersen başka bir sürücüde.
+Installs new versions by itself while the game is closed.	Oyun kapalıyken yeni sürümleri kendiliğinden kurar.
+Starts the game from the desktop.	Oyunu masaüstünden başlatır.
+Starts the game from the Start menu.	Oyunu Başlat menüsünden başlatır.
+Puts the game into your Steam library. Close Steam first.	Oyunu Steam kütüphanene ekler. Önce Steam'i kapat.
+Dark or light colors.	Koyu veya açık renkler.
+The language of the launcher. Each game has its own.	Launcher'ın dili. Her oyunun kendi dili vardır.
+Where new games are installed.	Yeni oyunların kurulduğu yer.
+What the launcher does while you play.	Sen oynarken launcher'ın ne yapacağı.
+Full screen and everything larger, for a TV and a controller.	Tam ekran ve her şey daha büyük, TV ve kontrolcü için.
+Shows in Discord which game you are playing.	Hangi oyunu oynadığını Discord'da gösterir.
+Installs new versions of the launcher by itself.	Launcher'ın yeni sürümlerini kendiliğinden kurar.
+Opens the launcher from the desktop.	Launcher'ı masaüstünden açar.
+Opens the launcher from the Start menu.	Launcher'ı Başlat menüsünden açar.
+Puts the launcher into your Steam library. Close Steam first.	Launcher'ı Steam kütüphanene ekler. Önce Steam'i kapat.

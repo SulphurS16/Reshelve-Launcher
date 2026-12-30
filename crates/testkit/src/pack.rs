@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::AtomicBool;
 
 use ed25519_compact::KeyPair;
-use launcher_core::branding::{ID, NAME, UPDATE_KEY, version};
+use launcher_core::branding::{ID, NAME, UPDATE_KEY, release_name, version};
 use launcher_core::{find, own_update, package};
 use sha2::{Digest, Sha256};
 use zip::write::SimpleFileOptions;
@@ -116,7 +116,8 @@ pub fn pack(project: &Path, to: &Path) -> Done<Vec<PathBuf>> {
     let zip = z.finish().map_err(|e| e.to_string())?.into_inner();
     let signature = keys.sk.sign(&zip, None);
     let page = text(&docs.join("page.md"))?.replace("@VERSION@", v).replace("@CHANGES@", &changes).replace("@ZIP@", &hash(&zip));
-    let made = [(format!("{ID}-{v}.zip"), zip), (format!("{ID}-{v}.zip.sig"), signature.to_vec()), (format!("{ID}-{v}-page.md"), page.into_bytes())];
+    let name = format!("{}-{v}", release_name());
+    let made = [(format!("{name}.zip"), zip), (format!("{name}.zip.sig"), signature.to_vec()), (format!("{name}-page.md"), page.into_bytes())];
     let mut out = Vec::new();
     for (name, bytes) in made {
         let at = to.join(name);

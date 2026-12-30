@@ -18,6 +18,7 @@
 #! write downloads/empty/notes.txt | x
 size 1200 780
 wait "Demon's Souls, Ready" 20
+click "Demon's Souls, Ready"
 wait "Choose Game Folder"
 answer "downloads/empty"
 click "Choose Game Folder"

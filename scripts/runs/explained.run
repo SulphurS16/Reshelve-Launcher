@@ -1,0 +1,35 @@
+# Every setting says what it does while it is pointed at, in the words of the port's own launcher, also where it
+# does nothing as things are. It is in the line itself, and in a box under it where the line has no room.
+#! packages
+#! package {that} home/Games/{that}
+#! each Demon's Souls | regaliant | Geometry Detail | How finely stone and walls are shaped.
+#! each Shadow of the Colossus | sotc | Foliage Distance | How far away grass and plants are drawn.
+#! each The Last Guardian | tlg | Ambient Occlusion | Soft shading in corners.
+#! each inFAMOUS Second Son | iss | Texture Quality | Low uses less VRAM. Needs a game restart.
+#! each inFAMOUS First Light | ifl | Shadow Distance | How far away shadows are drawn.
+size 1200 1000
+wait "{this}, Ready" 20
+click "{this}, Ready"
+click "Settings"
+wait "Game Folder"
+hover "Shaders"
+wait "Prepared once for your graphics card, so the game doesn't stutter."
+shot folder
+click "Graphics"
+wait "Upscaling"
+hover "Upscaling"
+wait "Raises the FPS by rendering fewer pixels and filling in the rest. Also smooths edges."
+shot upscaling
+# One that does nothing without the upscaling.
+hover "Upscaling Quality"
+wait "Native AA renders at full resolution and looks best. Ultra Performance is fastest.*"
+expect "Only used with Upscaling."
+shot idle
+scroll -400
+hover "{third}"
+wait "{fourth}"
+shot its-own
+size 760 1000
+hover "Upscaling Quality"
+wait "Native AA renders at full resolution and looks best. Ultra Performance is fastest.*"
+shot narrow

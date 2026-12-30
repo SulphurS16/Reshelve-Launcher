@@ -8,6 +8,9 @@
 size 1920 1080
 wait "inFAMOUS Second Son, Ready" 20
 sleep 1500
+shot home
+pad Down
+chosen "Home"
 pad Down
 pad Down
 pad Down

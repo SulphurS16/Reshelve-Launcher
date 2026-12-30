@@ -1,21 +1,30 @@
 Game	게임
 Language	언어
+The language of the menus and texts.	메뉴와 텍스트의 언어를 선택합니다.
 Automatic	자동
 Subtitles	자막
+The language of the subtitles.	자막의 언어를 선택합니다.
 Same as Above	위와 동일
 Voices	음성
+The language the characters speak.	캐릭터가 말하는 언어를 선택합니다.
 Display	디스플레이
 Window Mode	화면 모드
+Alt+Enter switches between a window and the whole screen.	Alt+Enter로도 창과 전체 화면을 전환할 수 있습니다.
 Windowed	창 모드
 Borderless	테두리 없는 창
 Fullscreen	전체 화면
 Monitor	모니터
+The screen the game is on.	게임을 표시할 모니터를 선택합니다.
 You have only one screen.	연결된 모니터가 하나뿐입니다.
 Resolution	해상도
+Automatic matches your screen.	자동으로 설정하면 모니터 해상도에 맞춥니다.
 Refresh Rate	주사율
+How often your screen shows a new picture.	모니터가 1초에 화면을 갱신하는 횟수입니다.
 Only used in Fullscreen.	전체 화면에서만 적용됩니다.
 Aspect Ratio	화면 비율
+The shape of the picture.	화면의 가로세로 비율.
 Frame Rate Limit	FPS 제한
+The highest FPS the game may reach, frames in between included.	게임의 최대 FPS입니다. Frames In Between 프레임도 포함됩니다.
 Match Screen	모니터에 맞춤
 Unlimited	무제한
 Custom	사용자 지정
@@ -32,6 +41,7 @@ Low Latency	Low Latency
 Makes the game react faster to what you press.	조작에 대한 게임의 반응이 빨라집니다.
 Graphics	그래픽
 Upscaling	Upscaling
+Raises the FPS by rendering fewer pixels and filling in the rest. Also smooths edges.	낮은 해상도로 렌더링한 뒤 나머지를 채워 FPS를 높입니다. 계단 현상도 줄어듭니다.
 Upscaling Quality	Upscaling 품질
 Native AA renders at full resolution and looks best. Ultra Performance is fastest.	Native AA는 원래 해상도로 렌더링해 화질이 가장 좋고, Ultra Performance는 가장 빠릅니다.
 Native AA	Native AA
@@ -41,6 +51,7 @@ Performance	Performance
 Ultra Performance	Ultra Performance
 Only used with Upscaling.	Upscaling을 켰을 때만 적용됩니다.
 Render Scale	Render Scale
+Higher is sharper, lower is faster.	높을수록 선명하고, 낮을수록 빠릅니다.
 Visual Mode	비주얼 모드
 {} % (Native)	{}% (네이티브)
 {} % (Supersampling)	{}% (슈퍼샘플링)
@@ -48,9 +59,11 @@ Only used without Upscaling.	Upscaling을 껐을 때만 적용됩니다.
 DLSS Model	DLSS 모델
 The AI model DLSS uses. Default leaves the choice to NVIDIA.	DLSS가 사용하는 AI 모델입니다. 기본값은 NVIDIA에 맡깁니다.
 Default	기본값
-Only used with DLSS.	DLSS을 켰을 때만 적용됩니다.
+Only used with DLSS.	DLSS를 켰을 때만 적용됩니다.
 Anti-Aliasing	Anti-Aliasing
+Smooths jagged edges.	계단 현상을 줄입니다.
 Quality Preset	그래픽 프리셋
+Sets textures, shadows and detail together.	텍스처, 그림자, 디테일을 한 번에 설정합니다.
 Low	낮음
 Original (PS5)	원본 (PS5)
 High	높음
@@ -58,31 +71,45 @@ Max	최고
 Texture Quality	텍스처 품질
 Low uses less VRAM.	낮음으로 설정하면 VRAM을 덜 사용합니다.
 Texture Filtering	텍스처 필터링
+Keeps textures sharp at an angle.	비스듬한 텍스처도 선명하게 유지.
 Shadow Quality	그림자 품질
+How sharp shadows are.	그림자가 얼마나 선명한지 설정합니다.
 Shadow Distance	그림자 거리
+How far away shadows are drawn.	그림자를 표시할 거리를 설정합니다.
 {} % (Original)	{}% (원본)
 Detail Distance	디테일 거리
+How far away objects keep their detail.	물체의 디테일을 유지할 거리를 설정합니다.
 Geometry Detail	지오메트리 디테일
 How finely stone and walls are shaped.	돌과 벽의 모양이 얼마나 세밀한지 정합니다.
 Field of View	시야각 (FOV)
+How much you see at once.	화면에 보이는 범위를 조절합니다.
 {} (Original)	{} (원본)
 Camera Distance	카메라 거리
+How far the camera stays behind you.	캐릭터와 카메라 사이의 거리를 조절합니다.
 Effects	효과
 Sharpening	선명도
+Makes the picture crisper.	화면을 더 또렷하게 만듭니다.
 Depth of Field	피사계 심도
+Blurs what is out of focus.	초점이 맞지 않는 부분을 흐리게 표현합니다.
 Bloom	블룸
+A glow around bright lights.	밝은 빛 주변이 은은하게 번집니다.
 Vignette	비네트
+Darker corners of the picture.	화면 모서리를 어둡게 합니다.
 Audio	오디오
 Audio Device	출력 장치
+Where the sound comes out.	소리를 출력할 장치를 선택합니다.
 Speaker Setup	스피커 설정
+Automatic matches your audio device.	자동으로 설정하면 출력 장치에 맞춥니다.
 Headphones	헤드폰
 Stereo	스테레오
 5.1 Surround	5.1 서라운드
 7.1 Surround	7.1 서라운드
 Mute in Background	백그라운드 음소거
+Mutes the game while another window is in front.	다른 창을 사용하는 동안 게임 소리를 끕니다.
 The game already pauses in the background.	백그라운드에서는 게임이 일시 정지됩니다.
 Interface	인터페이스
 HUD Size	HUD 크기
+The size of the HUD.	HUD의 크기를 조절합니다.
 HUD Width	HUD 너비
 How far the HUD spreads out on an ultrawide screen.	울트라와이드 화면에서 HUD를 좌우로 얼마나 벌릴지 조절합니다.
 Full Width	전체 너비
@@ -90,24 +117,34 @@ Only used on an ultrawide screen.	울트라와이드 화면에서만 적용됩�
 HUD Edge Distance	HUD 여백
 How far the HUD stays from the edges of the screen.	HUD와 화면 가장자리 사이의 간격을 조절합니다.
 Menu Size	메뉴 크기
+The size of the menus.	메뉴의 크기를 조절합니다.
 Performance Overlay	성능 Overlay
+Shows the FPS and more in the corner.	화면 구석에 FPS 등을 표시합니다.
 FPS Only	FPS만
 Detailed	상세
 Skip Intro Logos	시작 로고 건너뛰기
+Starts at the title screen.	타이틀 화면에서 바로 시작합니다.
 Pause in Background	백그라운드 일시 정지
+Pauses the game while another window is in front.	다른 창을 사용하는 동안 게임을 일시 정지합니다.
 Controls	조작
 Mouse Sensitivity	마우스 감도
+How fast the mouse turns the camera.	마우스로 카메라를 돌리는 속도를 조절합니다.
 Vertical Sensitivity	수직 감도
+How fast the mouse looks up and down.	마우스로 위아래를 보는 속도를 조절합니다.
 Invert Mouse X	마우스 X축 반전
+Moving the mouse right looks left.	마우스를 오른쪽으로 움직이면 왼쪽을 봅니다.
 Invert Mouse Y	마우스 Y축 반전
+Moving the mouse forward looks down.	마우스를 앞으로 움직이면 아래를 봅니다.
 Button Prompts	버튼 아이콘
 The buttons the game shows. Automatic follows what you play with.	게임에 표시할 버튼을 선택합니다. 자동으로 설정하면 사용 중인 입력 장치에 맞춥니다.
 Keyboard & Mouse	키보드와 마우스
 Saves	저장 데이터
 Save Folder	저장 폴더
+Where your saves are kept.	저장 데이터를 보관하는 위치입니다.
 Documents	문서
 Saved Games Folder	시스템 기본 폴더
 Backups to Keep	저장 데이터 백업
+How many backups to keep.	보관할 백업의 개수입니다.
 Move Forward	앞으로 이동
 Move Back	뒤로 이동
 Move Left	왼쪽으로 이동
@@ -149,22 +186,33 @@ Another program is blocking the game. Close overlays and try again.	다른 프�
 The game needs Vulkan 1.3. Updating your graphics driver may help.	Vulkan 1.3이 필요합니다. 그래픽 드라이버를 업데이트해 보세요.
 The game couldn't start. The logs show what happened.	게임을 실행하지 못했습니다. 로그에서 원인을 확인하세요.
 The game crashed. The logs show what happened.	게임이 비정상 종료되었습니다. 로그에서 원인을 확인하세요.
+Hidden Trophies	숨겨진 트로피 표시
+Shows the names of hidden trophies.	숨겨진 트로피의 이름을 표시합니다.
+Brighter lights and richer colors on an HDR screen.	HDR 모니터에서 빛은 더 밝게, 색은 더 풍부하게 표현합니다.
 Turn on HDR in your system's display settings first.	먼저 시스템의 디스플레이 설정에서 HDR을 켜세요.
 HDR Brightness	HDR 밝기
+The brightness of white in HDR.	HDR에서 흰색의 밝기를 조절합니다.
 Match Desktop	바탕 화면에 맞춤
 Only used with HDR.	HDR을 켰을 때만 적용됩니다.
 Original (PS4)	원본 (PS4)
 Foliage Distance	초목 거리
+How far away grass and plants are drawn.	풀과 식물이 보이는 거리입니다.
 Ray-Traced Shadows	Ray Tracing 그림자
+More realistic shadows from the sun. Needs a fast graphics card.	햇빛 그림자가 더 사실적으로 보입니다. 고성능 그래픽 카드가 필요합니다.
 This graphics card has no ray tracing.	이 그래픽 카드는 Ray Tracing을 지원하지 않습니다.
 Ray-Traced AO	Ray Tracing AO
+More realistic shading in corners. Needs a fast graphics card.	구석의 음영이 더 사실적으로 보입니다. 고성능 그래픽 카드가 필요합니다.
 Motion Blur	모션 블러
+Blurs fast movement.	빠른 움직임을 흐리게 표현합니다.
 Film Grain	필름 그레인
+Fine noise over the picture.	화면에 미세한 노이즈를 더합니다.
 Volume	음량
+How loud the game is.	게임의 전체 음량을 조절합니다.
 Centered	중앙
 Cutscene Bars	컷신 검은 띠
 Black bars in cutscenes. Automatic hides them on an ultrawide screen.	컷신의 검은 띠입니다. 자동은 울트라와이드 화면에서 숨깁니다.
 Vibration	진동
+How strongly the controller vibrates.	컨트롤러 진동의 세기.
 Stick Dead Zone	스틱 데드존
 How far a stick has to move before the game reacts.	스틱을 얼마나 움직여야 게임이 반응하는지 정합니다.
 Jump, Confirm	점프, 결정
@@ -192,19 +240,29 @@ The game's files weren't found.	게임 파일을 찾을 수 없습니다.
 The port needs Shadow of the Colossus with update 1.01.	Shadow of the Colossus과 1.01 업데이트가 필요합니다.
 The port can't write to its folder. The disk may be full.	PC 버전 폴더에 파일을 쓸 수 없습니다. 디스크 공간이 부족할 수 있습니다.
 This version of the game isn't supported yet. Please report it.	아직 지원하지 않는 버전입니다. 제보해 주세요.
+The language of voices, subtitles and menus.	음성, 자막, 메뉴의 언어를 선택합니다.
 Allow Overlays (Discord, Steam)	오버레이 허용 (Discord, Steam)
 Other programs may draw over the game. Turn it off if the game crashes.	다른 프로그램이 게임 위에 표시될 수 있습니다. 게임이 튕기면 끄세요.
 {} nits (Original)	{} nits (원본)
 Graphics Card	그래픽 카드
+The card that draws the game.	게임을 그리는 카드.
 Ambient Occlusion	Ambient Occlusion
+Soft shading in corners.	구석의 부드러운 음영.
 Half Resolution	절반 해상도
 Full Resolution	전체 해상도
 Chromatic Aberration	색수차
+Color fringes in light shafts.	빛줄기의 색 번짐.
 Reflections	반사
+Reflections on water and wet surfaces.	물과 젖은 표면의 반사.
 Volumetric Fog	볼류메트릭 안개
+Fog that light shines through.	빛이 비쳐 드는 안개.
 Light Shafts	빛줄기
+Rays of light through mist and gaps.	안개와 틈 사이의 빛줄기.
 Mouse Look	마우스 시점
 The mouse turns the camera.	마우스로 카메라를 돌립니다.
+Controller Layout	컨트롤러 배치
+What the controller's buttons do.	컨트롤러 버튼의 기능.
+Modern	현대식
 Extras	추가 기능
 Trico's Drool	트리코의 침
 Trico drools over the smell pots. Cut before release.	트리코가 냄새 항아리에 침을 흘립니다. 출시 전에 삭제되었습니다.
@@ -214,17 +272,19 @@ E3 Slow Motion	E3 슬로 모션
 The jump at the collapsing bridge slows down as in the E3 demo.	무너지는 다리에서의 점프가 E3 데모처럼 느려집니다.
 Trico Plays	트리코가 논다
 Trico now and then sniffs and paws the boy. Cut before release.	트리코가 가끔 소년의 냄새를 맡거나 발로 건드립니다. 출시 전에 삭제되었습니다.
-Walk (Hold)	걷기 (길게 누르기)
-Jump (Triangle)	점프 (세모 버튼)
-Grab (Circle)	매달리기 (원 버튼)
-Crouch (Cross)	웅크리기 (엑스 버튼)
-Throw (Square)	던지기 (네모 버튼)
-Pause / Back	일시정지 / 뒤로
+Walk (Hold)	걷기 (누르고 있기)
+Jump (Triangle)	점프 (△)
+Grab (Circle)	잡기 (○)
+Crouch (Cross)	웅크리기 (×)
+Throw (Square)	던지기 (□)
+Pause / Back	일시 정지 / 뒤로
 Options	옵션
 Free the Mouse	마우스 해제
+Keeps textures sharp at an angle, such as roads.	도로처럼 비스듬히 보이는 텍스처를 선명하게 유지합니다.
 Nearby Only	근거리만
 Everywhere	전체
 Lens Flares	렌즈 플레어
+Reflections of bright lights in the lens.	밝은 빛이 렌즈에 반사되는 효과입니다.
 Surround	서라운드
 Main Attack	기본 공격
 Zoom	줌
@@ -236,6 +296,20 @@ Melee	근접 공격
 Karmic Actions	카르마 행동
 Karmic Attack	카르마 공격
 Scan	스캔
+Walks, runs and climbs.	걷고, 달리고, 벽을 오릅니다.
+Shoots where you aim.	조준한 곳을 공격합니다.
+Aims closer while held.	누르고 있으면 확대해서 조준합니다.
+Fires a strong shot.	강력한 한 발을 날립니다.
+Your power's special attack.	현재 능력의 특수 공격입니다.
+Jumps. Hold it in the air to glide.	점프합니다. 공중에서 누르고 있으면 활공합니다.
+Dashes. With neon, hold it for light speed.	대시합니다. 네온 능력일 때 누르고 있으면 광속으로 달립니다.
+Hits nearby enemies.	가까이 있는 적을 공격합니다.
+Subdues or executes enemies on the ground.	쓰러진 적을 제압하거나 처형합니다.
+Drains power. Also works as the touchpad.	에너지를 흡수합니다. 터치패드 조작도 대신합니다.
+Your strongest attack, once charged.	게이지가 가득 차면 쓸 수 있는 가장 강력한 공격입니다.
+Shows what is nearby and where to go.	주변에 있는 것과 가야 할 곳을 보여 줍니다.
+Map, upgrades and options.	지도, 업그레이드, 옵션을 엽니다.
+Used where the game asks for it.	게임에서 안내가 나올 때 사용합니다.
 The port needs inFAMOUS Second Son with update 1.07.	inFAMOUS Second Son과 1.07 업데이트가 필요합니다.
 Controller Sounds	컨트롤러 소리
 Plays the sounds meant for the PS4 controller's speaker.	PS4 컨트롤러 스피커용 소리를 재생합니다.
@@ -243,6 +317,11 @@ Stasis Attack	스테이시스 공격
 Melee Finisher	근접 마무리
 Neon Singularity	네온 특이점
 Ping	탐지
+Holds enemies in the air.	적을 공중에 붙잡아 둡니다.
+Dashes. Hold it for light speed.	대시합니다. 누르고 있으면 광속으로 달립니다.
+Finishes off a nearby enemy.	가까이 있는 적을 끝장냅니다.
+Drains neon. Also works as the touchpad.	네온을 흡수합니다. 터치패드 조작도 대신합니다.
+Starts missions, races and graffiti.	임무, 레이스, 그래피티를 시작합니다.
 The port needs inFAMOUS First Light with update 1.04.	inFAMOUS First Light과 1.04 업데이트가 필요합니다.
 Space	스페이스바
 Enter	Enter
@@ -274,6 +353,7 @@ Mouse Button 4	마우스 4번 버튼
 Mouse Button 5	마우스 5번 버튼
 Wheel Up	휠 위로
 Wheel Down	휠 아래로
+Needs a game restart.	게임을 다시 시작해야 적용됩니다.
 Automatic ({})	자동 ({})
 Match Screen ({})	모니터에 맞춤 ({})
 {} (Super Ultrawide)	{} (슈퍼 와이드)
@@ -347,7 +427,7 @@ Game Folder	게임 폴더
 Choose...	찾아보기...
 Open	열기
 Custom...	사용자 지정...
-Enter a number from {} to {}.	{}에서 {} 사이의 숫자를 입력하세요.
+Enter a number from {} to {}.	{}에서 {} 사이의 수를 입력하십시오.
 Safe Mode	안전 모드
 Starts once in a window with default settings.	기본 설정의 창 모드로 한 번만 실행합니다.
 Desktop Shortcut	바탕 화면에 바로 가기 만들기
@@ -355,6 +435,9 @@ Start Menu Shortcut	시작 메뉴에 바로 가기 만들기
 Support	후원하기
 Copy the game again.	게임을 다시 복사하세요.
 The folder's path is too long. Copy the game again to a short one, such as {}.	폴더 경로가 너무 깁니다. {}처럼 짧은 경로에 게임을 다시 복사하세요.
+Home|page	홈
+Games	게임
+What's New	새로운 소식
 Library	라이브러리
 Open the Library	라이브러리 열기
 Close the Library	라이브러리 닫기
@@ -517,3 +600,21 @@ Big Screen	큰 화면
 Remove Everything	모두 제거
 Remove Everything the Launcher Put on This PC	런처가 이 PC에 설치한 모든 항목 제거
 Version	버전
+The folder that holds the game and its update.	게임과 업데이트가 들어 있는 폴더입니다.
+The folder of update {}. Empty if the game folder holds it.	업데이트 {}의 폴더입니다. 게임 폴더에 들어 있으면 비워 둡니다.
+Prepared once for your graphics card, so the game doesn't stutter.	그래픽 카드에 맞춰 한 번만 준비하며, 게임이 끊기지 않게 합니다.
+Where both are kept, on another drive if you like.	둘 다 저장되는 위치입니다. 다른 드라이브도 선택할 수 있습니다.
+Installs new versions by itself while the game is closed.	게임이 종료되어 있을 때 새 버전을 자동으로 설치합니다.
+Starts the game from the desktop.	바탕 화면에서 게임을 시작합니다.
+Starts the game from the Start menu.	시작 메뉴에서 게임을 시작합니다.
+Puts the game into your Steam library. Close Steam first.	게임을 Steam 라이브러리에 추가합니다. 먼저 Steam을 종료하세요.
+Dark or light colors.	어두운 색상 또는 밝은 색상입니다.
+The language of the launcher. Each game has its own.	런처의 언어입니다. 게임 언어는 게임마다 따로 설정합니다.
+Where new games are installed.	새 게임이 설치되는 위치입니다.
+What the launcher does while you play.	게임을 하는 동안 런처가 하는 동작입니다.
+Full screen and everything larger, for a TV and a controller.	전체 화면에 더 크게 표시합니다. TV와 컨트롤러에 알맞습니다.
+Shows in Discord which game you are playing.	플레이 중인 게임을 Discord에 표시합니다.
+Installs new versions of the launcher by itself.	런처의 새 버전을 자동으로 설치합니다.
+Opens the launcher from the desktop.	바탕 화면에서 런처를 엽니다.
+Opens the launcher from the Start menu.	시작 메뉴에서 런처를 엽니다.
+Puts the launcher into your Steam library. Close Steam first.	런처를 Steam 라이브러리에 추가합니다. 먼저 Steam을 종료하세요.

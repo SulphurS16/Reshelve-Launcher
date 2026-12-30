@@ -1,21 +1,30 @@
 Game	游戏
 Language	语言
+The language of the menus and texts.	菜单和文字的语言。
 Automatic	自动
 Subtitles	字幕
+The language of the subtitles.	字幕的语言。
 Same as Above	同上
 Voices	语音
+The language the characters speak.	角色说话的语言。
 Display	显示
 Window Mode	显示模式
+Alt+Enter switches between a window and the whole screen.	按 Alt+Enter 可在窗口和全屏之间切换。
 Windowed	窗口化
 Borderless	无边框窗口
 Fullscreen	全屏
 Monitor	显示器
+The screen the game is on.	选择用哪台显示器玩游戏。
 You have only one screen.	当前只有一台显示器。
 Resolution	分辨率
+Automatic matches your screen.	设为“自动”时使用屏幕的分辨率。
 Refresh Rate	刷新率
+How often your screen shows a new picture.	屏幕每秒刷新画面的次数。
 Only used in Fullscreen.	仅在全屏时可用。
 Aspect Ratio	画面比例
+The shape of the picture.	画面宽与高的比例。
 Frame Rate Limit	FPS 上限
+The highest FPS the game may reach, frames in between included.	限制游戏的最高 FPS，Frames In Between 也计算在内。
 Match Screen	屏幕刷新率
 Unlimited	无限制
 Custom	自定义
@@ -32,6 +41,7 @@ Low Latency	Low Latency
 Makes the game react faster to what you press.	降低操作延迟，让游戏响应更快。
 Graphics	画面
 Upscaling	Upscaling
+Raises the FPS by rendering fewer pixels and filling in the rest. Also smooths edges.	以较低分辨率渲染再放大画面，提升 FPS，同时减少锯齿。
 Upscaling Quality	Upscaling 质量
 Native AA renders at full resolution and looks best. Ultra Performance is fastest.	Native AA 以原生分辨率渲染，画质最好。Ultra Performance 最流畅。
 Native AA	Native AA
@@ -41,6 +51,7 @@ Performance	Performance
 Ultra Performance	Ultra Performance
 Only used with Upscaling.	仅在开启 Upscaling 时可用。
 Render Scale	Render Scale
+Higher is sharper, lower is faster.	越高越清晰，越低越流畅。
 Visual Mode	画面模式
 {} % (Native)	{}%（原生）
 {} % (Supersampling)	{}%（超采样）
@@ -48,9 +59,11 @@ Only used without Upscaling.	仅在关闭 Upscaling 时可用。
 DLSS Model	DLSS 模型
 The AI model DLSS uses. Default leaves the choice to NVIDIA.	DLSS 使用的 AI 模型。默认由 NVIDIA 选择。
 Default	默认
-Only used with DLSS.	仅在开启 DLSS 时可用。
+Only used with DLSS.	仅在使用 DLSS 时可用。
 Anti-Aliasing	Anti-Aliasing
+Smooths jagged edges.	让边缘更平整。
 Quality Preset	画质预设
+Sets textures, shadows and detail together.	一键调整纹理、阴影和细节。
 Low	低
 Original (PS5)	原版（PS5）
 High	高
@@ -58,31 +71,45 @@ Max	最高
 Texture Quality	纹理质量
 Low uses less VRAM.	设为“低”可减少显存占用。
 Texture Filtering	纹理过滤
+Keeps textures sharp at an angle.	让斜视角的纹理保持清晰。
 Shadow Quality	阴影质量
+How sharp shadows are.	调整阴影的清晰度。
 Shadow Distance	阴影距离
+How far away shadows are drawn.	调整阴影的显示距离。
 {} % (Original)	{}%（原版）
 Detail Distance	细节距离
+How far away objects keep their detail.	调整远处物体保留细节的距离。
 Geometry Detail	几何细节
 How finely stone and walls are shaped.	石头和墙壁形状的精细程度。
 Field of View	视野
+How much you see at once.	数值越大，能看到的范围越广。
 {} (Original)	{}（原版）
 Camera Distance	镜头距离
+How far the camera stays behind you.	调整镜头与角色的距离。
 Effects	特效
 Sharpening	锐化
+Makes the picture crisper.	让画面更清晰锐利。
 Depth of Field	景深
+Blurs what is out of focus.	模糊焦点以外的景物。
 Bloom	泛光
+A glow around bright lights.	让强光周围产生光晕。
 Vignette	暗角
+Darker corners of the picture.	让画面四角变暗。
 Audio	声音
 Audio Device	音频设备
+Where the sound comes out.	选择播放声音的设备。
 Speaker Setup	扬声器设置
+Automatic matches your audio device.	设为“自动”时根据音频设备决定。
 Headphones	耳机
 Stereo	立体声
 5.1 Surround	5.1 环绕声
 7.1 Surround	7.1 环绕声
 Mute in Background	后台静音
+Mutes the game while another window is in front.	切换到其他窗口时将游戏静音。
 The game already pauses in the background.	游戏在后台时会自动暂停。
 Interface	界面
 HUD Size	HUD 大小
+The size of the HUD.	调整 HUD 的大小。
 HUD Width	HUD 宽度
 How far the HUD spreads out on an ultrawide screen.	调整 HUD 在超宽屏上向两侧展开的程度。
 Full Width	全宽
@@ -90,24 +117,34 @@ Only used on an ultrawide screen.	仅在超宽屏上可用。
 HUD Edge Distance	HUD 边距
 How far the HUD stays from the edges of the screen.	调整 HUD 与屏幕边缘的距离。
 Menu Size	菜单大小
+The size of the menus.	调整菜单的大小。
 Performance Overlay	性能 Overlay
+Shows the FPS and more in the corner.	在屏幕角落显示 FPS 等信息。
 FPS Only	仅 FPS
 Detailed	详细
 Skip Intro Logos	跳过开场 Logo
+Starts at the title screen.	启动后直接进入标题画面。
 Pause in Background	后台暂停
+Pauses the game while another window is in front.	切换到其他窗口时暂停游戏。
 Controls	操作
 Mouse Sensitivity	鼠标灵敏度
+How fast the mouse turns the camera.	调整鼠标转动视角的速度。
 Vertical Sensitivity	垂直灵敏度
+How fast the mouse looks up and down.	调整鼠标上下转动视角的速度。
 Invert Mouse X	反转鼠标 X 轴
+Moving the mouse right looks left.	鼠标右移时视角转向左侧。
 Invert Mouse Y	反转鼠标 Y 轴
+Moving the mouse forward looks down.	鼠标前移时视角转向下方。
 Button Prompts	按键提示
 The buttons the game shows. Automatic follows what you play with.	游戏中显示的按键图标。设为“自动”时随你使用的设备切换。
 Keyboard & Mouse	键盘和鼠标
 Saves	存档
 Save Folder	存档文件夹
+Where your saves are kept.	存档的保存位置。
 Documents	文档
 Saved Games Folder	系统存档文件夹
 Backups to Keep	存档备份
+How many backups to keep.	保留的备份数量。
 Move Forward	前进
 Move Back	后退
 Move Left	左移
@@ -149,22 +186,33 @@ Another program is blocking the game. Close overlays and try again.	其他程序
 The game needs Vulkan 1.3. Updating your graphics driver may help.	游戏需要 Vulkan 1.3。更新显卡驱动可能会有帮助。
 The game couldn't start. The logs show what happened.	游戏无法启动。原因请查看日志。
 The game crashed. The logs show what happened.	游戏崩溃了。原因请查看日志。
+Hidden Trophies	显示隐藏奖杯
+Shows the names of hidden trophies.	显示隐藏奖杯的名称。
+Brighter lights and richer colors on an HDR screen.	让 HDR 屏幕上的光线更明亮，色彩更丰富。
 Turn on HDR in your system's display settings first.	请先在系统的显示设置中开启 HDR。
 HDR Brightness	HDR 亮度
+The brightness of white in HDR.	调整 HDR 画面中白色的亮度。
 Match Desktop	与桌面相同
 Only used with HDR.	仅在开启 HDR 时可用。
 Original (PS4)	原版（PS4）
 Foliage Distance	植被距离
+How far away grass and plants are drawn.	草和植物的显示距离。
 Ray-Traced Shadows	Ray Tracing 阴影
+More realistic shadows from the sun. Needs a fast graphics card.	让阳光投下的阴影更真实。需要高性能显卡。
 This graphics card has no ray tracing.	这张显卡不支持 Ray Tracing。
 Ray-Traced AO	Ray Tracing AO
+More realistic shading in corners. Needs a fast graphics card.	让角落的阴影更真实。需要高性能显卡。
 Motion Blur	动态模糊
+Blurs fast movement.	快速移动时产生模糊效果。
 Film Grain	胶片颗粒
+Fine noise over the picture.	为画面添加细微的颗粒感。
 Volume	音量
+How loud the game is.	调整游戏的音量。
 Centered	居中
 Cutscene Bars	过场动画黑边
 Black bars in cutscenes. Automatic hides them on an ultrawide screen.	过场动画的黑边。自动会在超宽屏上隐藏。
 Vibration	振动
+How strongly the controller vibrates.	控制器振动的强度。
 Stick Dead Zone	摇杆死区
 How far a stick has to move before the game reacts.	摇杆要推多远，游戏才会反应。
 Jump, Confirm	跳跃、确定
@@ -192,19 +240,29 @@ The game's files weren't found.	找不到游戏文件。
 The port needs Shadow of the Colossus with update 1.01.	移植版需要已更新到 1.01 的 Shadow of the Colossus。
 The port can't write to its folder. The disk may be full.	移植版无法写入自己的文件夹。磁盘可能已满。
 This version of the game isn't supported yet. Please report it.	暂不支持这个版本的游戏。请向我们反馈。
+The language of voices, subtitles and menus.	语音、字幕和菜单的语言。
 Allow Overlays (Discord, Steam)	允许叠加层 (Discord、Steam)
 Other programs may draw over the game. Turn it off if the game crashes.	其他程序可以在游戏画面上显示。如果游戏崩溃，请关闭。
 {} nits (Original)	{} nits（原版）
 Graphics Card	显卡
+The card that draws the game.	绘制游戏的显卡。
 Ambient Occlusion	Ambient Occlusion
+Soft shading in corners.	角落的柔和阴影。
 Half Resolution	半分辨率
 Full Resolution	全分辨率
 Chromatic Aberration	色差
+Color fringes in light shafts.	光束中的色彩错位。
 Reflections	反射
+Reflections on water and wet surfaces.	水面和湿润表面的反射。
 Volumetric Fog	体积雾
+Fog that light shines through.	光线穿过的雾。
 Light Shafts	光束
+Rays of light through mist and gaps.	穿过雾气和空隙的光束。
 Mouse Look	鼠标视角
 The mouse turns the camera.	用鼠标转动镜头。
+Controller Layout	手柄配置
+What the controller's buttons do.	手柄按键的功能。
+Modern	现代
 Extras	额外内容
 Trico's Drool	大鹫的口水
 Trico drools over the smell pots. Cut before release.	大鹫会对着香味罐流口水。发售前被删减。
@@ -214,17 +272,19 @@ E3 Slow Motion	E3 慢动作
 The jump at the collapsing bridge slows down as in the E3 demo.	在坍塌的桥上跳跃时会像 E3 演示中那样变慢。
 Trico Plays	大鹫玩耍
 Trico now and then sniffs and paws the boy. Cut before release.	大鹫会不时闻一闻、碰一碰少年。发售前被删减。
-Walk (Hold)	行走 (按住)
-Jump (Triangle)	跳跃 (△ 键)
-Grab (Circle)	攀抓 (○ 键)
-Crouch (Cross)	蹲下 (× 键)
-Throw (Square)	投掷 (□ 键)
+Walk (Hold)	步行（按住）
+Jump (Triangle)	跳跃（△）
+Grab (Circle)	抓住（○）
+Crouch (Cross)	蹲下（×）
+Throw (Square)	投掷（□）
 Pause / Back	暂停 / 返回
 Options	选项
 Free the Mouse	释放鼠标
+Keeps textures sharp at an angle, such as roads.	提升路面等倾斜视角下的纹理清晰度。
 Nearby Only	仅近处
 Everywhere	全场景
 Lens Flares	镜头光晕
+Reflections of bright lights in the lens.	强光射入镜头时产生的光斑。
 Surround	环绕声
 Main Attack	主要攻击
 Zoom	瞄准
@@ -236,6 +296,20 @@ Melee	近战攻击
 Karmic Actions	业力行动
 Karmic Attack	业力攻击
 Scan	扫描
+Walks, runs and climbs.	行走、奔跑和攀爬。
+Shoots where you aim.	向瞄准的位置射击。
+Aims closer while held.	按住可拉近视角瞄准。
+Fires a strong shot.	发射强力的一击。
+Your power's special attack.	当前能力的特殊攻击。
+Jumps. Hold it in the air to glide.	跳跃。在空中按住可滑翔。
+Dashes. With neon, hold it for light speed.	冲刺。使用霓虹能力时，按住可光速奔跑。
+Hits nearby enemies.	攻击附近的敌人。
+Subdues or executes enemies on the ground.	制服或处决倒地的敌人。
+Drains power. Also works as the touchpad.	吸收能量，也可代替触摸板。
+Your strongest attack, once charged.	攒满后可使用的最强攻击。
+Shows what is nearby and where to go.	显示附近的目标和前进方向。
+Map, upgrades and options.	地图、升级和选项。
+Used where the game asks for it.	在游戏提示时使用。
 The port needs inFAMOUS Second Son with update 1.07.	移植版需要已更新到 1.07 的 inFAMOUS Second Son。
 Controller Sounds	手柄声音
 Plays the sounds meant for the PS4 controller's speaker.	播放原本由 PS4 手柄扬声器发出的声音。
@@ -243,6 +317,11 @@ Stasis Attack	停滞攻击
 Melee Finisher	近战终结
 Neon Singularity	霓虹奇点
 Ping	探测
+Holds enemies in the air.	将敌人定在空中。
+Dashes. Hold it for light speed.	冲刺。按住可光速奔跑。
+Finishes off a nearby enemy.	终结附近的敌人。
+Drains neon. Also works as the touchpad.	吸收霓虹，也可代替触摸板。
+Starts missions, races and graffiti.	开始任务、竞速和涂鸦。
 The port needs inFAMOUS First Light with update 1.04.	移植版需要已更新到 1.04 的 inFAMOUS First Light。
 Space	空格
 Enter	Enter
@@ -274,6 +353,7 @@ Mouse Button 4	鼠标按键 4
 Mouse Button 5	鼠标按键 5
 Wheel Up	滚轮向上
 Wheel Down	滚轮向下
+Needs a game restart.	重启游戏后生效。
 Automatic ({})	自动（{}）
 Match Screen ({})	屏幕刷新率（{}）
 {} (Super Ultrawide)	{}（极宽屏）
@@ -355,6 +435,9 @@ Start Menu Shortcut	开始菜单快捷方式
 Support	支持
 Copy the game again.	请重新复制游戏。
 The folder's path is too long. Copy the game again to a short one, such as {}.	文件夹路径太长。请把游戏重新复制到较短的路径，例如 {}。
+Home|page	主页
+Games	游戏
+What's New	最新动态
 Library	游戏库
 Open the Library	展开游戏库
 Close the Library	收起游戏库
@@ -517,3 +600,21 @@ Big Screen	大屏幕
 Remove Everything	全部删除
 Remove Everything the Launcher Put on This PC	删除启动器在此电脑上放置的所有内容
 Version	版本
+The folder that holds the game and its update.	存放游戏及其更新的文件夹。
+The folder of update {}. Empty if the game folder holds it.	更新 {} 的文件夹。如果已在游戏文件夹中则留空。
+Prepared once for your graphics card, so the game doesn't stutter.	只需为你的显卡准备一次，游戏就不会卡顿。
+Where both are kept, on another drive if you like.	两者的存放位置，也可以放在其他驱动器上。
+Installs new versions by itself while the game is closed.	游戏关闭时自动安装新版本。
+Starts the game from the desktop.	从桌面启动游戏。
+Starts the game from the Start menu.	从开始菜单启动游戏。
+Puts the game into your Steam library. Close Steam first.	将游戏添加到你的 Steam 库。请先关闭 Steam。
+Dark or light colors.	深色或浅色。
+The language of the launcher. Each game has its own.	启动器的语言。每个游戏单独设置。
+Where new games are installed.	新游戏的安装位置。
+What the launcher does while you play.	游戏时启动器的行为。
+Full screen and everything larger, for a TV and a controller.	全屏并放大显示，适合电视和手柄。
+Shows in Discord which game you are playing.	在 Discord 中显示你正在玩的游戏。
+Installs new versions of the launcher by itself.	自动安装启动器的新版本。
+Opens the launcher from the desktop.	从桌面打开启动器。
+Opens the launcher from the Start menu.	从开始菜单打开启动器。
+Puts the launcher into your Steam library. Close Steam first.	将启动器添加到你的 Steam 库。请先关闭 Steam。

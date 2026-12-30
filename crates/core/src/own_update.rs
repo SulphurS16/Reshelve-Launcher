@@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
 
 use launcher_platform::{Places, SYSTEM};
 
-use crate::branding::{ID, NAME, REPOSITORY, version};
+use crate::branding::{ID, NAME, REPOSITORY, release_name, version};
 use crate::catalog::{Port, one};
 use crate::files::write_whole;
 use crate::find;
@@ -24,6 +24,7 @@ pub fn itself(key: &str) -> Option<Port> {
         return None;
     }
     let program = format!("{ID}{}", std::env::consts::EXE_SUFFIX);
+    let release = release_name();
     let text = format!(
         r##"game = {NAME:?}
 port = {NAME:?}
@@ -33,8 +34,8 @@ ground = ["#000000", "#000000"]
 glow = "#000000"
 [release.{SYSTEM}]
 tag = "v{{version}}"
-zip = "{ID}-{{version}}.zip"
-signature = "{ID}-{{version}}.zip.sig"
+zip = "{release}-{{version}}.zip"
+signature = "{release}-{{version}}.zip.sig"
 public_key = {key:?}
 program = {program:?}
 version_file = "README.txt"

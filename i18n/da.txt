@@ -1,21 +1,30 @@
 Game	Spil
 Language	Sprog
+The language of the menus and texts.	Sproget i menuer og tekster.
 Automatic	Automatisk
 Subtitles	Undertekster
+The language of the subtitles.	Sproget i undertekster.
 Same as Above	Som ovenfor
 Voices	Stemmer
+The language the characters speak.	Det sprog, figurerne taler.
 Display	Skærm
 Window Mode	Skærmtilstand
+Alt+Enter switches between a window and the whole screen.	Alt+Enter skifter mellem vindue og fuld skærm.
 Windowed	Vindue
 Borderless	Kantløst vindue
 Fullscreen	Fuld skærm
 Monitor	Skærm
+The screen the game is on.	Den skærm, spillet vises på.
 You have only one screen.	Du har kun én skærm.
 Resolution	Opløsning
+Automatic matches your screen.	Automatisk følger din skærm.
 Refresh Rate	Opdateringshastighed
+How often your screen shows a new picture.	Hvor mange gange i sekundet skærmen opdateres.
 Only used in Fullscreen.	Virker kun i fuld skærm.
 Aspect Ratio	Billedformat
+The shape of the picture.	Billedets form.
 Frame Rate Limit	FPS-grænse
+The highest FPS the game may reach, frames in between included.	Højeste FPS i spillet, inklusive Frames In Between.
 Match Screen	Som skærmen
 Unlimited	Ubegrænset
 Custom	Tilpasset
@@ -32,6 +41,7 @@ Low Latency	Low Latency
 Makes the game react faster to what you press.	Spillet reagerer hurtigere på dine tryk.
 Graphics	Grafik
 Upscaling	Upscaling
+Raises the FPS by rendering fewer pixels and filling in the rest. Also smooths edges.	Giver højere FPS ved at rendere færre pixels og udfylde resten. Udjævner også kanter.
 Upscaling Quality	Upscaling-kvalitet
 Native AA renders at full resolution and looks best. Ultra Performance is fastest.	Native AA renderer i fuld opløsning og er flottest. Ultra Performance er hurtigst.
 Native AA	Native AA
@@ -41,6 +51,7 @@ Performance	Performance
 Ultra Performance	Ultra Performance
 Only used with Upscaling.	Virker kun med Upscaling.
 Render Scale	Render Scale
+Higher is sharper, lower is faster.	Højere er skarpere, lavere er hurtigere.
 Visual Mode	Visuel tilstand
 {} % (Native)	{} % (native)
 {} % (Supersampling)	{} % (supersampling)
@@ -50,7 +61,9 @@ The AI model DLSS uses. Default leaves the choice to NVIDIA.	Den AI-model, DLSS 
 Default	Standard
 Only used with DLSS.	Virker kun med DLSS.
 Anti-Aliasing	Anti-Aliasing
+Smooths jagged edges.	Udjævner takkede kanter.
 Quality Preset	Grafikkvalitet
+Sets textures, shadows and detail together.	Indstiller teksturer, skygger og detaljer på én gang.
 Low	Lav
 Original (PS5)	Original (PS5)
 High	Høj
@@ -58,31 +71,45 @@ Max	Maks.
 Texture Quality	Teksturkvalitet
 Low uses less VRAM.	Lav bruger mindre grafikhukommelse.
 Texture Filtering	Teksturfiltrering
+Keeps textures sharp at an angle.	Holder teksturer skarpe set skråt.
 Shadow Quality	Skyggekvalitet
+How sharp shadows are.	Hvor skarpe skyggerne er.
 Shadow Distance	Skyggeafstand
+How far away shadows are drawn.	Hvor langt væk du kan se skygger.
 {} % (Original)	{} % (original)
 Detail Distance	Detaljeafstand
+How far away objects keep their detail.	Hvor langt væk ting bevarer deres detaljer.
 Geometry Detail	Geometridetaljer
 How finely stone and walls are shaped.	Hvor fint sten og mure er formet.
 Field of View	Synsfelt
+How much you see at once.	Hvor meget du kan se på én gang.
 {} (Original)	{} (original)
 Camera Distance	Kameraafstand
+How far the camera stays behind you.	Hvor langt bag dig kameraet er.
 Effects	Effekter
 Sharpening	Skarphed
+Makes the picture crisper.	Gør billedet skarpere.
 Depth of Field	Dybdeskarphed
+Blurs what is out of focus.	Slører alt, der er ude af fokus.
 Bloom	Bloom
+A glow around bright lights.	En glød omkring kraftigt lys.
 Vignette	Vignette
+Darker corners of the picture.	Gør billedets hjørner mørkere.
 Audio	Lyd
 Audio Device	Lydenhed
+Where the sound comes out.	Hvor lyden kommer ud.
 Speaker Setup	Højttalere
+Automatic matches your audio device.	Automatisk følger din lydenhed.
 Headphones	Hovedtelefoner
 Stereo	Stereo
 5.1 Surround	5.1 Surround
 7.1 Surround	7.1 Surround
 Mute in Background	Lydløs i baggrunden
+Mutes the game while another window is in front.	Ingen lyd, når et andet vindue er forrest.
 The game already pauses in the background.	Spillet er alligevel på pause i baggrunden.
 Interface	Brugerflade
 HUD Size	HUD-størrelse
+The size of the HUD.	Størrelsen på spillets HUD.
 HUD Width	HUD-bredde
 How far the HUD spreads out on an ultrawide screen.	Hvor bredt spillets HUD fylder på en ultrawide-skærm.
 Full Width	Fuld bredde
@@ -90,24 +117,34 @@ Only used on an ultrawide screen.	Virker kun på en ultrawide-skærm.
 HUD Edge Distance	HUD-margen
 How far the HUD stays from the edges of the screen.	Afstanden mellem HUD og skærmens kanter.
 Menu Size	Menustørrelse
+The size of the menus.	Hvor store menuerne er.
 Performance Overlay	Performance-overlay
+Shows the FPS and more in the corner.	Viser FPS og mere i hjørnet.
 FPS Only	Kun FPS
 Detailed	Detaljeret
 Skip Intro Logos	Spring intrologoer over
+Starts at the title screen.	Starter direkte på titelskærmen.
 Pause in Background	Pause i baggrunden
+Pauses the game while another window is in front.	Sætter spillet på pause, når et andet vindue er forrest.
 Controls	Styring
 Mouse Sensitivity	Musefølsomhed
+How fast the mouse turns the camera.	Hvor hurtigt musen drejer kameraet.
 Vertical Sensitivity	Lodret følsomhed
+How fast the mouse looks up and down.	Hvor hurtigt du kigger op og ned med musen.
 Invert Mouse X	Inverter musens X-akse
+Moving the mouse right looks left.	Når du flytter musen til højre, kigger du til venstre.
 Invert Mouse Y	Inverter musens Y-akse
+Moving the mouse forward looks down.	Når du flytter musen frem, kigger du ned.
 Button Prompts	Knapikoner
 The buttons the game shows. Automatic follows what you play with.	De knapper, spillet viser. Automatisk følger det, du spiller med.
 Keyboard & Mouse	Tastatur & mus
 Saves	Gemte spil
 Save Folder	Mappe til gemte spil
+Where your saves are kept.	Her ligger dine gemte spil.
 Documents	Dokumenter
 Saved Games Folder	Systemets mappe til gemte spil
 Backups to Keep	Backups af gemte spil
+How many backups to keep.	Hvor mange backups der gemmes.
 Move Forward	Gå fremad
 Move Back	Gå baglæns
 Move Left	Gå til venstre
@@ -122,7 +159,7 @@ Two-Handed	Med to hænder
 Use Item	Brug genstand
 Interact	Interager
 Lock On	Lås mål
-Left Stick Press	Venstre stick (tryk)
+Left Stick Press	Tryk på venstre stick
 Tool Belt	Værktøjsbælte
 Touch Pad Right	Touchpad, højre
 Menu	Menu
@@ -149,22 +186,33 @@ Another program is blocking the game. Close overlays and try again.	Et andet pro
 The game needs Vulkan 1.3. Updating your graphics driver may help.	Spillet kræver Vulkan 1.3. En nyere grafikdriver kan måske hjælpe.
 The game couldn't start. The logs show what happened.	Spillet kunne ikke starte. Logfilerne viser, hvad der skete.
 The game crashed. The logs show what happened.	Spillet crashede. Logfilerne viser, hvad der skete.
+Hidden Trophies	Skjulte trofæer
+Shows the names of hidden trophies.	Viser navnene på skjulte trofæer.
+Brighter lights and richer colors on an HDR screen.	Klarere lys og dybere farver på en HDR-skærm.
 Turn on HDR in your system's display settings first.	Slå først HDR til i systemets skærmindstillinger.
 HDR Brightness	HDR-lysstyrke
+The brightness of white in HDR.	Lysstyrken på hvid i HDR.
 Match Desktop	Som skrivebordet
 Only used with HDR.	Virker kun med HDR.
 Original (PS4)	Original (PS4)
 Foliage Distance	Vegetationsafstand
+How far away grass and plants are drawn.	Hvor langt væk græs og planter vises.
 Ray-Traced Shadows	Ray-traced skygger
+More realistic shadows from the sun. Needs a fast graphics card.	Mere realistiske skygger fra solen. Kræver et hurtigt grafikkort.
 This graphics card has no ray tracing.	Dit grafikkort understøtter ikke ray tracing.
 Ray-Traced AO	Ray-traced AO
+More realistic shading in corners. Needs a fast graphics card.	Mere realistiske skygger i hjørner. Kræver et hurtigt grafikkort.
 Motion Blur	Motion Blur
+Blurs fast movement.	Slører hurtige bevægelser.
 Film Grain	Filmkorn
+Fine noise over the picture.	Fin støj hen over billedet.
 Volume	Lydstyrke
+How loud the game is.	Hvor høj lyden er.
 Centered	Centreret
 Cutscene Bars	Bjælker i videosekvenser
 Black bars in cutscenes. Automatic hides them on an ultrawide screen.	Sorte bjælker i videosekvenser. Automatisk skjuler dem på en ultrawide-skærm.
 Vibration	Vibration
+How strongly the controller vibrates.	Hvor kraftigt controlleren vibrerer.
 Stick Dead Zone	Dødzone for sticks
 How far a stick has to move before the game reacts.	Hvor langt et stick skal bevæges, før spillet reagerer.
 Jump, Confirm	Spring, bekræft
@@ -192,19 +240,29 @@ The game's files weren't found.	Spillets filer blev ikke fundet.
 The port needs Shadow of the Colossus with update 1.01.	Pc-porten kræver Shadow of the Colossus med opdatering 1.01.
 The port can't write to its folder. The disk may be full.	Pc-porten kan ikke skrive til sin egen mappe. Disken er måske fuld.
 This version of the game isn't supported yet. Please report it.	Denne udgave af spillet understøttes ikke endnu. Giv gerne besked om det.
+The language of voices, subtitles and menus.	Sproget i tale, undertekster og menuer.
 Allow Overlays (Discord, Steam)	Tillad overlays (Discord, Steam)
 Other programs may draw over the game. Turn it off if the game crashes.	Andre programmer må tegne oven på spillet. Slå det fra, hvis spillet går ned.
 {} nits (Original)	{} nits (original)
 Graphics Card	Grafikkort
+The card that draws the game.	Kortet, der tegner spillet.
 Ambient Occlusion	Ambient Occlusion
+Soft shading in corners.	Blød skygge i hjørner.
 Half Resolution	Halv opløsning
 Full Resolution	Fuld opløsning
 Chromatic Aberration	Kromatisk aberration
+Color fringes in light shafts.	Farvekanter i lysstråler.
 Reflections	Spejlinger
+Reflections on water and wet surfaces.	Spejlinger i vand og våde flader.
 Volumetric Fog	Volumetrisk tåge
+Fog that light shines through.	Tåge, som lyset skinner igennem.
 Light Shafts	Lysstråler
+Rays of light through mist and gaps.	Lysstråler gennem tåge og sprækker.
 Mouse Look	Kig med musen
 The mouse turns the camera.	Musen drejer kameraet.
+Controller Layout	Controllerlayout
+What the controller's buttons do.	Hvad controllerens knapper gør.
+Modern	Moderne
 Extras	Ekstra
 Trico's Drool	Tricos savl
 Trico drools over the smell pots. Cut before release.	Trico savler over duftkrukkerne. Fjernet før udgivelsen.
@@ -214,17 +272,19 @@ E3 Slow Motion	E3-slowmotion
 The jump at the collapsing bridge slows down as in the E3 demo.	Springet ved broen, der styrter sammen, går langsomt som i E3-demoen.
 Trico Plays	Trico leger
 Trico now and then sniffs and paws the boy. Cut before release.	Trico snuser og puffer af og til til drengen. Fjernet før udgivelsen.
-Walk (Hold)	Gå (Hold)
-Jump (Triangle)	Spring (Trekant)
+Walk (Hold)	Gå langsomt (hold)
+Jump (Triangle)	Hop (Trekant)
 Grab (Circle)	Grib (Cirkel)
-Crouch (Cross)	Duk dig (Kryds)
+Crouch (Cross)	Duk (Kryds)
 Throw (Square)	Kast (Firkant)
-Pause / Back	Pause / tilbage
+Pause / Back	Pause / Tilbage
 Options	Indstillinger
 Free the Mouse	Frigiv musen
+Keeps textures sharp at an angle, such as roads.	Holder teksturer skarpe i skrå vinkler, for eksempel på veje.
 Nearby Only	Tæt på
 Everywhere	Overalt
 Lens Flares	Lens Flares
+Reflections of bright lights in the lens.	Reflekser fra kraftigt lys i linsen.
 Surround	Surround
 Main Attack	Primært angreb
 Zoom	Zoom
@@ -236,6 +296,20 @@ Melee	Nærkamp
 Karmic Actions	Karmiske handlinger
 Karmic Attack	Karmaangreb
 Scan	Scan omgivelserne
+Walks, runs and climbs.	Til at gå, løbe og klatre.
+Shoots where you aim.	Skyder dér, hvor du sigter.
+Aims closer while held.	Zoomer ind, så længe du holder den nede.
+Fires a strong shot.	Affyrer et kraftigt skud.
+Your power's special attack.	Din krafts specialangreb.
+Jumps. Hold it in the air to glide.	Spring. Hold den nede i luften for at svæve.
+Dashes. With neon, hold it for light speed.	Spurt. Hold den nede med neon for at løbe med lysets hastighed.
+Hits nearby enemies.	Slår fjender i nærheden.
+Subdues or executes enemies on the ground.	Overmander eller dræber fjender på jorden.
+Drains power. Also works as the touchpad.	Dræner kraft og erstatter touchpaden.
+Your strongest attack, once charged.	Dit stærkeste angreb, når det er ladet op.
+Shows what is nearby and where to go.	Viser, hvad der er i nærheden, og hvor du skal hen.
+Map, upgrades and options.	Kort, opgraderinger og indstillinger.
+Used where the game asks for it.	Bruges kun, når spillet beder om det.
 The port needs inFAMOUS Second Son with update 1.07.	Pc-porten kræver inFAMOUS Second Son med opdatering 1.07.
 Controller Sounds	Controllerlyde
 Plays the sounds meant for the PS4 controller's speaker.	Afspiller de lyde, der hører til PS4-controllerens højttaler.
@@ -243,6 +317,11 @@ Stasis Attack	Staseangreb
 Melee Finisher	Nærkampsafslutning
 Neon Singularity	Neonsingularitet
 Ping	Pejling
+Holds enemies in the air.	Holder fjender i luften.
+Dashes. Hold it for light speed.	Spurt. Hold den nede for at løbe med lysets hastighed.
+Finishes off a nearby enemy.	Gør det af med en fjende i nærheden.
+Drains neon. Also works as the touchpad.	Dræner neon og erstatter touchpaden.
+Starts missions, races and graffiti.	Starter missioner, løb og graffiti.
 The port needs inFAMOUS First Light with update 1.04.	Pc-porten kræver inFAMOUS First Light med opdatering 1.04.
 Space	Mellemrum
 Enter	Enter
@@ -274,6 +353,7 @@ Mouse Button 4	Museknap 4
 Mouse Button 5	Museknap 5
 Wheel Up	Musehjul op
 Wheel Down	Musehjul ned
+Needs a game restart.	Kræver genstart.
 Automatic ({})	Automatisk ({})
 Match Screen ({})	Som skærmen ({})
 {} (Super Ultrawide)	{} (super ultrawide)
@@ -347,7 +427,7 @@ Game Folder	Spilmappe
 Choose...	Gennemse...
 Open	Åbn
 Custom...	Tilpasset...
-Enter a number from {} to {}.	Skriv et tal fra {} til {}.
+Enter a number from {} to {}.	Indtast et tal fra {} til {}.
 Safe Mode	Fejlsikret tilstand
 Starts once in a window with default settings.	Starter én gang i et vindue med standardindstillinger.
 Desktop Shortcut	Genvej på skrivebordet
@@ -355,6 +435,9 @@ Start Menu Shortcut	Genvej i menuen Start
 Support	Støt
 Copy the game again.	Kopiér spillet igen.
 The folder's path is too long. Copy the game again to a short one, such as {}.	Mappens sti er for lang. Kopiér spillet igen til en kort, for eksempel {}.
+Home|page	Hjem
+Games	Spil
+What's New	Nyheder
 Library	Bibliotek
 Open the Library	Åbn biblioteket
 Close the Library	Luk biblioteket
@@ -517,3 +600,21 @@ Big Screen	Stor skærm
 Remove Everything	Fjern alt
 Remove Everything the Launcher Put on This PC	Fjern alt, hvad launcheren har lagt på denne pc
 Version	Version
+The folder that holds the game and its update.	Mappen med spillet og opdateringen.
+The folder of update {}. Empty if the game folder holds it.	Mappen med opdatering {}. Tom, hvis spilmappen indeholder den.
+Prepared once for your graphics card, so the game doesn't stutter.	Klargøres én gang til dit grafikkort, så spillet ikke hakker.
+Where both are kept, on another drive if you like.	Her ligger begge dele, også på et andet drev, hvis du vil.
+Installs new versions by itself while the game is closed.	Installerer nye versioner af sig selv, mens spillet er lukket.
+Starts the game from the desktop.	Starter spillet fra skrivebordet.
+Starts the game from the Start menu.	Starter spillet fra menuen Start.
+Puts the game into your Steam library. Close Steam first.	Lægger spillet i dit Steam-bibliotek. Luk Steam først.
+Dark or light colors.	Mørke eller lyse farver.
+The language of the launcher. Each game has its own.	Launcherens sprog. Hvert spil har sit eget.
+Where new games are installed.	Her installeres nye spil.
+What the launcher does while you play.	Hvad launcheren gør, mens du spiller.
+Full screen and everything larger, for a TV and a controller.	Fuld skærm og alt større, til tv og controller.
+Shows in Discord which game you are playing.	Viser i Discord, hvilket spil du spiller.
+Installs new versions of the launcher by itself.	Installerer selv nye versioner af launcheren.
+Opens the launcher from the desktop.	Åbner launcheren fra skrivebordet.
+Opens the launcher from the Start menu.	Åbner launcheren fra menuen Start.
+Puts the launcher into your Steam library. Close Steam first.	Lægger launcheren i dit Steam-bibliotek. Luk Steam først.

@@ -1,14 +1,16 @@
-//! A game's pictures for Steam, made out of the port's own screenshot and the game's name.
+//! The pictures for Steam: a game's, made out of the port's own screenshot and the game's name, and the launcher's
+//! with its icon.
 
 use egui::epaint::text::{FontDefinitions, Fonts, TextOptions};
 use egui::{Color32, Vec2, vec2};
 use image::codecs::jpeg::JpegEncoder;
 use image::imageops::FilterType;
 use image::{DynamicImage, Rgba, RgbaImage};
+use launcher_core::branding::NAME;
 use launcher_core::catalog::Port;
 use launcher_core::steam::Art;
 
-use crate::art::cover;
+use crate::art::{cover, own_icon};
 use crate::theme::bold;
 
 /// Words in the launcher's own font, white on nothing, in as many lines as they need.
@@ -60,10 +62,50 @@ fn jpeg(picture: RgbaImage) -> Vec<u8> {
     if done.is_ok() { out } else { Vec::new() }
 }
 
+fn letters(fonts: FontDefinitions) -> Fonts {
+    Fonts::new(TextOptions { max_texture_side: 4096, ..TextOptions::default() }, fonts)
+}
+
+/// A name alone, for where Steam puts it on the picture by itself.
+fn logo(fonts: &mut Fonts, name: &str) -> Option<Vec<u8>> {
+    let mut out = std::io::Cursor::new(Vec::new());
+    written(fonts, name, 110.0, 1000.0).write_to(&mut out, image::ImageFormat::Png).ok()?;
+    Some(out.into_inner())
+}
+
+/// The launcher's own: its icon and its name on the icon's dark ground.
+pub fn of_launcher(fonts: FontDefinitions) -> Option<Art> {
+    const TOP: [f32; 3] = [30.0, 36.0, 48.0];
+    const BOTTOM: [f32; 3] = [11.0, 14.0, 20.0];
+    let ground = |w: u32, h: u32| {
+        RgbaImage::from_fn(w, h, |_, y| {
+            let t = y as f32 / h as f32;
+            let [r, g, b] = std::array::from_fn(|i| (TOP[i] + (BOTTOM[i] - TOP[i]) * t).round() as u8);
+            Rgba([r, g, b, 255])
+        })
+    };
+    let mut fonts = letters(fonts);
+    let put = |on: &mut RgbaImage, what: &RgbaImage, x: u32, y: u32| image::imageops::overlay(on, what, i64::from(x), i64::from(y));
+
+    let mut upright = ground(600, 900);
+    put(&mut upright, &own_icon(360), 120, 170);
+    let name = written(&mut fonts, NAME, 72.0, 510.0);
+    put(&mut upright, &name, 44, 900 - name.height() - 48);
+
+    let mut wide = ground(920, 430);
+    put(&mut wide, &own_icon(250), 60, 90);
+    let name = written(&mut fonts, NAME, 72.0, 500.0);
+    put(&mut wide, &name, 360, (430 - name.height()) / 2);
+
+    let mut hero = ground(1920, 620);
+    put(&mut hero, &own_icon(380), 1260, 120);
+    Some(Art { cover: jpeg(upright), wide: jpeg(wide), hero: jpeg(hero), logo: logo(&mut fonts, NAME)? })
+}
+
 pub fn of(port: &Port, fonts: FontDefinitions) -> Option<Art> {
     let p = port.art.picture.as_ref()?;
     let whole = image::load_from_memory(port.art_file(&p.file)?).ok()?;
-    let mut fonts = Fonts::new(TextOptions { max_texture_side: 4096, ..TextOptions::default() }, fonts);
+    let mut fonts = letters(fonts);
     let point = p.small.unwrap_or(p.focus);
 
     let mut upright = filled(&whole, vec2(600.0, 900.0), point);
@@ -76,7 +118,5 @@ pub fn of(port: &Port, fonts: FontDefinitions) -> Option<Art> {
     let name = written(&mut fonts, &port.game, 58.0, 840.0);
     image::imageops::overlay(&mut wide, &name, 38, 430 - i64::from(name.height()) - 30);
 
-    let mut logo = std::io::Cursor::new(Vec::new());
-    written(&mut fonts, &port.game, 110.0, 1000.0).write_to(&mut logo, image::ImageFormat::Png).ok()?;
-    Some(Art { cover: jpeg(upright), wide: jpeg(wide), hero: jpeg(filled(&whole, vec2(1920.0, 620.0), p.focus)), logo: logo.into_inner() })
+    Some(Art { cover: jpeg(upright), wide: jpeg(wide), hero: jpeg(filled(&whole, vec2(1920.0, 620.0), p.focus)), logo: logo(&mut fonts, &port.game)? })
 }

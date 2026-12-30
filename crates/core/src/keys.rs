@@ -5,7 +5,7 @@
 use std::io;
 use std::path::Path;
 
-use crate::catalog::{Control, KeyNames, Keys, KeysKind, Port};
+use crate::catalog::{Control, KeyNames, Keys, KeysKind, Port, Row};
 use crate::files::write_whole;
 use crate::pc_settings;
 use crate::words::{fill, say};
@@ -40,6 +40,40 @@ fn line_of(k: &Keys, c: &Control, hand: Hand) -> String {
     (if hand == Hand::Keys { &k.keys } else { &k.buttons }).replace("{}", &c.id)
 }
 
+/// The lines a new file has to have from the start: without one of its own, a control whose buttons are others
+/// than those it comes with is what an earlier version of the port had.
+pub fn said_first(k: &Keys) -> impl Iterator<Item = (String, String)> {
+    k.controls.iter().filter(|c| c.unsaid.is_some()).map(|c| (line_of(k, c, Hand::Pad), written(k, &usual(c, Hand::Pad))))
+}
+
+/// The buttons every control has in one of a controller's layouts.
+fn laid_out(k: &Keys, row: &Row, layout: &str) -> Vec<Inputs> {
+    let given = row.sets.get(layout);
+    k.controls.iter().map(|c| given.and_then(|g| g.get(&c.id)).map_or_else(|| usual(c, Hand::Pad), |b| split(b))).collect()
+}
+
+/// The layout the controller's buttons are in. Nothing where they are a mix of the player's own.
+pub fn layout(port: &Port, player: &Path, row: &Row) -> String {
+    let Some(k) = &port.keys else { return String::new() };
+    let now = read(port, player).pad;
+    row.choices.iter().map(|c| &c.0).find(|l| laid_out(k, row, l) == now).cloned().unwrap_or_default()
+}
+
+/// Gives the controller's buttons as a layout has them.
+pub fn lay_out(port: &Port, player: &Path, row: &Row, layout: &str) -> io::Result<()> {
+    let k = port.keys.as_ref().ok_or(io::ErrorKind::NotFound)?;
+    if !row.sets.contains_key(layout) {
+        return Ok(());
+    }
+    change(port, k, &player.join(&k.file), Hand::Pad, &read(port, player).pad, &laid_out(k, row, layout))
+}
+
+/// Writes the lines of those that are something else now.
+fn change(port: &Port, k: &Keys, path: &Path, hand: Hand, before: &[Inputs], now: &[Inputs]) -> io::Result<()> {
+    let lines: Vec<(String, String)> = (0..now.len()).filter(|n| now[*n] != before[*n]).map(|n| (line_of(k, &k.controls[n], hand), written(k, &now[n]))).collect();
+    pc_settings::put(port, path, &lines.iter().map(|(a, b)| (a.as_str(), b.as_str())).collect::<Vec<_>>())
+}
+
 /// Whether a control can have an input of this kind at all.
 pub fn takes(k: &Keys, at: usize, hand: Hand) -> bool {
     let c = &k.controls[at];
@@ -63,7 +97,11 @@ pub fn read(port: &Port, player: &Path) -> Bound {
     let path = player.join(&k.file);
     match k.kind {
         KeysKind::Controls => {
-            let of = |hand| k.controls.iter().map(|c| said(port, &path, &line_of(k, c, hand)).map_or_else(|| usual(c, hand), |v| split(&v))).collect();
+            let of = |hand: Hand| {
+                let said = pc_settings::lines(port, &path, &k.controls.iter().map(|c| line_of(k, c, hand)).collect::<Vec<_>>());
+                let unsaid = |c: &Control| c.unsaid.as_ref().filter(|_| hand == Hand::Pad && said.is_some()).map_or_else(|| usual(c, hand), |b| split(b));
+                k.controls.iter().enumerate().map(|(n, c)| said.as_ref().and_then(|s| s[n].as_ref()).map_or_else(|| unsaid(c), |v| split(v))).collect()
+            };
             Bound { keys: of(Hand::Keys), pad: of(Hand::Pad) }
         }
         KeysKind::Inputs => {
@@ -78,10 +116,6 @@ pub fn read(port: &Port, player: &Path) -> Bound {
             Bound { keys: of(Hand::Keys, any_keys), pad: of(Hand::Pad, any_pad) }
         }
     }
-}
-
-fn said(port: &Port, path: &Path, key: &str) -> Option<String> {
-    pc_settings::line(port, path, key)
 }
 
 /// Gives a control one input instead of those it had, or with `slot` only instead of its first or its second
@@ -117,10 +151,7 @@ pub fn give(port: &Port, player: &Path, at: usize, hand: Hand, slot: Option<usiz
     }
     let path = player.join(&k.file);
     match k.kind {
-        KeysKind::Controls => {
-            let lines: Vec<(String, String)> = (0..all.len()).filter(|n| all[*n] != before[*n]).map(|n| (line_of(k, &k.controls[n], hand), written(k, &all[n]))).collect();
-            pc_settings::put(port, &path, &lines.iter().map(|(a, b)| (a.as_str(), b.as_str())).collect::<Vec<_>>())
-        }
+        KeysKind::Controls => change(port, k, &path, hand, &before, all),
         KeysKind::Inputs => write_whole(&path, by_inputs(k, &std::fs::read_to_string(&path).unwrap_or_default(), &now, hand).as_bytes()),
     }
 }
@@ -167,7 +198,9 @@ pub fn reset(port: &Port, player: &Path) -> io::Result<()> {
     match k.kind {
         KeysKind::Controls => {
             let names: Vec<String> = [Hand::Keys, Hand::Pad].iter().flat_map(|h| k.controls.iter().map(|c| line_of(k, c, *h))).collect();
-            pc_settings::take(port, &path, &names.iter().map(String::as_str).collect::<Vec<_>>())
+            pc_settings::take(port, &path, &names.iter().map(String::as_str).collect::<Vec<_>>())?;
+            let first: Vec<(String, String)> = said_first(k).collect();
+            if first.is_empty() { Ok(()) } else { pc_settings::put(port, &path, &first.iter().map(|(a, b)| (a.as_str(), b.as_str())).collect::<Vec<_>>()) }
         }
         KeysKind::Inputs => {
             let of = |h| k.controls.iter().map(|c| usual(c, h)).collect();
@@ -337,6 +370,38 @@ mod tests {
             reset(&p, &dir).unwrap();
             assert_eq!(read(&p, &dir), read(&p, &dir.join("nowhere")), "{id}");
         }
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// The Last Guardian since 0.9.0: who has a file without a word about the buttons has played before and keeps
+    /// those of the PS4. A new player has others, which the first line written must not take away.
+    #[test]
+    fn a_new_file_keeps_the_buttons_it_comes_with() {
+        let dir = std::env::temp_dir().join(format!("launcher-layout-{}", std::process::id()));
+        _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let p = port("tlg");
+        let (row, jump, crouch) = (p.row("Controller Layout").unwrap(), at(&p, "triangle"), at(&p, "cross"));
+        let now = || (layout(&p, &dir, row), read(&p, &dir).pad[jump].clone(), read(&p, &dir).pad[crouch].clone());
+        let is = |l: &str, a: &str, b: &str| (l.to_owned(), vec![a.to_owned()], vec![b.to_owned()]);
+        assert_eq!(now(), is("modern", "A", "B"));
+        pc_settings::write(&p, &dir, "mouse_sensitivity_x", "1.5").unwrap();
+        assert_eq!(now(), is("modern", "A", "B"));
+        assert!(std::fs::read_to_string(dir.join("input.txt")).unwrap().contains("pad_triangle = A"));
+        reset(&p, &dir).unwrap();
+        assert_eq!(now(), is("modern", "A", "B"));
+        // An earlier version's file, which has no word about them.
+        std::fs::write(dir.join("input.txt"), "ls_up = W\nmouse_sensitivity_x = 1.5\n").unwrap();
+        assert_eq!(now(), is("ps4", "Y", "A"));
+        give(&p, &dir, jump, Hand::Keys, None, Some("J")).unwrap();
+        assert_eq!(now(), is("ps4", "Y", "A"));
+        // From one to the other, and a mix of the player's own.
+        pc_settings::write(&p, &dir, row.id(), "modern").unwrap();
+        assert_eq!(now(), is("modern", "A", "B"));
+        give(&p, &dir, jump, Hand::Pad, None, Some("RB")).unwrap();
+        assert_eq!(layout(&p, &dir, row), "");
+        pc_settings::write(&p, &dir, row.id(), "ps4").unwrap();
+        assert_eq!(now(), is("ps4", "Y", "A"));
         std::fs::remove_dir_all(&dir).unwrap();
     }
 

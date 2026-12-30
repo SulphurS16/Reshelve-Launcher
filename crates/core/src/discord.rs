@@ -8,6 +8,8 @@ use std::time::{Duration, Instant};
 use launcher_platform::Line;
 use serde_json::{Value, json};
 
+use crate::branding::NAME;
+
 /// What is shown.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Showing {
@@ -15,7 +17,8 @@ pub struct Showing {
     pub game: Option<String>,
     /// A line under it.
     pub more: String,
-    /// The name of a picture that belongs to the launcher's Discord app.
+    /// The name of the large picture, one of those the launcher's Discord app has. A game's has the launcher's own
+    /// small in its corner.
     pub picture: String,
     /// Since when, in seconds since 1970.
     pub since: Option<i64>,
@@ -28,6 +31,9 @@ pub struct Discord(Sender<Option<Showing>>);
 const AGAIN: Duration = Duration::from_secs(20);
 /// How often it is listened, while there is a line.
 const LISTEN: Duration = Duration::from_secs(2);
+
+/// The name of the launcher's icon among those pictures.
+pub const ICON: &str = "launcher";
 
 const HELLO: u32 = 0;
 const FRAME: u32 = 1;
@@ -140,10 +146,12 @@ fn frame(what: Option<&Showing>, count: u32) -> Value {
     let activity = what.map(|s| {
         // The status line shows the game's name instead of the launcher's.
         const BY_DETAILS: u8 = 2;
-        let mut a = json!({ "state": s.more, "assets": { "large_image": s.picture, "large_text": s.game.as_deref().unwrap_or(crate::branding::NAME) } });
+        let mut a = json!({ "state": s.more, "assets": { "large_image": s.picture, "large_text": s.game.as_deref().unwrap_or(NAME) } });
         if let Some(g) = &s.game {
             a["details"] = json!(g);
             a["status_display_type"] = json!(BY_DETAILS);
+            a["assets"]["small_image"] = json!(ICON);
+            a["assets"]["small_text"] = json!(NAME);
         }
         if let Some(t) = s.since {
             a["timestamps"] = json!({ "start": t });
@@ -163,8 +171,11 @@ mod tests {
         let f = frame(Some(&s), 1);
         let a = &f["args"]["activity"];
         assert_eq!((a["details"].as_str(), a["state"].as_str(), a["status_display_type"].as_i64(), a["timestamps"]["start"].as_i64()), (Some("Demon's Souls"), Some("Regaliant 0.3.0"), Some(2), Some(5)));
-        let own = frame(Some(&Showing { game: None, more: "Library".into(), picture: "launcher".into(), since: None }), 2);
+        // Its screenshot is the large picture, and the launcher's icon is in the corner.
+        assert_eq!(a["assets"], json!({ "large_image": "regaliant", "large_text": "Demon's Souls", "small_image": "launcher", "small_text": "Reshelve Launcher" }));
+        let own = frame(Some(&Showing { game: None, more: "Library".into(), picture: ICON.into(), since: None }), 2);
         assert!(own["args"]["activity"].get("details").is_none() && own["args"]["activity"].get("timestamps").is_none());
+        assert_eq!(own["args"]["activity"]["assets"], json!({ "large_image": "launcher", "large_text": "Reshelve Launcher" }));
         assert!(frame(None, 3)["args"]["activity"].is_null());
     }
 }

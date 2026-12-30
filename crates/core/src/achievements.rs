@@ -278,7 +278,7 @@ pub mod tests {
         let key = trophies::read_key("00112233 44556677 8899AABB CCDDEEFF").unwrap();
         std::fs::write(copy.join(trophies::SET), trophies::tests::made_up_set(&key, "NPWR00007_00")).unwrap();
         std::fs::write(saves.join("trophies-CUSA08809.txt"), "1 1797053486\n2\n").unwrap();
-        let a = catalog::Achievements { kind: GameKind::Ps4, file: "{saves}/trophies-*.txt".into(), key: Some("trophy-key.txt".into()) };
+        let a = catalog::Achievements { kind: GameKind::Ps4, file: "{saves}/trophies-*.txt".into(), key: Some("trophy-key.txt".into()), hidden: None };
         let own = Own::Here(copy);
         let all = read(&a, &root, &saves, &own, None, "en").unwrap().0;
         assert_eq!((all.len(), all[1].name.as_str(), all[1].at, all[2].at, all[1].grade), (3, "Trophy 2", Some(1_797_053_486), Some(0), None));
@@ -301,7 +301,7 @@ pub mod tests {
         let set = made_up_set(&[("tropconf.json", conf), ("tropmeta_en-US.json", english.as_bytes()), ("tropmeta_de-DE.json", german.as_bytes()), ("trop0001.png", b"a picture")]);
         std::fs::write(copy.join(PS5_SET), set).unwrap();
         std::fs::write(player.join("achievements.txt"), "# a remark\ntrophy 1 1797053486\ntrophy 3 1797053999\nstat 7 30\nstat nonsense\n").unwrap();
-        let a = catalog::Achievements { kind: GameKind::Ps5, file: "achievements.txt".into(), key: None };
+        let a = catalog::Achievements { kind: GameKind::Ps5, file: "achievements.txt".into(), key: None, hidden: None };
         let own = Own::Here(copy.clone());
         let read = |own: &Own, language: &str| read(&a, &player, &player, own, None, language);
         let got = read(&own, "en").unwrap();

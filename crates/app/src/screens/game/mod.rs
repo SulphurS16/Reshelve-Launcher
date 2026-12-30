@@ -5,7 +5,7 @@
 mod achievements;
 pub mod keys;
 mod overview;
-mod own;
+pub mod own;
 mod saves;
 mod settings;
 
@@ -71,7 +71,7 @@ const OPENS: f32 = 0.45;
 const WAITS: f64 = 0.6;
 
 /// The space beside a page's content.
-fn edge(window: f32) -> f32 {
+pub fn edge(window: f32) -> f32 {
     ((window - WIDEST) / 2.0).max(EDGE)
 }
 
@@ -109,10 +109,7 @@ pub fn show(app: &mut App, ui: &mut Ui, id: &str) {
     let Some(port) = app.engine.port(id).cloned() else { return };
     let status = app.status(&port);
     let there = app.state.installed(id).is_some();
-    if matches!(status, Status::Ready) && ready(app, &port) && !app.state.shaders.contains_key(id) && app.state.known.contains_key(id) {
-        // Asking makes nothing. It says whether there is something to prepare.
-        app.engine.look_at_shaders(id);
-    }
+    ask_ahead(app, &port, &status);
     let window = ui.max_rect();
     let edge = edge(window.width());
     let tabs = if there { Tab::all(&port) } else { Vec::new() };
@@ -179,14 +176,33 @@ pub fn show(app: &mut App, ui: &mut Ui, id: &str) {
     app.scrolled = (shown.state.clamped_offset().y, head - bar);
 }
 
+/// Asks a game's port whether there are shaders to prepare, so that Play needs no time for it. Asking makes
+/// nothing.
+pub fn ask_ahead(app: &App, port: &Port, status: &Status) {
+    if *status == Status::Ready && ready(app, port) && !app.state.shaders.contains_key(&port.id) && app.state.known.contains_key(&port.id) {
+        app.engine.look_at_shaders(&port.id);
+    }
+}
+
+/// What a controller's Start and View do for the game that a page shows large.
+pub fn common(app: &mut App, ctx: &egui::Context, b: Press, port: &Port, status: &Status) {
+    match b {
+        Press::Start if *status == Status::Ready && ready(app, port) => app.engine.play(&port.id, false),
+        Press::Start if *status == Status::Ready => choose_game(app, port),
+        Press::Start if *status == Status::NotInstalled => app.ask_install(port),
+        Press::Back => {
+            let open = app.closed < 0.5;
+            if open { app.keep_library(false) } else { library::open(app, ctx) }
+        }
+        _ => {}
+    }
+}
+
 /// What a controller's other buttons do here.
 fn buttons(app: &mut App, ctx: &egui::Context, port: &Port, status: &Status, tabs: &[Tab]) {
     for b in std::mem::take(&mut app.wishes) {
         let step = |now: usize, all: usize, on: bool| if on { (now + 1) % all } else { (now + all - 1) % all };
         match b {
-            Press::Start if *status == Status::Ready && ready(app, port) => app.engine.play(&port.id, false),
-            Press::Start if *status == Status::Ready => choose_game(app, port),
-            Press::Start if *status == Status::NotInstalled => app.ask_install(port),
             Press::LeftShoulder | Press::RightShoulder if tabs.len() > 1 => {
                 let now = tabs.iter().position(|t| *t == app.tab).unwrap_or(0);
                 app.open_tab(tabs[step(now, tabs.len(), b == Press::RightShoulder)]);
@@ -198,11 +214,7 @@ fn buttons(app: &mut App, ctx: &egui::Context, port: &Port, status: &Status, tab
                 app.page.clone_from(&all[step(now, all.len(), b == Press::RightTrigger)].0);
                 app.new_part();
             }
-            Press::Back => {
-                let open = app.closed < 0.5;
-                if open { app.keep_library(false) } else { library::open(app, ctx) }
-            }
-            _ => {}
+            b => common(app, ctx, b, port, status),
         }
     }
     let by = std::mem::take(&mut app.pad_scroll);
@@ -263,15 +275,7 @@ fn header(app: &mut App, ui: &mut Ui, port: &Port, status: &Status, rect: Rect, 
         1.0 - (1.0 - down) * (1.0 - left)
     });
 
-    if app.closed > 0.0 {
-        // Where the library was, a button with its name brings it back.
-        ui.scope_builder(UiBuilder::new().max_rect(Rect::from_min_size(rect.min + vec2(24.0, 20.0), vec2(200.0, 38.0))), |ui| {
-            ui.multiply_opacity(app.closed);
-            if Button::new(&tr("library"), Kind::Glass).icon(icons::SIDEBAR).show(ui).clicked() {
-                library::open(app, ui.ctx());
-            }
-        });
-    }
+    library::way_back(app, ui, rect);
 
     // From the bottom up, so a higher window shows more of the picture.
     let (left, right) = (rect.left() + edge, rect.right() - edge);
@@ -314,7 +318,7 @@ fn ready(app: &App, port: &Port) -> bool {
 }
 
 /// The one thing a player most likely wants. Big on the picture, small in the line at the top.
-fn main_button(app: &mut App, ui: &mut Ui, port: &Port, status: &Status, big: bool) {
+pub fn main_button(app: &mut App, ui: &mut Ui, port: &Port, status: &Status, big: bool) {
     let button = |label: &str, kind: Kind, icon: &str, ui: &mut Ui| {
         let b = Button::new(label, kind);
         let b = if icon.is_empty() { b } else { b.icon(icon) };
@@ -394,7 +398,7 @@ pub fn choose_game(app: &mut App, port: &Port) {
 }
 
 /// Beside Play while a newer version waits. What is new in it stands on the page.
-fn update_button(app: &App, ui: &mut Ui, port: &Port, status: &Status) {
+pub fn update_button(app: &App, ui: &mut Ui, port: &Port, status: &Status) {
     if *status == Status::Ready && app.state.newer(&port.id).is_some() && Button::new(&tr("update"), Kind::Glass).icon(icons::UPDATE).big().show(ui).clicked() {
         app.engine.update(&port.id);
     }

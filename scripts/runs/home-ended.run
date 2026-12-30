@@ -1,0 +1,22 @@
+# Played from the first page, a game that stops with an error is shown by its own page, where its logs are. One that
+# ends well leaves the first page as it is.
+#! github 1.0.0
+#! unzipped 1.0.0 home/Games/Testport
+#! write home/Games/Testport/stay.txt | 1
+#! write roaming/{id}/settings.toml | while-playing = "stay-open"
+size 1200 780
+wait "Test Game, Ready" 20
+chosen "Home"
+wait "Not Played Yet"
+click "Play"
+wait "Running"
+shot running
+wait "Last played today *" 20
+chosen "Home"
+never "Overview"
+append "home/Games/Testport/end.txt" "3"
+click "Play"
+wait "Open Logs" 20
+expect "Overview"
+chosen "Test Game, The game stopped*"
+shot ended

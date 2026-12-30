@@ -5,6 +5,7 @@
 #! write roaming/Testport/keys.txt | # mine\n
 size 1200 780
 wait "Test Game, Ready" 20
+click "Test Game, Ready"
 click "Settings"
 click "Key Bindings"
 wait "Move Forward"

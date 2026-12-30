@@ -1,0 +1,39 @@
+# The Last Guardian has two layouts for the controller. A new player has the modern one, and the first thing
+# changed here leaves it so, though the game takes a file without a word about the buttons for the PS4's.
+#! packages
+#! package tlg home/Games/TLG-Port
+size 1200 1000
+wait "The Last Guardian, Ready" 20
+click "The Last Guardian, Ready"
+click "Settings"
+click "Controls"
+wait "Controller Layout"
+expect "Modern"
+scroll -400
+click "Invert Mouse X"
+file "roaming/TLG/input.txt" "mouse_invert_x = on"
+file "roaming/TLG/input.txt" "pad_triangle = A"
+hover "Controller Layout"
+wait "What the controller's buttons do."
+shot modern
+click "Controller Layout"
+click "PS4"
+file "roaming/TLG/input.txt" "pad_triangle = Y"
+file "roaming/TLG/input.txt" "pad_cross = A"
+# Its buttons are the ones of the key bindings, and one of them changed there is a mix of the player's own.
+click "Key Bindings"
+wait "Jump (Triangle)"
+scroll -300
+shot ps4
+click "Jump (Triangle), Controller"
+click "LB"
+file "roaming/TLG/input.txt" "pad_triangle = LB"
+click "Controls"
+wait "Controller Layout"
+wait "Custom"
+shot custom
+click "Controller Layout"
+click "Modern"
+file "roaming/TLG/input.txt" "pad_triangle = A"
+file "roaming/TLG/input.txt" "pad_l1 = LB"
+file "roaming/TLG/input.txt" "mouse_invert_x = on"

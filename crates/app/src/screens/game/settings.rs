@@ -71,7 +71,6 @@ pub fn show(app: &mut App, ui: &mut Ui, port: &Port, status: &Status) {
             own::trophy_key(app, ui, port, &known);
             own::automatic(app, ui, port);
             own::shortcuts(app, ui, port, &known);
-            own::steam(app, ui, port, &known);
         });
     }
     ui.add_space(24.0);
@@ -140,9 +139,8 @@ fn list(app: &mut App, ui: &mut Ui, port: &Port, known: &Known, rows: &[Row], of
                 for r in part {
                     look(r, &mut |h| {
                         let (name, idle) = (say(&r.label), h.idle(s, r));
-                        let hint = r.hint.as_ref().map(|t| say(t)).unwrap_or_default();
                         let failed = dlss_failed(r, h, known).then(|| tr("dlss-failed"));
-                        let said = Said { name: &name, below: idle.as_ref().or(failed.as_ref()).map_or("", String::as_str), hint: &hint, idle: idle.is_some() };
+                        let said = Said { name: &name, below: idle.as_ref().or(failed.as_ref()).map_or("", String::as_str), hint: &r.explained(), idle: idle.is_some() };
                         row_of(ui, said, ROW, |ui| new.extend(control(ui, port, s, r, h, known, &name, (wide * 0.46).clamp(180.0, 270.0))));
                     });
                 }

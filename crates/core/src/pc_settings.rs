@@ -10,6 +10,7 @@ use launcher_platform::Monitor;
 
 use crate::catalog::{By, Idle, Kind, Need, Older, Port, Row, Settings, There};
 use crate::files::{beside, write_whole};
+use crate::keys;
 use crate::words::{fill, say};
 
 /// Each row's value as its file writes it, by the row's id. What the files don't say is at its default.
@@ -71,6 +72,11 @@ impl Lines {
                 (line, said)
             })
             .collect()
+    }
+
+    /// Whether it gives any name a value.
+    fn says_something(&self) -> bool {
+        self.all().iter().any(|(_, s)| s.is_some())
     }
 
     fn get(&self, key: &str) -> Option<&str> {
@@ -165,7 +171,7 @@ pub fn read(port: &Port, player: &Path) -> Values {
     let Some(s) = &port.settings else { return Values::new() };
     let mut files: BTreeMap<&str, Lines> = BTreeMap::new();
     let mut values = Values::new();
-    for r in rows(s).filter(|r| r.kind != Kind::Preset) {
+    for r in rows(s).filter(|r| !matches!(r.kind, Kind::Preset | Kind::Layout)) {
         let file = file_of(s, r);
         let lines = files.entry(file).or_insert_with(|| {
             let mut l = Lines::read(&player.join(file), Some(s)).inspect_err(|e| log::warn!("{file} can't be read: {e}")).unwrap_or_default();
@@ -195,6 +201,9 @@ pub fn read(port: &Port, player: &Path) -> Values {
         // None of them fits: it is a mix of the player's own.
         values.insert(r.id().to_owned(), now.map(|c| c.0.clone()).unwrap_or_default());
     }
+    for r in rows(s).filter(|r| r.kind == Kind::Layout) {
+        values.insert(r.id().to_owned(), keys::layout(port, player, r));
+    }
     values
 }
 
@@ -212,6 +221,12 @@ pub fn line(port: &Port, path: &Path, key: &str) -> Option<String> {
     Lines::read(path, port.settings.as_ref()).ok()?.get(key).map(str::to_owned)
 }
 
+/// What each of these lines says, or nothing at all where the file isn't there or gives no name a value.
+pub fn lines(port: &Port, path: &Path, keys: &[String]) -> Option<Vec<Option<String>>> {
+    let l = Lines::read(path, port.settings.as_ref()).ok().filter(Lines::says_something)?;
+    Some(keys.iter().map(|k| l.get(k).map(str::to_owned)).collect())
+}
+
 /// Writes one of them, with what goes along with it, and nothing else.
 pub fn write(port: &Port, player: &Path, id: &str, value: &str) -> io::Result<()> {
     let s = port.settings.as_ref().ok_or(io::ErrorKind::NotFound)?;
@@ -224,6 +239,9 @@ pub fn write(port: &Port, player: &Path, id: &str, value: &str) -> io::Result<()
     if row.kind == Kind::Preset {
         let sets: Vec<(&str, &str)> = row.sets.get(value).into_iter().flatten().map(|(k, v)| (k.as_str(), v.as_str())).collect();
         return put(port, &path, &sets);
+    }
+    if row.kind == Kind::Layout {
+        return keys::lay_out(port, player, row, value);
     }
     if row.key.is_none() {
         return write_whole(&path, format!("{value}\n").as_bytes());
@@ -240,10 +258,15 @@ pub fn write(port: &Port, player: &Path, id: &str, value: &str) -> io::Result<()
 
 /// A file as it is, to be changed. One that isn't text is no settings file, and is kept beside.
 fn open(port: &Port, path: &Path) -> io::Result<Lines> {
-    let lines = Lines::read(path, port.settings.as_ref())?;
+    let mut lines = Lines::read(path, port.settings.as_ref())?;
     if lines.text.is_empty() && path.metadata().is_ok_and(|m| m.len() > 0) {
         log::warn!("{} isn't text and is set aside", path.display());
         std::fs::rename(path, beside(path, "bak"))?;
+    }
+    if let Some(k) = port.keys.as_ref().filter(|k| path.ends_with(&k.file) && !lines.says_something()) {
+        for (name, buttons) in keys::said_first(k) {
+            lines.set(&name, &buttons, true);
+        }
     }
     Ok(lines)
 }
@@ -465,7 +488,7 @@ impl Here<'_> {
                 let (off, on) = r.off_and_on();
                 vec![(on.to_owned(), say("On")), (off.to_owned(), say("Off"))]
             }
-            Kind::Preset => {
+            Kind::Preset | Kind::Layout => {
                 let mut l = words();
                 if now.is_empty() {
                     l.push((String::new(), say("Custom")));

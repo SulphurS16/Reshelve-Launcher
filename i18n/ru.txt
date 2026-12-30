@@ -1,21 +1,30 @@
 Game	Игра
 Language	Язык
+The language of the menus and texts.	Язык меню и текстов.
 Automatic	Автоматически
 Subtitles	Субтитры
+The language of the subtitles.	Язык субтитров.
 Same as Above	Как выше
 Voices	Озвучка
+The language the characters speak.	Язык, на котором говорят персонажи.
 Display	Экран
 Window Mode	Режим отображения
+Alt+Enter switches between a window and the whole screen.	Alt+Enter переключает между окном и полным экраном.
 Windowed	В окне
 Borderless	Окно без рамки
 Fullscreen	Полный экран
 Monitor	Монитор
+The screen the game is on.	Монитор, на который выводится игра.
 You have only one screen.	Подключён только один монитор.
 Resolution	Разрешение
+Automatic matches your screen.	Автоматически подстраивается под монитор.
 Refresh Rate	Частота обновления
+How often your screen shows a new picture.	Сколько раз в секунду монитор обновляет картинку.
 Only used in Fullscreen.	Работает только в полноэкранном режиме.
 Aspect Ratio	Соотношение сторон
+The shape of the picture.	Соотношение ширины и высоты картинки.
 Frame Rate Limit	Лимит FPS
+The highest FPS the game may reach, frames in between included.	Максимальный FPS в игре, включая Frames In Between.
 Match Screen	Частота монитора
 Unlimited	Без ограничений
 Custom	Пользовательское
@@ -32,6 +41,7 @@ Low Latency	Low Latency
 Makes the game react faster to what you press.	Игра быстрее реагирует на нажатия.
 Graphics	Графика
 Upscaling	Upscaling
+Raises the FPS by rendering fewer pixels and filling in the rest. Also smooths edges.	Повышает FPS, отрисовывая меньше пикселей и достраивая остальные. Заодно сглаживает края.
 Upscaling Quality	Качество Upscaling
 Native AA renders at full resolution and looks best. Ultra Performance is fastest.	Native AA работает в полном разрешении и выглядит лучше всех. Быстрее всех Ultra Performance.
 Native AA	Native AA
@@ -41,6 +51,7 @@ Performance	Performance
 Ultra Performance	Ultra Performance
 Only used with Upscaling.	Работает только с Upscaling.
 Render Scale	Render Scale
+Higher is sharper, lower is faster.	Чем выше, тем чётче. Чем ниже, тем быстрее.
 Visual Mode	Визуальный режим
 {} % (Native)	{} % (нативное)
 {} % (Supersampling)	{} % (суперсэмплинг)
@@ -50,7 +61,9 @@ The AI model DLSS uses. Default leaves the choice to NVIDIA.	Модель ИИ �
 Default	По умолчанию
 Only used with DLSS.	Работает только с DLSS.
 Anti-Aliasing	Anti-Aliasing
+Smooths jagged edges.	Сглаживает зубчатые края.
 Quality Preset	Качество графики
+Sets textures, shadows and detail together.	Меняет сразу текстуры, тени и детализацию.
 Low	Низкое
 Original (PS5)	Как на PS5
 High	Высокое
@@ -58,31 +71,45 @@ Max	Максимальное
 Texture Quality	Качество текстур
 Low uses less VRAM.	Низкое качество требует меньше видеопамяти.
 Texture Filtering	Фильтрация текстур
+Keeps textures sharp at an angle.	Четкие текстуры под углом.
 Shadow Quality	Качество теней
+How sharp shadows are.	Определяет чёткость теней.
 Shadow Distance	Дальность теней
+How far away shadows are drawn.	Определяет, как далеко видны тени.
 {} % (Original)	{} % (PS4)
 Detail Distance	Детализация вдали
+How far away objects keep their detail.	Определяет, как далеко видны детали объектов.
 Geometry Detail	Детализация геометрии
 How finely stone and walls are shaped.	Насколько тонко проработаны камень и стены.
 Field of View	Поле зрения
+How much you see at once.	Определяет, сколько всего видно на экране.
 {} (Original)	{} (PS4)
 Camera Distance	Отдаление камеры
+How far the camera stays behind you.	Определяет, как далеко камера держится от героя.
 Effects	Эффекты
 Sharpening	Резкость
+Makes the picture crisper.	Делает картинку чётче.
 Depth of Field	Глубина резкости
+Blurs what is out of focus.	Размывает всё, что не в фокусе.
 Bloom	Свечение
+A glow around bright lights.	Ореол вокруг ярких источников света.
 Vignette	Виньетка
+Darker corners of the picture.	Затемняет углы картинки.
 Audio	Звук
 Audio Device	Устройство вывода
+Where the sound comes out.	Куда выводится звук.
 Speaker Setup	Динамики
+Automatic matches your audio device.	Автоматически подстраивается под устройство вывода.
 Headphones	Наушники
 Stereo	Стерео
 5.1 Surround	5.1 Объёмный звук
 7.1 Surround	7.1 Объёмный звук
 Mute in Background	Отключать звук в фоне
+Mutes the game while another window is in front.	Отключает звук, пока вы в другом окне.
 The game already pauses in the background.	В фоне игра и так стоит на паузе.
 Interface	Интерфейс
 HUD Size	Размер HUD
+The size of the HUD.	Меняет размер HUD.
 HUD Width	Ширина HUD
 How far the HUD spreads out on an ultrawide screen.	Определяет, как широко расставлен HUD на Ultrawide-мониторе.
 Full Width	Во всю ширину
@@ -90,24 +117,34 @@ Only used on an ultrawide screen.	Работает только на Ultrawide-�
 HUD Edge Distance	Отступ HUD от края
 How far the HUD stays from the edges of the screen.	Расстояние от HUD до краёв экрана.
 Menu Size	Размер меню
+The size of the menus.	Меняет размер меню.
 Performance Overlay	Overlay производительности
+Shows the FPS and more in the corner.	Показывает FPS и другие данные в углу экрана.
 FPS Only	Только FPS
 Detailed	Подробный
 Skip Intro Logos	Пропускать логотипы
+Starts at the title screen.	Игра начинается сразу с титульного экрана.
 Pause in Background	Пауза в фоне
+Pauses the game while another window is in front.	Ставит игру на паузу, пока вы в другом окне.
 Controls	Управление
 Mouse Sensitivity	Чувствительность мыши
+How fast the mouse turns the camera.	Как быстро мышь поворачивает камеру.
 Vertical Sensitivity	Чувствительность по Y
+How fast the mouse looks up and down.	Как быстро мышь поворачивает камеру вверх и вниз.
 Invert Mouse X	Инверсия мыши по X
+Moving the mouse right looks left.	Движение мыши вправо поворачивает камеру влево.
 Invert Mouse Y	Инверсия мыши по Y
+Moving the mouse forward looks down.	Движение мыши вперёд поворачивает камеру вниз.
 Button Prompts	Значки кнопок
 The buttons the game shows. Automatic follows what you play with.	Кнопки, которые показывает игра. Автоматически подстраиваются под то, на чём вы играете.
 Keyboard & Mouse	Клавиатура и мышь
 Saves	Сохранения
 Save Folder	Папка сохранений
+Where your saves are kept.	Где хранятся сохранения.
 Documents	Документы
 Saved Games Folder	Системная папка
 Backups to Keep	Резервные копии
+How many backups to keep.	Сколько резервных копий хранить.
 Move Forward	Движение вперёд
 Move Back	Движение назад
 Move Left	Движение влево
@@ -122,7 +159,7 @@ Two-Handed	Двуручный хват
 Use Item	Использовать предмет
 Interact	Взаимодействие
 Lock On	Захват цели
-Left Stick Press	Нажатие левого джойстика
+Left Stick Press	Нажать левый стик
 Tool Belt	Пояс
 Touch Pad Right	Правая часть тачпада
 Menu	Меню
@@ -149,22 +186,33 @@ Another program is blocking the game. Close overlays and try again.	Игре м�
 The game needs Vulkan 1.3. Updating your graphics driver may help.	Для игры нужен Vulkan 1.3. Попробуйте обновить драйвер видеокарты.
 The game couldn't start. The logs show what happened.	Игра не запустилась. Подробности в логах.
 The game crashed. The logs show what happened.	Игра вылетела. Подробности в логах.
+Hidden Trophies	Скрытые трофеи
+Shows the names of hidden trophies.	Показывает названия скрытых трофеев.
+Brighter lights and richer colors on an HDR screen.	Более яркий свет и сочные цвета на экране с HDR.
 Turn on HDR in your system's display settings first.	Сначала включите HDR в системных настройках экрана.
 HDR Brightness	Яркость HDR
+The brightness of white in HDR.	Задаёт яркость белого в HDR.
 Match Desktop	Как на рабочем столе
 Only used with HDR.	Работает только с HDR.
 Original (PS4)	Как на PS4
 Foliage Distance	Дальность растительности
+How far away grass and plants are drawn.	На каком расстоянии видны трава и растения.
 Ray-Traced Shadows	Тени с Ray Tracing
+More realistic shadows from the sun. Needs a fast graphics card.	Более реалистичные тени от солнца. Нужна мощная видеокарта.
 This graphics card has no ray tracing.	Эта видеокарта не поддерживает Ray Tracing.
 Ray-Traced AO	AO с Ray Tracing
+More realistic shading in corners. Needs a fast graphics card.	Более реалистичное затенение в углах. Нужна мощная видеокарта.
 Motion Blur	Размытие в движении
+Blurs fast movement.	Размывает картинку при быстром движении.
 Film Grain	Зернистость
+Fine noise over the picture.	Лёгкий шум поверх картинки.
 Volume	Громкость
+How loud the game is.	Общая громкость игры.
 Centered	По центру
 Cutscene Bars	Полосы в роликах
 Black bars in cutscenes. Automatic hides them on an ultrawide screen.	Чёрные полосы в роликах. Автоматически скрывает их на Ultrawide-мониторе.
 Vibration	Вибрация
+How strongly the controller vibrates.	Сила вибрации контроллера.
 Stick Dead Zone	Мёртвая зона джойстиков
 How far a stick has to move before the game reacts.	Насколько нужно отклонить джойстик, чтобы игра отреагировала.
 Jump, Confirm	Прыжок, подтверждение
@@ -192,19 +240,29 @@ The game's files weren't found.	Файлы игры не найдены.
 The port needs Shadow of the Colossus with update 1.01.	Для порта нужна Shadow of the Colossus с обновлением 1.01.
 The port can't write to its folder. The disk may be full.	Порт не может записывать в свою папку. Возможно, диск заполнен.
 This version of the game isn't supported yet. Please report it.	Это издание игры пока не поддерживается. Сообщите нам о нём.
+The language of voices, subtitles and menus.	Язык озвучки, субтитров и меню.
 Allow Overlays (Discord, Steam)	Разрешить оверлеи (Discord, Steam)
 Other programs may draw over the game. Turn it off if the game crashes.	Другие программы могут рисовать поверх игры. Выключите, если игра вылетает.
 {} nits (Original)	{} nits (PS4)
 Graphics Card	Видеокарта
+The card that draws the game.	Карта, которая рисует игру.
 Ambient Occlusion	Ambient Occlusion
+Soft shading in corners.	Мягкие тени в углах.
 Half Resolution	Половинное разрешение
 Full Resolution	Полное разрешение
 Chromatic Aberration	Хроматическая аберрация
+Color fringes in light shafts.	Цветная кайма в лучах света.
 Reflections	Отражения
+Reflections on water and wet surfaces.	Отражения на воде и мокрых поверхностях.
 Volumetric Fog	Объёмный туман
+Fog that light shines through.	Туман, сквозь который светит свет.
 Light Shafts	Лучи света
+Rays of light through mist and gaps.	Лучи света сквозь туман и щели.
 Mouse Look	Обзор мышью
 The mouse turns the camera.	Мышь поворачивает камеру.
+Controller Layout	Схема геймпада
+What the controller's buttons do.	Действия кнопок геймпада.
+Modern	Современная
 Extras	Дополнительно
 Trico's Drool	Слюна Трико
 Trico drools over the smell pots. Cut before release.	Трико пускает слюни у горшков с запахом. Вырезано до выхода.
@@ -214,17 +272,19 @@ E3 Slow Motion	Замедление с E3
 The jump at the collapsing bridge slows down as in the E3 demo.	Прыжок на рушащемся мосту замедляется, как в демо с E3.
 Trico Plays	Трико играет
 Trico now and then sniffs and paws the boy. Cut before release.	Трико иногда обнюхивает и трогает мальчика лапой. Вырезано до выхода.
-Walk (Hold)	Шаг (Удерживать)
+Walk (Hold)	Шаг (удерживать)
 Jump (Triangle)	Прыжок (Треугольник)
-Grab (Circle)	Схватить (Круг)
-Crouch (Cross)	Присесть (Крестик)
-Throw (Square)	Бросить (Квадрат)
-Pause / Back	Пауза / назад
+Grab (Circle)	Захват (Круг)
+Crouch (Cross)	Присесть (Крест)
+Throw (Square)	Бросок (Квадрат)
+Pause / Back	Пауза / Назад
 Options	Параметры
 Free the Mouse	Освободить мышь
+Keeps textures sharp at an angle, such as roads.	Сохраняет чёткость текстур под углом, например на дорогах.
 Nearby Only	Только вблизи
 Everywhere	Везде
 Lens Flares	Блики объектива
+Reflections of bright lights in the lens.	Отражения ярких огней в объективе камеры.
 Surround	Объёмный звук
 Main Attack	Основная атака
 Zoom	Масштаб
@@ -236,6 +296,20 @@ Melee	Ближний бой
 Karmic Actions	Репутация
 Karmic Attack	Репутационная атака
 Scan	Сканирование
+Walks, runs and climbs.	Ходит, бегает и карабкается.
+Shoots where you aim.	Стреляет туда, куда вы целитесь.
+Aims closer while held.	Удерживайте, чтобы целиться с приближением.
+Fires a strong shot.	Выпускает мощный заряд.
+Your power's special attack.	Особая атака текущей силы.
+Jumps. Hold it in the air to glide.	Прыгает. Удерживайте в воздухе, чтобы парить.
+Dashes. With neon, hold it for light speed.	Делает рывок. С неоном удерживайте, чтобы бежать со скоростью света.
+Hits nearby enemies.	Бьёт врагов поблизости.
+Subdues or executes enemies on the ground.	Вырубает или казнит поверженных врагов.
+Drains power. Also works as the touchpad.	Поглощает энергию и заменяет сенсорную панель.
+Your strongest attack, once charged.	Самая мощная атака, когда накоплен заряд.
+Shows what is nearby and where to go.	Показывает, что рядом и куда идти.
+Map, upgrades and options.	Карта, улучшения и настройки.
+Used where the game asks for it.	Используется, когда об этом просит игра.
 The port needs inFAMOUS Second Son with update 1.07.	Для порта нужна inFAMOUS Second Son с обновлением 1.07.
 Controller Sounds	Звуки контроллера
 Plays the sounds meant for the PS4 controller's speaker.	Воспроизводит звуки, предназначенные для динамика контроллера PS4.
@@ -243,6 +317,11 @@ Stasis Attack	Стазисная атака
 Melee Finisher	Добивание в ближнем бою
 Neon Singularity	Неоновая сингулярность
 Ping	Обнаружение
+Holds enemies in the air.	Удерживает врагов в воздухе.
+Dashes. Hold it for light speed.	Делает рывок. Удерживайте, чтобы бежать со скоростью света.
+Finishes off a nearby enemy.	Добивает врага поблизости.
+Drains neon. Also works as the touchpad.	Поглощает неон и заменяет сенсорную панель.
+Starts missions, races and graffiti.	Начинает задания, гонки и граффити.
 The port needs inFAMOUS First Light with update 1.04.	Для порта нужна inFAMOUS First Light с обновлением 1.04.
 Space	Пробел
 Enter	Enter
@@ -274,6 +353,7 @@ Mouse Button 4	Кнопка мыши 4
 Mouse Button 5	Кнопка мыши 5
 Wheel Up	Колёсико вверх
 Wheel Down	Колёсико вниз
+Needs a game restart.	Нужен перезапуск игры.
 Automatic ({})	Автоматически ({})
 Match Screen ({})	Частота монитора ({})
 {} (Super Ultrawide)	{} (Super Ultrawide)
@@ -355,6 +435,9 @@ Start Menu Shortcut	Ярлык в меню «Пуск»
 Support	Поддержать
 Copy the game again.	Скопируйте игру ещё раз.
 The folder's path is too long. Copy the game again to a short one, such as {}.	Путь к папке слишком длинный. Скопируйте игру ещё раз в короткий, например {}.
+Home|page	Главная
+Games	Игры
+What's New	Что нового
 Library	Библиотека
 Open the Library	Открыть библиотеку
 Close the Library	Закрыть библиотеку
@@ -517,3 +600,21 @@ Big Screen	Большой экран
 Remove Everything	Удалить всё
 Remove Everything the Launcher Put on This PC	Удалить всё, что лаунчер установил на этот ПК
 Version	Версия
+The folder that holds the game and its update.	Папка с игрой и обновлением.
+The folder of update {}. Empty if the game folder holds it.	Папка обновления {}. Пусто, если оно в папке игры.
+Prepared once for your graphics card, so the game doesn't stutter.	Готовятся один раз для вашей видеокарты, чтобы игра не подтормаживала.
+Where both are kept, on another drive if you like.	Где хранится и то и другое, при желании на другом диске.
+Installs new versions by itself while the game is closed.	Сам устанавливает новые версии, пока игра закрыта.
+Starts the game from the desktop.	Запускает игру с рабочего стола.
+Starts the game from the Start menu.	Запускает игру из меню «Пуск».
+Puts the game into your Steam library. Close Steam first.	Добавляет игру в вашу библиотеку Steam. Сначала закройте Steam.
+Dark or light colors.	Тёмные или светлые цвета.
+The language of the launcher. Each game has its own.	Язык лаунчера. У каждой игры он свой.
+Where new games are installed.	Сюда устанавливаются новые игры.
+What the launcher does while you play.	Что делает лаунчер, пока вы играете.
+Full screen and everything larger, for a TV and a controller.	На весь экран и крупнее, для телевизора и геймпада.
+Shows in Discord which game you are playing.	Показывает в Discord, во что вы играете.
+Installs new versions of the launcher by itself.	Сам устанавливает новые версии лаунчера.
+Opens the launcher from the desktop.	Открывает лаунчер с рабочего стола.
+Opens the launcher from the Start menu.	Открывает лаунчер из меню «Пуск».
+Puts the launcher into your Steam library. Close Steam first.	Добавляет лаунчер в вашу библиотеку Steam. Сначала закройте Steam.

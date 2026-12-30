@@ -62,7 +62,10 @@ fn serve(line: &mut std::fs::File, log: &mut std::fs::File) -> std::io::Result<(
             1 => {
                 let a = &words["args"]["activity"];
                 let word = |v: &serde_json::Value| v.as_str().unwrap_or("-").to_owned();
-                writeln!(log, "shows {} | {} | {} | since {}", word(&a["details"]), word(&a["state"]), word(&a["assets"]["large_image"]), !a["timestamps"].is_null())?;
+                // The large picture, and the small one in its corner where there is one.
+                let picture = |size: &str| Some(format!("{} ({})", a["assets"][format!("{size}_image")].as_str()?, word(&a["assets"][format!("{size}_text")])));
+                let pictures = [picture("large"), picture("small")].into_iter().flatten().collect::<Vec<_>>().join(" with ");
+                writeln!(log, "shows {} | {} | {pictures} | since {}", word(&a["details"]), word(&a["state"]), !a["timestamps"].is_null())?;
                 say(1, r#"{"cmd":"SET_ACTIVITY","data":{}}"#)?;
             }
             n => writeln!(log, "answer {n} {words}")?,

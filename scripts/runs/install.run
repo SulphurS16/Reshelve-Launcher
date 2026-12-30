@@ -4,6 +4,7 @@
 #! tell slow 9000000
 size 1200 780
 wait "Test Game, Not Installed"
+click "Test Game, Not Installed"
 click "Install"
 wait "Install Test Game"
 shot ask

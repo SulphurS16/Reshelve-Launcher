@@ -1,21 +1,30 @@
 Game	Peli
 Language	Kieli
+The language of the menus and texts.	Valikoiden ja tekstien kieli.
 Automatic	Automaattinen
 Subtitles	Tekstitys
+The language of the subtitles.	Tekstitysten kieli.
 Same as Above	Sama kuin yllä
 Voices	Puhe
+The language the characters speak.	Kieli, jota hahmot puhuvat.
 Display	Näyttö
 Window Mode	Näyttötila
+Alt+Enter switches between a window and the whole screen.	Alt+Enter vaihtaa ikkunan ja koko näytön välillä.
 Windowed	Ikkuna
 Borderless	Reunaton ikkuna
 Fullscreen	Koko näyttö
 Monitor	Monitori
+The screen the game is on.	Monitori, jolla peli näkyy.
 You have only one screen.	Käytössäsi on vain yksi monitori.
 Resolution	Resoluutio
+Automatic matches your screen.	Automaattinen käyttää monitorin omaa resoluutiota.
 Refresh Rate	Virkistystaajuus
+How often your screen shows a new picture.	Kuinka monta kertaa sekunnissa monitori päivittää kuvan.
 Only used in Fullscreen.	Käytössä vain koko näytön tilassa.
 Aspect Ratio	Kuvasuhde
+The shape of the picture.	Kuvan leveys suhteessa korkeuteen.
 Frame Rate Limit	FPS-rajoitus
+The highest FPS the game may reach, frames in between included.	Pelin suurin sallittu FPS. Frames In Between -kuvat lasketaan mukaan.
 Match Screen	Näytön mukaan
 Unlimited	Rajoittamaton
 Custom	Mukautettu
@@ -32,6 +41,7 @@ Low Latency	Low Latency
 Makes the game react faster to what you press.	Peli reagoi painalluksiin nopeammin.
 Graphics	Grafiikka
 Upscaling	Upscaling
+Raises the FPS by rendering fewer pixels and filling in the rest. Also smooths edges.	Nostaa FPS-lukemaa piirtämällä vain osan pikseleistä ja täydentämällä loput. Pehmentää myös reunoja.
 Upscaling Quality	Upscaling-laatu
 Native AA renders at full resolution and looks best. Ultra Performance is fastest.	Native AA käyttää täyttä resoluutiota ja näyttää parhaalta. Ultra Performance on nopein.
 Native AA	Native AA
@@ -41,6 +51,7 @@ Performance	Performance
 Ultra Performance	Ultra Performance
 Only used with Upscaling.	Käytössä vain, kun Upscaling on päällä.
 Render Scale	Render Scale
+Higher is sharper, lower is faster.	Suurempi on terävämpi, pienempi nopeampi.
 Visual Mode	Kuvatila
 {} % (Native)	{} % (natiivi)
 {} % (Supersampling)	{} % (supersampling)
@@ -50,7 +61,9 @@ The AI model DLSS uses. Default leaves the choice to NVIDIA.	DLSS-tekniikan käy
 Default	Oletus
 Only used with DLSS.	Käytössä vain, kun DLSS on päällä.
 Anti-Aliasing	Anti-Aliasing
+Smooths jagged edges.	Pehmentää sahalaitaisia reunoja.
 Quality Preset	Grafiikan laatu
+Sets textures, shadows and detail together.	Säätää tekstuurit, varjot ja yksityiskohdat kerralla.
 Low	Matala
 Original (PS5)	Alkuperäinen (PS5)
 High	Korkea
@@ -58,31 +71,45 @@ Max	Maksimi
 Texture Quality	Tekstuurien laatu
 Low uses less VRAM.	Matala vie vähemmän näyttömuistia.
 Texture Filtering	Tekstuurisuodatus
+Keeps textures sharp at an angle.	Pitää tekstuurit terävinä viistosti katsottuina.
 Shadow Quality	Varjojen laatu
+How sharp shadows are.	Kuinka teräviä varjot ovat.
 Shadow Distance	Varjojen etäisyys
+How far away shadows are drawn.	Kuinka kauas varjot piirretään.
 {} % (Original)	{} % (PS4)
 Detail Distance	Yksityiskohtien etäisyys
+How far away objects keep their detail.	Kuinka kauas kohteet piirretään tarkasti.
 Geometry Detail	Geometrian tarkkuus
 How finely stone and walls are shaped.	Kuinka tarkasti kivet ja seinät on muotoiltu.
 Field of View	Näkökenttä (FOV)
+How much you see at once.	Kuinka paljon näet kerralla.
 {} (Original)	{} (PS4)
 Camera Distance	Kameran etäisyys
+How far the camera stays behind you.	Kuinka kaukana takanasi kamera pysyy.
 Effects	Tehosteet
 Sharpening	Terävöinti
+Makes the picture crisper.	Tekee kuvasta terävämmän.
 Depth of Field	Syväterävyys
+Blurs what is out of focus.	Sumentaa kohteet, joihin kamera ei tarkenna.
 Bloom	Bloom
+A glow around bright lights.	Hehku kirkkaiden valojen ympärillä.
 Vignette	Vinjetointi
+Darker corners of the picture.	Tummentaa kuvan kulmat.
 Audio	Ääni
 Audio Device	Äänilaite
+Where the sound comes out.	Laite, josta ääni kuuluu.
 Speaker Setup	Kaiuttimet
+Automatic matches your audio device.	Automaattinen mukautuu äänilaitteeseen.
 Headphones	Kuulokkeet
 Stereo	Stereo
 5.1 Surround	5.1 Tilaääni
 7.1 Surround	7.1 Tilaääni
 Mute in Background	Mykistys taustalla
+Mutes the game while another window is in front.	Mykistää pelin, kun toinen ikkuna on etualalla.
 The game already pauses in the background.	Peli on taustalla tauolla.
 Interface	Käyttöliittymä
 HUD Size	HUDin koko
+The size of the HUD.	Kuinka suurena HUD näkyy.
 HUD Width	HUDin leveys
 How far the HUD spreads out on an ultrawide screen.	Kuinka leveälle HUD levittäytyy ultrawide-näytöllä.
 Full Width	Koko leveys
@@ -90,24 +117,34 @@ Only used on an ultrawide screen.	Käytössä vain ultrawide-näytöllä.
 HUD Edge Distance	HUDin etäisyys reunoista
 How far the HUD stays from the edges of the screen.	Kuinka kaukana HUD on näytön reunoista.
 Menu Size	Valikoiden koko
+The size of the menus.	Kuinka suurina valikot näkyvät.
 Performance Overlay	Suorituskyky-overlay
+Shows the FPS and more in the corner.	Näyttää FPS-lukeman ja muuta tietoa näytön kulmassa.
 FPS Only	Vain FPS
 Detailed	Tarkat tiedot
 Skip Intro Logos	Ohita alkulogot
+Starts at the title screen.	Peli alkaa suoraan aloitusruudusta.
 Pause in Background	Tauko taustalla
+Pauses the game while another window is in front.	Peli menee tauolle, kun toinen ikkuna on etualalla.
 Controls	Ohjaus
 Mouse Sensitivity	Hiiren herkkyys
+How fast the mouse turns the camera.	Kuinka nopeasti hiiri kääntää kameraa.
 Vertical Sensitivity	Pystyherkkyys
+How fast the mouse looks up and down.	Kuinka nopeasti hiiri kääntää kameraa ylös ja alas.
 Invert Mouse X	Käännä hiiren X-akseli
+Moving the mouse right looks left.	Hiiren liike oikealle kääntää kameraa vasemmalle.
 Invert Mouse Y	Käännä hiiren Y-akseli
+Moving the mouse forward looks down.	Hiiren liike eteenpäin kääntää kameraa alas.
 Button Prompts	Painikekuvakkeet
 The buttons the game shows. Automatic follows what you play with.	Pelissä näkyvät painikkeet. Automaattinen mukautuu siihen, millä pelaat.
 Keyboard & Mouse	Näppäimistö ja hiiri
 Saves	Tallennukset
 Save Folder	Tallennuskansio
+Where your saves are kept.	Kansio, jossa tallennuksesi ovat.
 Documents	Tiedostot
 Saved Games Folder	Järjestelmän kansio
 Backups to Keep	Varmuuskopiot
+How many backups to keep.	Kuinka monta varmuuskopiota säilytetään.
 Move Forward	Liiku eteen
 Move Back	Liiku taakse
 Move Left	Liiku vasemmalle
@@ -122,7 +159,7 @@ Two-Handed	Kahdella kädellä
 Use Item	Käytä esinettä
 Interact	Toiminnot
 Lock On	Lukitse kohde
-Left Stick Press	Vasen sauva (paina)
+Left Stick Press	Paina vasenta sauvaa
 Tool Belt	Työkaluvyö
 Touch Pad Right	Kosketuslevy, oikea
 Menu	Valikko
@@ -149,22 +186,33 @@ Another program is blocking the game. Close overlays and try again.	Toinen ohjel
 The game needs Vulkan 1.3. Updating your graphics driver may help.	Peli vaatii Vulkan-version 1.3. Näytönohjaimen ajurin päivitys voi auttaa.
 The game couldn't start. The logs show what happened.	Peli ei käynnistynyt. Syy löytyy lokeista.
 The game crashed. The logs show what happened.	Peli kaatui. Syy löytyy lokeista.
+Hidden Trophies	Piilotetut trophyt
+Shows the names of hidden trophies.	Näyttää piilotettujen trophyjen nimet.
+Brighter lights and richer colors on an HDR screen.	Kirkkaammat valot ja rikkaammat värit HDR-näytöllä.
 Turn on HDR in your system's display settings first.	Ota HDR ensin käyttöön järjestelmän näyttöasetuksista.
 HDR Brightness	HDR-kirkkaus
+The brightness of white in HDR.	Valkoisen kirkkaus HDR-tilassa.
 Match Desktop	Työpöydän mukaan
 Only used with HDR.	Käytössä vain, kun HDR on päällä.
 Original (PS4)	Alkuperäinen (PS4)
 Foliage Distance	Kasvillisuuden etäisyys
+How far away grass and plants are drawn.	Kuinka kaukana ruoho ja kasvit näkyvät.
 Ray-Traced Shadows	Ray Tracing -varjot
+More realistic shadows from the sun. Needs a fast graphics card.	Realistisemmat auringon varjot. Vaatii nopean näytönohjaimen.
 This graphics card has no ray tracing.	Tämä näytönohjain ei tue Ray Tracingia.
 Ray-Traced AO	Ray Tracing -AO
+More realistic shading in corners. Needs a fast graphics card.	Realistisempi varjostus nurkissa. Vaatii nopean näytönohjaimen.
 Motion Blur	Motion Blur
+Blurs fast movement.	Sumentaa nopean liikkeen.
 Film Grain	Filmin rakeisuus
+Fine noise over the picture.	Lisää kuvaan hienojakoista kohinaa.
 Volume	Äänenvoimakkuus
+How loud the game is.	Pelin äänenvoimakkuus.
 Centered	Keskellä
 Cutscene Bars	Välivideoiden palkit
 Black bars in cutscenes. Automatic hides them on an ultrawide screen.	Mustat palkit välivideoissa. Automaattinen piilottaa ne ultrawide-näytöllä.
 Vibration	Värinä
+How strongly the controller vibrates.	Kuinka voimakkaasti ohjain värisee.
 Stick Dead Zone	Sauvojen kuollut alue
 How far a stick has to move before the game reacts.	Kuinka paljon sauvaa on liikutettava, ennen kuin peli reagoi.
 Jump, Confirm	Hyppää, vahvista
@@ -192,19 +240,29 @@ The game's files weren't found.	Pelin tiedostoja ei löytynyt.
 The port needs Shadow of the Colossus with update 1.01.	Tarvitset pelin Shadow of the Colossus ja sen päivityksen 1.01.
 The port can't write to its folder. The disk may be full.	PC-versio ei voi kirjoittaa kansioonsa. Levy voi olla täynnä.
 This version of the game isn't supported yet. Please report it.	Tätä julkaisua ei vielä tueta. Ilmoitathan siitä.
+The language of voices, subtitles and menus.	Puheen, tekstitysten ja valikoiden kieli.
 Allow Overlays (Discord, Steam)	Salli overlayt (Discord, Steam)
 Other programs may draw over the game. Turn it off if the game crashes.	Muut ohjelmat saavat piirtää pelin päälle. Poista käytöstä, jos peli kaatuu.
 {} nits (Original)	{} nits (PS4)
 Graphics Card	Näytönohjain
+The card that draws the game.	Kortti, joka piirtää pelin.
 Ambient Occlusion	Ambient Occlusion
+Soft shading in corners.	Pehmeä varjostus kulmissa.
 Half Resolution	Puolet tarkkuudesta
 Full Resolution	Täysi tarkkuus
 Chromatic Aberration	Kromaattinen aberraatio
+Color fringes in light shafts.	Värireunukset valonsäteissä.
 Reflections	Heijastukset
+Reflections on water and wet surfaces.	Heijastukset vedessä ja märillä pinnoilla.
 Volumetric Fog	Volumetrinen sumu
+Fog that light shines through.	Sumua, jonka läpi valo paistaa.
 Light Shafts	Valonsäteet
+Rays of light through mist and gaps.	Valonsäteitä usvan ja rakojen läpi.
 Mouse Look	Katselu hiirellä
 The mouse turns the camera.	Hiiri kääntää kameraa.
+Controller Layout	Ohjaimen näppäinasettelu
+What the controller's buttons do.	Mitä ohjaimen painikkeet tekevät.
+Modern	Moderni
 Extras	Lisät
 Trico's Drool	Tricon kuola
 Trico drools over the smell pots. Cut before release.	Trico kuolaa tuoksuruukuille. Poistettu ennen julkaisua.
@@ -214,17 +272,19 @@ E3 Slow Motion	E3-hidastus
 The jump at the collapsing bridge slows down as in the E3 demo.	Hyppy sortuvalla sillalla hidastuu kuten E3-demossa.
 Trico Plays	Trico leikkii
 Trico now and then sniffs and paws the boy. Cut before release.	Trico nuuhkii ja tökkii poikaa silloin tällöin. Poistettu ennen julkaisua.
-Walk (Hold)	Kävele (Pidä)
+Walk (Hold)	Kävele (pidä pohjassa)
 Jump (Triangle)	Hyppää (Kolmio)
 Grab (Circle)	Tartu (Ympyrä)
 Crouch (Cross)	Kyykisty (Risti)
 Throw (Square)	Heitä (Neliö)
-Pause / Back	Tauko / takaisin
+Pause / Back	Tauko / Takaisin
 Options	Asetukset
 Free the Mouse	Vapauta hiiri
+Keeps textures sharp at an angle, such as roads.	Pitää viistosti näkyvät pinnat, kuten tiet, terävinä.
 Nearby Only	Lähellä
 Everywhere	Kaikkialla
 Lens Flares	Linssiheijastukset
+Reflections of bright lights in the lens.	Kirkkaiden valojen heijastukset linssissä.
 Surround	Tilaääni
 Main Attack	Perushyökkäys
 Zoom	Tarkenna
@@ -236,6 +296,20 @@ Melee	Lähitaistelu
 Karmic Actions	Karmateot
 Karmic Attack	Karmahyökkäys
 Scan	Skannaus
+Walks, runs and climbs.	Kävele, juokse ja kiipeä.
+Shoots where you aim.	Ammu sinne, minne tähtäät.
+Aims closer while held.	Pidä painettuna, niin tähtäät tarkemmin.
+Fires a strong shot.	Ammu voimakas laukaus.
+Your power's special attack.	Käytössä olevan voiman erikoishyökkäys.
+Jumps. Hold it in the air to glide.	Hyppää. Pidä painettuna ilmassa, niin leijut.
+Dashes. With neon, hold it for light speed.	Syöksy. Pidä painettuna neonvoimalla, niin juokset valonnopeudella.
+Hits nearby enemies.	Lyö lähellä olevia vihollisia.
+Subdues or executes enemies on the ground.	Nujerra tai teloita maassa makaavat viholliset.
+Drains power. Also works as the touchpad.	Kerää voimia. Toimii myös ohjaimen kosketusalueen sijasta.
+Your strongest attack, once charged.	Voimakkain hyökkäyksesi, kun se on latautunut.
+Shows what is nearby and where to go.	Näyttää, mitä lähellä on ja minne pitää mennä.
+Map, upgrades and options.	Kartta, voimien kehitys ja asetukset.
+Used where the game asks for it.	Käytetään, kun peli pyytää.
 The port needs inFAMOUS Second Son with update 1.07.	Tarvitset pelin inFAMOUS Second Son ja sen päivityksen 1.07.
 Controller Sounds	Ohjaimen äänet
 Plays the sounds meant for the PS4 controller's speaker.	Toistaa äänet, jotka kuuluvat PS4-ohjaimen kaiuttimeen.
@@ -243,6 +317,11 @@ Stasis Attack	Staasihyökkäys
 Melee Finisher	Lähitaistelun lopetus
 Neon Singularity	Neonsingulariteetti
 Ping	Paikannus
+Holds enemies in the air.	Pidä viholliset ilmassa.
+Dashes. Hold it for light speed.	Syöksy. Pidä painettuna, niin juokset valonnopeudella.
+Finishes off a nearby enemy.	Viimeistele lähellä oleva vihollinen.
+Drains neon. Also works as the touchpad.	Kerää neonia. Toimii myös ohjaimen kosketusalueen sijasta.
+Starts missions, races and graffiti.	Aloita tehtäviä, kilpailuja ja graffiteja.
 The port needs inFAMOUS First Light with update 1.04.	Tarvitset pelin inFAMOUS First Light ja sen päivityksen 1.04.
 Space	Välilyönti
 Enter	Enter
@@ -274,6 +353,7 @@ Mouse Button 4	Hiiren painike 4
 Mouse Button 5	Hiiren painike 5
 Wheel Up	Rulla ylös
 Wheel Down	Rulla alas
+Needs a game restart.	Vaatii pelin uudelleenkäynnistyksen.
 Automatic ({})	Automaattinen ({})
 Match Screen ({})	Näytön mukaan ({})
 {} (Super Ultrawide)	{} (Super Ultrawide)
@@ -347,7 +427,7 @@ Game Folder	Pelikansio
 Choose...	Selaa...
 Open	Avaa
 Custom...	Mukautettu...
-Enter a number from {} to {}.	Anna luku {} ja {} väliltä.
+Enter a number from {} to {}.	Anna luku väliltä {}–{}.
 Safe Mode	Vikasietotila
 Starts once in a window with default settings.	Käynnistää pelin kerran ikkunassa oletusasetuksilla.
 Desktop Shortcut	Luo pikakuvake työpöydälle
@@ -355,6 +435,9 @@ Start Menu Shortcut	Luo pikakuvake Käynnistä-valikkoon
 Support	Tue
 Copy the game again.	Kopioi peli uudelleen.
 The folder's path is too long. Copy the game again to a short one, such as {}.	Kansion polku on liian pitkä. Kopioi peli uudelleen lyhyeen, esimerkiksi {}.
+Home|page	Etusivu
+Games	Pelit
+What's New	Uutta
 Library	Kirjasto
 Open the Library	Avaa kirjasto
 Close the Library	Sulje kirjasto
@@ -517,3 +600,21 @@ Big Screen	Suuri näyttö
 Remove Everything	Poista kaikki
 Remove Everything the Launcher Put on This PC	Poista kaikki, minkä käynnistin on tuonut tälle tietokoneelle
 Version	Versio
+The folder that holds the game and its update.	Kansio, jossa peli ja sen päivitys ovat.
+The folder of update {}. Empty if the game folder holds it.	Päivityksen {} kansio. Tyhjä, jos se on pelin kansiossa.
+Prepared once for your graphics card, so the game doesn't stutter.	Valmistellaan kerran näytönohjaimellesi, jotta peli ei nyi.
+Where both are kept, on another drive if you like.	Molempien sijainti, halutessasi toisella asemalla.
+Installs new versions by itself while the game is closed.	Asentaa uudet versiot itsestään, kun peli on suljettuna.
+Starts the game from the desktop.	Käynnistää pelin työpöydältä.
+Starts the game from the Start menu.	Käynnistää pelin Käynnistä-valikosta.
+Puts the game into your Steam library. Close Steam first.	Lisää pelin Steam-kirjastoosi. Sulje Steam ensin.
+Dark or light colors.	Tummat tai vaaleat värit.
+The language of the launcher. Each game has its own.	Käynnistimen kieli. Jokaisella pelillä on omansa.
+Where new games are installed.	Tänne uudet pelit asennetaan.
+What the launcher does while you play.	Mitä käynnistin tekee, kun pelaat.
+Full screen and everything larger, for a TV and a controller.	Koko näyttö ja kaikki suurempana, televisiolle ja ohjaimelle.
+Shows in Discord which game you are playing.	Näyttää Discordissa, mitä peliä pelaat.
+Installs new versions of the launcher by itself.	Asentaa käynnistimen uudet versiot itsestään.
+Opens the launcher from the desktop.	Avaa käynnistimen työpöydältä.
+Opens the launcher from the Start menu.	Avaa käynnistimen Käynnistä-valikosta.
+Puts the launcher into your Steam library. Close Steam first.	Lisää käynnistimen Steam-kirjastoosi. Sulje Steam ensin.

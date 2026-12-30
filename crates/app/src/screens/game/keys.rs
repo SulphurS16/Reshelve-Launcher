@@ -56,7 +56,8 @@ pub fn show(app: &mut App, ui: &mut Ui, port: &Port, known: &Known, off: bool) {
             }
             for (i, c) in k.controls.iter().enumerate().skip(column * each).take(each) {
                 let label = say(&c.label);
-                row_of(ui, Said { name: &label, ..Said::default() }, ROW, |ui| {
+                let hint = c.hint.as_ref().map(|t| say(t)).unwrap_or_default();
+                row_of(ui, Said { name: &label, hint: &hint, ..Said::default() }, ROW, |ui| {
                     let of = |all: &[keys::Inputs]| all.get(i).cloned().unwrap_or_default();
                     let (hand, button) = (of(&known.keys.keys), of(&known.keys.pad));
                     let mut now = button.first().cloned().unwrap_or_default();

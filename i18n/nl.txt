@@ -1,21 +1,30 @@
 Game	Game
 Language	Taal
+The language of the menus and texts.	De taal van menu's en teksten.
 Automatic	Automatisch
 Subtitles	Ondertitels
+The language of the subtitles.	De taal van de ondertiteling.
 Same as Above	Als hierboven
 Voices	Stemmen
+The language the characters speak.	De taal die de personages spreken.
 Display	Beeld
 Window Mode	Weergavemodus
+Alt+Enter switches between a window and the whole screen.	Alt+Enter wisselt tussen venster en volledig scherm.
 Windowed	Venster
 Borderless	Randloos
 Fullscreen	Volledig scherm
 Monitor	Monitor
+The screen the game is on.	Het scherm waarop je speelt.
 You have only one screen.	Je hebt maar één scherm.
 Resolution	Resolutie
+Automatic matches your screen.	Automatisch past zich aan je scherm aan.
 Refresh Rate	Verversingssnelheid
+How often your screen shows a new picture.	Hoe vaak per seconde je scherm het beeld ververst.
 Only used in Fullscreen.	Werkt alleen in volledig scherm.
 Aspect Ratio	Beeldverhouding
+The shape of the picture.	De verhouding tussen breedte en hoogte.
 Frame Rate Limit	FPS-limiet
+The highest FPS the game may reach, frames in between included.	Maximale FPS van de game, inclusief Frames In Between.
 Match Screen	Gelijk aan scherm
 Unlimited	Onbeperkt
 Custom	Aangepast
@@ -32,6 +41,7 @@ Low Latency	Low Latency
 Makes the game react faster to what you press.	De game reageert sneller op wat je indrukt.
 Graphics	Graphics
 Upscaling	Upscaling
+Raises the FPS by rendering fewer pixels and filling in the rest. Also smooths edges.	Hogere FPS door minder pixels te renderen en de rest aan te vullen. Maakt ook randen gladder.
 Upscaling Quality	Upscalingkwaliteit
 Native AA renders at full resolution and looks best. Ultra Performance is fastest.	Native AA rendert op volledige resolutie en is het mooist. Ultra Performance is het snelst.
 Native AA	Native AA
@@ -41,6 +51,7 @@ Performance	Performance
 Ultra Performance	Ultra Performance
 Only used with Upscaling.	Werkt alleen met Upscaling.
 Render Scale	Render Scale
+Higher is sharper, lower is faster.	Hoger is scherper, lager is sneller.
 Visual Mode	Visuele modus
 {} % (Native)	{} % (native)
 {} % (Supersampling)	{} % (supersampling)
@@ -50,7 +61,9 @@ The AI model DLSS uses. Default leaves the choice to NVIDIA.	Het AI-model dat DL
 Default	Standaard
 Only used with DLSS.	Werkt alleen met DLSS.
 Anti-Aliasing	Anti-Aliasing
+Smooths jagged edges.	Maakt gekartelde randen glad.
 Quality Preset	Grafische kwaliteit
+Sets textures, shadows and detail together.	Stelt texturen, schaduwen en details in één keer in.
 Low	Laag
 Original (PS5)	Origineel (PS5)
 High	Hoog
@@ -58,31 +71,45 @@ Max	Maximaal
 Texture Quality	Textuurkwaliteit
 Low uses less VRAM.	Laag gebruikt minder videogeheugen.
 Texture Filtering	Textuurfiltering
+Keeps textures sharp at an angle.	Houdt schuin geziene texturen scherp.
 Shadow Quality	Schaduwkwaliteit
+How sharp shadows are.	Hoe scherp schaduwen zijn.
 Shadow Distance	Schaduwafstand
+How far away shadows are drawn.	Tot op welke afstand je schaduwen ziet.
 {} % (Original)	{} % (origineel)
 Detail Distance	Detailafstand
+How far away objects keep their detail.	Tot op welke afstand objecten hun details behouden.
 Geometry Detail	Geometriedetail
 How finely stone and walls are shaped.	Hoe fijn steen en muren zijn gevormd.
 Field of View	Gezichtsveld
+How much you see at once.	Hoeveel je tegelijk ziet.
 {} (Original)	{} (origineel)
 Camera Distance	Camera-afstand
+How far the camera stays behind you.	Hoe ver de camera achter je blijft.
 Effects	Effecten
 Sharpening	Verscherping
+Makes the picture crisper.	Maakt het beeld scherper.
 Depth of Field	Scherptediepte
+Blurs what is out of focus.	Maakt alles buiten de focus wazig.
 Bloom	Bloom
+A glow around bright lights.	Een gloed rond fel licht.
 Vignette	Vignette
+Darker corners of the picture.	Maakt de hoeken van het beeld donkerder.
 Audio	Audio
 Audio Device	Audioapparaat
+Where the sound comes out.	Waar het geluid uit komt.
 Speaker Setup	Speakers
+Automatic matches your audio device.	Automatisch past zich aan je audioapparaat aan.
 Headphones	Koptelefoon
 Stereo	Stereo
 5.1 Surround	5.1 Surround
 7.1 Surround	7.1 Surround
 Mute in Background	Dempen op de achtergrond
+Mutes the game while another window is in front.	Geen geluid als een ander venster op de voorgrond staat.
 The game already pauses in the background.	De game pauzeert toch al op de achtergrond.
 Interface	Interface
 HUD Size	HUD-grootte
+The size of the HUD.	Hoe groot de HUD is.
 HUD Width	HUD-breedte
 How far the HUD spreads out on an ultrawide screen.	Hoe ver de HUD uit elkaar staat op een ultrawide scherm.
 Full Width	Volledige breedte
@@ -90,24 +117,34 @@ Only used on an ultrawide screen.	Werkt alleen op een ultrawide scherm.
 HUD Edge Distance	HUD-marge
 How far the HUD stays from the edges of the screen.	Hoe ver de HUD van de schermrand af staat.
 Menu Size	Menugrootte
+The size of the menus.	Hoe groot de menu's zijn.
 Performance Overlay	Prestatie-overlay
+Shows the FPS and more in the corner.	Toont de FPS en meer in de hoek.
 FPS Only	Alleen FPS
 Detailed	Uitgebreid
 Skip Intro Logos	Intrologo's overslaan
+Starts at the title screen.	Start meteen bij het titelscherm.
 Pause in Background	Pauzeren op de achtergrond
+Pauses the game while another window is in front.	Pauzeert de game als een ander venster op de voorgrond staat.
 Controls	Besturing
 Mouse Sensitivity	Muisgevoeligheid
+How fast the mouse turns the camera.	Hoe snel de muis de camera draait.
 Vertical Sensitivity	Verticale gevoeligheid
+How fast the mouse looks up and down.	Hoe snel je met de muis omhoog en omlaag kijkt.
 Invert Mouse X	X-as van muis omkeren
+Moving the mouse right looks left.	Muis naar rechts laat je naar links kijken.
 Invert Mouse Y	Y-as van muis omkeren
+Moving the mouse forward looks down.	Muis naar voren laat je omlaag kijken.
 Button Prompts	Knopiconen
 The buttons the game shows. Automatic follows what you play with.	Welke knoppen de game toont. Automatisch volgt waarmee je speelt.
 Keyboard & Mouse	Toetsenbord & muis
 Saves	Saves
 Save Folder	Opslagmap
+Where your saves are kept.	Waar je saves worden bewaard.
 Documents	Documenten
 Saved Games Folder	Systeemmap voor saves
 Backups to Keep	Back-ups van saves
+How many backups to keep.	Hoeveel back-ups je wilt bewaren.
 Move Forward	Vooruit
 Move Back	Achteruit
 Move Left	Naar links
@@ -122,7 +159,7 @@ Two-Handed	Tweehandig
 Use Item	Voorwerp gebruiken
 Interact	Interactie
 Lock On	Doel vastzetten
-Left Stick Press	Linkerstick (indrukken)
+Left Stick Press	Linkerstick indrukken
 Tool Belt	Gereedschapsriem
 Touch Pad Right	Touchpad rechts
 Menu	Menu
@@ -149,22 +186,33 @@ Another program is blocking the game. Close overlays and try again.	Een ander pr
 The game needs Vulkan 1.3. Updating your graphics driver may help.	De game heeft Vulkan 1.3 nodig. De driver van je videokaart updaten kan helpen.
 The game couldn't start. The logs show what happened.	De game kon niet starten. In de logs staat wat er is gebeurd.
 The game crashed. The logs show what happened.	De game is gecrasht. In de logs staat wat er is gebeurd.
+Hidden Trophies	Verborgen trofeeën
+Shows the names of hidden trophies.	Toont de namen van verborgen trofeeën.
+Brighter lights and richer colors on an HDR screen.	Fellere lichten en rijkere kleuren op een HDR-scherm.
 Turn on HDR in your system's display settings first.	Zet HDR eerst aan in de beeldscherminstellingen van je systeem.
 HDR Brightness	HDR-helderheid
+The brightness of white in HDR.	Hoe helder wit is in HDR.
 Match Desktop	Gelijk aan bureaublad
 Only used with HDR.	Werkt alleen met HDR.
 Original (PS4)	Origineel (PS4)
 Foliage Distance	Begroeiingsafstand
+How far away grass and plants are drawn.	Tot welke afstand gras en planten te zien zijn.
 Ray-Traced Shadows	Ray-traced schaduwen
+More realistic shadows from the sun. Needs a fast graphics card.	Realistischere schaduwen van de zon. Vraagt om een snelle videokaart.
 This graphics card has no ray tracing.	Je videokaart ondersteunt geen ray tracing.
 Ray-Traced AO	Ray-traced AO
+More realistic shading in corners. Needs a fast graphics card.	Realistischere schaduwen in hoeken. Vraagt om een snelle videokaart.
 Motion Blur	Motion Blur
+Blurs fast movement.	Maakt snelle bewegingen wazig.
 Film Grain	Filmkorrel
+Fine noise over the picture.	Fijne ruis over het beeld.
 Volume	Volume
+How loud the game is.	Hoe hard het geluid staat.
 Centered	Gecentreerd
 Cutscene Bars	Balken in cutscenes
 Black bars in cutscenes. Automatic hides them on an ultrawide screen.	Zwarte balken in cutscenes. Automatisch verbergt ze op een ultrawide scherm.
 Vibration	Trilling
+How strongly the controller vibrates.	Hoe sterk de controller trilt.
 Stick Dead Zone	Dode zone van de sticks
 How far a stick has to move before the game reacts.	Hoe ver een stick moet bewegen voordat het spel reageert.
 Jump, Confirm	Springen, bevestigen
@@ -192,19 +240,29 @@ The game's files weren't found.	De gamebestanden zijn niet gevonden.
 The port needs Shadow of the Colossus with update 1.01.	De pc-port heeft Shadow of the Colossus met update 1.01 nodig.
 The port can't write to its folder. The disk may be full.	De pc-port kan niet naar zijn eigen map schrijven. Misschien is de schijf vol.
 This version of the game isn't supported yet. Please report it.	Deze versie van de game wordt nog niet ondersteund. Meld het alsjeblieft.
+The language of voices, subtitles and menus.	De taal van stemmen, ondertiteling en menu's.
 Allow Overlays (Discord, Steam)	Overlays toestaan (Discord, Steam)
 Other programs may draw over the game. Turn it off if the game crashes.	Andere programma's mogen over het spel tekenen. Zet het uit als het spel crasht.
 {} nits (Original)	{} nits (origineel)
 Graphics Card	Grafische kaart
+The card that draws the game.	De kaart die de game tekent.
 Ambient Occlusion	Ambient Occlusion
+Soft shading in corners.	Zachte schaduw in hoeken.
 Half Resolution	Halve resolutie
 Full Resolution	Volledige resolutie
 Chromatic Aberration	Chromatische aberratie
+Color fringes in light shafts.	Kleurranden in lichtstralen.
 Reflections	Reflecties
+Reflections on water and wet surfaces.	Reflecties op water en natte vlakken.
 Volumetric Fog	Volumetrische mist
+Fog that light shines through.	Mist waar licht doorheen schijnt.
 Light Shafts	Lichtstralen
+Rays of light through mist and gaps.	Lichtstralen door mist en kieren.
 Mouse Look	Rondkijken met de muis
 The mouse turns the camera.	De muis draait de camera.
+Controller Layout	Controllerindeling
+What the controller's buttons do.	Wat de knoppen van de controller doen.
+Modern	Modern
 Extras	Extra's
 Trico's Drool	Trico's kwijl
 Trico drools over the smell pots. Cut before release.	Trico kwijlt bij de geurpotten. Geschrapt voor de release.
@@ -214,17 +272,19 @@ E3 Slow Motion	E3-slowmotion
 The jump at the collapsing bridge slows down as in the E3 demo.	De sprong bij de instortende brug vertraagt zoals in de E3-demo.
 Trico Plays	Trico speelt
 Trico now and then sniffs and paws the boy. Cut before release.	Trico besnuffelt en tikt de jongen af en toe aan. Geschrapt voor de release.
-Walk (Hold)	Lopen (Ingedrukt)
-Jump (Triangle)	Springen (Driehoekje)
-Grab (Circle)	Vastgrijpen (Rondje)
-Crouch (Cross)	Hurken (Kruisje)
-Throw (Square)	Gooien (Vierkantje)
-Pause / Back	Pauze / terug
+Walk (Hold)	Lopen (ingedrukt)
+Jump (Triangle)	Springen (Driehoek)
+Grab (Circle)	Vastpakken (Rond)
+Crouch (Cross)	Bukken (Kruis)
+Throw (Square)	Gooien (Vierkant)
+Pause / Back	Pauze / Terug
 Options	Opties
 Free the Mouse	Muis vrijgeven
+Keeps textures sharp at an angle, such as roads.	Houdt texturen scherp onder een schuine hoek, zoals bij wegen.
 Nearby Only	Dichtbij
 Everywhere	Overal
 Lens Flares	Lens Flares
+Reflections of bright lights in the lens.	Reflecties van fel licht in de lens.
 Surround	Surround
 Main Attack	Voornaamste aanval
 Zoom	Zoomen
@@ -236,6 +296,20 @@ Melee	Mêlee
 Karmic Actions	Karma-acties
 Karmic Attack	Karma-aanval
 Scan	Omgeving scannen
+Walks, runs and climbs.	Lopen, rennen en klimmen.
+Shoots where you aim.	Schiet waar je op richt.
+Aims closer while held.	Zoomt in zolang je de knop ingedrukt houdt.
+Fires a strong shot.	Vuurt een krachtig schot af.
+Your power's special attack.	De speciale aanval van je kracht.
+Jumps. Hold it in the air to glide.	Springen. Hou in de lucht ingedrukt om te zweven.
+Dashes. With neon, hold it for light speed.	Sprinten. Hou met neon ingedrukt om zo snel als het licht te rennen.
+Hits nearby enemies.	Slaat vijanden in de buurt.
+Subdues or executes enemies on the ground.	Overmeestert of executeert vijanden op de grond.
+Drains power. Also works as the touchpad.	Neemt krachten over en vervangt het touchpad.
+Your strongest attack, once charged.	Je sterkste aanval, zodra die is opgeladen.
+Shows what is nearby and where to go.	Laat zien wat er in de buurt is en waar je heen moet.
+Map, upgrades and options.	Kaart, upgrades en opties.
+Used where the game asks for it.	Alleen nodig als de game erom vraagt.
 The port needs inFAMOUS Second Son with update 1.07.	De pc-port heeft inFAMOUS Second Son met update 1.07 nodig.
 Controller Sounds	Controllergeluiden
 Plays the sounds meant for the PS4 controller's speaker.	Speelt de geluiden af die voor de luidspreker van de PS4-controller bedoeld zijn.
@@ -243,6 +317,11 @@ Stasis Attack	Stasisaanval
 Melee Finisher	Afmaker van dichtbij
 Neon Singularity	Neonsingulariteit
 Ping	Peiling
+Holds enemies in the air.	Houdt vijanden in de lucht.
+Dashes. Hold it for light speed.	Sprinten. Hou ingedrukt om zo snel als het licht te rennen.
+Finishes off a nearby enemy.	Schakelt een vijand in de buurt uit.
+Drains neon. Also works as the touchpad.	Neemt neon op en vervangt het touchpad.
+Starts missions, races and graffiti.	Start missies, races en graffiti.
 The port needs inFAMOUS First Light with update 1.04.	De pc-port heeft inFAMOUS First Light met update 1.04 nodig.
 Space	Spatie
 Enter	Enter
@@ -274,6 +353,7 @@ Mouse Button 4	Muisknop 4
 Mouse Button 5	Muisknop 5
 Wheel Up	Muiswiel omhoog
 Wheel Down	Muiswiel omlaag
+Needs a game restart.	Herstart vereist.
 Automatic ({})	Automatisch ({})
 Match Screen ({})	Gelijk aan scherm ({})
 {} (Super Ultrawide)	{} (super ultrawide)
@@ -355,6 +435,9 @@ Start Menu Shortcut	Snelkoppeling in Startmenu
 Support	Steunen
 Copy the game again.	Kopieer de game opnieuw.
 The folder's path is too long. Copy the game again to a short one, such as {}.	Het pad van de map is te lang. Kopieer de game opnieuw naar een kort pad, zoals {}.
+Home|page	Home
+Games	Games
+What's New	Nieuw
 Library	Bibliotheek
 Open the Library	Bibliotheek openen
 Close the Library	Bibliotheek sluiten
@@ -517,3 +600,21 @@ Big Screen	Groot scherm
 Remove Everything	Alles verwijderen
 Remove Everything the Launcher Put on This PC	Alles verwijderen wat de launcher op deze pc heeft gezet
 Version	Versie
+The folder that holds the game and its update.	De map met de game en de update.
+The folder of update {}. Empty if the game folder holds it.	De map met update {}. Leeg als die in de gamemap zit.
+Prepared once for your graphics card, so the game doesn't stutter.	Worden één keer voorbereid voor je videokaart, zodat de game niet hapert.
+Where both are kept, on another drive if you like.	Waar beide staan, als je wilt op een andere schijf.
+Installs new versions by itself while the game is closed.	Installeert nieuwe versies vanzelf terwijl de game gesloten is.
+Starts the game from the desktop.	Start de game vanaf het bureaublad.
+Starts the game from the Start menu.	Start de game vanuit het Startmenu.
+Puts the game into your Steam library. Close Steam first.	Zet de game in je Steam-bibliotheek. Sluit eerst Steam af.
+Dark or light colors.	Donkere of lichte kleuren.
+The language of the launcher. Each game has its own.	De taal van de launcher. Elke game heeft zijn eigen taal.
+Where new games are installed.	Waar nieuwe games worden geïnstalleerd.
+What the launcher does while you play.	Wat de launcher doet terwijl je speelt.
+Full screen and everything larger, for a TV and a controller.	Volledig scherm en alles groter, voor tv en controller.
+Shows in Discord which game you are playing.	Laat in Discord zien welke game je speelt.
+Installs new versions of the launcher by itself.	Installeert nieuwe versies van de launcher vanzelf.
+Opens the launcher from the desktop.	Opent de launcher vanaf het bureaublad.
+Opens the launcher from the Start menu.	Opent de launcher vanuit het Startmenu.
+Puts the launcher into your Steam library. Close Steam first.	Zet de launcher in je Steam-bibliotheek. Sluit eerst Steam af.

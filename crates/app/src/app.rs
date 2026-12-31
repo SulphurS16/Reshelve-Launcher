@@ -208,7 +208,9 @@ pub struct App {
     made_up: Option<String>,
     /// It came back while nobody was looking, so it stays behind the other windows at first.
     quietly: bool,
-    /// It crashed again and again, and leaves the controllers alone.
+    /// The window was in front once.
+    had_front: bool,
+    /// It crashed again and again, and leaves the controllers alone for a while.
     careful: bool,
     /// Everything was taken away, and the program's folder is shown for the rest.
     left_all: bool,
@@ -305,6 +307,7 @@ impl App {
             made_up: chosen.card.as_ref().and_then(graphics::made_up).map(str::to_owned),
             cards: chosen.notes,
             quietly,
+            had_front: false,
             careful: chosen.careful,
             left_all: false,
             places,
@@ -369,8 +372,11 @@ impl App {
     /// Notes that the window is there, and stops when it can't be drawn any more, as after a new graphics driver was
     /// put in. Another launcher takes over then (`main.rs`).
     fn look_after_the_window(&mut self, ctx: &Context) {
-        graphics::ASIDE.store(self.behind || !self.in_front, Ordering::Relaxed);
-        platform::when_crashed_quietly(self.behind || !self.in_front);
+        // Before it was in front for the first time the player still waits for it.
+        self.had_front |= self.in_front;
+        let aside = self.behind || !self.in_front && (self.had_front || self.quietly);
+        graphics::ASIDE.store(aside, Ordering::Relaxed);
+        platform::when_crashed_quietly(aside);
         // This comes before every picture, so by the third time two of them came through.
         if self.turns < 3 {
             self.turns += 1;
@@ -380,10 +386,12 @@ impl App {
             } else {
                 graphics::DRAWN.store(true, Ordering::Relaxed);
                 self.cards.drawn();
+                own_update::up(&self.places);
                 handover::when_crashed(&self.places, &self.cards);
             }
         }
-        if handover::TIMES.load(Ordering::Relaxed) > 0 && self.began.elapsed() > SETTLED {
+        if self.began.elapsed() > SETTLED && (self.careful || handover::TIMES.load(Ordering::Relaxed) > 0) {
+            self.careful = false;
             handover::TIMES.store(0, Ordering::Relaxed);
             handover::when_crashed(&self.places, &self.cards);
         }
@@ -812,7 +820,6 @@ impl eframe::App for App {
             w.send_to_back();
         }
         if !std::mem::replace(&mut self.seen, true) {
-            own_update::up(&self.places);
             if let Some(w) = self.window.as_ref().filter(|_| self.quietly) {
                 w.send_to_back();
             }
@@ -884,19 +891,19 @@ impl eframe::App for App {
     }
 
     fn on_exit(&mut self) {
-        // What another version took over isn't this one's to change any more.
+        // What another version took over isn't this one's to change any more, and neither is what was taken away.
         if self.handing.is_some() {
-            return log::info!("closed for the next version");
+            log::info!("closed for the next version");
+        } else if !self.state.gone {
+            if !self.behind {
+                self.save_settings();
+            }
+            self.engine.finish();
+            self.engine.place_own();
+            self.cards.closed();
+            log::info!("closed");
         }
-        if self.state.gone {
-            return;
-        }
-        if !self.behind {
-            self.save_settings();
-        }
-        self.engine.finish();
-        self.engine.place_own();
-        log::info!("closed");
+        crate::leave();
     }
 }
 

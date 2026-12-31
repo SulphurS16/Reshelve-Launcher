@@ -3,6 +3,7 @@
 use std::ffi::{OsStr, OsString};
 use std::os::windows::ffi::{OsStrExt, OsStringExt};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicPtr, Ordering};
 
 use windows_sys::Win32::Devices::Display::{
     DISPLAYCONFIG_DEVICE_INFO_GET_ADVANCED_COLOR_INFO, DISPLAYCONFIG_DEVICE_INFO_GET_SOURCE_NAME, DISPLAYCONFIG_GET_ADVANCED_COLOR_INFO, DISPLAYCONFIG_DEVICE_INFO_GET_TARGET_NAME, DISPLAYCONFIG_MODE_INFO, DISPLAYCONFIG_PATH_INFO, DISPLAYCONFIG_SOURCE_DEVICE_NAME,
@@ -559,7 +560,17 @@ pub struct Window(HWND);
 /// ends.
 pub struct First {
     again: HANDLE,
-    place: HANDLE,
+}
+
+/// What this program holds that place with.
+static PLACE: AtomicPtr<core::ffi::c_void> = AtomicPtr::new(std::ptr::null_mut());
+
+/// Gives the place free for another one before this one ends, wherever it is stuck.
+pub fn leave_place() {
+    let place = PLACE.swap(std::ptr::null_mut(), Ordering::AcqRel);
+    if !place.is_null() {
+        unsafe { CloseHandle(place) };
+    }
 }
 
 // A handle may be used from any thread.
@@ -572,7 +583,8 @@ pub fn be_first(name: &str) -> Option<First> {
         let again = CreateEventW(std::ptr::null(), 0, 0, wide(format!("Local\\{name}-again")).as_ptr());
         let place = CreateMutexW(std::ptr::null(), 0, wide(format!("Local\\{name}")).as_ptr());
         if place.is_null() || GetLastError() != ERROR_ALREADY_EXISTS {
-            return Some(First { again, place });
+            PLACE.store(place, Ordering::Release);
+            return Some(First { again });
         }
         // The player's click was for this one, which passes on the right to come to the front.
         AllowSetForegroundWindow(ASFW_ANY);
@@ -586,7 +598,7 @@ pub fn be_first(name: &str) -> Option<First> {
 impl First {
     /// Gives the place free for another one before this one ends.
     pub fn leave(&self) {
-        unsafe { CloseHandle(self.place) };
+        leave_place();
     }
 
     /// Waits until the launcher is opened again.

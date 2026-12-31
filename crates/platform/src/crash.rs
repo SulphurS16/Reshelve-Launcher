@@ -35,10 +35,11 @@ pub fn when_crashed_quietly(on: bool) {
 }
 
 /// Gets ready for a crash. Each of the `notes` gets its line then, with `{time}` in seconds since 1970 and `{what}` filled
-/// in, and at the very end those with `{calls}`, which is what called what there. After that `program` is started, with one of the two lists of words, and this one ends with `code`.
-pub fn when_crashed(notes: Vec<(std::fs::File, String)>, program: &Path, words: [Vec<std::ffi::OsString>; 2], code: u32) {
+/// in, and at the very end those with `{calls}`, which is what called what there. `next`: a program that is started then,
+/// with one of the two lists of words, and what this one ends with.
+pub fn when_crashed(notes: Vec<(std::fs::File, String)>, next: Option<(&Path, [Vec<std::ffi::OsString>; 2], u32)>) {
     let notes = notes.into_iter().map(|(f, line)| (f.into_raw_handle() as HANDLE, line)).collect();
-    let next = Some((wide(program), words.map(|w| command_line(program, &w)), code));
+    let next = next.map(|(program, words, code)| (wide(program), words.map(|w| command_line(program, &w)), code));
     PLAN.store(Box::into_raw(Box::new(Plan { notes, next })), Ordering::Release);
     // Where a crash is because a thread's stack is full, there has to be room for all this.
     let mut room = 64 << 10;
@@ -235,6 +236,8 @@ unsafe extern "system" fn crashed(about: *const EXCEPTION_POINTERS) -> i32 {
             let words = &words[usize::from(QUIETLY.load(Ordering::Relaxed))];
             let how = STARTUPINFOW { cb: size_of::<STARTUPINFOW>() as u32, ..std::mem::zeroed() };
             let mut started: PROCESS_INFORMATION = std::mem::zeroed();
+            // It mustn't wait for this one, which may be stuck where Windows can't end it.
+            super::leave_place();
             // Windows may write into the words. Nobody reads them after this.
             CreateProcessW(program.as_ptr(), words.as_ptr().cast_mut(), std::ptr::null(), std::ptr::null(), 0, CREATE_NO_WINDOW, std::ptr::null(), std::ptr::null(), &how, &mut started);
             windows_sys::Win32::UI::WindowsAndMessaging::AllowSetForegroundWindow(started.dwProcessId);

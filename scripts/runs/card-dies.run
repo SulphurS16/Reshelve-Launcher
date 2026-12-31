@@ -1,10 +1,12 @@
 # The try went well, and with the window itself the card crashes, stops or says no. The launcher comes back by itself,
-# with the next card, and does what it was started for.
+# with the next card, and does what it was started for. Where only the launcher's own work takes long before the window
+# is there, the card isn't blamed.
 #! github 1.0.0
 #! own 0.9.0
 #! each dies | crashed
 #! each stops | failed
 #! each fails | failed
+#! each slow-drive | drawn
 #! args --cards {this} --patience 3
 size 1200 780
 wait "Test Game, Not Installed" 30

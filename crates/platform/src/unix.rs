@@ -104,7 +104,10 @@ pub fn cards() -> Vec<crate::Card> {
     Vec::new()
 }
 
-pub fn when_crashed(_notes: Vec<(std::fs::File, String)>, _program: &Path, _words: [Vec<std::ffi::OsString>; 2], _code: u32) {}
+pub fn when_crashed(_notes: Vec<(std::fs::File, String)>, _next: Option<(&Path, [Vec<std::ffi::OsString>; 2], u32)>) {}
+
+/// The system does that itself, as the program ends right after.
+pub fn leave_place() {}
 
 pub fn when_crashed_nothing() {}
 

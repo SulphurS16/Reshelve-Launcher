@@ -44,9 +44,7 @@ pub fn start_other(places: &Places, first: &First) -> bool {
             log::info!("the new version is up");
             return true;
         }
-        let ended = child.try_wait().unwrap_or_default();
-        // It may have come back by itself, with another graphics card.
-        let gone = ended.is_some_and(|s| s.code() != Some(i32::from(TAKEN_OVER)));
+        let gone = !matches!(child.try_wait(), Ok(None));
         if gone || since.elapsed() > LONGEST {
             log::error!("the new version {}", if gone { "ended at once" } else { "doesn't come up" });
             _ = child.kill();
@@ -68,19 +66,27 @@ fn anew(aside: bool) -> Vec<OsString> {
     vec![ANEW[usize::from(aside)].into(), (TIMES.load(Ordering::Relaxed) + 1).to_string().into()]
 }
 
+/// Whether another launcher takes over when this one can't go on. A new version that hasn't shown its window yet only
+/// ends. The one before it is still there, waits for it and goes on instead.
+pub fn may_come_back() -> bool {
+    DRAWN.load(Ordering::Relaxed) || !std::env::args_os().any(|w| w == UPDATED)
+}
+
 /// Starts this same version once more, and doesn't wait for it.
 pub fn come_back(places: &Places, aside: bool) -> std::io::Result<()> {
+    // It mustn't wait for this one either, which may be stuck where the system can't end it.
+    platform::leave_place();
     start(places, anew(aside)).map(|_| ())
 }
 
 /// Gets ready for a crash, such as in the graphics driver. The log and the notes about the cards say where it was, and
-/// another launcher takes over.
+/// another launcher takes over if one may.
 pub fn when_crashed(places: &Places, notes: &Notes) {
     let log = launcher_core::log::path(places);
     let files = [(log.as_path(), "[ crashed] E {what}"), (notes.path(), CRASHED), (log.as_path(), "[ crashed] E {what} < {calls}")];
     let files = files.into_iter().filter_map(|(p, line)| Some((std::fs::File::options().append(true).create(true).open(p).ok()?, line.to_owned())));
     let words = [false, true].map(|aside| [words(places), anew(aside)].concat());
-    platform::when_crashed(files.collect(), own_update::program(), words, TAKEN_OVER.into());
+    platform::when_crashed(files.collect(), may_come_back().then(|| (own_update::program(), words, TAKEN_OVER.into())));
 }
 
 /// What this one was started with, but for what was only meant for it.

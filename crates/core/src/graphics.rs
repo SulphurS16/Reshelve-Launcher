@@ -31,13 +31,14 @@ pub enum Trial {
 
 /// A card that misses so often isn't tried any more. A crash is enough on its own.
 const MISSES: usize = 2;
-/// Two breakdowns within this many seconds, with the window there already, are the card's fault, for a day.
+/// Two crashes within this many seconds, with the window there already, are the card's fault, for a day. A card that
+/// went away may be the fault of a game that ran, so that takes one more.
 const SOON: i64 = 600;
 const DAY: i64 = 86_400;
 /// After so long whatever was wrong with a card is forgotten, as it may have been something else that week.
 const WEEK: i64 = 7 * DAY;
-/// So many crashes within this many seconds, and the launcher stops coming back by itself.
-const CRASHES: usize = 4;
+/// So many ends it didn't want within this many seconds, and the launcher stops coming back by itself.
+const ENDS: usize = 4;
 const LATELY: i64 = 300;
 
 /// What is known of a card.
@@ -51,20 +52,21 @@ struct Known {
     died: bool,
     /// When there was no window with it, though the try had been fine.
     stood: Vec<i64>,
-    /// When the launcher broke down with the window already there.
-    broke: Vec<i64>,
+    /// When the launcher broke down with the window already there, and whether it crashed.
+    broke: Vec<(i64, bool)>,
     /// What was wrong the last time.
     why: String,
 }
 
 impl Known {
-    /// `again`: the launcher came back by itself just now, and what it came back from isn't to be had once more.
-    fn usable(&self, now: i64, again: bool) -> bool {
-        let twice = self.broke.windows(2).any(|w| w[1] - w[0] <= SOON && now - w[1] < DAY);
-        let just = again && self.stood.last().is_some_and(|at| now - at < LATELY);
+    fn usable(&self, now: i64) -> bool {
+        let close = |at: Vec<i64>, n: usize| at.windows(n).any(|w| w[n - 1] - w[0] <= SOON && now - w[n - 1] < DAY);
+        let often = close(self.broke.iter().filter(|b| b.1).map(|b| b.0).collect(), 2) || close(self.broke.iter().map(|b| b.0).collect(), 3);
         // This can be the PC's fault too, when other programs keep the card busy.
         let stood = self.stood.iter().filter(|at| now - **at < DAY).count();
-        !(self.crashed || self.died || self.misses >= MISSES || stood >= MISSES || twice || just)
+        // What came to nothing just now would do so again, whoever starts it.
+        let just = self.stood.last().is_some_and(|at| now - at < LATELY);
+        !(self.crashed || self.died || self.misses >= MISSES || stood >= MISSES || often || just)
     }
 }
 
@@ -72,8 +74,8 @@ impl Known {
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Memory {
     cards: BTreeMap<String, Known>,
-    /// When the launcher crashed, and where.
-    crashes: Vec<(i64, String)>,
+    /// When the launcher came to an end it didn't want, whether it crashed, and why.
+    ends: Vec<(i64, bool, String)>,
     /// The lines that still mean something.
     kept: Vec<String>,
 }
@@ -126,17 +128,16 @@ impl Memory {
                     }
                 }
                 "closed" => turn = None,
-                "failed" | "crashed" => {
-                    if what == "crashed" {
-                        m.crashes.push((at, why.to_owned()));
-                    }
+                "failed" | "broke" | "crashed" => {
+                    let crashed = what == "crashed";
+                    m.ends.push((at, crashed, why.to_owned()));
                     if let Some(t) = turn.take() {
                         let known = m.cards.entry(t.id).or_default();
                         known.why = why.to_owned();
-                        match (t.drawn, what) {
-                            (true, _) => known.broke.push(at),
-                            (false, "crashed") => known.died = true,
-                            (false, _) => known.stood.push(at),
+                        match (t.drawn, crashed) {
+                            (true, _) => known.broke.push((at, crashed)),
+                            (false, true) => known.died = true,
+                            (false, false) => known.stood.push(at),
                         }
                         m.kept.extend(t.lines);
                     }
@@ -155,6 +156,7 @@ impl Memory {
         if let Some(t) = turn.filter(|t| !t.drawn) {
             self.kept.extend(t.lines);
             self.kept.push(format!("failed {}", t.began));
+            self.ends.push((t.began, false, String::new()));
             self.cards.entry(t.id).or_default().stood.push(t.began);
         }
     }
@@ -163,25 +165,25 @@ impl Memory {
         self.cards.get(&card.id).cloned().unwrap_or_default()
     }
 
-    /// How often the launcher crashed just now.
-    fn lately(&self, now: i64) -> usize {
-        self.crashes.iter().filter(|(at, _)| (0..LATELY).contains(&(now - at))).count()
+    /// The ends it didn't want just now, each with whether it crashed.
+    fn lately(&self, now: i64) -> impl Iterator<Item = bool> {
+        self.ends.iter().filter(move |(at, ..)| (0..LATELY).contains(&(now - at))).map(|e| e.1)
     }
 
-    /// Whether it does so again and again.
+    /// Whether the launcher comes to such an end again and again.
     pub fn again_and_again(&self, now: i64) -> bool {
-        self.lately(now) >= CRASHES
+        self.lately(now).count() >= ENDS
     }
 
-    /// Where it crashed the last time.
+    /// Why it did so the last time.
     pub fn last(&self) -> String {
-        self.crashes.last().map(|(_, w)| w.clone()).unwrap_or_default()
+        self.ends.last().map(|e| e.2.clone()).unwrap_or_default()
     }
 
     /// Whether it is better to leave out what isn't needed for the window. It crashed twice just now, and that may be
     /// something else than the card.
     pub fn careful(&self, now: i64) -> bool {
-        self.lately(now) >= 2
+        self.lately(now).filter(|crashed| *crashed).count() >= 2
     }
 }
 
@@ -193,9 +195,14 @@ pub struct Notes(PathBuf);
 pub const CRASHED: &str = "crashed {time} | {what}";
 
 impl Notes {
+    /// Where they are, for a crash before anything is known.
+    pub fn at(places: &Places) -> Notes {
+        Notes(places.own_cache.join("graphics.txt"))
+    }
+
     /// Reads what is known. What was found with another launcher, system or whatever `about` names is forgotten.
     pub fn open(places: &Places, about: &str) -> (Notes, Memory) {
-        let notes = Notes(places.own_cache.join("graphics.txt"));
+        let notes = Notes::at(places);
         let text = std::fs::read_to_string(&notes.0).unwrap_or_default();
         let (first, rest) = text.split_once('\n').unwrap_or((&text, ""));
         let memory = if first == about { Memory::read(rest, crate::now()) } else { Memory::default() };
@@ -251,9 +258,9 @@ impl Notes {
         self.add("failed", &format!("| {why}"));
     }
 
-    /// The launcher stopped because the card went away, or at a mistake of its own.
-    pub fn crashed(&self, why: &str) {
-        self.add("crashed", &format!("| {why}"));
+    /// The launcher stopped because the card went away, or at a mistake of its own. A crash says so itself (`CRASHED`).
+    pub fn broke(&self, why: &str) {
+        self.add("broke", &format!("| {why}"));
     }
 }
 
@@ -281,10 +288,10 @@ enum At {
 
 /// The first of these cards that can draw. One that is known to is taken at once, and the others are tried. One that
 /// takes long is still waited for beside this, and what comes of it counts for the next start. An error has each
-/// card and what is wrong with it. `again`: the launcher came back by itself, and what failed isn't tried once more.
+/// card and what is wrong with it. `again`: the launcher came back by itself, so with nothing left it gives up.
 pub fn choose(notes: &Notes, memory: &Memory, cards: &[Card], again: bool, patience: Patience, try_it: impl Fn(&Card) -> Trial + Clone + Send + 'static) -> Result<Card, Vec<(String, String)>> {
     let now = crate::now();
-    let mut all: Vec<(&Card, At)> = cards.iter().map(|c| (c, memory.known(c))).map(|(c, k)| (c, if !k.usable(now, again) { At::Out(k.why) } else if k.fine { At::Fine } else { At::Waits })).collect();
+    let mut all: Vec<(&Card, At)> = cards.iter().map(|c| (c, memory.known(c))).map(|(c, k)| (c, if !k.usable(now) { At::Out(k.why) } else if k.fine { At::Fine } else { At::Waits })).collect();
     if !again && all.iter().all(|(_, at)| matches!(at, At::Out(_))) {
         // There is nothing to lose. Whatever was wrong may be mended by now.
         all.iter_mut().for_each(|(_, at)| *at = At::Waits);
@@ -461,12 +468,16 @@ mod tests {
         assert_eq!(next(&["draws intel", "crashed | x"], true), ok("nvidia"));
         assert_eq!(next(&["draws intel", "crashed | x"], false), ok("nvidia"));
         assert_eq!(next(&["draws intel#700000", "crashed | x#700000"], false), ok("intel"));
-        // No window for another reason: another card for now, and this one again the next time. Twice is enough.
+        // No window for another reason: another card for now, and this one again after a while. Twice is enough.
         assert_eq!(next(&["draws intel#30", "failed | x#5"], true), ok("nvidia"));
-        assert_eq!(next(&["draws intel#30", "failed | x#5"], false), ok("intel"));
+        assert_eq!(next(&["draws intel#30", "failed | x#5"], false), ok("nvidia"));
+        assert_eq!(next(&["draws intel", "failed | x"], false), ok("intel"));
+        assert_eq!(next(&["draws intel#30", "broke | x#5"], false), ok("nvidia"));
+        assert_eq!(next(&["draws intel", "broke | x"], false), ok("intel"));
         assert_eq!(next(&["draws intel", "failed | x", "draws intel", "failed"], false), ok("nvidia"));
         assert_eq!(next(&["draws intel#90000", "failed | x#90000", "draws intel", "failed"], false), ok("intel"));
-        // Ended without a word, such as by the player.
+        // Ended without a word, by the driver or by the player. Whoever tries again at once gets another card.
+        assert_eq!(next(&["draws intel#20"], false), ok("nvidia"));
         assert_eq!(next(&["draws intel"], false), ok("intel"));
         assert_eq!(next(&["draws intel", "draws intel"], false), ok("nvidia"));
         // With the window there once can happen. Twice in a row is the card's fault, for a day.
@@ -474,6 +485,10 @@ mod tests {
         assert_eq!(next(&["draws intel", "drawn", "crashed | x#65", "draws intel#60", "drawn#59", "crashed | x#5"], true), ok("nvidia"));
         assert_eq!(next(&["draws intel", "drawn", "crashed | x#5000", "draws intel#60", "drawn#59", "crashed | x#5"], true), ok("intel"));
         assert_eq!(next(&["draws intel", "drawn", "crashed | x#90060", "draws intel", "drawn", "crashed | x#90000"], false), ok("intel"));
+        // A card that went away may be a game's fault, so that takes three times.
+        let gone = ["draws intel#70", "drawn#69", "broke | x#65", "draws intel#60", "drawn#59", "broke | x#5"];
+        assert_eq!(next(&gone, true), ok("intel"));
+        assert_eq!(next(&[&gone[..], &["draws intel#4", "drawn#3", "broke | x#1"]].concat(), true), ok("nvidia"));
     }
 
     #[test]
@@ -485,6 +500,8 @@ mod tests {
         let now = crate::now();
         let crashes = |n: usize| Memory::read(&lines(&["draws intel#40", "drawn#39", "crashed | here#38"]).repeat(n), now);
         assert_eq!((crashes(1).careful(now), crashes(2).careful(now), crashes(3).again_and_again(now), crashes(4).again_and_again(now)), (false, true, false, true));
+        let gone = Memory::read(&lines(&["draws intel#40", "drawn#39", "broke | gone#38"]).repeat(4), now);
+        assert_eq!((gone.careful(now), gone.again_and_again(now)), (false, true));
         assert_eq!((crashes(4).again_and_again(now + 1000), crashes(4).last()), (false, "here".into()));
     }
 
@@ -499,6 +516,6 @@ mod tests {
         // Read again it says the same.
         let once = Memory::read(&lines(&["tried intel slow", "draws intel", "draws nvidia", "crashed | y"]), now);
         assert_eq!(Memory::read(&once.kept.join("\n"), now), once);
-        assert!(!once.known(&card("nvidia")).usable(now, false) && once.known(&card("intel")).usable(now, false));
+        assert!(!once.known(&card("nvidia")).usable(now) && once.known(&card("intel")).usable(now + 1000));
     }
 }

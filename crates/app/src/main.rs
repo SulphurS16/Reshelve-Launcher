@@ -212,7 +212,9 @@ fn main() -> ExitCode {
     if cfg!(feature = "driver") && program.with_file_name("dies.txt").is_file() {
         return ExitCode::from(9);
     }
-    let patience = a.patience.map(Duration::from_secs_f32).map_or_else(Patience::default, |each| Patience { each, all: each * 5, window: each * 5 });
+    // From here on something of the graphics may go wrong.
+    handover::when_crashed(&places, &Notes::at(&places));
+    let patience = patience_of(a.patience);
     let how = graphics::How { software: a.software, times: handover::TIMES.load(Ordering::Relaxed), patience, made_up: &a.cards };
     let chosen = match graphics::choose(&places, &how) {
         Ok(c) => c,
@@ -221,25 +223,23 @@ fn main() -> ExitCode {
             return ExitCode::from(3);
         }
     };
-    handover::when_crashed(&places, &chosen.notes);
-    give_up_waiting(&places, &chosen.notes, patience.window);
+    give_up_waiting(&places, &chosen.notes, patience.window, behind);
     let (at, notes) = (places.clone(), chosen.notes.clone());
     let ended = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| run(&a, places, settings, own, behind, first, chosen)));
-    // What a driver does on the way out harms nobody any more.
     platform::when_crashed_nothing();
     match ended {
-        Ok(Ok(())) => {
-            notes.closed();
-            platform::end_now(u32::from(result()))
-        }
+        Ok(Ok(())) => leave(),
         Ok(Err(e)) => {
             log::error!("the window could not be opened: {e}");
             notes.failed(&e);
         }
         Err(why) => {
             let why = why.downcast_ref::<String>().cloned().or_else(|| why.downcast_ref::<&str>().map(|w| (*w).to_owned())).unwrap_or_default();
-            notes.crashed(&why);
+            notes.broke(&why);
         }
+    }
+    if !handover::may_come_back() {
+        platform::end_now(3);
     }
     // What is under way is stopped in good order, and the time of a game that runs is kept.
     _ = std::panic::catch_unwind(|| app::ENGINE.get().map(launcher_core::engine::Engine::finish));
@@ -254,19 +254,43 @@ fn main() -> ExitCode {
     }
 }
 
+/// How long cards and the window are waited for. A test run may say so itself.
+fn patience_of(seconds: Option<f32>) -> Patience {
+    seconds.map(Duration::from_secs_f32).map_or_else(Patience::default, |each| Patience { each, all: each * 5, window: each * 5 })
+}
+
 /// A driver may still never answer once the window is made with it. Then this launcher ends itself, and another one
 /// takes over.
-fn give_up_waiting(places: &Places, notes: &Notes, longest: Duration) {
+fn give_up_waiting(places: &Places, notes: &Notes, longest: Duration, behind: bool) {
+    const LOOK: Duration = Duration::from_millis(200);
     let (places, notes, window) = (places.clone(), notes.clone(), platform::this_thread());
     std::thread::spawn(move || {
-        std::thread::sleep(longest);
-        if !graphics::DRAWN.load(Ordering::Relaxed) {
-            log::error!("the window didn't come up in {} seconds. It is at {}", longest.as_secs(), platform::where_is(window));
-            notes.failed("");
-            _ = handover::come_back(&places, false);
-            platform::end_now(handover::TAKEN_OVER.into());
+        // Counted by its own looks, so that a PC that goes to sleep meanwhile doesn't count.
+        let mut waited = Duration::ZERO;
+        while waited < longest {
+            std::thread::sleep(LOOK);
+            if graphics::DRAWN.load(Ordering::Relaxed) {
+                return;
+            }
+            if !graphics::AT_WORK.load(Ordering::Relaxed) {
+                waited += LOOK;
+            }
         }
+        log::error!("the window didn't come up in {} seconds. It is at {}", longest.as_secs(), platform::where_is(window));
+        notes.failed("");
+        if handover::may_come_back()
+            && let Err(e) = handover::come_back(&places, false)
+        {
+            graphics::say_why(&places, &[(String::new(), e.to_string())], behind);
+        }
+        platform::end_now(handover::TAKEN_OVER.into());
     });
+}
+
+/// Ends the launcher as it should end. What a driver does on the way out harms nobody any more, and isn't waited for.
+pub fn leave() -> ! {
+    platform::when_crashed_nothing();
+    platform::end_now(result().into())
 }
 
 #[cfg(feature = "driver")]
@@ -326,6 +350,7 @@ fn run(a: &Args, places: Places, settings: Settings, own: Option<Port>, behind: 
             if let Some(g) = &cc.wgpu_render_state {
                 graphics::watch(g, &cc.egui_ctx);
             }
+            graphics::AT_WORK.store(true, Ordering::Relaxed);
             // It stays the first for as long as the program runs.
             let (first, ctx): (&'static platform::First, _) = (Box::leak(Box::new(first)), cc.egui_ctx.clone());
             std::thread::spawn(move || {
@@ -339,7 +364,13 @@ fn run(a: &Args, places: Places, settings: Settings, own: Option<Port>, behind: 
                 cc.egui_ctx.enable_accesskit();
                 cc.egui_ctx.add_plugin(driver::DriverPlugin(std::sync::Mutex::new(d)));
             }
-            Ok(Box::new(app::App::new(cc, app::Start { places, settings, ports, own, net, with, wanted: play, discord, big, behind, quietly, chosen, first })))
+            #[cfg(feature = "driver")]
+            if a.cards.iter().any(|c| c == "slow-drive") {
+                std::thread::sleep(patience_of(a.patience).window * 2);
+            }
+            let app = app::App::new(cc, app::Start { places, settings, ports, own, net, with, wanted: play, discord, big, behind, quietly, chosen, first });
+            graphics::AT_WORK.store(false, Ordering::Relaxed);
+            Ok(Box::new(app))
         }),
     )
     .map_err(|e| e.to_string())

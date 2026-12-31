@@ -27,6 +27,9 @@ const SLOW: Duration = Duration::from_secs(3);
 pub static DRAWN: AtomicBool = AtomicBool::new(false);
 /// Nobody is looking at it.
 pub static ASIDE: AtomicBool = AtomicBool::new(false);
+/// The launcher does something of its own before the window is there, such as going through the drives. That isn't the
+/// card's fault, however long it takes.
+pub static AT_WORK: AtomicBool = AtomicBool::new(false);
 /// Why it can't be drawn any more.
 static LOST: Mutex<Option<String>> = Mutex::new(None);
 
@@ -53,6 +56,12 @@ pub struct How<'a> {
 
 /// Finds the card to draw with. An error has what is wrong with each.
 pub fn choose(places: &Places, how: &How) -> Result<Chosen, Vec<(String, String)>> {
+    let (notes, memory) = Notes::open(places, &format!("{} on {} {}", branding::version(), platform::SYSTEM, platform::system_version()));
+    let (now, again) = (launcher_core::now(), how.times > 0);
+    if how.times >= handover::ENOUGH || again && memory.again_and_again(now) {
+        return Err(vec![(String::new(), memory.last())]);
+    }
+    let careful = memory.careful(now);
     let mut cards = platform::cards();
     log::info!("{} {} with {} graphics cards", platform::SYSTEM, platform::system_version(), cards.iter().filter(|c| !c.software).count());
     for c in &cards {
@@ -69,13 +78,6 @@ pub fn choose(places: &Places, how: &How) -> Result<Chosen, Vec<(String, String)
         }
     }
     cards.retain(|c| c.software || !how.software);
-    let (notes, memory) = Notes::open(places, &format!("{} on {} {}", branding::version(), platform::SYSTEM, platform::system_version()));
-    let now = launcher_core::now();
-    let again = how.times > 0;
-    if how.times >= handover::ENOUGH || again && memory.again_and_again(now) {
-        return Err(vec![(String::new(), memory.last())]);
-    }
-    let careful = memory.careful(now);
     if cards.is_empty() {
         return Ok(Chosen { card: None, notes, careful });
     }

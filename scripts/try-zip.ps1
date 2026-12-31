@@ -8,8 +8,9 @@
 #
 # Without -Game nothing is played. Pictures and the launcher's logs are in the folder afterwards. -Driver has the
 # graphics driver of this PC broken inside the launcher, and only there, such as "crash both" (crates/testkit/src/broken_driver.rs).
+# -Answers is a github.toml of an earlier start, for when GitHub's 60 answers of an hour are used up. The downloads are real all the same.
 # -Portable is for the two inFAMOUS ports, which keep away from the player's things while they are silent.
-param([Parameter(Mandatory)][string]$Zip, [Parameter(Mandatory)][string]$Out, [string]$Port = "The Last Guardian", [string]$Game = "", [int]$Seconds = 40, [string]$Driver = "", [switch]$Portable)
+param([Parameter(Mandatory)][string]$Zip, [Parameter(Mandatory)][string]$Out, [string]$Port = "The Last Guardian", [string]$Game = "", [int]$Seconds = 40, [string]$Driver = "", [switch]$Portable, [string]$Answers = "")
 $ErrorActionPreference = "Stop"
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Drawing
 Add-Type -ReferencedAssemblies System.Drawing @"
@@ -137,6 +138,12 @@ try {
     if (-not (Select-String -Path (Join-Path $folder "README.txt") -SimpleMatch $sum -Quiet)) { throw "README.txt has another SHA-256 than the program" }
     Say "unzipped, $($there.Count) files, the program is the one README.txt names"
 
+    if ($Answers) {
+        [void](New-Item -ItemType Directory (Split-Path $own))
+        $now = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
+        $text = [IO.File]::ReadAllText((Resolve-Path $Answers)) -replace "(?m)^asked = \d+", "asked = $now"
+        [IO.File]::WriteAllText((Join-Path (Split-Path $own) "github.toml"), $text)
+    }
     Open-Launcher
     Shot "home"
     Press "$Port, Not Installed" 30

@@ -5,7 +5,7 @@
 ## What you need
 
 - Windows 10 or 11, 64-bit.
-- Any graphics card with DirectX 12. The games need more, see [System requirements](requirements.md).
+- A graphics card with DirectX 12. Without one the launcher works too, only slower. The games need more, see [System requirements](requirements.md).
 - Your own copy of each game you want to play. Which release and update of it you need is on the page of its port.
 - About 35 MB for the launcher and up to 170 MB for each port, and room for the games' shaders and saves.
 

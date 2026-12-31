@@ -20,7 +20,7 @@ The SHA-256 of Reshelve.exe itself is
 
 YOUR PC
 Windows 10 or 11, 64-bit
-Any graphics card with DirectX 12
+A graphics card with DirectX 12. Without one the launcher works too, only slower.
 What a game needs is on the page of its port
 
 

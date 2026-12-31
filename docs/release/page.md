@@ -19,7 +19,7 @@ One launcher for all my PC ports on Windows. It gets them from GitHub, keeps the
 ## Requirements
 
 - Windows 10, 64-bit, better Windows 11
-- Any graphics card with DirectX 12
+- A graphics card with DirectX 12. Without one the launcher works too, only slower
 - What a game needs is on the page of its port
 
 ## Known issues

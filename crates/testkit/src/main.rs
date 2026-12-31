@@ -306,8 +306,8 @@ fn run(program: &Path, script: &Path, what: Option<&str>, text: &str) -> Result<
             None => return Err(format!("stopped after {minutes} minutes, see {}", out.display())),
         }
     }
-    // The stand-in's answers aren't GitHub's.
-    if !asked(&text).iter().any(|(w, _)| matches!(*w, "github" | "packages")) {
+    // The stand-in's answers aren't GitHub's, and neither is one that was changed.
+    if !asked(&text).iter().any(|(w, _)| matches!(*w, "github" | "packages" | "coming")) {
         keep_answer(&places);
     }
     Ok(folder)

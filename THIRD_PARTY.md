@@ -8,8 +8,9 @@ with that.
 | --- | --- | --- | --- |
 | Inter 4.1 (the font of every text) | `assets/fonts/InterVariable.ttf` | https://github.com/rsms/inter, release v4.1, `Inter-4.1.zip` (SHA-256 `9883fdd4a49d4fb66bd8177ba6625ef9a64aa45899767dde3d36aa425756b11e`), unchanged | SIL Open Font License 1.1, `assets/fonts/Inter-LICENSE.txt` |
 | Phosphor Icons 2.1.2 (the icons) | `assets/fonts/Phosphor.ttf`, `assets/fonts/Phosphor-Fill.ttf` | https://github.com/phosphor-icons/web, tag v2.1.2, `src/regular` and `src/fill`, unchanged | MIT, `assets/fonts/Phosphor-LICENSE.txt` |
+| wgpu-hal 30.0.2 (opens the graphics card), changed: it only opens the card it is told to | `vendor/wgpu-hal` | https://crates.io/crates/wgpu-hal/30.0.2, part of https://github.com/gfx-rs/wgpu. What was changed is in `vendor/README.md` | MIT or Apache-2.0, `vendor/wgpu-hal/LICENSE.MIT` and `LICENSE.APACHE` |
 
-The libraries the program is built with come from crates.io and are named with their exact versions in
+The other libraries the program is built with come from crates.io and are named with their exact versions in
 `Cargo.lock`. `deny.toml` lists the licenses they may have, and cargo-deny checks them. Three of them bring C code
 that is built into the program: SDL 3.4.22 with hidapi for controllers (`sdl3-src`, Zlib and BSD), Zstandard for game
 archives (`zstd-sys`, BSD) and AWS-LC for secure connections (`aws-lc-sys`, ISC, Apache-2.0 and others). All license

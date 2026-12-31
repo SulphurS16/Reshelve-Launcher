@@ -1,3 +1,5 @@
 # Every text file has LF line endings on every system, as the build scripts need them.
 * text=auto eol=lf
 *.ps1 text eol=crlf
+# Other people's work with a change of ours (vendor/README.md).
+vendor/** linguist-vendored

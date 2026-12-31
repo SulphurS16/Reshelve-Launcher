@@ -2,9 +2,10 @@
 resolver = "3"
 members = ["crates/app", "crates/core", "crates/pad", "crates/platform", "crates/testkit"]
 default-members = ["crates/app"]
+exclude = ["vendor"]
 
 [workspace.package]
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.96"
 license = "GPL-3.0-or-later"
@@ -46,6 +47,10 @@ aes = "0.8.4"
 rfd = "0.18.0"
 windows = "0.62.2"
 windows-sys = "0.101.0"
+
+# One library with a change of ours (vendor/README.md).
+[patch.crates-io]
+wgpu-hal = { path = "vendor/wgpu-hal" }
 
 [profile.dev]
 opt-level = 1

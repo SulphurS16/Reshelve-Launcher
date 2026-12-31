@@ -77,7 +77,7 @@ pub fn come_back(places: &Places, aside: bool) -> std::io::Result<()> {
 /// another launcher takes over.
 pub fn when_crashed(places: &Places, notes: &Notes) {
     let log = launcher_core::log::path(places);
-    let files = [(log.as_path(), "[ crashed] E {what} < {calls}"), (notes.path(), CRASHED)];
+    let files = [(log.as_path(), "[ crashed] E {what}"), (notes.path(), CRASHED), (log.as_path(), "[ crashed] E {what} < {calls}")];
     let files = files.into_iter().filter_map(|(p, line)| Some((std::fs::File::options().append(true).create(true).open(p).ok()?, line.to_owned())));
     let words = [false, true].map(|aside| [words(places), anew(aside)].concat());
     platform::when_crashed(files.collect(), own_update::program(), words, TAKEN_OVER.into());

@@ -120,7 +120,7 @@ pub fn where_is(_thread: u32) -> String {
 
 pub fn when_crashed_quietly(_on: bool) {}
 
-pub fn when_crashed_say(_line: &str) {}
+pub fn when_crashed_say(_lines: &[&str]) {}
 
 pub fn end_now(code: u32) -> ! {
     std::process::exit(code as i32)

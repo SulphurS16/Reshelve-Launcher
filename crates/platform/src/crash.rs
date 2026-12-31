@@ -13,7 +13,7 @@ use windows_sys::Win32::System::Diagnostics::Debug::{
 };
 use windows_sys::Win32::System::LibraryLoader::{GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS, GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, GetModuleFileNameW, GetModuleHandleExW};
 use windows_sys::Win32::System::Threading::{
-    CREATE_NO_WINDOW, CreateProcessW, GetCurrentProcess, GetCurrentThreadId, OpenThread, PROCESS_INFORMATION, ResumeThread, STARTUPINFOW, SuspendThread, THREAD_GET_CONTEXT, THREAD_SUSPEND_RESUME, TerminateProcess,
+    CREATE_NO_WINDOW, CreateProcessW, GetCurrentProcess, GetCurrentThreadId, OpenThread, PROCESS_INFORMATION, ResumeThread, STARTUPINFOW, SetThreadStackGuarantee, SuspendThread, THREAD_GET_CONTEXT, THREAD_SUSPEND_RESUME, TerminateProcess,
 };
 
 use super::wide;
@@ -34,13 +34,18 @@ pub fn when_crashed_quietly(on: bool) {
     QUIETLY.store(on, Ordering::Relaxed);
 }
 
-/// Gets ready for a crash. Each of the `notes` gets its line then, with `{time}` in seconds since 1970, `{what}` and
-/// what called that as `{calls}` filled in. After that `program` is started, with one of the two lists of words, and this one ends with `code`.
+/// Gets ready for a crash. Each of the `notes` gets its line then, with `{time}` in seconds since 1970 and `{what}` filled
+/// in, and at the very end those with `{calls}`, which is what called what there. After that `program` is started, with one of the two lists of words, and this one ends with `code`.
 pub fn when_crashed(notes: Vec<(std::fs::File, String)>, program: &Path, words: [Vec<std::ffi::OsString>; 2], code: u32) {
-    let notes = notes.into_iter().map(|(f, line)| (f.into_raw_handle() as HANDLE, line + "\n")).collect();
+    let notes = notes.into_iter().map(|(f, line)| (f.into_raw_handle() as HANDLE, line)).collect();
     let next = Some((wide(program), words.map(|w| command_line(program, &w)), code));
     PLAN.store(Box::into_raw(Box::new(Plan { notes, next })), Ordering::Release);
-    unsafe { SetUnhandledExceptionFilter(Some(crashed)) };
+    // Where a crash is because a thread's stack is full, there has to be room for all this.
+    let mut room = 64 << 10;
+    unsafe {
+        SetThreadStackGuarantee(&mut room);
+        SetUnhandledExceptionFilter(Some(crashed));
+    }
 }
 
 /// Leaves a crash to Windows again, as on the way out, where a driver may still have one and nobody needs to come back.
@@ -49,9 +54,10 @@ pub fn when_crashed_nothing() {
 }
 
 /// The same for a program that only says so where its words go, and that nobody is to hear of otherwise.
-pub fn when_crashed_say(line: &str) {
+pub fn when_crashed_say(lines: &[&str]) {
     unsafe { SetErrorMode(SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX | SEM_NOOPENFILEERRORBOX) };
-    let plan = Plan { notes: vec![(std::io::stdout().as_raw_handle() as HANDLE, line.to_owned() + "\n")], next: None };
+    let notes = lines.iter().map(|l| (std::io::stdout().as_raw_handle() as HANDLE, (*l).to_owned())).collect();
+    let plan = Plan { notes, next: None };
     PLAN.store(Box::into_raw(Box::new(plan)), Ordering::Release);
     unsafe { SetUnhandledExceptionFilter(Some(crashed)) };
 }
@@ -82,18 +88,19 @@ pub fn this_thread() -> u32 {
 /// How far back it is told what called what.
 const CALLS: usize = 14;
 
+/// A thread's registers. Windows wants them to lie so.
+#[repr(C, align(16))]
+struct Registers(CONTEXT);
+
 /// Where a thread of this program is just now and what called that, for one that doesn't go on.
 pub fn where_is(thread: u32) -> String {
-    /// Windows wants it to lie so.
-    #[repr(C, align(16))]
-    struct Lies(CONTEXT);
     let (give, taken) = std::sync::mpsc::channel();
     std::thread::spawn(move || unsafe {
         let h = OpenThread(THREAD_SUSPEND_RESUME | THREAD_GET_CONTEXT, 0, thread);
         if h.is_null() {
             return;
         }
-        let mut at = Lies(std::mem::zeroed());
+        let mut at = Registers(std::mem::zeroed());
         at.0.ContextFlags = CONTEXT_FULL_AMD64;
         let mut all = [0; CALLS];
         // While it is held nothing may be asked for that it could have in its hands, such as memory or a file's name.
@@ -113,7 +120,8 @@ pub fn where_is(thread: u32) -> String {
 
 /// Follows the calls back from a place.
 unsafe fn calls(from: &CONTEXT, all: &mut [usize]) {
-    let mut at = *from;
+    let mut lies = Registers(*from);
+    let at = &mut lies.0;
     for one in all {
         *one = at.Rip as usize;
         if at.Rip == 0 {
@@ -131,7 +139,7 @@ unsafe fn calls(from: &CONTEXT, all: &mut [usize]) {
                 (at.Rip, at.Rsp) = (back, at.Rsp + 8);
             } else {
                 let (mut data, mut frame) = (std::ptr::null_mut(), 0);
-                RtlVirtualUnwind(UNW_FLAG_NHANDLER, base, at.Rip, entry, &mut at, &mut data, &mut frame, std::ptr::null_mut());
+                RtlVirtualUnwind(UNW_FLAG_NHANDLER, base, at.Rip, entry, at, &mut data, &mut frame, std::ptr::null_mut());
             }
         }
     }
@@ -186,6 +194,24 @@ impl Words {
     }
 }
 
+/// Writes one of the lines, with what is known filled in.
+unsafe fn note(file: HANDLE, line: &str, time: u64, what: &str, called: &str) {
+    let mut words = Words::new();
+    for part in line.split_inclusive('}') {
+        _ = match part.split_once('{') {
+            Some((before, "time}")) => write!(words, "{before}{time}"),
+            Some((before, "what}")) => write!(words, "{before}{what}"),
+            Some((before, "calls}")) => write!(words, "{before}{called}"),
+            _ => words.write_str(part),
+        };
+    }
+    // Its end is there even where all of it didn't fit.
+    let long = words.long.min(words.text.len() - 1);
+    words.text[long] = b'\n';
+    let mut n = 0;
+    unsafe { WriteFile(file, words.text.as_ptr(), long as u32 + 1, &mut n, std::ptr::null_mut()) };
+}
+
 unsafe extern "system" fn crashed(about: *const EXCEPTION_POINTERS) -> i32 {
     /// Has the next one who is asked look for what to do.
     const GO_ON: i32 = 0;
@@ -197,26 +223,13 @@ unsafe extern "system" fn crashed(about: *const EXCEPTION_POINTERS) -> i32 {
     unsafe {
         let plan = &*plan;
         let record = &*(*about).ExceptionRecord;
-        let (code, at) = (record.ExceptionCode as u32, record.ExceptionAddress as usize);
+        let code = record.ExceptionCode as u32;
         let mut what = Words::new();
         _ = write!(what, "{code:08x} in ");
-        write_place(at, &mut what);
-        let (mut back, mut called) = ([0; CALLS], Words::new());
-        calls(&*(*about).ContextRecord, &mut back);
-        write_calls(&back[1..], &mut called);
+        write_place(record.ExceptionAddress as usize, &mut what);
         let time = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs());
-        for (file, line) in &plan.notes {
-            let mut words = Words::new();
-            for part in line.split_inclusive('}') {
-                match part.split_once('{') {
-                    Some((before, "time}")) => _ = write!(words, "{before}{time}"),
-                    Some((before, "what}")) => _ = write!(words, "{before}{}", what.text()),
-                    Some((before, "calls}")) => _ = write!(words, "{before}{}", called.text()),
-                    _ => _ = words.write_str(part),
-                }
-            }
-            let mut n = 0;
-            WriteFile(*file, words.text.as_ptr(), words.long as u32, &mut n, std::ptr::null_mut());
+        for (file, line) in plan.notes.iter().filter(|(_, l)| !l.contains("{calls}")) {
+            note(*file, line, time, what.text(), "");
         }
         if let Some((program, words, _)) = &plan.next {
             let words = &words[usize::from(QUIETLY.load(Ordering::Relaxed))];
@@ -225,6 +238,13 @@ unsafe extern "system" fn crashed(about: *const EXCEPTION_POINTERS) -> i32 {
             // Windows may write into the words. Nobody reads them after this.
             CreateProcessW(program.as_ptr(), words.as_ptr().cast_mut(), std::ptr::null(), std::ptr::null(), 0, CREATE_NO_WINDOW, std::ptr::null(), std::ptr::null(), &how, &mut started);
             windows_sys::Win32::UI::WindowsAndMessaging::AllowSetForegroundWindow(started.dwProcessId);
+        }
+        // At the very end, as what lies on the stack may be broken too, and following it may crash once more.
+        let (mut back, mut called) = ([0; CALLS], Words::new());
+        calls(&*(*about).ContextRecord, &mut back);
+        write_calls(&back[1..], &mut called);
+        for (file, line) in plan.notes.iter().filter(|(_, l)| l.contains("{calls}")) {
+            note(*file, line, time, what.text(), called.text());
         }
         TerminateProcess(GetCurrentProcess(), plan.next.as_ref().map_or(code, |(_, _, c)| *c));
     }

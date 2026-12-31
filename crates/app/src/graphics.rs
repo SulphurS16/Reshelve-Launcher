@@ -125,9 +125,10 @@ fn try_in_another(card: &Card) -> Trial {
         std::thread::spawn(move || {
             let mut last = String::new();
             for line in std::io::BufRead::lines(std::io::BufReader::new(out)).map_while(Result::ok) {
-                match line.strip_prefix("at | ") {
-                    Some(place) => log::warn!("{name} is still at {place}"),
-                    None => last = line,
+                match line.split_once(" | ") {
+                    Some(("at", place)) => log::warn!("{name} is still at {place}"),
+                    Some(("by", place)) => log::warn!("{name} crashed at {place}"),
+                    _ => last = line,
                 }
             }
             last
@@ -151,11 +152,7 @@ fn try_in_another(card: &Card) -> Trial {
         ("fine", _) => Trial::Fine,
         ("silent", _) => Trial::Silent,
         ("refused", why) => Trial::Refused(why.to_owned()),
-        ("crashed", why) => {
-            let (why, calls) = why.split_once(" | ").unwrap_or((why, ""));
-            log::warn!("{} crashed at {why} < {calls}", card.name);
-            Trial::Crashed(why.to_owned())
-        }
+        ("crashed", why) => Trial::Crashed(why.to_owned()),
         // It died without being able to say where.
         _ => Trial::Crashed(format!("{code:08x}")),
     }
@@ -170,7 +167,7 @@ pub fn try_card(words: &str) -> ExitCode {
         // Not even the way out is left to the driver.
         platform::end_now(0)
     }
-    platform::when_crashed_say("crashed | {what} | {calls}");
+    platform::when_crashed_say(&["crashed | {what}", "by | {what} < {calls}"]);
     std::panic::set_hook(Box::new(|i| say(format!("refused | {i}"))));
     let trying = platform::this_thread();
     std::thread::spawn(move || {

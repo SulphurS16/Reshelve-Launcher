@@ -8,7 +8,8 @@
 #
 # Without -Game nothing is played. Pictures and the launcher's logs are in the folder afterwards. -Driver has the
 # graphics driver of this PC broken inside the launcher, and only there, such as "crash both" (crates/testkit/src/broken_driver.rs).
-param([Parameter(Mandatory)][string]$Zip, [Parameter(Mandatory)][string]$Out, [string]$Port = "The Last Guardian", [string]$Game = "", [int]$Seconds = 40, [string]$Driver = "")
+# -Portable is for the two inFAMOUS ports, which keep away from the player's things while they are silent.
+param([Parameter(Mandatory)][string]$Zip, [Parameter(Mandatory)][string]$Out, [string]$Port = "The Last Guardian", [string]$Game = "", [int]$Seconds = 40, [string]$Driver = "", [switch]$Portable)
 $ErrorActionPreference = "Stop"
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Drawing
 Add-Type -ReferencedAssemblies System.Drawing @"
@@ -148,6 +149,12 @@ try {
     [void](Await "$Port, Ready" 300)
     Shot "installed"
     Say "installed from GitHub"
+    if ($Portable) {
+        Close-Launcher
+        Get-ChildItem (Join-Path $pc "home\Games") -Directory | ForEach-Object { Set-Content (Join-Path $_.FullName "portable.txt") "x" }
+        Open-Launcher
+        Press "$Port, Ready" 30
+    }
     if ($Game) {
         # The launcher's own window for folders comes up on a big screen, and Windows' own would be in front of everybody.
         # The folder around the game's, as an update may lie beside it.

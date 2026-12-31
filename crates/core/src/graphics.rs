@@ -62,7 +62,9 @@ impl Known {
     fn usable(&self, now: i64, again: bool) -> bool {
         let twice = self.broke.windows(2).any(|w| w[1] - w[0] <= SOON && now - w[1] < DAY);
         let just = again && self.stood.last().is_some_and(|at| now - at < LATELY);
-        !(self.crashed || self.died || self.misses >= MISSES || self.stood.len() >= MISSES || twice || just)
+        // This can be the PC's fault too, when other programs keep the card busy.
+        let stood = self.stood.iter().filter(|at| now - **at < DAY).count();
+        !(self.crashed || self.died || self.misses >= MISSES || stood >= MISSES || twice || just)
     }
 }
 
@@ -265,7 +267,7 @@ pub struct Patience {
 
 impl Default for Patience {
     fn default() -> Patience {
-        Patience { each: Duration::from_secs(6), all: Duration::from_secs(45), window: Duration::from_secs(30) }
+        Patience { each: Duration::from_secs(6), all: Duration::from_secs(45), window: Duration::from_secs(12) }
     }
 }
 
@@ -463,6 +465,7 @@ mod tests {
         assert_eq!(next(&["draws intel#30", "failed | x#5"], true), ok("nvidia"));
         assert_eq!(next(&["draws intel#30", "failed | x#5"], false), ok("intel"));
         assert_eq!(next(&["draws intel", "failed | x", "draws intel", "failed"], false), ok("nvidia"));
+        assert_eq!(next(&["draws intel#90000", "failed | x#90000", "draws intel", "failed"], false), ok("intel"));
         // Ended without a word, such as by the player.
         assert_eq!(next(&["draws intel"], false), ok("intel"));
         assert_eq!(next(&["draws intel", "draws intel"], false), ok("nvidia"));

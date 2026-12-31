@@ -6,8 +6,9 @@
 #
 #   powershell -ExecutionPolicy Bypass -File scripts\try-zip.ps1 -Zip <the zip> -Out <a new folder> -Port "The Last Guardian" -Game <the game's folder>
 #
-# Without -Game nothing is played. Pictures and the launcher's logs are in the folder afterwards.
-param([Parameter(Mandatory)][string]$Zip, [Parameter(Mandatory)][string]$Out, [string]$Port = "The Last Guardian", [string]$Game = "", [int]$Seconds = 40)
+# Without -Game nothing is played. Pictures and the launcher's logs are in the folder afterwards. -Driver has the
+# graphics driver of this PC broken inside the launcher, and only there, such as "crash both" (crates/testkit/src/broken_driver.rs).
+param([Parameter(Mandatory)][string]$Zip, [Parameter(Mandatory)][string]$Out, [string]$Port = "The Last Guardian", [string]$Game = "", [int]$Seconds = 40, [string]$Driver = "")
 $ErrorActionPreference = "Stop"
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Drawing
 Add-Type -ReferencedAssemblies System.Drawing @"
@@ -100,7 +101,20 @@ function Shot($name) {
 }
 
 function Open-Launcher {
-    $script:launcher = Start-Process (Join-Path $folder "Reshelve.exe") -ArgumentList "--test", "`"$pc`"", "--behind" -PassThru
+    $program = Join-Path $folder "Reshelve.exe"
+    if ($Driver) {
+        $tool = Join-Path $PSScriptRoot "..\target\debug\launcher-test.exe"
+        Start-Process $tool -ArgumentList (@("broken") + $Driver.Split(" ") + @("`"$program`"", "--test", "`"$pc`"", "--behind")) -WindowStyle Hidden
+        # The one with the window, whichever start of it that is.
+        $end = (Get-Date).AddSeconds(60)
+        do {
+            Start-Sleep -Milliseconds 300
+            $script:launcher = Get-Process Reshelve -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $program -and [Win]::Of($_.Id) -ne [IntPtr]::Zero } | Select-Object -First 1
+        } until ($script:launcher -or (Get-Date) -gt $end)
+        if (-not $script:launcher) { throw "no window came" }
+    } else {
+        $script:launcher = Start-Process $program -ArgumentList "--test", "`"$pc`"", "--behind" -PassThru
+    }
     [void]$script:launcher.Handle
     [void](Await "Home" 30)
     Say "started, its title is '$([Win]::Title([Win]::Of($script:launcher.Id)))'"

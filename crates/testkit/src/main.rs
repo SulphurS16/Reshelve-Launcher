@@ -142,6 +142,11 @@ fn main() -> ExitCode {
         eprintln!("build the launcher first: {} isn't there", program.display());
         return ExitCode::from(2);
     }
+    // The finished program doesn't know a script, and says so in a message in front of everybody.
+    if release && !std::fs::read(&program).is_ok_and(|b| b.windows(10).any(|w| w == b"--patience")) {
+        eprintln!("{} has no scripted runs in it. Build it with: sh scripts/package.sh try", program.display());
+        return ExitCode::from(2);
+    }
     let mut wanted = VecDeque::new();
     for s in scripts {
         let text = match std::fs::read_to_string(s) {

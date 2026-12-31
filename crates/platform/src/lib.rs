@@ -13,8 +13,8 @@ mod sys;
 mod sys;
 
 pub use sys::{
-    First, KnownFolders, Line, SHORTCUT, Window, ask_to_close, be_first, computer_name, drives, free_space, graphics_cards, hide, give_memory_back, keep_awake, known_folders, let_in_front, make_shortcut, message_box, monitors, number_pad, open_folder, open_url,
-    processes, same_drive, sign_on, sound_devices, started_programs, steam_folder, unseen, user_name,
+    First, KnownFolders, Line, SHORTCUT, Unseen, Window, ask, ask_to_close, be_first, cards, computer_name, drives, end_now, free_space, give_memory_back, graphics_cards, hide, keep_awake, known_folders, let_in_front, make_shortcut, message_box, monitors, number_pad,
+    open_folder, open_url, processes, same_drive, sign_on, sound_devices, started_programs, steam_folder, system_version, take_from_system, this_thread, unseen, user_name, when_crashed, when_crashed_nothing, when_crashed_quietly, when_crashed_say, where_is,
 };
 
 use std::path::{Path, PathBuf};
@@ -24,6 +24,19 @@ use std::path::{Path, PathBuf};
 pub struct Process {
     pub id: u32,
     pub program: PathBuf,
+}
+
+/// A graphics card, as far as the system tells of it without opening its driver.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Card {
+    pub name: String,
+    /// Which card and which version of its driver, the same at every start until one of them is another.
+    pub id: String,
+    pub driver: String,
+    /// The system's own number for it, until the PC is started anew.
+    pub luid: i64,
+    /// No card at all, but the system's own drawing with the processor. It needs no driver.
+    pub software: bool,
 }
 
 /// A monitor, as games name it in their settings.

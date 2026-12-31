@@ -99,8 +99,52 @@ pub fn graphics_cards() -> Vec<String> {
     Vec::new()
 }
 
+/// Which card draws is left to the library here, until these systems have builds.
+pub fn cards() -> Vec<crate::Card> {
+    Vec::new()
+}
+
+pub fn when_crashed(_notes: Vec<(std::fs::File, String)>, _program: &Path, _words: [Vec<std::ffi::OsString>; 2], _code: u32) {}
+
+pub fn when_crashed_nothing() {}
+
+pub fn take_from_system() {}
+
+pub fn this_thread() -> u32 {
+    0
+}
+
+pub fn where_is(_thread: u32) -> String {
+    String::new()
+}
+
+pub fn when_crashed_quietly(_on: bool) {}
+
+pub fn when_crashed_say(_line: &str) {}
+
+pub fn end_now(code: u32) -> ! {
+    std::process::exit(code as i32)
+}
+
+pub fn system_version() -> String {
+    std::fs::read_to_string("/proc/sys/kernel/osrelease").unwrap_or_default().trim().to_owned()
+}
+
+/// A window that is never shown, to draw into. Not needed here yet.
+pub struct Unseen;
+
+impl Unseen {
+    pub fn new(_width: i32, _height: i32) -> Option<Unseen> {
+        None
+    }
+
+    pub fn raw(&self) -> isize {
+        0
+    }
+}
+
 /// A helper program without a window of its own. There is nothing to do for that here.
-pub fn unseen(_command: &mut Command) {}
+pub fn unseen(_command: &mut Command, _waited_for: bool) {}
 
 pub fn let_in_front(_id: u32) {}
 
@@ -197,6 +241,11 @@ pub fn sign_on(_: char) -> Option<char> {
 
 pub fn message_box(title: &str, text: &str) {
     eprintln!("{title}\n{text}");
+}
+
+pub fn ask(title: &str, text: &str) -> bool {
+    message_box(title, text);
+    false
 }
 
 /// The launcher's own window, for the few things the window library doesn't do.

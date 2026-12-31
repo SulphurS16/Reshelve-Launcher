@@ -33,6 +33,12 @@ pictures and logs land in `local\runs`. What a script can say is at the top of `
 repository, such as a port's release in `local/downloads/ports`, the finished packages of all ports or a
 player's folder in `local/samples`, and say so.
 
+`launcher-test broken crash both <program> --test <folder> --behind` starts a program with this PC's own graphics driver
+broken, only in that program's memory, to see that the launcher opens all the same (`crates/testkit/src/broken_driver.rs`
+says what else it can do).
+
+`vendor/wgpu-hal` is a library with a small change of ours, which `vendor/README.md` explains.
+
 `sh scripts/check-systems.sh` checks the launcher's own code for Linux and macOS. The C parts of the libraries
 are left out there.
 

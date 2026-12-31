@@ -9,6 +9,7 @@ mod dialogs;
 mod icon;
 #[cfg(feature = "driver")]
 mod driver;
+mod graphics;
 mod handover;
 mod icons;
 mod letters;
@@ -21,9 +22,11 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
+use std::time::Duration;
 
 use launcher_core::branding::{self, ID, NAME, UPDATE_KEY};
 use launcher_core::catalog::{self, Port};
+use launcher_core::graphics::{Notes, Patience};
 use launcher_core::net::Net;
 use launcher_core::own_update;
 use launcher_core::platform::{self, Places};
@@ -61,12 +64,17 @@ struct Args {
     big: bool,
     /// Started by the version before this one, which is about to go.
     updated: bool,
+    /// Started by one that couldn't go on. True: nobody was looking at it, so this one stays behind.
+    anew: Option<bool>,
     /// The public half of the key a test run's own releases are signed with.
     own_key: Option<String>,
     /// The line of a test run's stand-in for Discord.
     discord: Option<String>,
     /// Draws without a graphics card, as on a PC without a driver for one.
     software: bool,
+    /// Graphics cards of a test run, by what is wrong with them, and how many seconds they are waited for.
+    cards: Vec<String>,
+    patience: Option<f32>,
     /// The game to play at once, as the shortcuts say.
     play: Option<String>,
     /// Only saves the icon as a picture, for Discord and the like.
@@ -96,9 +104,16 @@ fn args() -> Result<Args, String> {
             Some("--own-key") => a.own_key = Some(path()?.to_string_lossy().into_owned()),
             #[cfg(feature = "driver")]
             Some("--discord") => a.discord = Some(path()?.to_string_lossy().into_owned()),
-            #[cfg(feature = "driver")]
             Some("--software") => a.software = true,
+            #[cfg(feature = "driver")]
+            Some("--cards") => a.cards = path()?.to_string_lossy().split(',').map(str::to_owned).collect(),
+            #[cfg(feature = "driver")]
+            Some("--patience") => a.patience = path()?.to_string_lossy().parse().ok(),
             Some(handover::UPDATED) => a.updated = true,
+            Some(w) if handover::ANEW.contains(&w) => {
+                a.anew = Some(w == handover::ANEW[1]);
+                handover::TIMES.store(path()?.to_string_lossy().parse().unwrap_or(handover::ENOUGH), Ordering::Relaxed);
+            }
             Some("--big-screen") => a.big = true,
             Some(shortcuts::PLAY) => a.play = Some(path()?.to_string_lossy().into_owned()),
             #[cfg(feature = "driver")]
@@ -132,6 +147,12 @@ fn places(a: &Args) -> Result<Places, String> {
 fn main() -> ExitCode {
     // Where the program is now. After an update another one is there.
     let program = own_update::program();
+    platform::take_from_system();
+    // Only here to try a graphics card. Nothing else is touched.
+    let mut words = std::env::args().skip(1);
+    if words.next().as_deref() == Some(graphics::TRY) {
+        return graphics::try_card(&words.next().unwrap_or_default());
+    }
     if cfg!(feature = "driver")
         && let Ok(v) = std::fs::read_to_string(program.with_file_name("version.txt"))
     {
@@ -161,13 +182,15 @@ fn main() -> ExitCode {
     let first = loop {
         match platform::be_first(&name) {
             Some(f) => break f,
-            // The version before this one needs a moment to go.
-            None if a.updated && since.elapsed().as_secs() < 15 => std::thread::sleep(std::time::Duration::from_millis(50)),
+            // The one before this one needs a moment to go.
+            None if (a.updated || a.anew.is_some()) && since.elapsed().as_secs() < 15 => std::thread::sleep(std::time::Duration::from_millis(50)),
             None => return ExitCode::SUCCESS,
         }
     };
     _ = shortcuts::take_wish(&places);
-    launcher_core::log::start(&places);
+    launcher_core::log::start(&places, a.anew.is_some());
+    // A mistake of the launcher's own, wherever it is, is written down.
+    std::panic::set_hook(Box::new(|i| log::error!("{}", i.to_string().replace('\n', " "))));
     if let Some(there) = own_update::broken_off() {
         first.leave();
         _ = std::process::Command::new(there).args(std::env::args_os().skip(1)).spawn();
@@ -176,6 +199,7 @@ fn main() -> ExitCode {
     let own = own_update::itself(a.own_key.as_deref().unwrap_or(UPDATE_KEY));
     if own.is_some()
         && !a.updated
+        && a.anew.is_none()
         && let Some(before) = own_update::went_wrong(&places)
     {
         first.leave();
@@ -188,14 +212,61 @@ fn main() -> ExitCode {
     if cfg!(feature = "driver") && program.with_file_name("dies.txt").is_file() {
         return ExitCode::from(9);
     }
-    match run(&a, places, settings, own, behind, first) {
-        Ok(()) => ExitCode::from(result()),
-        Err(e) => {
+    let patience = a.patience.map(Duration::from_secs_f32).map_or_else(Patience::default, |each| Patience { each, all: each * 5, window: each * 5 });
+    let how = graphics::How { software: a.software, times: handover::TIMES.load(Ordering::Relaxed), patience, made_up: &a.cards };
+    let chosen = match graphics::choose(&places, &how) {
+        Ok(c) => c,
+        Err(why) => {
+            graphics::say_why(&places, &why, behind);
+            return ExitCode::from(3);
+        }
+    };
+    handover::when_crashed(&places, &chosen.notes);
+    give_up_waiting(&places, &chosen.notes, patience.window);
+    let (at, notes) = (places.clone(), chosen.notes.clone());
+    let ended = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| run(&a, places, settings, own, behind, first, chosen)));
+    // What a driver does on the way out harms nobody any more.
+    platform::when_crashed_nothing();
+    match ended {
+        Ok(Ok(())) => {
+            notes.closed();
+            platform::end_now(u32::from(result()))
+        }
+        Ok(Err(e)) => {
             log::error!("the window could not be opened: {e}");
-            if behind { eprintln!("{e}") } else { platform::message_box(NAME, &text::tr("no-window")) }
+            notes.failed(&e);
+        }
+        Err(why) => {
+            let why = why.downcast_ref::<String>().cloned().or_else(|| why.downcast_ref::<&str>().map(|w| (*w).to_owned())).unwrap_or_default();
+            notes.crashed(&why);
+        }
+    }
+    // What is under way is stopped in good order, and the time of a game that runs is kept.
+    _ = std::panic::catch_unwind(|| app::ENGINE.get().map(launcher_core::engine::Engine::finish));
+    // Another one takes over, with another card if that one is no good.
+    let aside = behind || graphics::ASIDE.load(Ordering::Relaxed);
+    match handover::come_back(&at, aside) {
+        Ok(()) => platform::end_now(handover::TAKEN_OVER.into()),
+        Err(e) => {
+            graphics::say_why(&at, &[(String::new(), e.to_string())], behind);
             ExitCode::from(3)
         }
     }
+}
+
+/// A driver may still never answer once the window is made with it. Then this launcher ends itself, and another one
+/// takes over.
+fn give_up_waiting(places: &Places, notes: &Notes, longest: Duration) {
+    let (places, notes, window) = (places.clone(), notes.clone(), platform::this_thread());
+    std::thread::spawn(move || {
+        std::thread::sleep(longest);
+        if !graphics::DRAWN.load(Ordering::Relaxed) {
+            log::error!("the window didn't come up in {} seconds. It is at {}", longest.as_secs(), platform::where_is(window));
+            notes.failed("");
+            _ = handover::come_back(&places, false);
+            platform::end_now(handover::TAKEN_OVER.into());
+        }
+    });
 }
 
 #[cfg(feature = "driver")]
@@ -208,7 +279,7 @@ fn result() -> u8 {
     0
 }
 
-fn run(a: &Args, places: Places, settings: Settings, own: Option<Port>, behind: bool, first: platform::First) -> Result<(), String> {
+fn run(a: &Args, places: Places, settings: Settings, own: Option<Port>, behind: bool, first: platform::First, chosen: graphics::Chosen) -> Result<(), String> {
     let size = settings.window.filter(|_| !behind);
     let mut viewport = egui::ViewportBuilder::default()
         .with_title(NAME)
@@ -221,7 +292,15 @@ fn run(a: &Args, places: Places, settings: Settings, own: Option<Port>, behind: 
         // Behind the owner's windows, without the focus, and not in the taskbar.
         viewport = viewport.with_active(false).with_taskbar(false).with_window_level(egui::WindowLevel::AlwaysOnBottom).with_position([40.0, 40.0]);
     }
-    let options = eframe::NativeOptions { viewport, centered: !behind && size.is_none(), wgpu_options: graphics(a.software), system_font_fallback: false, ..Default::default() };
+    let quietly = a.anew == Some(true);
+    if quietly {
+        viewport = viewport.with_active(false);
+    }
+    #[cfg(feature = "driver")]
+    if chosen.card.as_ref().and_then(graphics::made_up) == Some("fails") {
+        return Err("it is made up".into());
+    }
+    let options = eframe::NativeOptions { viewport, centered: !behind && size.is_none(), wgpu_options: graphics::configuration(chosen.card.as_ref().map(|c| c.luid)), system_font_fallback: false, ..Default::default() };
     #[cfg(feature = "driver")]
     let plan = a.script.as_ref().map(|s| driver::Driver::new(s, a.out.as_deref().unwrap_or(std::path::Path::new(".")), places.test_root.as_deref().unwrap_or(std::path::Path::new(".")))).transpose()?;
     let ports = match &a.catalog {
@@ -245,8 +324,7 @@ fn run(a: &Args, places: Places, settings: Settings, own: Option<Port>, behind: 
         options,
         Box::new(move |cc| {
             if let Some(g) = &cc.wgpu_render_state {
-                let i = g.adapter.get_info();
-                log::info!("drawing with {} through {:?}", i.name, i.backend);
+                graphics::watch(g, &cc.egui_ctx);
             }
             // It stays the first for as long as the program runs.
             let (first, ctx): (&'static platform::First, _) = (Box::leak(Box::new(first)), cc.egui_ctx.clone());
@@ -261,30 +339,10 @@ fn run(a: &Args, places: Places, settings: Settings, own: Option<Port>, behind: 
                 cc.egui_ctx.enable_accesskit();
                 cc.egui_ctx.add_plugin(driver::DriverPlugin(std::sync::Mutex::new(d)));
             }
-            Ok(Box::new(app::App::new(cc, app::Start { places, settings, ports, own, net, with, wanted: play, discord, big, behind, first })))
+            Ok(Box::new(app::App::new(cc, app::Start { places, settings, ports, own, net, with, wanted: play, discord, big, behind, quietly, chosen, first })))
         }),
     )
     .map_err(|e| e.to_string())
-}
-
-/// The graphics the window is drawn with. The sparing card first: a launcher has no need of the fast
-/// one. Windows' own software drawing is the last resort, and is always there.
-fn graphics(software: bool) -> eframe::egui_wgpu::WgpuConfiguration {
-    let mut c = eframe::egui_wgpu::WgpuConfiguration::default();
-    if let eframe::egui_wgpu::WgpuSetup::CreateNew(new) = &mut c.wgpu_setup {
-        new.power_preference = eframe::wgpu::PowerPreference::LowPower;
-        // A few pictures and letters need no blocks of 256 MB, which would be taken in advance otherwise.
-        let usual = new.device_descriptor.clone();
-        new.device_descriptor = std::sync::Arc::new(move |a| eframe::wgpu::DeviceDescriptor { memory_hints: eframe::wgpu::MemoryHints::MemoryUsage, ..usual(a) });
-        if cfg!(windows) {
-            // Every PC with Windows 10 or later has it, down to one without a graphics driver.
-            new.instance_descriptor.backends = eframe::wgpu::Backends::DX12;
-        }
-        if software {
-            new.native_adapter_selector = Some(std::sync::Arc::new(|all, _| all.iter().find(|a| a.get_info().device_type == eframe::wgpu::DeviceType::Cpu).cloned().ok_or_else(|| "there is no software drawing here".to_owned())));
-        }
-    }
-    c
 }
 
 /// On Windows the window takes the program's own icon, which has every size (`Window::use_program_icon`).

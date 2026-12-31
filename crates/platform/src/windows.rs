@@ -33,13 +33,18 @@ use windows_sys::Win32::UI::Shell::{
     FOLDERID_SavedGames, FOLDERID_Videos, KF_FLAG_DONT_VERIFY, SHGetKnownFolderPath, ShellExecuteW,
 };
 use windows_sys::Win32::UI::WindowsAndMessaging::{
-    ASFW_ANY, AllowSetForegroundWindow, EnumWindows, GetWindowThreadProcessId, HWND_BOTTOM, ICON_BIG, ICON_SMALL, IMAGE_ICON, IsWindowVisible, LoadImageW, MB_ICONERROR, MB_OK, MONITORINFOF_PRIMARY, MessageBoxW,
-    PostMessageW, SM_CXICON, SM_CXSMICON, SW_SHOWMINNOACTIVE, SW_SHOWNOACTIVATE, SW_SHOWNORMAL, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SendMessageW, SetWindowPos,
-    ShowWindowAsync, WM_CLOSE, WM_SETICON,
+    ASFW_ANY, AllowSetForegroundWindow, CreateWindowExW, DestroyWindow, EnumWindows, GetWindowThreadProcessId, HWND_BOTTOM, ICON_BIG, ICON_SMALL, IDYES, IMAGE_ICON, IsWindowVisible, LoadImageW, MB_ICONERROR, MB_OK, MB_SETFOREGROUND,
+    MB_YESNO, MONITORINFOF_PRIMARY, MessageBoxW, PostMessageW, SM_CXICON, SM_CXSMICON, SW_SHOWMINNOACTIVE, SW_SHOWNOACTIVATE, SW_SHOWNORMAL, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SendMessageW, SetWindowPos,
+    ShowWindowAsync, WM_CLOSE, WM_SETICON, WS_POPUP,
 };
 use windows_sys::core::{BOOL, GUID};
 
 use crate::{Monitor, Process};
+
+mod cards;
+mod crash;
+pub use cards::{cards, take_from_system};
+pub use crash::{end_now, this_thread, when_crashed, when_crashed_nothing, when_crashed_quietly, when_crashed_say, where_is};
 
 /// A removable or fixed drive, as `GetDriveTypeW` answers.
 const DRIVE_FIXED: u32 = 3;
@@ -263,9 +268,13 @@ fn shown_now(id: &str) -> (u32, u32, u32) {
     (m.dmPelsWidth, m.dmPelsHeight, m.dmDisplayFrequency)
 }
 
-/// What the graphics cards with a monitor are called.
+/// What the graphics cards are called.
 pub fn graphics_cards() -> Vec<String> {
-    let mut found: Vec<String> = Vec::new();
+    let mut found: Vec<String> = cards().into_iter().filter(|c| !c.software).map(|c| c.name).collect();
+    if !found.is_empty() {
+        return found;
+    }
+    // Those with a monitor.
     for i in 0..64 {
         let mut d: DISPLAY_DEVICEW = unsafe { std::mem::zeroed() };
         d.cb = size_of::<DISPLAY_DEVICEW>() as u32;
@@ -280,12 +289,13 @@ pub fn graphics_cards() -> Vec<String> {
     found
 }
 
-/// A helper program without a console window of its own, which leaves the rest of the PC its share.
-pub fn unseen(command: &mut std::process::Command) {
+/// A helper program without a console window of its own. Unless somebody waits for it, it leaves the rest of the PC its
+/// share.
+pub fn unseen(command: &mut std::process::Command, waited_for: bool) {
     use std::os::windows::process::CommandExt as _;
     const CREATE_NO_WINDOW: u32 = 0x0800_0000;
     const BELOW_NORMAL_PRIORITY_CLASS: u32 = 0x4000;
-    command.creation_flags(CREATE_NO_WINDOW | BELOW_NORMAL_PRIORITY_CLASS);
+    command.creation_flags(CREATE_NO_WINDOW | if waited_for { 0 } else { BELOW_NORMAL_PRIORITY_CLASS });
 }
 
 /// Lets a program that was just started come to the front, which only the one in front may allow.
@@ -504,7 +514,42 @@ pub fn sign_on(letter: char) -> Option<char> {
 
 /// For a failure before the launcher has a window to say it in.
 pub fn message_box(title: &str, text: &str) {
-    unsafe { MessageBoxW(std::ptr::null_mut(), wide(text).as_ptr(), wide(title).as_ptr(), MB_OK | MB_ICONERROR) };
+    unsafe { MessageBoxW(std::ptr::null_mut(), wide(text).as_ptr(), wide(title).as_ptr(), MB_OK | MB_ICONERROR | MB_SETFOREGROUND) };
+}
+
+/// The same with a question at its end. Whether the answer is yes.
+pub fn ask(title: &str, text: &str) -> bool {
+    unsafe { MessageBoxW(std::ptr::null_mut(), wide(text).as_ptr(), wide(title).as_ptr(), MB_YESNO | MB_ICONERROR | MB_SETFOREGROUND) == IDYES }
+}
+
+/// Which Windows this is, such as 10.0.19045.
+pub fn system_version() -> String {
+    let of = wide(r"SOFTWARE\Microsoft\Windows NT\CurrentVersion");
+    let build = unsafe { registry_text(HKEY_LOCAL_MACHINE, &of, "CurrentBuildNumber") };
+    format!("10.0.{}", build.unwrap_or_default())
+}
+
+/// A window that is never shown, to draw into (`graphics.rs` of the launcher).
+pub struct Unseen(HWND);
+
+impl Unseen {
+    pub fn new(width: i32, height: i32) -> Option<Unseen> {
+        // Every program has this class of window, which does nothing by itself.
+        let w = unsafe {
+            CreateWindowExW(0, wide("STATIC").as_ptr(), std::ptr::null(), WS_POPUP, 0, 0, width, height, std::ptr::null_mut(), std::ptr::null_mut(), GetModuleHandleW(std::ptr::null()), std::ptr::null())
+        };
+        (!w.is_null()).then_some(Unseen(w))
+    }
+
+    pub fn raw(&self) -> isize {
+        self.0 as isize
+    }
+}
+
+impl Drop for Unseen {
+    fn drop(&mut self) {
+        unsafe { DestroyWindow(self.0) };
+    }
 }
 
 /// The launcher's own window, for the few things the window library doesn't do.

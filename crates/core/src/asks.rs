@@ -83,7 +83,7 @@ impl Program<'_> {
         if self.quiet {
             c.envs(self.port.starts().into_iter().flat_map(|s| &s.quiet));
         }
-        launcher_platform::unseen(&mut c);
+        launcher_platform::unseen(&mut c, false);
         Some(c)
     }
 

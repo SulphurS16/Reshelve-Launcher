@@ -2,7 +2,7 @@
 
 use std::collections::VecDeque;
 use std::path::PathBuf;
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, channel};
 use std::time::{Duration, Instant};
@@ -11,6 +11,7 @@ use egui::{Context, Key, PointerButton, Ui, ViewportCommand};
 use launcher_core::catalog::Port;
 use launcher_core::discord::{self, Discord, Showing};
 use launcher_core::engine::{Engine, State, Test};
+use launcher_core::graphics::Notes;
 use launcher_core::install::Stage;
 use launcher_core::net::Net;
 use launcher_core::own_update;
@@ -24,8 +25,9 @@ use launcher_pad::{Button, Event, Family, Pads};
 
 use crate::art::Art;
 use crate::dialogs::Browser;
+use crate::graphics::Chosen;
 use crate::screens::game::Tab;
-use crate::{say, screens, theme, widgets};
+use crate::{graphics, handover, say, screens, theme, widgets};
 
 #[derive(Clone, PartialEq, Debug)]
 pub enum Screen {
@@ -36,6 +38,10 @@ pub enum Screen {
     Settings,
 }
 
+/// What works beside the window, for when that comes to an end it didn't want.
+pub static ENGINE: OnceLock<Engine> = OnceLock::new();
+/// With a window for so long whatever went wrong before is over.
+const SETTLED: Duration = Duration::from_secs(300);
 /// Set when the player opened the launcher once more. This one shows itself then.
 pub static AGAIN: AtomicBool = AtomicBool::new(false);
 
@@ -193,6 +199,17 @@ pub struct App {
     rest: bool,
     /// The window has been drawn once.
     seen: bool,
+    /// How often it was looked after so far, up to when it is sure to be there.
+    turns: u32,
+    began: Instant,
+    /// What is known of the graphics card, and what is wrong with it in a test run.
+    cards: Notes,
+    #[cfg_attr(not(feature = "driver"), allow(dead_code))]
+    made_up: Option<String>,
+    /// It came back while nobody was looking, so it stays behind the other windows at first.
+    quietly: bool,
+    /// It crashed again and again, and leaves the controllers alone.
+    careful: bool,
     /// Everything was taken away, and the program's folder is shown for the rest.
     left_all: bool,
 }
@@ -212,12 +229,16 @@ pub struct Start {
     /// For a TV from the start, as when Steam's Big Picture opens it.
     pub big: bool,
     pub behind: bool,
+    pub quietly: bool,
+    pub chosen: Chosen,
     pub first: &'static First,
 }
 
 impl App {
     pub fn new(cc: &eframe::CreationContext, start: Start) -> App {
-        let Start { places, mut settings, ports, own, net, with, wanted, discord, big, behind, first } = start;
+        let Start { places, mut settings, ports, own, net, with, wanted, discord, big, behind, quietly, chosen, first } = start;
+        // What the window can do without.
+        let discord = discord.filter(|_| !chosen.careful);
         if let Some(v) = own_update::failed(&places) {
             settings.declined = Some(v);
             settings.save(&places);
@@ -231,6 +252,7 @@ impl App {
         let wake = cc.egui_ctx.clone();
         let engine = Engine::start(places.clone(), ports, own, net, settings.library(&places), Test { quiet: behind, args: with }, move || wake.request_repaint());
         let state = engine.state();
+        _ = ENGINE.set(engine.clone());
         let mut app = App {
             engine,
             state,
@@ -278,6 +300,12 @@ impl App {
             told: None,
             rest: false,
             seen: false,
+            turns: 0,
+            began: Instant::now(),
+            made_up: chosen.card.as_ref().and_then(graphics::made_up).map(str::to_owned),
+            cards: chosen.notes,
+            quietly,
+            careful: chosen.careful,
             left_all: false,
             places,
             settings,
@@ -320,7 +348,7 @@ impl App {
             let (engine, places, place, ctx) = (self.engine.clone(), self.places.clone(), self.place, ctx.clone());
             std::thread::spawn(move || {
                 engine.finish();
-                _ = give.send(crate::handover::start_other(&places, place));
+                _ = give.send(handover::start_other(&places, place));
                 ctx.request_repaint();
             });
             self.handing = Some(coming);
@@ -335,6 +363,32 @@ impl App {
                 self.handing = None;
             }
             None => {}
+        }
+    }
+
+    /// Notes that the window is there, and stops when it can't be drawn any more, as after a new graphics driver was
+    /// put in. Another launcher takes over then (`main.rs`).
+    fn look_after_the_window(&mut self, ctx: &Context) {
+        graphics::ASIDE.store(self.behind || !self.in_front, Ordering::Relaxed);
+        platform::when_crashed_quietly(self.behind || !self.in_front);
+        // This comes before every picture, so by the third time two of them came through.
+        if self.turns < 3 {
+            self.turns += 1;
+            log::debug!("turn {}", self.turns);
+            if self.turns < 3 {
+                ctx.request_repaint();
+            } else {
+                graphics::DRAWN.store(true, Ordering::Relaxed);
+                self.cards.drawn();
+                handover::when_crashed(&self.places, &self.cards);
+            }
+        }
+        if handover::TIMES.load(Ordering::Relaxed) > 0 && self.began.elapsed() > SETTLED {
+            handover::TIMES.store(0, Ordering::Relaxed);
+            handover::when_crashed(&self.places, &self.cards);
+        }
+        if let Some(why) = graphics::lost() {
+            panic!("the graphics card is gone. {why}");
         }
     }
 
@@ -723,6 +777,7 @@ impl eframe::App for App {
     /// is how it comes back when a game ends.
     fn logic(&mut self, ctx: &Context, _: &mut eframe::Frame) {
         self.state = self.engine.state();
+        self.look_after_the_window(ctx);
         self.news(ctx);
         if AGAIN.swap(false, Ordering::Relaxed) {
             log::info!("opened again");
@@ -733,7 +788,7 @@ impl eframe::App for App {
         self.next_version(ctx);
         self.tell_discord(ctx);
         // A controller belongs to the game while one runs, and to other programs while they are in front.
-        self.pads.set_awake((self.in_front || self.behind) && self.state.running.is_empty());
+        self.pads.set_awake((self.in_front || self.behind) && self.state.running.is_empty() && !self.careful);
         if self.state.gone && !std::mem::replace(&mut self.left_all, true) {
             // What is left is the program itself, which can't take itself away.
             if let Some(f) = own_update::program().parent() {
@@ -758,6 +813,15 @@ impl eframe::App for App {
         }
         if !std::mem::replace(&mut self.seen, true) {
             own_update::up(&self.places);
+            if let Some(w) = self.window.as_ref().filter(|_| self.quietly) {
+                w.send_to_back();
+            }
+            #[cfg(feature = "driver")]
+            match self.made_up.as_deref() {
+                Some("dies" | "crash") => graphics::crash(),
+                Some("stops") => std::thread::sleep(Duration::from_secs(600)),
+                _ => {}
+            }
         }
         self.art.take_in(&ctx);
         self.keys(&ctx);

@@ -3,9 +3,11 @@
 # Wants local/samples, and to be started with --one. Not while somebody plays or measures on this PC.
 #! ask
 #! minutes 12
-#! each Demon's Souls | regaliant | Regaliant
-#! each The Last Guardian | tlg | TLG-Port
-#! each Shadow of the Colossus | sotc | SOTC-Port
+#! each Demon's Souls | regaliant | Regaliant | regaliant-release.txt
+#! each The Last Guardian | tlg | TLG-Port | tlg-release.txt
+#! each Shadow of the Colossus | sotc | SOTC-Port | sotc-release.txt
+#! each inFAMOUS Second Son | iss | ISS-Port | portable.txt
+#! each inFAMOUS First Light | ifl | IFL-Port | portable.txt
 #! write roaming/{id}/settings.toml | while-playing = "stay-open"
 size 1200 780
 wait "{this}, Not Installed" 30
@@ -21,9 +23,15 @@ wait "Downloading*" 30
 wait "{this}, Ready" 300
 wait "Choose Game Folder" 20
 file "home/Games/{third}/README.txt" "0."
-# Below this project's folder two of them would take it for their own. This says that they are a release.
-append "home/Games/{third}/{that}-release.txt" "x"
 shot installed
+# Below this project's folder two of them would take it for their own, and a file says that they are a release. Two
+# others keep away from the player's things while they are silent, unless they are portable.
+append "home/Games/{third}/{fourth}" "x"
+restart
+size 1200 780
+wait "{this}, Ready" 20
+click "{this}, Ready"
+wait "Choose Game Folder" 20
 answer "{first {that}-game.txt}"
 click "Choose Game Folder"
 wait "Prepare Shaders" 90

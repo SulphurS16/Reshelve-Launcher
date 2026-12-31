@@ -11,7 +11,7 @@ publish.workspace = true
 # Scripted runs: the driver that clicks through the real window, and the rule that a development
 # build only runs inside a test folder. A release is built without it.
 default = ["driver", "build-sdl"]
-driver = []
+driver = ["dep:windows"]
 # Controllers: SDL is built into the program (crates/pad).
 build-sdl = ["launcher-pad/build-sdl"]
 
@@ -27,8 +27,12 @@ egui.workspace = true
 fontique = { version = "0.13.0", default-features = false, features = ["system", "fontconfig-dlopen"] }
 image.workspace = true
 log.workspace = true
+pollster = "1.0.3"
 rfd.workspace = true
 unicode-script = "0.5.9"
+
+[target.'cfg(windows)'.dependencies]
+windows = { workspace = true, features = ["Win32_Graphics_Direct3D12"], optional = true }
 
 [target.'cfg(windows)'.build-dependencies]
 image.workspace = true

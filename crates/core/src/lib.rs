@@ -13,6 +13,7 @@ pub mod discord;
 pub mod dlss;
 pub mod game_files;
 pub mod github;
+pub mod graphics;
 pub mod install;
 pub mod keys;
 pub mod library;

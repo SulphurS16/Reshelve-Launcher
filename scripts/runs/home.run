@@ -8,7 +8,7 @@
 #! package iss home/Games/ISS-Port
 #! sample regaliant | roaming/Regaliant
 #! write roaming/Regaliant/game.txt | {first regaliant-game.txt}
-#! write roaming/{id}/play-time.toml | games.regaliant = [{ start = {ago 777600}, seconds = 14400 }, { start = {ago 432000}, seconds = 9300 }, { start = {ago 20000}, seconds = 6500 }]\ngames.sotc = [{ start = {ago 259200}, seconds = 5200 }, { start = {ago 88400}, seconds = 2700 }]\ngames.iss = [{ start = {ago 518400}, seconds = 4100 }]
+#! write roaming/{id}/play-time.toml | games.regaliant = [{ start = {ago 777600}, seconds = 14400 }, { start = {ago 432000}, seconds = 9300 }, { start = {ago 60}, seconds = 6500 }]\ngames.sotc = [{ start = {ago 259200}, seconds = 5200 }, { start = {ago 88400}, seconds = 2700 }]\ngames.iss = [{ start = {ago 518400}, seconds = 4100 }]
 size 1200 780
 wait "Demon's Souls, Ready" 20
 chosen "Home"

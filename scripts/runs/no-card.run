@@ -1,0 +1,9 @@
+#! dies
+# Nothing can draw the window. The launcher begins it all the same, comes back once and then says why, instead of just
+# closing. The next time it tries everything anew.
+#! github 1.0.0
+#! own 0.9.0
+#! args --cards crash,only --patience 3
+size 1200 780
+restart dies
+size 1200 780

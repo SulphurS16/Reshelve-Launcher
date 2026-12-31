@@ -33,6 +33,7 @@
 //! #! move home/a | home/b           a file goes elsewhere, and `copy` has it in both places
 //! #! args --play testport            more words for the launcher itself
 //! #! ask                             GitHub is really asked. Else its last answer is used, which spares it
+//! #! coming SulphurS16/ISS-Port      that port isn't out yet, whatever GitHub said last
 //! #! minutes 10                      longest time
 //! #! each cut 100 | It is broken      the script once for each such line, as {this} and {that}, and {third} and
 //!                                    {fourth} where there are more
@@ -48,9 +49,15 @@
 //! A line `restart` closes the launcher and starts it again, with everything as it was left. With `restart dies`
 //! that start is meant to come to nothing.
 //!
+//! With `#! own` a launcher that ends for another one to take over is waited for together with that one.
+//!
+//! `launcher-test broken` runs a program with a graphics driver that doesn't work (broken_driver.rs).
+//!
 //! A run's folder holds `places` (everything the launcher thinks is the player's PC), `shots` (the
 //! pictures), `run.log` (each step) and `launcher.log`. A run that hangs is stopped after its time.
 
+#[cfg(windows)]
+mod broken_driver;
 mod discord;
 mod github;
 mod pack;
@@ -67,6 +74,8 @@ use github::{Github, Package, make_zip};
 use launcher_core::branding::ID;
 use launcher_core::platform::Places;
 
+/// What a launcher ends with that another one took over from (`handover.rs`).
+const TAKEN_OVER: i32 = 75;
 /// Longest time for one script, unless it asks for more.
 const MINUTES: u64 = 3;
 
@@ -93,6 +102,16 @@ fn main() -> ExitCode {
             Ok(_) => ExitCode::SUCCESS,
             Err(e) => {
                 eprintln!("{script}: {e}");
+                ExitCode::from(1)
+            }
+        };
+    }
+    #[cfg(windows)]
+    if all.first().is_some_and(|w| w == "broken") {
+        return match broken_driver::run(&all[1..]) {
+            Ok(_) => ExitCode::SUCCESS,
+            Err(e) => {
+                eprintln!("{e}");
                 ExitCode::from(1)
             }
         };
@@ -257,8 +276,7 @@ fn run(program: &Path, script: &Path, what: Option<&str>, text: &str) -> Result<
         let script = out.join("script.run");
         std::fs::create_dir_all(&out).and_then(|()| std::fs::write(&script, part)).map_err(|e| e.to_string())?;
         let mut child = Command::new(program).args(&command).arg("--script").arg(&script).arg("--out").arg(&out).stdout(Stdio::null()).spawn().map_err(|e| format!("it could not be started: {e}"))?;
-        let ended = wait(&mut child, Duration::from_secs(60 * minutes));
-        _ = std::fs::copy(launcher_core::log::path(&places), out.join("launcher.log"));
+        let mut ended = wait(&mut child, Duration::from_secs(60 * minutes));
         if let Some(own) = own.as_deref().and_then(Path::parent) {
             // Another version may have taken over, and goes on with the script or with one of its own.
             let since = Instant::now();
@@ -271,9 +289,12 @@ fn run(program: &Path, script: &Path, what: Option<&str>, text: &str) -> Result<
             if std::fs::read_to_string(out.join("run.log")).is_ok_and(|l| l.contains("FAILED")) {
                 return Err(format!("the other version failed, see {}", out.display()));
             }
+            ended = ended.map(|code| if code == TAKEN_OVER { 0 } else { code });
         }
-        if part.starts_with("#! dies") {
-            if ended == Some(0) {
+        _ = std::fs::copy(launcher_core::log::path(&places), out.join("launcher.log"));
+        if part.contains("#! dies") {
+            // The one that took over is meant to come to nothing too.
+            if ended == Some(0) && std::fs::read_to_string(out.join("run.log")).is_ok_and(|l| l.contains("] done")) {
                 return Err(format!("it was to die, see {}", out.display()));
             }
             continue;
@@ -328,6 +349,9 @@ fn prepare(text: &str, places_root: &Path, folder: Option<&Path>) -> Result<Vec<
     }
     if first("github").is_none() && !packages && !text.lines().any(|l| l.trim() == "#! ask") {
         hand_over_answer(&Places::test(ID, places_root));
+    }
+    for (_, repository) in asked.iter().filter(|(w, _)| *w == "coming") {
+        not_out(&Places::test(ID, places_root), repository).map_err(|e| e.to_string())?;
     }
     if let (true, Some(folder)) = (packages, folder) {
         let (packages, nvidia) = finished()?;
@@ -442,6 +466,23 @@ fn hand_over_answer(places: &Places) {
     let to = places.own_cache.join("github.toml");
     _ = to.parent().map(std::fs::create_dir_all);
     _ = std::fs::write(to, text.join("\n"));
+}
+
+/// Takes the answer about one port away again, as if it had none just now.
+fn not_out(places: &Places, repository: &str) -> std::io::Result<()> {
+    let file = places.own_cache.join("github.toml");
+    let (text, about) = (std::fs::read_to_string(&file)?, format!("[repositories.\"{repository}\""));
+    let mut theirs = false;
+    let mut left: Vec<&str> = Vec::new();
+    for l in text.lines() {
+        if l.starts_with("[repositories.") {
+            theirs = l.starts_with(&about);
+        }
+        if !theirs {
+            left.push(l);
+        }
+    }
+    std::fs::write(file, format!("{}\n{about}]\nasked = {}\n", left.join("\n"), jiff::Timestamp::now().as_second()))
 }
 
 /// Keeps a real answer for the next runs.

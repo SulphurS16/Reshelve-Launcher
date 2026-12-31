@@ -72,12 +72,15 @@ pub fn path(places: &Places) -> PathBuf {
     places.own_cache.join("launcher.log")
 }
 
-/// Starts the log. Without one the launcher still runs.
-pub fn start(places: &Places) {
+/// Starts the log. Without one the launcher still runs. `goes_on`: it came back after something went wrong, and the
+/// same file tells all of it.
+pub fn start(places: &Places, goes_on: bool) {
     let path = path(places);
     _ = std::fs::create_dir_all(&places.own_cache);
-    _ = std::fs::rename(&path, path.with_file_name("launcher.old.log"));
-    let Ok(file) = std::fs::File::create(&path) else { return };
+    if !goes_on {
+        _ = std::fs::rename(&path, path.with_file_name("launcher.old.log"));
+    }
+    let Ok(file) = std::fs::File::options().create(true).append(true).open(&path) else { return };
     let hide = Hide::new(&launcher_platform::known_folders().home, &launcher_platform::user_name(), &launcher_platform::computer_name());
     if log::set_boxed_logger(Box::new(Logger { file: Mutex::new(file), start: Instant::now(), hide })).is_ok() {
         log::set_max_level(log::LevelFilter::Debug);

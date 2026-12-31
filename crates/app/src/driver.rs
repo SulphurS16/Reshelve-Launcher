@@ -34,6 +34,8 @@
 //! remove "home/a"          takes a file or a folder away, in the test folder
 //! closes 30                the launcher closes by itself within so many seconds
 //! close-game               asks the running games to close, as their windows' close buttons do
+//! crash                    the launcher crashes, as inside a broken driver. `panics`: at a mistake of its own
+//! lose-card                the graphics card is taken from the launcher, as when it gets a new driver
 //! start "home/a.exe"        starts a program there, as if the player had started it elsewhere
 //! open-again "--play x"    starts the launcher once more on the same folder, which has to go by itself. With
 //!                          more words for it, as a shortcut has
@@ -56,6 +58,8 @@ pub static RESULT: AtomicI32 = AtomicI32::new(0);
 /// Set when a script wants the running games closed.
 pub static CLOSE_GAME: AtomicBool = AtomicBool::new(false);
 
+/// The graphics card, for a script that takes it away.
+pub static DEVICE: Mutex<Option<eframe::wgpu::Device>> = Mutex::new(None);
 /// Buttons a script wants pressed on its controller, and what came of them.
 pub static PRESSES: Mutex<Vec<Button>> = Mutex::new(Vec::new());
 pub static BY_PAD: Mutex<Vec<Event>> = Mutex::new(Vec::new());
@@ -591,6 +595,20 @@ impl Driver {
                 CLOSE_GAME.store(true, Ordering::Relaxed);
                 self.next();
             }
+            "crash" => {
+                self.last_word();
+                crate::graphics::crash();
+            }
+            "panics" => {
+                self.last_word();
+                panic!("a script wanted it");
+            }
+            "lose-card" => {
+                self.next();
+                if let Err(e) = lose_card() {
+                    self.fail(ctx, &e);
+                }
+            }
             "open-again" => {
                 match self.again.as_mut().map(std::process::Child::try_wait) {
                     // With a script that says nothing, so it stays behind and closes if it doesn't go.
@@ -676,6 +694,22 @@ fn open_again(places: &Path, out: &Path, words: &str) -> std::io::Result<std::pr
     let script = out.join("again.run");
     std::fs::write(&script, "")?;
     std::process::Command::new(std::env::current_exe()?).arg("--test").arg(places).arg("--script").arg(&script).arg("--out").arg(out.join("again")).args(words.split_whitespace()).spawn()
+}
+
+/// Takes the graphics card away from this program, and only from this one.
+#[cfg(windows)]
+fn lose_card() -> Result<(), String> {
+    use windows::Win32::Graphics::Direct3D12::ID3D12Device5;
+    use windows::core::Interface as _;
+    let device = DEVICE.lock().unwrap().clone().ok_or("nothing is drawn yet")?;
+    let raw = unsafe { device.as_hal::<eframe::wgpu::hal::api::Dx12>() }.ok_or("it isn't drawn with DirectX 12")?;
+    unsafe { raw.raw_device().cast::<ID3D12Device5>().map_err(|e| e.to_string())?.RemoveDevice() };
+    Ok(())
+}
+
+#[cfg(not(windows))]
+fn lose_card() -> Result<(), String> {
+    Err("not on this system yet".into())
 }
 
 /// Asks the stand-in for GitHub to change something.

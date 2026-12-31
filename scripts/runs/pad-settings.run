@@ -47,6 +47,7 @@ pad Down
 marked "Desktop Shortcut"
 pad South
 file "desktop/Reshelve Launcher.lnk"
+sleep 600
 chosen "Desktop Shortcut"
 pad Down
 marked "Start Menu Shortcut"

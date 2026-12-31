@@ -42,7 +42,7 @@ body:
     id: logs
     attributes:
       label: Logs
-      description: In the launcher's settings, click Open Logs and drag launcher.log and launcher.old.log here.
+      description: In the launcher's settings, click Open Logs and drag launcher.log and launcher.old.log here. If it doesn't open, they are in the folder %LOCALAPPDATA%\Reshelve.
   - type: markdown
     attributes:
       value: Please don't share game files, keys, decrypted files or download links.

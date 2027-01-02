@@ -1,0 +1,33 @@
+# One of many is installed. While it comes it is in the list already, with how far it is, and on its card among all of
+# them. Stopped, it is only there again.
+#! github 1.0.0
+#! games 12
+#! size 40000000
+#! tell slow 2500000
+#! there glasswater 1.0.0
+size 1200 780
+wait "All Games" 30
+never "Test Game, *"
+click "All Games"
+wait "Test Game, Not Installed"
+click "Test Game, Not Installed"
+wait "Install"
+click "Install"
+wait "Install Test Game"
+click "Install"
+wait "Test Game, Downloading, *" 20
+sleep 1500
+shot its-page
+click "All Games"
+wait "Test Game, Downloading, *" 20
+sleep 600
+shot among-all
+click "Home"
+wait "Test Game, Downloading, *"
+shot home
+click "Test Game, Downloading, *"
+click "Stop"
+gone "Test Game, Downloading, *" 20
+chosen "All Games"
+wait "Resume"
+shot stopped

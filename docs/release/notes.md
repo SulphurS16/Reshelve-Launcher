@@ -8,7 +8,7 @@ One launcher for all my PC ports on Windows. It gets them from GitHub, keeps the
 
 1. Unzip `Reshelve-Launcher-@VERSION@.zip` into a folder of its own.
 2. Start `Reshelve.exe`. If Windows says "Windows protected your PC", click **More info**, then **Run anyway**.
-3. Choose a game and click **Install**. Ports you have already are found where they are.
+3. Open **All Games**, choose one and click **Install**. Ports you have already are found where they are.
 4. Choose your game folder, click **Prepare Shaders** and wait until they are ready. The files of the game must be decrypted.
 5. Click **Play**.
 

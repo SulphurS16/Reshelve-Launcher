@@ -12,7 +12,8 @@
 #! write roaming/ISS/saves/1/x.dat | a save
 #! write roaming/IFL/saves/1/x.dat | a save
 size 1200 900
-wait "{this}, Not Installed" 20
+wait "All Games" 20
+click "All Games"
 click "{this}, Not Installed"
 wait "New in *" 20
 click "Install"
@@ -29,6 +30,6 @@ click "More"
 click "Uninstall"
 wait "Uninstall {that}"
 click "Uninstall"
-wait "{this}, Not Installed" 30
+wait "Install" 30
 no-file "home/Games/{that}"
 shot gone

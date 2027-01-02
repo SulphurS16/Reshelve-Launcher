@@ -447,6 +447,11 @@ The folder's path is too long. Copy the game again to a short one, such as {}.	K
 Home|page	Ana Sayfa
 Games	Oyunlar
 What's New	Yenilikler
+Recently Played	Son Oynananlar
+All	Tümü
+Installed	Kurulu
+Search	Ara
+No games found.	Oyun bulunamadı.
 Library	Kütüphane
 Open the Library	Kütüphaneyi Aç
 Close the Library	Kütüphaneyi Kapat

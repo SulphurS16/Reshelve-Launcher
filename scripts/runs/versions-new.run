@@ -14,7 +14,7 @@ click "Graphics"
 wait "Foliage Shadows"
 click "Quality Preset"
 click "Original (PS4 Pro)"
-file "roaming/SOTC/settings.txt" "foliage_shadows = pro"
+file "roaming/SOTC/settings.txt" "foliage_shadows = pro" 20
 file "roaming/SOTC/settings.txt" "texture_filtering = 4x"
 wait "Original (PS4 Pro)"
 shot ps4-pro

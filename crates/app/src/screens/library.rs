@@ -1,10 +1,10 @@
-//! The library: every port in a list at the left of the open one's page, installed or not. It can be
-//! closed, and then the page has the whole window. In a narrow window it lies over the page instead.
+//! The library: at the left of the open page the ways to Home and to all games, and the installed ones below them. It
+//! can be closed, and then the page has the whole window. In a narrow window it lies over the page instead.
 
 use egui::accesskit::Role;
 use egui::emath::easing::cubic_in_out;
 use egui::text::LayoutJob;
-use egui::{Align, Align2, Area, Color32, CornerRadius, Id, Layout, Modal, Rect, Response, Sense, Shadow, Stroke, Ui, UiBuilder, WidgetInfo, pos2, vec2};
+use egui::{Align, Align2, Area, Color32, CornerRadius, Id, Layout, Mesh, Modal, Rect, Response, Sense, Shadow, Stroke, StrokeKind, Ui, UiBuilder, WidgetInfo, pos2, vec2};
 use launcher_core::catalog::Port;
 use launcher_core::text::{tr, tr_with};
 
@@ -18,8 +18,13 @@ use crate::widgets::{Button, Kind, focus_ring, hover, icon_button, keys_in_use, 
 const WIDE: f32 = 264.0;
 /// A window narrower than this has no room for both.
 const NARROW: f32 = 1000.0;
-const ITEM: f32 = 64.0;
+/// The lines of Home and All Games, and a game's with the space to the next one.
+const LINE: f32 = 46.0;
+const ITEM: f32 = 54.0;
+const NEXT: f32 = 2.0;
 const ROUND: u8 = 10;
+/// The name and the state under a game's picture, where it is a card.
+pub const UNDER: f32 = 50.0;
 /// How long it takes to open and close.
 const SLIDES: f32 = 0.24;
 
@@ -37,11 +42,13 @@ pub fn show(app: &mut App, ui: &mut Ui) {
     }
     let mut beside = ui.new_child(UiBuilder::new().max_rect(page).id_salt("page"));
     beside.set_clip_rect(page);
-    if app.screen == Screen::Home {
-        super::home::show(app, &mut beside);
-    } else {
-        let id = app.open();
-        super::game::show(app, &mut beside, &id);
+    match app.screen {
+        Screen::Home => super::home::show(app, &mut beside),
+        Screen::All => super::all::show(app, &mut beside),
+        _ => {
+            let id = app.open();
+            super::game::show(app, &mut beside, &id);
+        }
     }
     fetch_ahead(app, ui.ctx(), page.size());
     if app.over {
@@ -49,14 +56,37 @@ pub fn show(app: &mut App, ui: &mut Ui) {
     }
 }
 
-/// Makes the other pages' pictures while nothing else is to do, so each has its own the moment it is opened.
+/// Makes the other pages' pictures while nothing else is to do, so each has its own the moment it is opened. First
+/// those of the two pages everybody comes to, then the games' own, and of these the ones in the list first.
 fn fetch_ahead(app: &mut App, ctx: &egui::Context, page: egui::Vec2) {
     // The memory is the game's while one runs.
     if app.state.running.is_empty() {
-        let of_games = app.engine.ports().iter().map(|p| (p.id.clone(), Use::Page, super::game::picture(page, p, &app.status(p), app.state.installed(&p.id).is_some())));
-        let all: Vec<_> = of_games.chain(super::home::pictures(app, page)).collect();
+        let mut all = super::home::pictures(app, page);
+        all.extend(super::all::pictures(app, page));
+        let (there, others): (Vec<_>, Vec<_>) = app.engine.ports().iter().partition(|p| listed(app, p));
+        all.extend(there.into_iter().chain(others).map(|p| (p.id.clone(), Use::Page, super::game::picture(page, p, &app.status(p), app.state.installed(&p.id).is_some()))));
         app.art.ahead(ctx, page, all.iter().filter_map(|(id, as_, size)| Some((app.engine.port(id)?, *as_, *size))));
     }
+}
+
+/// The games by their names, where an article at the beginning doesn't count.
+pub fn by_name(all: &[Port]) -> Vec<&Port> {
+    let mut all: Vec<&Port> = all.iter().collect();
+    all.sort_by_cached_key(|p| {
+        let name = p.game.to_lowercase();
+        name.strip_prefix("the ").map(str::to_owned).unwrap_or(name)
+    });
+    all
+}
+
+/// Whether a game is in the list: it is there, or is about to be, or something about it has to be said.
+fn listed(app: &App, port: &Port) -> bool {
+    app.state.installed(&port.id).is_some() || app.state.jobs.contains_key(&port.id) || app.state.troubles.contains_key(&port.id)
+}
+
+/// What a controller's View does.
+pub fn open_or_close(app: &mut App, ctx: &egui::Context) {
+    if app.closed < 0.5 { app.keep_library(false) } else { open(app, ctx) }
 }
 
 /// The button that brings the library back is on the page, because it isn't there itself.
@@ -97,14 +127,17 @@ fn list(app: &mut App, ui: &mut Ui, at: Rect, page: egui::Vec2) {
     let c = p();
     let mut ui = ui.new_child(UiBuilder::new().max_rect(at).id_salt("library"));
     ui.set_clip_rect(at.intersect(ui.clip_rect()));
-    ui.painter().rect_filled(at, 0, mix(c.ground, c.raised, if c.dark { 0.55 } else { 0.75 }));
+    let ground = mix(c.ground, c.raised, if c.dark { 0.55 } else { 0.75 });
+    ui.painter().rect_filled(at, 0, ground);
     ui.painter().vline(at.right() - 0.5, at.y_range(), Stroke::new(1.0, c.line));
 
     let top = Rect::from_min_max(at.min + vec2(24.0, 18.0), pos2(at.right() - 12.0, at.top() + 60.0));
     ui.scope_builder(UiBuilder::new().max_rect(top).layout(Layout::left_to_right(Align::Center)), |ui| {
         words(ui, &tr("library"), bold(21.0), c.text);
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-            if icon_button(ui, icons::SIDEBAR, &tr("close-library")).clicked() {
+            let close = icon_button(ui, icons::SIDEBAR, &tr("close-library"));
+            walked(ui, &close);
+            if close.clicked() {
                 // Over the page it only goes for now.
                 if !std::mem::take(&mut app.over) {
                     app.keep_library(false);
@@ -126,24 +159,43 @@ fn list(app: &mut App, ui: &mut Ui, at: Rect, page: egui::Vec2) {
     });
     let high = words.as_ref().map_or(0.0, |w| w.size().y + 27.0).max(settings.height());
     let above = Rect::from_min_max(pos2(settings.left(), settings.top() - 4.0 - high), pos2(settings.right(), settings.top() - 4.0));
-    let home = Rect::from_min_size(pos2(at.left() + 10.0, at.top() + 72.0), vec2(WIDE - 21.0, 46.0));
-    first_page(app, &ui, home);
-    let games = Rect::from_min_max(pos2(at.left() + 10.0, home.bottom() + 4.0), pos2(at.right() - 11.0, if next.is_some() { above.top() } else { settings.top() } - 8.0));
-    ui.scope_builder(UiBuilder::new().max_rect(games), |ui| {
+    let engine = app.engine.clone();
+    let there: Vec<&Port> = by_name(engine.ports()).into_iter().filter(|p| listed(app, p)).collect();
+    let open = (app.screen == Screen::Games).then(|| app.open());
+    let home = Rect::from_min_size(pos2(at.left() + 10.0, at.top() + 72.0), vec2(WIDE - 21.0, LINE));
+    if page_line(app, &ui, home, icons::HOUSE, "home", None, app.screen == Screen::Home) {
+        app.go_home();
+    }
+    // A game that isn't in the list is one of those on this page.
+    let elsewhere = open.as_ref().is_some_and(|id| !there.iter().any(|p| p.id == *id));
+    let all = home.translate(vec2(0.0, LINE + NEXT));
+    if page_line(app, &ui, all, icons::GRID, "all-games", Some(engine.ports().len()), app.screen == Screen::All || elsewhere) {
+        app.go_all();
+    }
+    let games = Rect::from_min_max(pos2(at.left() + 10.0, all.bottom() + 8.0), pos2(at.right() - 11.0, if next.is_some() { above.top() } else { settings.top() } - 8.0));
+    let shown = ui.scope_builder(UiBuilder::new().max_rect(games), |ui| {
         egui::ScrollArea::vertical().id_salt("games").auto_shrink(false).show(ui, |ui| {
-            ui.spacing_mut().item_spacing.y = 4.0;
-            // Room for the mark around the first one.
-            ui.add_space(4.0);
-            for port in app.engine.ports().to_vec() {
-                let (at, _) = ui.allocate_exact_size(vec2(games.width(), ITEM), Sense::hover());
-                game(app, ui, &port, at, page);
+            ui.spacing_mut().item_spacing.y = NEXT;
+            if !there.is_empty() {
+                let (at, _) = ui.allocate_exact_size(vec2(games.width(), 32.0), Sense::hover());
+                let installed = there.iter().filter(|p| app.state.installed(&p.id).is_some()).count();
+                heading(ui, at, &tr("installed"), installed);
             }
-        });
+            for port in &there {
+                let (at, _) = ui.allocate_exact_size(vec2(games.width(), ITEM), Sense::hover());
+                game(app, ui, port, at, page, open.as_deref() == Some(port.id.as_str()));
+            }
+        })
     });
+    let shown = shown.inner;
+    if shown.content_size.y - shown.state.clamped_offset().y > shown.inner_rect.height() + 1.0 {
+        fade_out(&ui, games, ground);
+    }
 
     if let Some((says, part, bad)) = next {
         let r = ui.interact(above, ui.scope_id().with("next-version"), Sense::click());
         r.widget_info(|| WidgetInfo::labeled(Role::Button, true, &says));
+        walked(&ui, &r);
         let t = hover(&ui, &r);
         let colour = if bad { c.bad } else { c.text };
         ui.painter().rect_filled(above, ROUND, c.raised_hover.gamma_multiply(0.45 + 0.4 * t));
@@ -176,12 +228,12 @@ fn list(app: &mut App, ui: &mut Ui, at: Rect, page: egui::Vec2) {
     }
 }
 
-/// The way to the first page, above the games.
-fn first_page(app: &mut App, ui: &Ui, at: Rect) {
+/// The way to a page that isn't a game's, above the games, with how many are on it. `on`: it is marked as the open one.
+/// Says whether it is to be opened, also when it is open already, which then begins anew.
+fn page_line(app: &mut App, ui: &Ui, at: Rect, picture: &str, name: &str, count: Option<usize>, on: bool) -> bool {
     let c = p();
-    let on = app.screen == Screen::Home;
-    let r = ui.interact(at, ui.scope_id().with("home"), Sense::click());
-    r.widget_info(|| WidgetInfo::selected(Role::Link, true, on, tr("home")));
+    let r = ui.interact(at, ui.scope_id().with(name), Sense::click());
+    r.widget_info(|| WidgetInfo::selected(Role::Link, true, on, tr(name)));
     if on {
         app.first = Some(r.id);
     }
@@ -189,13 +241,40 @@ fn first_page(app: &mut App, ui: &Ui, at: Rect) {
     mark(ui, at, on, t);
     let colour = if on { c.text } else { mix(c.dim, c.text, 0.35 + 0.65 * t) };
     // In line with the pictures and the names of the games.
-    ui.painter().text(pos2(at.left() + 32.0, at.center().y), Align2::CENTER_CENTER, icons::HOUSE, icon(22.0), colour);
-    ui.painter().text(pos2(at.left() + 65.0, at.center().y), Align2::LEFT_CENTER, tr("home"), medium(15.0), colour);
-    focus_ring(ui, &r, at, ROUND);
-    let came = came(ui, &r);
-    if !on && (r.clicked() || came) {
-        app.go_home();
+    ui.painter().text(pos2(at.left() + 32.0, at.center().y), Align2::CENTER_CENTER, picture, icon(22.0), colour);
+    ui.painter().text(pos2(at.left() + 65.0, at.center().y), Align2::LEFT_CENTER, tr(name), medium(15.0), colour);
+    if let Some(n) = count {
+        ui.painter().text(pos2(at.right() - 14.0, at.center().y), Align2::RIGHT_CENTER, n.to_string(), regular(14.0), c.dim);
     }
+    focus_ring(ui, &r, at, ROUND);
+    let came = came(ui, &r, on);
+    if r.clicked() {
+        // Over the page it has done its part, also when that page is open already.
+        app.over = false;
+    }
+    r.clicked() || came
+}
+
+/// The name over the games, and how many there are.
+fn heading(ui: &Ui, at: Rect, name: &str, count: usize) {
+    let c = p();
+    let text = |x: f32, side: Align2, words: String, font| _ = ui.painter().text(pos2(x, at.center().y), side, words, font, c.dim);
+    text(at.left() + 14.0, Align2::LEFT_CENTER, name.to_owned(), medium(13.5));
+    text(at.right() - 14.0, Align2::RIGHT_CENTER, count.to_string(), regular(13.5));
+    ui.interact(at, ui.scope_id().with("heading"), Sense::hover()).widget_info(|| WidgetInfo::labeled(Role::Label, true, format!("{name}, {count}")));
+}
+
+/// The list goes over into its ground where it goes on below.
+fn fade_out(ui: &Ui, at: Rect, ground: Color32) {
+    const SOFT: f32 = 30.0;
+    let mut m = Mesh::default();
+    for (y, colour) in [(at.bottom() - SOFT, Color32::TRANSPARENT), (at.bottom(), ground)] {
+        for x in [at.left() - 4.0, at.right()] {
+            m.colored_vertex(pos2(x, y), colour);
+        }
+    }
+    m.indices.extend([0, 1, 2, 1, 3, 2]);
+    ui.painter().add(egui::Shape::mesh(m));
 }
 
 /// What is under a line of the list: the open one is marked, and one that is pointed at lights up.
@@ -209,21 +288,34 @@ fn mark(ui: &Ui, at: Rect, on: bool, t: f32) {
     }
 }
 
-/// Whether the keys have just come to a line of the list, which opens it as a click does. The window library
-/// moves the mark after everything is drawn, so it can't be asked.
-fn came(ui: &Ui, r: &Response) -> bool {
-    let here = r.has_focus();
-    let came = ui.data_mut(|d| {
-        let last = d.get_temp_mut_or(Id::unique("walked-to"), Id::NULL);
-        let came = here && *last != r.id;
-        if here {
-            *last = r.id;
-        } else if *last == r.id {
-            *last = Id::NULL;
-        }
-        came
-    });
-    came && keys_in_use(ui.ctx())
+/// Notes that the keys are at something of the library. Gives what they were at the last time, and whether that was
+/// just now.
+fn walked(ui: &Ui, r: &Response) -> Option<(Id, bool)> {
+    r.has_focus().then(|| {
+        let now = ui.ctx().cumulative_pass_nr();
+        let (when, last) = ui.data_mut(|d| std::mem::replace(d.get_temp_mut_or(Id::unique("walked-to"), (0, Id::NULL)), (now, r.id)));
+        (last, when + 1 >= now)
+    })
+}
+
+/// Whether the keys have just come to a line of the library, which opens it as a click does. The window library
+/// moves the mark after everything is drawn, so it can't be asked. From the page they come to the open line first,
+/// whichever is nearest. Otherwise a step to the left would open another page.
+fn came(ui: &Ui, r: &Response, on: bool) -> bool {
+    let open = Id::unique("open-line");
+    if on {
+        ui.data_mut(|d| d.insert_temp(open, r.id));
+    }
+    let Some((last, just)) = walked(ui, r) else { return false };
+    if on || just && last == r.id || !keys_in_use(ui.ctx()) {
+        return false;
+    }
+    let open = ui.data(|d| d.get_temp::<Id>(open)).filter(|id| !just && ui.ctx().read_response(*id).is_some());
+    if let Some(id) = open {
+        ui.memory_mut(|m| m.request_focus(id));
+        ui.ctx().request_discard("the keys come to the open one");
+    }
+    open.is_none()
 }
 
 /// How a game is, in a word or two, and the colour of the dot before that.
@@ -246,6 +338,7 @@ fn entry(ui: &Ui, at: Rect, picture: &str, name: &str) -> bool {
     let c = p();
     let r = ui.interact(at, ui.scope_id().with(name), Sense::click());
     r.widget_info(|| WidgetInfo::labeled(Role::Button, true, tr(name)));
+    walked(ui, &r);
     let t = hover(ui, &r);
     let colour = mix(c.dim, c.text, t);
     ui.painter().rect_filled(at, ROUND, c.raised_hover.gamma_multiply(0.7 * t));
@@ -272,21 +365,24 @@ fn next_version(app: &App) -> Option<(String, Option<Option<f32>>, bool)> {
     next.newer.as_ref().filter(|_| !next.ready && !playing).map(|r| (tr_with("update-title", &[("version", &r.version.to_string())]), None, false))
 }
 
-fn game(app: &mut App, ui: &mut Ui, port: &Port, at: Rect, page: egui::Vec2) {
+fn game(app: &mut App, ui: &mut Ui, port: &Port, at: Rect, page: egui::Vec2, on: bool) {
     let c = p();
     let status = app.status(port);
     let (says, colour) = says(app, port, &status);
-    let on = app.screen != Screen::Home && app.open() == port.id;
     let r = ui.interact(at, ui.scope_id().with(&port.id), Sense::click());
     let name = format!("{}, {says}", port.game);
     r.widget_info(|| WidgetInfo::selected(Role::Link, true, on, &name));
     if on {
         app.first = Some(r.id);
     }
+    // One that was opened elsewhere may be out of sight.
+    if on && ui.data_mut(|d| std::mem::replace(d.get_temp_mut_or(Id::unique("in-sight"), Id::NULL), r.id)) != r.id {
+        ui.scroll_to_rect(at.expand(6.0), None);
+    }
     let t = hover(ui, &r);
     let painter = ui.painter().clone();
     mark(ui, at, on, t);
-    let picture = Rect::from_center_size(pos2(at.left() + 32.0, at.center().y), vec2(44.0, 44.0));
+    let picture = Rect::from_center_size(pos2(at.left() + 32.0, at.center().y), vec2(42.0, 42.0));
     app.art.thumb(&painter, port, picture, 8);
     let left = picture.right() + 11.0;
     let room = at.right() - left - 5.0;
@@ -294,10 +390,13 @@ fn game(app: &mut App, ui: &mut Ui, port: &Port, at: Rect, page: egui::Vec2) {
     painter.circle_filled(pos2(left + 4.0, at.center().y + 12.0), 3.5, colour);
     line(&painter, pos2(left + 15.0, at.center().y + 12.0), room - 15.0, &says, regular(14.0), c.dim);
     if let Status::Working(stage) = &status {
-        progress(ui, Rect::from_min_size(pos2(left, at.bottom() - 7.0), vec2(room, 3.0)), part(stage));
+        progress(ui, Rect::from_min_size(pos2(left, at.bottom() - 5.0), vec2(room, 3.0)), part(stage));
     }
     focus_ring(ui, &r, at, ROUND);
-    let came = came(ui, &r);
+    let came = came(ui, &r, on);
+    if r.clicked() {
+        app.over = false;
+    }
     if on {
         return;
     }
@@ -308,4 +407,35 @@ fn game(app: &mut App, ui: &mut Ui, port: &Port, at: Rect, page: egui::Vec2) {
     if r.clicked() || came {
         app.choose(&port.id);
     }
+}
+
+/// A game with its picture, its name under it and how it is. `before` is said before its name to a screen reader. On
+/// the page with all games those that aren't there are a little darker. `page` is the size of the page it is on.
+pub fn card(app: &mut App, ui: &Ui, port: &Port, at: Rect, as_: Use, before: &str, page: egui::Vec2) -> Response {
+    let c = p();
+    let status = app.status(port);
+    let (says, colour) = says(app, port, &status);
+    let r = ui.interact(at.with_max_y(at.bottom() + UNDER), ui.scope_id().with(("card", &port.id)), Sense::click());
+    let name = format!("{before}{}, {says}", port.game);
+    r.widget_info(|| WidgetInfo::labeled(Role::Link, true, &name));
+    if ui.is_rect_visible(r.rect) {
+        let t = hover(ui, &r);
+        app.art.port(ui.painter(), port, port.art.picture.as_ref(), as_, at, 12, 1.0 + 0.04 * t);
+        if as_ == Use::Tile && app.state.installed(&port.id).is_none() {
+            ui.painter().rect_filled(at, 12, Color32::from_black_alpha(if c.dark { 70 } else { 30 }).gamma_multiply(1.0 - t));
+        }
+        ui.painter().rect_stroke(at, 12, Stroke::new(1.0, c.line.gamma_multiply(0.8)), StrokeKind::Inside);
+        line(ui.painter(), pos2(at.left(), at.bottom() + 19.0), at.width(), &port.game, medium(15.0), c.text);
+        ui.painter().circle_filled(pos2(at.left() + 4.0, at.bottom() + 40.0), 3.5, colour);
+        line(ui.painter(), pos2(at.left() + 15.0, at.bottom() + 40.0), at.width() - 15.0, &says, regular(14.0), c.dim);
+        if let Status::Working(stage) = &status {
+            progress(ui, Rect::from_min_max(pos2(at.left() + 12.0, at.bottom() - 12.0), pos2(at.right() - 12.0, at.bottom() - 8.0)), part(stage));
+        }
+    }
+    if r.hovered() || r.has_focus() {
+        // Its page is likely next, as in the list.
+        app.art.expect(ui.ctx(), port, Use::Page, super::game::picture(page, port, &status, app.state.installed(&port.id).is_some()));
+    }
+    focus_ring(ui, &r, at, 12);
+    r
 }

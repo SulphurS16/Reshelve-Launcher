@@ -68,6 +68,88 @@ impl Package {
     }
 }
 
+/// A game that doesn't exist, for a library with many of them. It is the fake port under another name.
+#[derive(Clone)]
+pub struct MadeUp {
+    pub id: String,
+    pub game: String,
+    /// What its port is called, and so its folders and its releases.
+    pub port: String,
+    /// It has a release. Without one it is still to come.
+    pub out: bool,
+}
+
+/// So many of them.
+pub fn made_up(count: usize, coming: &[&str]) -> Vec<MadeUp> {
+    const NAMES: [&str; 20] = [
+        "Cinder Orchard",
+        "The Ninth Bell",
+        "Glasswater",
+        "Tin Cathedral",
+        "Ravens of Aldmoor",
+        "Deepwell Station",
+        "Low Sun Rally",
+        "Kestrel's Reach",
+        "Northern Ferry",
+        "Moth and Lantern",
+        "Saltmarsh Road",
+        "A Quiet Engine",
+        "Skyharbor 9",
+        "Amberhollow",
+        "Wolves of the Veld",
+        "Paper Harbor",
+        "Ember and Oak",
+        "Thornwick",
+        "The Long Meridian",
+        "Quarry of Echoes",
+    ];
+    let one = |i: usize| {
+        let game = match i / NAMES.len() {
+            0 => NAMES[i].to_owned(),
+            again => format!("{} {}", NAMES[i % NAMES.len()], again + 1),
+        };
+        let id = game.to_lowercase().replace('\'', "").replace(' ', "-");
+        MadeUp { out: !coming.contains(&id.as_str()), port: format!("{}-Port", game.replace(['\'', ' '], "")), id, game }
+    };
+    (0..count).map(one).collect()
+}
+
+impl MadeUp {
+    pub fn program(&self) -> String {
+        format!("{}{}", self.id, std::env::consts::EXE_SUFFIX)
+    }
+
+    /// Its entry in the catalog, out of the fake port's own. Its picture is one of those drawn for the designs of
+    /// 2027-01-02, where they are on this PC, or the ground every port without a picture has.
+    pub fn write_entry(&self, catalog: &Path, pictures: &Path, key: &str) -> std::io::Result<()> {
+        let folder = catalog.join(&self.id);
+        std::fs::create_dir_all(&folder)?;
+        let picture = std::fs::copy(pictures.join(format!("{}.jpg", self.id)), folder.join("page.jpg")).is_ok();
+        // Each ground in a colour of its own.
+        let hue = self.id.bytes().fold(7u32, |a, b| a.wrapping_mul(31).wrapping_add(u32::from(b)));
+        let part = |by: u32, from: u32, span: u32| from + (hue >> by) % span;
+        let colour = |from: u32, span: u32| format!("#{:02x}{:02x}{:02x}", part(3, from, span), part(9, from, span), part(15, from, span));
+        let art = format!("{}ground = [\"{}\", \"{}\"]\nglow = \"{}\"\n", if picture { "picture = { file = \"page.jpg\", focus = [0.55, 0.6] }\n" } else { "" }, colour(20, 50), colour(5, 16), colour(90, 120));
+        let (head, rest) = plain_entry(key).split_once("[art]\n").map(|(a, b)| (a.to_owned(), b.to_owned())).unwrap_or_default();
+        let rest = &rest[rest.find("[release").unwrap_or(0)..];
+        let text = format!("{head}[art]\n{art}{rest}").replace(&program_name(), &self.program()).replace("Test Game", &self.game).replace("Testport", &self.port);
+        std::fs::write(folder.join("port.toml"), text)
+    }
+
+    /// What somebody has who unzipped it by hand.
+    pub fn unzip(&self, version: &str, program: &[u8], to: &Path) -> std::io::Result<()> {
+        std::fs::create_dir_all(to)?;
+        std::fs::write(to.join(self.program()), program)?;
+        std::fs::write(to.join("README.txt"), format!("{} {version} - a stand-in for a port\r\n", self.port))
+    }
+}
+
+/// The fake port's entry without a game's files to look for.
+fn plain_entry(key: &str) -> String {
+    let entry = include_str!("testport.toml").replace("SYSTEM", launcher_core::platform::SYSTEM).replace("PROGRAM", &program_name()).replace("KEY", key);
+    entry.replace("GAME-CHECK", "").replace("GAME-FILES", "").replace("SUITS", "")
+}
+
 /// A zip and its signature.
 type Made = Arc<(Vec<u8>, Vec<u8>)>;
 
@@ -91,6 +173,7 @@ pub struct Github {
     nvidia: Option<PathBuf>,
     /// The launcher's own next version, and its program.
     own: Option<(String, Vec<u8>)>,
+    made_up: Vec<MadeUp>,
     /// Where it writes down what it is asked for.
     log: Mutex<std::fs::File>,
     state: Mutex<State>,
@@ -98,7 +181,8 @@ pub struct Github {
 
 impl Github {
     /// Starts it. `program` is the fake port's program, `size` the bytes to download besides.
-    pub fn start(version: &str, program: Vec<u8>, size: usize, packages: Vec<Package>, nvidia: Option<PathBuf>, own: Option<(String, Vec<u8>)>, log: &Path) -> std::io::Result<Arc<Github>> {
+    #[expect(clippy::too_many_arguments)]
+    pub fn start(version: &str, program: Vec<u8>, size: usize, packages: Vec<Package>, nvidia: Option<PathBuf>, own: Option<(String, Vec<u8>)>, made_up: Vec<MadeUp>, log: &Path) -> std::io::Result<Arc<Github>> {
         let listener = TcpListener::bind("127.0.0.1:0")?;
         let g = Arc::new(Github {
             base: format!("http://{}", listener.local_addr()?),
@@ -108,6 +192,7 @@ impl Github {
             packages,
             nvidia,
             own,
+            made_up,
             log: Mutex::new(std::fs::File::create(log)?),
             state: Mutex::new(State { version: version.to_owned(), faults: Faults::default(), made: BTreeMap::new(), cut_at: Vec::new(), requests: 0 }),
         });
@@ -267,6 +352,15 @@ impl Github {
                 }
             } else if let Some(p) = self.packages.iter().find(|p| path == format!("/repos/{}/releases/latest", p.repository)) {
                 self.package(&mut to, p, &faults)?;
+            } else if let Some((i, m)) = self.made_up.iter().enumerate().find(|(_, m)| m.out && path == format!("/repos/Test/{}/releases/latest", m.port)) {
+                let body = format!(
+                    r###"{{"tag_name":"v1.0.0","published_at":"2026-12-{:02}T10:00:00Z","body":"## Changes\n- {} runs at every frame rate.","assets":[{{"name":"{port}-1.0.0.zip","size":3000000,"browser_download_url":"{base}/dl/{port}-1.0.0.zip"}},{{"name":"{port}-1.0.0.zip.sig","size":64,"browser_download_url":"{base}/dl/{port}-1.0.0.zip.sig"}}]}}"###,
+                    1 + i % 28,
+                    m.game,
+                    port = m.port,
+                    base = self.base,
+                );
+                answer(&mut to, "200 OK", &[("content-type", "application/json")], body.as_bytes())?;
             } else if path.starts_with("/NVIDIA/") && faults.no_files {
                 // The line's owner sends a page of its own instead.
                 answer(&mut to, "200 OK", &[], b"<html>Not here</html>")?;

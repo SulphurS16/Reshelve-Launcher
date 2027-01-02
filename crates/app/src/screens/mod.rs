@@ -1,3 +1,4 @@
+pub mod all;
 pub mod ask;
 pub mod browse;
 pub mod game;

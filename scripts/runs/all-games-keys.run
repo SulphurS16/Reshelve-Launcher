@@ -1,0 +1,96 @@
+# The library with 20 games by keys and by controller. A step to the left from the page leads to the open line, never
+# to another page. Back from a game goes on where it was taken. Letters to search with come up for a controller.
+#! github 1.0.0
+#! games 19
+#! not-out amberhollow
+#! unzipped 1.0.0 home/Games/Testport
+#! there cinder-orchard 1.0.0
+#! there glasswater 1.0.0
+#! there the-ninth-bell 0.9.0
+size 1200 780
+wait "All Games" 30
+wait "The Ninth Bell, Update Available" 30
+sleep 800
+key ArrowDown
+marked "Home"
+key ArrowDown
+marked "All Games"
+chosen "All Games"
+wait "Search"
+key ArrowRight
+marked "A Quiet Engine, Not Installed"
+key ArrowDown
+key ArrowRight
+key ArrowRight
+shot third-of-the-second-row
+key Enter
+wait "Install"
+chosen "All Games"
+key Escape
+wait "Search"
+sleep 300
+# It goes on from there. Once more, and it is the library's turn.
+marked "Kestrel's Reach, Not Installed"
+key Escape
+marked "All Games"
+key ArrowRight
+key ArrowRight
+key ArrowLeft
+key ArrowLeft
+key ArrowLeft
+sleep 300
+marked "All Games"
+chosen "All Games"
+expect "Search"
+# Down the list each game opens as it is come to, and from its page to the left leads back to it.
+key ArrowDown
+wait "CinderOrchard-Port 1.0.0"
+marked "Cinder Orchard, Ready"
+key ArrowRight
+key ArrowLeft
+sleep 300
+marked "Cinder Orchard, Ready"
+expect "CinderOrchard-Port 1.0.0"
+key ArrowUp
+wait "Search"
+# Into the search and out of it again.
+key ArrowRight
+marked "A Quiet Engine, Not Installed"
+key ArrowUp
+marked "Search"
+type "water"
+gone "A Quiet Engine, Not Installed"
+key ArrowDown
+marked "Glasswater, Ready"
+key Escape
+wait "A Quiet Engine, Not Installed"
+# By controller. The letters come up by Y.
+pad RightShoulder
+sleep 300
+gone "A Quiet Engine, Not Installed"
+marked "Cinder Orchard, Ready"
+pad LeftShoulder
+wait "A Quiet Engine, Not Installed"
+pad North
+wait "Space"
+marked "A"
+sleep 300
+pad Down
+sleep 300
+pad Right
+sleep 300
+pad Right
+sleep 300
+pad Right
+sleep 300
+pad South
+sleep 300
+shot letters
+expect "Northern Ferry, Not Installed"
+never "Amberhollow, Coming Soon"
+pad East
+gone "Space"
+sleep 300
+shot found
+pad South
+wait "Install"

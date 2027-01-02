@@ -16,6 +16,9 @@ sleep 300
 chosen "Home"
 pad Down
 sleep 300
+chosen "All Games"
+pad Down
+sleep 300
 chosen "Test Game, Ready"
 shot first
 pad Start

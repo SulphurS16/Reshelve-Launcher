@@ -13,6 +13,7 @@ Everything in the launcher works with the mouse, the keyboard or a controller. T
 | Change a slider | Drag it, or the left and right arrow keys | D-pad left and right |
 | The parts of a game's page | Click them | LB and RB |
 | Play | Click it | Menu |
+| Search in All Games | Just begin to write | Y |
 
 PlayStation and Nintendo controllers work the same way with their own buttons. While a controller is in use, its buttons stand at the bottom of the window.
 

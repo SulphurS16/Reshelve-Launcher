@@ -470,6 +470,11 @@ The folder's path is too long. Copy the game again to a short one, such as {}.
 Home|page
 Games
 What's New
+Recently Played
+All
+Installed
+Search
+No games found.
 Library
 Open the Library
 Close the Library

@@ -9,13 +9,14 @@
 #! each slow-drive | drawn
 #! args --cards {this} --patience 3
 size 1200 780
-wait "Test Game, Not Installed" 30
+wait "All Games" 30
 file "local/{id}/graphics.txt" " 0000:0000/{this}"
 file "local/{id}/graphics.txt" "{that} "
 file "local/{id}/launcher.log" "drawing with "
+click "All Games"
 click "Test Game, Not Installed"
 shot open
 restart
 # The next time it takes the good one at once.
 size 1200 780
-wait "Test Game, Not Installed"
+wait "All Games"

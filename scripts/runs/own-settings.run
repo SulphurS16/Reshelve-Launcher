@@ -4,7 +4,7 @@
 #! write steam/userdata/22202/config/localconfig.vdf | x
 #! write steam/config/loginusers.vdf | "users"\n{\n"76561197960287930"\n{\n"MostRecent" "1"\n}\n}
 size 1200 860
-wait "Test Game, Not Installed" 20
+wait "All Games" 20
 click "Settings"
 wait "Look"
 hover "Look"

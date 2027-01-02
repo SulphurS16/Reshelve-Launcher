@@ -11,7 +11,7 @@ wait "Controller Layout"
 expect "Modern"
 scroll -400
 click "Invert Mouse X"
-file "roaming/TLG/input.txt" "mouse_invert_x = on"
+file "roaming/TLG/input.txt" "mouse_invert_x = on" 20
 file "roaming/TLG/input.txt" "pad_triangle = A"
 hover "Controller Layout"
 wait "What the controller's buttons do."
@@ -36,4 +36,4 @@ click "Controller Layout"
 click "Modern"
 file "roaming/TLG/input.txt" "pad_triangle = A"
 file "roaming/TLG/input.txt" "pad_l1 = LB"
-file "roaming/TLG/input.txt" "mouse_invert_x = on"
+file "roaming/TLG/input.txt" "mouse_invert_x = on" 20

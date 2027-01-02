@@ -212,6 +212,7 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
             close || given.is_some()
         }
         Ask::Key { id, control, slot, since } => game::keys::ask(app, ctx, &id, control, slot, since),
+        Ask::Letters => super::all::letters(app, ctx),
         Ask::Pack { id, into } => {
             let mut go = false;
             // How large it is has to be counted, which takes a moment.

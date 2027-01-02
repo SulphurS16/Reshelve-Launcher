@@ -447,6 +447,11 @@ The folder's path is too long. Copy the game again to a short one, such as {}.	�
 Home|page	首頁
 Games	遊戲
 What's New	最新消息
+Recently Played	最近玩過
+All	全部
+Installed	已安裝
+Search	搜尋
+No games found.	找不到遊戲。
 Library	收藏庫
 Open the Library	展開收藏庫
 Close the Library	收起收藏庫

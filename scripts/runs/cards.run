@@ -3,7 +3,7 @@
 #! github 1.0.0
 #! args --cards crash,hang,refuse,wrong --patience 3
 size 1200 780
-wait "Test Game, Not Installed"
+wait "All Games"
 file "local/{id}/graphics.txt" "0000:0000/crash crashed | c0000005 in launcher.exe+"
 file "local/{id}/graphics.txt" "0000:0002/refuse refused | it is made up"
 file "local/{id}/graphics.txt" "0000:0003/wrong refused | it draws something else, the picture is"
@@ -12,10 +12,10 @@ file "local/{id}/launcher.log" "drawing with "
 shot open
 restart
 size 1200 780
-wait "Test Game, Not Installed"
+wait "All Games"
 file "local/{id}/launcher.log" "trying Made Up hang"
 file "local/{id}/launcher.log" "trying Made Up refuse"
 restart
 size 1200 780
-wait "Test Game, Not Installed"
+wait "All Games"
 file "local/{id}/launcher.log" " was chosen in 0 ms"

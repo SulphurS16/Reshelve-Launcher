@@ -447,6 +447,11 @@ The folder's path is too long. Copy the game again to a short one, such as {}.	H
 Home|page	Home
 Games	Games
 What's New	Nieuw
+Recently Played	Onlangs gespeeld
+All	Alle
+Installed	Geïnstalleerd
+Search	Zoeken
+No games found.	Geen games gevonden.
 Library	Bibliotheek
 Open the Library	Bibliotheek openen
 Close the Library	Bibliotheek sluiten

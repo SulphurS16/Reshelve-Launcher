@@ -2,7 +2,8 @@
 #! github 1.0.0
 #! tell limit
 size 1200 780
-wait "Test Game, Not Installed"
+wait "All Games"
+click "All Games"
 click "Test Game, Not Installed"
 click "Install"
 wait "Install Test Game"

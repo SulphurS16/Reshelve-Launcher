@@ -6,10 +6,12 @@
 size 1200 600
 wait "Test Game, Ready" 20
 sleep 800
-# From Home over the game to the settings.
+# From Home over all games and the one that is there to the settings.
 pad Down
 pad Down
 pad Down
+pad Down
+sleep 300
 marked "Settings"
 pad South
 wait "Library Folder"
@@ -102,5 +104,5 @@ pad Down
 pad Right
 marked "Uninstall"
 pad South
-wait "Test Game, Not Installed" 20
+wait "Install" 20
 file "roaming/{id}/settings.toml" "stay-open"

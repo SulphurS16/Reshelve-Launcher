@@ -32,6 +32,7 @@ shot achievements
 turns "Saves"
 wait "Back Up Now"
 shot saves
+turns "All Games"
 turns "inFAMOUS Second Son, *"
 wait "ISS-Port *"
 shot coming

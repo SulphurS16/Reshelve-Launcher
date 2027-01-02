@@ -447,6 +447,11 @@ The folder's path is too long. Copy the game again to a short one, such as {}.	L
 Home|page	Accueil
 Games	Jeux
 What's New	Nouveautés
+Recently Played	Joués récemment
+All	Tous
+Installed	Installés
+Search	Rechercher
+No games found.	Aucun jeu trouvé.
 Library	Bibliothèque
 Open the Library	Ouvrir la bibliothèque
 Close the Library	Fermer la bibliothèque

@@ -1,0 +1,91 @@
+# The library with 20 games by mouse: the installed ones at the left, one row of those played last on Home with what is
+# new below it, and all of them on a page of their own with a search and the choice between all and the installed ones.
+#! packages
+#! games 15
+#! not-out amberhollow
+#! not-out skyharbor-9
+#! package regaliant home/Games/Regaliant
+#! package sotc home/Games/SOTC-Port
+#! package iss home/Games/ISS-Port
+#! release TLG-Port-0.9.0.zip home/Games/TLG-Port
+#! there cinder-orchard 1.0.0
+#! there low-sun-rally 1.0.0
+#! there moth-and-lantern 1.0.0
+#! there the-ninth-bell 0.9.0
+#! there tin-cathedral 1.0.0
+#! write roaming/{id}/settings.toml | look = "{this}"
+#! write roaming/{id}/play-time.toml | games.regaliant = [{ start = {ago 20000}, seconds = 7600 }]\ngames.sotc = [{ start = {ago 88400}, seconds = 43200 }]\ngames.iss = [{ start = {ago 177600}, seconds = 70000 }]\ngames.tlg = [{ start = {ago 260000}, seconds = 26000 }]\ngames.cinder-orchard = [{ start = {ago 350000}, seconds = 83000 }]\ngames.low-sun-rally = [{ start = {ago 450000}, seconds = 35000 }]
+#! each dark
+#! each light
+size 1200 780
+wait "All Games" 30
+chosen "Home"
+# One row, those played last first, and what is new still in the window.
+wait "Recently Played Shadow of the Colossus, Ready" 20
+expect "Recently Played inFAMOUS Second Son, Ready"
+wait "Recently Played The Last Guardian, Update Available" 20
+expect "Recently Played Cinder Orchard, Ready"
+never "Recently Played Low Sun Rally, Ready"
+wait "What's New The Last Guardian 0.*"
+never "Glasswater, Not Installed"
+expect "Installed, 9"
+shot home
+idle 1500
+turns "All Games"
+chosen "All Games"
+expect "Glasswater, Not Installed"
+expect "Amberhollow, Coming Soon"
+shot all
+idle 1500
+# Further down, to one that isn't there, and back to the same place.
+scroll -500
+click "Saltmarsh Road, Not Installed"
+wait "Install"
+expect "Saltmarsh*-Port 1.0.0"
+chosen "All Games"
+shot not-there
+key Escape
+wait "Search"
+gone "Install"
+expect "Saltmarsh Road, Not Installed"
+shot back
+# By what people write, wherever the keys are.
+type "demons"
+wait "Demon's Souls, Ready"
+gone "Glasswater, Not Installed"
+type " souls"
+sleep 300
+expect "Demon's Souls, Ready"
+shot found
+key Enter
+wait "Regaliant 0.*"
+chosen "Demon's Souls, Ready"
+# The search is still there after that, and All Games once more begins anew.
+click "All Games"
+wait "Search"
+never "Glasswater, Not Installed"
+click "All Games"
+wait "Glasswater, Not Installed"
+click "Search"
+type "nothing like it"
+wait "No games found."
+shot none
+click "Clear"
+wait "Glasswater, Not Installed"
+click "Installed" 1
+gone "Glasswater, Not Installed"
+expect "The Ninth Bell, Update Available"
+shot installed
+click "Home"
+chosen "Home"
+# The way at the end of the row. All of them again, whatever was chosen before.
+click "More, All Games"
+wait "Glasswater, Not Installed"
+chosen "All Games"
+# The library closed, and its way back beside the page's name.
+click "Close the Library"
+gone "Home"
+sleep 400
+shot alone
+click "Open the Library"
+wait "Home"

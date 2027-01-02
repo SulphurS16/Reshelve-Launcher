@@ -12,8 +12,9 @@ shot home
 pad Down
 chosen "Home"
 pad Down
-pad Down
-pad Down
+sleep 300
+chosen "All Games"
+shot all
 pad Down
 sleep 800
 chosen "inFAMOUS Second Son, Ready"

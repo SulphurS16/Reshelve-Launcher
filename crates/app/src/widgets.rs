@@ -411,6 +411,64 @@ pub fn field(ui: &mut Ui, text: &mut String, name: &str, example: &str) -> Respo
     r
 }
 
+/// A field to search with, and a way to empty it. `free`: nothing lies over the page, and whoever just begins to write
+/// means this one. For the arrow keys it begins at `from` already. Says whether Enter was pressed in it.
+pub fn search(ui: &mut Ui, text: &mut String, name: &str, width: f32, free: bool, from: f32) -> bool {
+    let c = p();
+    let (rect, _) = ui.allocate_exact_size(vec2(width, 38.0), Sense::hover());
+    let id = ui.scope_id().with("search");
+    if ui.interact(rect, id.with("place"), Sense::CLICK).clicked() {
+        ui.memory_mut(|m| m.request_focus(id));
+    }
+    if free && !ui.memory(|m| m.has_focus(id)) {
+        let begun: String = ui.input(|i| i.events.iter().filter_map(|e| if let egui::Event::Text(t) = e { Some(t.as_str()) } else { None }).collect());
+        // A space presses what is chosen with the keys.
+        if !begun.trim().is_empty() {
+            text.push_str(&begun);
+            ui.input_mut(|i| i.events.retain(|e| !matches!(e, egui::Event::Text(_))));
+            let mut state = egui::text_edit::TextEditState::load(ui.ctx(), id).unwrap_or_default();
+            state.cursor.set_char_range(Some(egui::text::CCursorRange::one(egui::text::CCursor::new(text.chars().count()))));
+            state.store(ui.ctx(), id);
+            ui.memory_mut(|m| m.request_focus(id));
+        }
+    }
+    let ground = ui.painter().add(egui::Shape::Noop);
+    ui.painter().text(pos2(rect.left() + 19.0, rect.center().y), Align2::CENTER_CENTER, icons::SEARCH, icon(18.0), c.dim);
+    let empty = text.is_empty();
+    let inner = Rect::from_min_max(pos2(rect.left() + 36.0, rect.top() + 2.0), pos2(rect.right() - if empty { 12.0 } else { 34.0 }, rect.bottom() - 2.0));
+    let edit = egui::TextEdit::singleline(text)
+        .id(id)
+        .font(regular(15.0))
+        .frame(egui::Frame::NONE)
+        .margin(egui::Margin::ZERO)
+        .desired_width(inner.width())
+        .min_size(inner.size())
+        .align(Align2::LEFT_CENTER)
+        .hint_text(egui::RichText::new(name).color(c.dim))
+        // Up and down lead out of it, and so do left and right while there is nothing to go through.
+        .event_filter(egui::EventFilter { horizontal_arrows: !empty, ..Default::default() });
+    let r = ui.put(inner, edit);
+    ui.ctx().check_for_id_clash(id, rect.with_min_x(from), "line");
+    let said = text.clone();
+    r.widget_info(|| WidgetInfo { current_text_value: Some(said.clone()), ..WidgetInfo::labeled(Role::TextInput, true, name) });
+    let line = if r.has_focus() { c.accent } else { c.line };
+    ui.painter().set(ground, egui::epaint::RectShape::new(rect, BUTTON_RADIUS, c.raised, Stroke::new(1.0, line), StrokeKind::Inside));
+    if !text.is_empty() {
+        // Escape does the same, so the keys don't stop here.
+        let at = Rect::from_center_size(pos2(rect.right() - 19.0, rect.center().y), Vec2::splat(28.0));
+        let b = ui.interact(at, id.with("empty"), Sense::CLICK);
+        b.widget_info(|| WidgetInfo::labeled(Role::Button, true, launcher_core::text::tr("clear")));
+        let t = hover(ui, &b);
+        ui.painter().rect_filled(at, 14, c.raised_hover.gamma_multiply(t));
+        ui.painter().text(at.center(), Align2::CENTER_CENTER, icons::CLOSE, icon(15.0), mix(c.dim, c.text, t));
+        if b.clicked() {
+            text.clear();
+            ui.memory_mut(|m| m.request_focus(id));
+        }
+    }
+    r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter))
+}
+
 /// The names of a part's pages, one of them open. They go on below where the line is full.
 pub fn pages(ui: &mut Ui, open: &mut String, all: &[(String, String)]) -> bool {
     let c = p();

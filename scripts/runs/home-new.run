@@ -2,7 +2,8 @@
 # is at the top and can be installed there. The packages come from the stand-in for GitHub.
 #! packages
 size 1200 780
-wait "Demon's Souls, Not Installed" 20
+wait "All Games" 20
+never "Installed, *"
 chosen "Home"
 wait "Regaliant 0.3.*" 20
 expect "Install"

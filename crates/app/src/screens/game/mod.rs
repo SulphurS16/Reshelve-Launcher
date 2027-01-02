@@ -190,10 +190,7 @@ pub fn common(app: &mut App, ctx: &egui::Context, b: Press, port: &Port, status:
         Press::Start if *status == Status::Ready && ready(app, port) => app.engine.play(&port.id, false),
         Press::Start if *status == Status::Ready => choose_game(app, port),
         Press::Start if *status == Status::NotInstalled => app.ask_install(port),
-        Press::Back => {
-            let open = app.closed < 0.5;
-            if open { app.keep_library(false) } else { library::open(app, ctx) }
-        }
+        Press::Back => library::open_or_close(app, ctx),
         _ => {}
     }
 }

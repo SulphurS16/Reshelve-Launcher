@@ -447,6 +447,11 @@ The folder's path is too long. Copy the game again to a short one, such as {}.	K
 Home|page	Etusivu
 Games	Pelit
 What's New	Uutta
+Recently Played	Viimeksi pelatut
+All	Kaikki
+Installed	Asennetut
+Search	Hae
+No games found.	Pelejä ei löytynyt.
 Library	Kirjasto
 Open the Library	Avaa kirjasto
 Close the Library	Sulje kirjasto

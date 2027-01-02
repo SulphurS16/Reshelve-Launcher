@@ -8,6 +8,14 @@
 home = Home|page
 games = Games
 whats-new = What's New
+recently-played = Recently Played
+
+# The page with all games. Its name is further down, as the achievements have it too.
+all = All
+installed = Installed
+search = Search
+clear = Clear
+no-games = No games found.
 
 # The library
 library = Library

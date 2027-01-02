@@ -34,6 +34,8 @@ use crate::{graphics, handover, say, screens, theme, widgets};
 pub enum Screen {
     /// The first page, beside the library.
     Home,
+    /// Every game on a page of its own, there or not.
+    All,
     /// The library and the page of the open game.
     Games,
     Settings,
@@ -84,6 +86,8 @@ pub enum Ask {
     RemoveEverything { with_saves: bool },
     /// The launcher's own next version, with what is new in it.
     OwnUpdate,
+    /// Letters to search with, for a controller.
+    Letters,
     /// The archive is made, or the folder, with its size and the other one's.
     PlayFrom { id: String, file: PathBuf, now: u64, before: u64 },
     TrophyKey { id: String },
@@ -138,7 +142,14 @@ pub struct App {
     pub devices: Devices,
     pub screen: Screen,
     /// The game whose page is open, once the player has taken one.
-    taken: Option<String>,
+    pub taken: Option<String>,
+    /// That page was opened from the one with all games, and Back leads there.
+    pub from_all: bool,
+    /// The game among all of them that the keys go on from, such as the one somebody comes back from.
+    pub go_on: Option<String>,
+    /// What is searched among all games, and whether only those that are there are shown.
+    pub find: String,
+    pub only_there: bool,
     /// How far the library is closed, from 0 to 1, and whether it lies over the page (narrow windows).
     pub closed: f32,
     pub over: bool,
@@ -265,6 +276,10 @@ impl App {
             devices: Devices::default(),
             screen: Screen::Home,
             taken: None,
+            from_all: false,
+            go_on: None,
+            find: String::new(),
+            only_there: false,
             closed: 0.0,
             over: false,
             tab: Tab::Overview,
@@ -583,9 +598,21 @@ impl App {
         (self.scroll_to, self.turned) = (Some(0.0), true);
     }
 
+    /// Opens the page with all games. Back from one that was opened there it is as it was left.
+    pub fn go_all(&mut self) {
+        log::debug!("to all games");
+        let back = self.screen == Screen::Games && self.from_all;
+        if !back {
+            self.find.clear();
+            (self.only_there, self.from_all, self.scroll_to) = (false, false, Some(0.0));
+        }
+        (self.screen, self.go_on, self.turned) = (Screen::All, self.taken.clone().filter(|_| back), true);
+    }
+
     /// Opens a game's page.
     pub fn choose(&mut self, id: &str) {
         log::debug!("to {id}");
+        self.from_all = false;
         self.taken = Some(id.to_owned());
         self.screen = Screen::Games;
         (self.tab, self.scroll_to, self.turned) = (Tab::Overview, Some(0.0), true);
@@ -678,7 +705,7 @@ impl App {
             }
             // What went wrong, and what can be done about it, is on the game's own page.
             let ended = self.state.troubles.iter().find(|(_, t)| matches!(t, Trouble::Ended(_))).map(|(id, _)| id.clone());
-            if let Some(id) = ended.filter(|_| !playing && self.screen == Screen::Home) {
+            if let Some(id) = ended.filter(|_| !playing && matches!(self.screen, Screen::Home | Screen::All)) {
                 self.choose(&id);
             }
             self.out_of_the_way(ctx, playing);
@@ -737,9 +764,14 @@ impl App {
             self.pad = false;
         }
         if back && self.ask.is_none() && self.browser.is_none() && !self.over && !egui::Popup::is_any_open(ctx) {
-            // From a game and the first page the way back is to the library, which may be closed.
+            // From a game and the first page the way back is to the library, which may be closed. What was come to by
+            // the page with all games goes back there.
             if self.screen == Screen::Settings {
                 self.back();
+            } else if self.screen == Screen::All && !self.find.is_empty() {
+                self.find.clear();
+            } else if self.screen == Screen::Games && self.from_all {
+                self.go_all();
             } else if self.closed > 0.0 {
                 screens::library::open(self, ctx);
             } else if widgets::keys_in_use(ctx) {
@@ -868,7 +900,7 @@ impl eframe::App for App {
             ui.scope_builder(egui::UiBuilder::new().max_rect(page), |ui| {
                 ui.set_clip_rect(page);
                 match self.screen.clone() {
-                    Screen::Home | Screen::Games => screens::library::show(self, ui),
+                    Screen::Home | Screen::All | Screen::Games => screens::library::show(self, ui),
                     Screen::Settings => screens::settings::show(self, ui),
                 }
             });

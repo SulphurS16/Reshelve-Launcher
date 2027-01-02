@@ -17,6 +17,10 @@
 //! #! github 1.0.0                    the stand-in for GitHub, with this version of its fake port
 //! #! size 20000000                   the bytes of that port's download
 //! #! tell cut 2000000                something the stand-in does from the start (github.rs)
+//! #! games 15                        so many made-up games more, for a library with many. Beside the fake port, or
+//!                                    beside the real ones with `packages`
+//! #! there glasswater 0.9.0          one of them is there, in this version. GitHub has 1.0.0 of each
+//! #! not-out amberhollow              one of them is still to come
 //! #! own 0.9.0                       the launcher runs as a release of its own, and this version of it is at the
 //!                                    stand-in for GitHub
 //! #! discord                         a stand-in for Discord, which writes discord.log beside the pictures
@@ -358,9 +362,30 @@ fn prepare(text: &str, places_root: &Path, folder: Option<&Path>) -> Result<Vec<
     for (_, repository) in asked.iter().filter(|(w, _)| *w == "coming") {
         not_out(&Places::test(ID, places_root), repository).map_err(|e| e.to_string())?;
     }
+    let coming: Vec<&str> = asked.iter().filter(|(w, _)| *w == "not-out").map(|(_, id)| *id).collect();
+    let made_up = github::made_up(first("games").and_then(|n| n.parse().ok()).unwrap_or(0), &coming);
+    for (_, what) in asked.iter().filter(|(w, _)| *w == "there") {
+        let (id, version) = what.split_once(' ').ok_or("there <game> <version>")?;
+        let one = made_up.iter().find(|m| m.id == id).ok_or(format!("there is no game {id}"))?;
+        one.unzip(version, &port()?, &places_root.join("home/Games").join(&one.port)).map_err(|e| e.to_string())?;
+    }
+    // Beside the entries of the others.
+    let more = |catalog: &Path, key: &str| -> Result<(), String> {
+        let pictures = project().join("local/samples/games");
+        let list = std::fs::read_to_string(catalog.join("ports.toml")).map_err(|e| e.to_string())?;
+        let all: String = made_up.iter().map(|m| format!(", \"{}\"", m.id)).collect();
+        std::fs::write(catalog.join("ports.toml"), list.replace(']', &format!("{all}]"))).map_err(|e| e.to_string())?;
+        made_up.iter().try_for_each(|m| m.write_entry(catalog, &pictures, key)).map_err(|e| e.to_string())
+    };
     if let (true, Some(folder)) = (packages, folder) {
         let (packages, nvidia) = finished()?;
-        let github = Github::start("0.0.0", Vec::new(), 0, packages, nvidia, None, &folder.join("github.log")).map_err(|e| e.to_string())?;
+        let github = Github::start("0.0.0", Vec::new(), 0, packages, nvidia, None, made_up.clone(), &folder.join("github.log")).map_err(|e| e.to_string())?;
+        if !made_up.is_empty() {
+            let catalog = folder.join("catalog");
+            copy_all(&project().join("catalog"), &catalog).map_err(|e| e.to_string())?;
+            more(&catalog, &github.public_key())?;
+            command.extend(["--catalog".into(), catalog.into()]);
+        }
         for (_, what) in asked.iter().filter(|(w, _)| *w == "tell") {
             github.tell(what)?;
         }
@@ -379,12 +404,13 @@ fn prepare(text: &str, places_root: &Path, folder: Option<&Path>) -> Result<Vec<
         if own.is_some() {
             command.push("--own-key".into());
         }
-        let github = Github::start(version, port()?, size, Vec::new(), nvidia, own, &folder.join("github.log")).map_err(|e| e.to_string())?;
+        let github = Github::start(version, port()?, size, Vec::new(), nvidia, own, made_up.clone(), &folder.join("github.log")).map_err(|e| e.to_string())?;
         for (_, what) in asked.iter().filter(|(w, _)| *w == "tell") {
             github.tell(what)?;
         }
         let catalog = folder.join("catalog");
         github.write_catalog(&catalog, first("with-game").is_some(), first("picks").is_some()).map_err(|e| e.to_string())?;
+        more(&catalog, &github.public_key())?;
         if first("own").is_some() {
             command.push(github.public_key().into());
         }

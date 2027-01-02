@@ -34,7 +34,7 @@ Each port also has a launcher of its own, for those who play only that one. One 
 
 ## Features
 
-- All ports in one window, with the game you played last at the top.
+- All ports in one window. Home has the games you played last and what's new, and All Games has every one of them, with a search.
 - Install, update and go back one version with a click. Every download is checked before anything is unpacked.
 - Ports you unzipped yourself are found where they are.
 - Every PC setting and key binding of each port, the same ones as in the game. Point at a setting and it says what it does.
@@ -53,7 +53,7 @@ Each port also has a launcher of its own, for those who play only that one. One 
 
 1. Download the zip from the [latest release](https://github.com/SulphurS16/Reshelve-Launcher/releases/latest) and unzip it into a folder of its own.
 2. Start `Reshelve.exe`. If Windows says "Windows protected your PC", click **More info**, then **Run anyway**.
-3. Choose a game and click **Install**. Ports you have already are found where they are.
+3. Open **All Games**, choose one and click **Install**. Ports you have already are found where they are.
 4. Choose your game folder, click **Prepare Shaders** and wait until they are ready.
 5. Click **Play**.
 

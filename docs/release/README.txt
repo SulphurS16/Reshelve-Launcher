@@ -7,7 +7,7 @@ included.
 START
 1. Unzip everything into a folder of its own, not into Program Files.
 2. Start Reshelve.exe.
-3. Choose a game and press Install.
+3. Open All Games, choose one and press Install.
 4. Choose your game folder, prepare the shaders and press Play.
 
 Windows may warn about an unknown program, as it does for every new one that

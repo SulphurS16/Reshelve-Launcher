@@ -10,7 +10,8 @@
 #! each inFAMOUS First Light | ifl | IFL-Port | portable.txt
 #! write roaming/{id}/settings.toml | while-playing = "stay-open"
 size 1200 780
-wait "{this}, Not Installed" 30
+wait "All Games" 30
+click "All Games"
 click "{this}, Not Installed"
 wait "New in *" 20
 shot before

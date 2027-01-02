@@ -447,6 +447,11 @@ The folder's path is too long. Copy the game again to a short one, such as {}.	M
 Home|page	Hem
 Games	Spel
 What's New	Nyheter
+Recently Played	Nyligen spelade
+All	Alla
+Installed	Installerade
+Search	Sök
+No games found.	Inga spel hittades.
 Library	Bibliotek
 Open the Library	Öppna biblioteket
 Close the Library	Stäng biblioteket

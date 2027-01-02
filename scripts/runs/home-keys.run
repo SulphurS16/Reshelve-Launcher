@@ -18,8 +18,8 @@ shot first-game
 key ArrowRight
 shot second-game
 key Enter
-wait "TLG-Port *"
-chosen "The Last Guardian, Not Installed"
+wait "IFL-Port *"
+chosen "All Games"
 click "Home"
 chosen "Home"
 sleep 500

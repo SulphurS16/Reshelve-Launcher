@@ -3,7 +3,8 @@
 #! size 24000000
 #! tell slow 9000000
 size 1200 780
-wait "Test Game, Not Installed"
+wait "All Games"
+click "All Games"
 click "Test Game, Not Installed"
 click "Install"
 wait "Install Test Game"
@@ -19,7 +20,6 @@ expect "Test Game, Downloading*"
 shot downloading
 # Stopped on the way, what is there stays.
 click "Stop"
-wait "Test Game, Not Installed"
 wait "Resume"
 shot stopped
 click "Resume"

@@ -3,22 +3,22 @@
 #! github 1.0.0
 #! own 0.9.0
 size 1200 780
-wait "Test Game, Not Installed"
+wait "All Games"
 crash
 restart
 size 1200 780
-wait "Test Game, Not Installed"
+wait "All Games"
 crash
 restart
 size 1200 780
-wait "Test Game, Not Installed"
+wait "All Games"
 file "local/{id}/launcher.log" "it starts with as little as it can"
 crash
 restart
 size 1200 780
-wait "Test Game, Not Installed"
+wait "All Games"
 crash
 restart
 size 1200 780
-wait "Test Game, Not Installed"
+wait "All Games"
 file "local/{id}/launcher.old.log" "there is no window. c0000005 in Reshelve.exe+"

@@ -20,6 +20,9 @@ const GROUND: [usize; 2] = [640, 360];
 const RESTS: f64 = 0.3;
 /// Pictures not shown for so many frames are let go.
 const FORGET: u64 = 2000;
+/// So many bytes of the graphics card's memory the pictures made ahead may take. With more games than that is enough
+/// for, a page's picture is made when its game is pointed at.
+const AHEAD: u64 = 160 << 20;
 
 /// How many pictures are on their way. A scripted run waits for them before it looks.
 pub static LOADING: AtomicUsize = AtomicUsize::new(0);
@@ -39,9 +42,10 @@ pub enum Source {
 pub enum Use {
     /// The top of a page, filled, with what doesn't fit cut off.
     Page,
-    /// The same on the first page, and one of the games below it there.
+    /// The same on the first page, one of the games below it there, and one on the page with all of them.
     Large,
     Card,
+    Tile,
     /// A card, one of a row, an icon. Filled too.
     Small,
     /// All of it, as large as fits.
@@ -229,8 +233,10 @@ impl Art {
         if left > 0.0 {
             return ctx.request_repaint_after(std::time::Duration::from_secs_f64(left));
         }
+        let (scale, mut taken) = (ctx.pixels_per_point(), 0);
         for (port, as_, space) in all {
-            if LOADING.load(Ordering::SeqCst) > 0 {
+            taken += (space.x * scale) as u64 * (space.y * scale) as u64 * 4;
+            if LOADING.load(Ordering::SeqCst) > 0 || taken > AHEAD {
                 return;
             }
             self.expect(ctx, port, as_, space);

@@ -1,30 +1,39 @@
 # Along the library by keyboard and by controller, from Home on. Each page opens as it is reached.
 #! packages
+#! package regaliant home/Games/Regaliant
+#! package sotc home/Games/SOTC-Port
+#! package tlg home/Games/TLG-Port
+#! package iss home/Games/ISS-Port
 size 1200 780
-wait "Demon's Souls, Not Installed" 20
-sleep 500
+wait "Demon's Souls, Ready" 20
+wait "Shadow of the Colossus, Ready" 20
+sleep 800
 # The first press only shows where the player is.
 key ArrowDown
 chosen "Home"
 key ArrowDown
-chosen "Demon's Souls, Not Installed"
+chosen "All Games"
+wait "inFAMOUS First Light, Not Installed"
+key ArrowDown
+chosen "Demon's Souls, Ready"
 wait "Report a Bug"
 key ArrowDown
-chosen "Shadow of the Colossus, Not Installed"
-key ArrowDown
-chosen "The Last Guardian, Not Installed"
+chosen "inFAMOUS Second Son, Ready"
 pad Down
 sleep 200
-chosen "inFAMOUS Second Son, Not Installed"
+chosen "The Last Guardian, Ready"
 pad Down
 sleep 200
-chosen "inFAMOUS First Light, Not Installed"
+chosen "Shadow of the Colossus, Ready"
 pad Up Up
 sleep 300
-chosen "The Last Guardian, Not Installed"
+chosen "inFAMOUS Second Son, Ready"
 shot last
-pad Up Up Up
+pad Up Up
+sleep 300
+chosen "All Games"
+pad Up
 sleep 300
 chosen "Home"
-wait "Games Shadow of the Colossus, Not Installed"
+wait "Games Shadow of the Colossus, Ready"
 shot home

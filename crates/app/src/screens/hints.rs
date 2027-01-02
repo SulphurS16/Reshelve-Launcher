@@ -24,6 +24,9 @@ fn sign(b: Button, f: Family) -> (&'static str, bool) {
         (Button::RightShoulder, Family::Xbox) => ("RB", false),
         (Button::RightShoulder, Family::PlayStation) => ("R1", false),
         (Button::RightShoulder, Family::Switch) => ("R", false),
+        (Button::North, Family::PlayStation) => (icons::TRIANGLE, true),
+        (Button::North, Family::Xbox) => ("Y", false),
+        (Button::North, Family::Switch) => ("X", false),
         (Button::Start, Family::Switch) => ("+", false),
         (Button::Start, _) => (icons::LIST, true),
         _ => ("", false),
@@ -49,11 +52,11 @@ pub fn show(app: &App, ui: &Ui, at: Rect) {
     ui.painter().hline(at.x_range(), at.top() + 0.5, Stroke::new(1.0, c.line));
     let page = app.screen != Screen::Settings && app.ask.is_none() && app.browser.is_none();
     let mut all: Vec<(&[Button], String)> = vec![(&[Button::South], tr("select")), (&[Button::East], tr("back"))];
-    if page && app.screen == Screen::Games {
+    if page && app.screen != Screen::Home {
         all.push((&[Button::LeftShoulder, Button::RightShoulder], tr("switch-parts")));
     }
     if page {
-        all.push((&[Button::Start], tr("play")));
+        all.push(if app.screen == Screen::All { (&[Button::North], tr("search")) } else { (&[Button::Start], tr("play")) });
     }
     let mut x = at.right() - 24.0;
     // From the right, so the first one is where the thumb is.

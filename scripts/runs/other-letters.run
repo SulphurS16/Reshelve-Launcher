@@ -2,7 +2,8 @@
 #! github 1.0.0
 #! write roaming/Testport/saves/1/save.dat | here
 size 1200 900
-wait "Test Game, Not Installed"
+wait "All Games"
+click "All Games"
 click "Test Game, Not Installed"
 click "Install"
 wait "Install Test Game"

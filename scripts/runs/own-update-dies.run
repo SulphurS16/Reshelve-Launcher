@@ -9,7 +9,7 @@ restart dies
 size 1200 780
 restart
 size 1200 780
-wait "Test Game, Not Installed" 20
+wait "All Games" 20
 file "home/Reshelve/README.txt" "Reshelve Launcher 0.1.0"
 file "local/{id}/up.txt" "0.1.0"
 file "roaming/{id}/settings.toml" "declined = "

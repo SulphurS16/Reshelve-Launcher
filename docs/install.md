@@ -17,7 +17,7 @@
 
 ## Get a port and play
 
-1. Choose a game and click **Install**. Ports you have already are found where they are. Where one isn't, click **Locate** and choose its folder.
+1. Open **All Games**, choose one and click **Install**. Ports you have already are found where they are and are in the list on the left. Where one isn't, click **Locate** on its page and choose its folder.
 2. Click **Choose Game Folder** and choose your copy of the game. The port checks it and says what is missing.
 3. Click **Prepare Shaders** and wait until they are ready. It takes a few minutes and is needed once, and again after a new graphics driver. Without it the game may stutter.
 4. Click **Play**.

@@ -1,12 +1,19 @@
-# The library at the left of the open game's page, in both looks. It closes and opens again, and in a
-# narrow window it lies over the page. Real ports, nothing installed, and one of them as if it wasn't out yet.
+# The library at the left of the open page, in both looks, with nothing installed: the ways to Home and to all games.
+# It closes and opens again, and in a narrow window it lies over the page. Real ports, one of them as if it wasn't out
+# yet.
 #! coming SulphurS16/ISS-Port
 size 1200 780
-wait "Demon's Souls, Not Installed"
+wait "All Games" 20
 chosen "Home"
-click "Demon's Souls, Not Installed"
-chosen "Demon's Souls, Not Installed"
+never "Installed, *"
+# A page is there at once, without a fade.
+turns "All Games"
+chosen "All Games"
 wait "inFAMOUS Second Son, Coming Soon"
+expect "Demon's Souls, Not Installed"
+shot all
+turns "The Last Guardian, Not Installed"
+chosen "All Games"
 expect "GitHub"
 expect "Discord"
 expect "Report a Bug"
@@ -14,13 +21,10 @@ wait "New in *" 20
 never "Overview"
 never "More"
 shot library
-hover "inFAMOUS Second Son, Coming Soon"
-shot pointed-at
-# Another page is there at once, without a fade.
-turns "The Last Guardian, Not Installed"
+turns "All Games"
 turns "inFAMOUS Second Son, Coming Soon"
 wait "ISS-Port *"
-chosen "inFAMOUS Second Son, Coming Soon"
+chosen "All Games"
 never "Report a Bug"
 never "Install"
 shot coming
@@ -29,13 +33,14 @@ click "Close the Library"
 glance slide-1
 glance slide-2
 glance slide-3
-gone "Demon's Souls, Not Installed"
+gone "All Games"
 file "roaming/{id}/settings.toml" "library-open = false"
 shot closed
 idle 1500
 click "Library"
-wait "Demon's Souls, Not Installed"
+wait "All Games"
 file "roaming/{id}/settings.toml" "library-open = true"
+click "All Games"
 click "Demon's Souls, Not Installed"
 wait "New in *" 20
 turns "Settings"
@@ -46,32 +51,42 @@ click "Light"
 chosen "Light"
 shot settings-light
 turns "Back"
-wait "Demon's Souls, Not Installed"
+wait "Regaliant 0.*"
 shot library-light
 click "Close the Library"
-gone "Demon's Souls, Not Installed"
+gone "All Games"
 shot closed-light
-# The way back from a game is to the library.
+# The way back from a game that was taken among all of them is there, and from there to the library.
 key Escape
-wait "Demon's Souls, Not Installed"
+wait "Search"
+never "Home"
+shot all-closed-light
 key Escape
-expect "Demon's Souls, Not Installed"
+wait "Home"
+chosen "All Games"
+key Escape
+expect "Home"
 # No room for both.
 size 760 520
-gone "Demon's Souls, Not Installed"
+gone "Home"
 shot narrow
-click "Library"
-wait "inFAMOUS Second Son, Coming Soon"
+click "Open the Library"
+wait "Home"
 shot narrow-over
-click "inFAMOUS Second Son, Coming Soon"
-wait "ISS-Port *"
-gone "Demon's Souls, Not Installed"
+# A click on the line that is open already only puts it away again.
+click "All Games"
+gone "Home"
+click "Open the Library"
+wait "Home"
+click "Home"
+gone "All Games"
+wait "Regaliant 0.*"
 key Escape
-wait "Demon's Souls, Not Installed"
+wait "All Games"
 key Escape
-gone "Demon's Souls, Not Installed"
+gone "All Games"
 click "Library"
 click "Close the Library"
-gone "Demon's Souls, Not Installed"
+gone "All Games"
 size 1200 780
-wait "Demon's Souls, Not Installed"
+wait "All Games"

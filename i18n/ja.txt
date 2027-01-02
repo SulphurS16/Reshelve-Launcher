@@ -447,6 +447,11 @@ The folder's path is too long. Copy the game again to a short one, such as {}.	�
 Home|page	ホーム
 Games	ゲーム
 What's New	新着情報
+Recently Played	最近プレイしたゲーム
+All	すべて
+Installed	インストール済み
+Search	検索
+No games found.	ゲームが見つかりません。
 Library	ライブラリ
 Open the Library	ライブラリを開く
 Close the Library	ライブラリを閉じる

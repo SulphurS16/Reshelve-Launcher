@@ -447,6 +447,11 @@ The folder's path is too long. Copy the game again to a short one, such as {}.	�
 Home|page	Главная
 Games	Игры
 What's New	Что нового
+Recently Played	Недавние игры
+All	Все
+Installed	Установленные
+Search	Поиск
+No games found.	Игры не найдены.
 Library	Библиотека
 Open the Library	Открыть библиотеку
 Close the Library	Закрыть библиотеку

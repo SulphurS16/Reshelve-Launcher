@@ -5,6 +5,8 @@
 #! github 1.0.0
 #! write local/{id}/github.toml | [repositories."Test/Testport"]\nasked = {ago {that}}
 size 1200 780
+wait "All Games" 20
+click "All Games"
 wait "Test Game, {third}" 20
 sleep 1500
 expect "Test Game, {third}"

@@ -447,6 +447,11 @@ The folder's path is too long. Copy the game again to a short one, such as {}.	�
 Home|page	홈
 Games	게임
 What's New	새로운 소식
+Recently Played	최근 플레이한 게임
+All	전체
+Installed	설치됨
+Search	검색
+No games found.	게임을 찾을 수 없습니다.
 Library	라이브러리
 Open the Library	라이브러리 열기
 Close the Library	라이브러리 닫기

@@ -4,6 +4,9 @@ What changed for players, newest first. Each release page lists, under "Changes"
 since the previous version. Changes go under "Unreleased" as they land.
 
 ## Unreleased
+- All Games is a new page with every game, its picture and a search. The list on the left has only the installed ones now, so it stays short with many more games.
+- Home has one row with the games you played last, so What's New is always in view.
+- With the keys or a controller a step to the left leads back to the library and no longer opens another game.
 
 ## 0.1.2
 - Open Logs is a button beside Play now, as in the ports' own launchers. It opens the folder with the newest log marked, so you can drag it straight into a report.

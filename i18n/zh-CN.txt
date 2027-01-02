@@ -447,6 +447,11 @@ The folder's path is too long. Copy the game again to a short one, such as {}.	�
 Home|page	主页
 Games	游戏
 What's New	最新动态
+Recently Played	最近玩过
+All	全部
+Installed	已安装
+Search	搜索
+No games found.	没有找到游戏。
 Library	游戏库
 Open the Library	展开游戏库
 Close the Library	收起游戏库

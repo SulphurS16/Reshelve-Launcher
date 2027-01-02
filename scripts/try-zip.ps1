@@ -174,7 +174,7 @@ try {
     if ($OwnUpdate) {
         $was = Get-Content (Join-Path $folder "README.txt") -TotalCount 1
         Press "Update to *" 60
-        [void](Await "What is new in *")
+        [void](Await "Cancel")
         Shot "new"
         Press "Update"
         if (-not $script:launcher.WaitForExit(180000)) { throw "it didn't make room for its next version" }

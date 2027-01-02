@@ -10,7 +10,10 @@
 # graphics driver of this PC broken inside the launcher, and only there, such as "crash both" (crates/testkit/src/broken_driver.rs).
 # -Answers is a github.toml of an earlier start, for when GitHub's 60 answers of an hour are used up. The downloads are real all the same.
 # -Portable is for the two inFAMOUS ports, which keep away from the player's things while they are silent.
-param([Parameter(Mandatory)][string]$Zip, [Parameter(Mandatory)][string]$Out, [string]$Port = "The Last Guardian", [string]$Game = "", [int]$Seconds = 40, [string]$Driver = "", [switch]$Portable, [string]$Answers = "")
+# -OwnUpdate gives it an older zip: that one gets the newest version of the launcher from GitHub, as a player's does, and no port.
+# -Log is a log to lay down where the port has its own, such as "TLG\logs\20270102-000000\tlg.log", for a try of Open Logs
+# without a game. Windows' folder window comes up minimized and is closed again.
+param([Parameter(Mandatory)][string]$Zip, [Parameter(Mandatory)][string]$Out, [string]$Port = "The Last Guardian", [string]$Game = "", [int]$Seconds = 40, [string]$Driver = "", [switch]$Portable, [string]$Answers = "", [string]$Log = "", [switch]$OwnUpdate)
 $ErrorActionPreference = "Stop"
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Drawing
 Add-Type -ReferencedAssemblies System.Drawing @"
@@ -102,18 +105,40 @@ function Shot($name) {
     [Win]::Shot([Win]::Of($script:launcher.Id), (Join-Path $Out ("{0:d2}-{1}.png" -f $script:shots, $name)))
 }
 
+# Windows' own folder window, minimized, with the newest log marked in it.
+function Try-Logs {
+    Press "Open Logs"
+    $marked = $null
+    for ($i = 0; $i -lt 40 -and -not $marked; $i++) {
+        Start-Sleep -Milliseconds 250
+        foreach ($w in @((New-Object -ComObject Shell.Application).Windows())) {
+            try { $there = $w.Document.Folder.Self.Path } catch { continue }
+            if ($there -and $there.StartsWith("$pc\", [StringComparison]::OrdinalIgnoreCase)) {
+                $marked = @($w.Document.SelectedItems() | ForEach-Object { $_.Path }) -join ", "
+                if ($marked) { $w.Quit() }
+            }
+        }
+    }
+    if ($marked -notlike "*.log") { throw "Open Logs marked '$marked'" }
+    Say "Open Logs marked $($marked.Substring($pc.Length + 1)), $((Get-Item $marked).Length) bytes"
+}
+
+# The launcher that has a window, whichever start of it that is.
+function Running($seconds = 60) {
+    $end = (Get-Date).AddSeconds($seconds)
+    do {
+        Start-Sleep -Milliseconds 300
+        $script:launcher = Get-Process Reshelve -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq (Join-Path $folder "Reshelve.exe") -and [Win]::Of($_.Id) -ne [IntPtr]::Zero } | Select-Object -First 1
+    } until ($script:launcher -or (Get-Date) -gt $end)
+    if (-not $script:launcher) { throw "no window came" }
+}
+
 function Open-Launcher {
     $program = Join-Path $folder "Reshelve.exe"
     if ($Driver) {
         $tool = Join-Path $PSScriptRoot "..\target\debug\launcher-test.exe"
         Start-Process $tool -ArgumentList (@("broken") + $Driver.Split(" ") + @("`"$program`"", "--test", "`"$pc`"", "--behind")) -WindowStyle Hidden
-        # The one with the window, whichever start of it that is.
-        $end = (Get-Date).AddSeconds(60)
-        do {
-            Start-Sleep -Milliseconds 300
-            $script:launcher = Get-Process Reshelve -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $program -and [Win]::Of($_.Id) -ne [IntPtr]::Zero } | Select-Object -First 1
-        } until ($script:launcher -or (Get-Date) -gt $end)
-        if (-not $script:launcher) { throw "no window came" }
+        Running
     } else {
         $script:launcher = Start-Process $program -ArgumentList "--test", "`"$pc`"", "--behind" -PassThru
     }
@@ -146,6 +171,29 @@ try {
     }
     Open-Launcher
     Shot "home"
+    if ($OwnUpdate) {
+        $was = Get-Content (Join-Path $folder "README.txt") -TotalCount 1
+        Press "Update to *" 60
+        [void](Await "What is new in *")
+        Shot "new"
+        Press "Update"
+        if (-not $script:launcher.WaitForExit(180000)) { throw "it didn't make room for its next version" }
+        Running
+        [void](Await "Home" 30)
+        Shot "updated"
+        $is = Get-Content (Join-Path $folder "README.txt") -TotalCount 1
+        $sum = (Get-FileHash (Join-Path $folder "Reshelve.exe") -Algorithm SHA256).Hash.ToLower()
+        if ($is -eq $was -or -not (Select-String -Path (Join-Path $folder "README.txt") -SimpleMatch $sum -Quiet)) { throw "it is still $is" }
+        Say "$was became $is"
+        Press "Settings" -First
+        [void](Await "Go Back to *")
+        Shot "settings"
+        Close-Launcher
+        Open-Launcher
+        Close-Launcher
+        Say "all of it worked"
+        return
+    }
     Press "$Port, Not Installed" 30
     [void](Await "Install" 30)
     Shot "page"
@@ -161,6 +209,12 @@ try {
         Get-ChildItem (Join-Path $pc "home\Games") -Directory | ForEach-Object { Set-Content (Join-Path $_.FullName "portable.txt") "x" }
         Open-Launcher
         Press "$Port, Ready" 30
+    }
+    if ($Log) {
+        $at = Join-Path (Join-Path $pc "local") $Log
+        [void](New-Item -ItemType Directory (Split-Path $at))
+        Set-Content $at "a log"
+        Try-Logs
     }
     if ($Game) {
         # The launcher's own window for folders comes up on a big screen, and Windows' own would be in front of everybody.
@@ -192,21 +246,7 @@ try {
         [void](Await "Play Time*")
         Shot "played"
         Say "played and closed"
-        # Windows' own folder window, minimized, with the log of that session marked in it.
-        Press "Open Logs"
-        $marked = $null
-        for ($i = 0; $i -lt 40 -and -not $marked; $i++) {
-            Start-Sleep -Milliseconds 250
-            foreach ($w in @((New-Object -ComObject Shell.Application).Windows())) {
-                try { $there = $w.Document.Folder.Self.Path } catch { continue }
-                if ($there -and $there.StartsWith("$pc\", [StringComparison]::OrdinalIgnoreCase)) {
-                    $marked = @($w.Document.SelectedItems() | ForEach-Object { $_.Path }) -join ", "
-                    if ($marked) { $w.Quit() }
-                }
-            }
-        }
-        if ($marked -notlike "*.log") { throw "Open Logs marked '$marked'" }
-        Say "Open Logs marked $($marked.Substring($pc.Length + 1)), $((Get-Item $marked).Length) bytes"
+        Try-Logs
         Press "Settings" -First
         Press "Big Screen" -First
         Press "Back"

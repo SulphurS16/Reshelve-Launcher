@@ -3,7 +3,7 @@
 #! packages
 #! package {that} home/Games/{that}
 #! each Demon's Souls | regaliant | Geometry Detail | How finely stone and walls are shaped.
-#! each Shadow of the Colossus | sotc | Foliage Distance | How far away grass and plants are drawn.
+#! each Shadow of the Colossus | sotc | Foliage Distance | LOD distance of grass and plants. Higher reduces pop-in but costs FPS.
 #! each The Last Guardian | tlg | Ambient Occlusion | Soft shading in corners.
 #! each inFAMOUS Second Son | iss | Texture Quality | Low uses less VRAM. Needs a game restart.
 #! each inFAMOUS First Light | ifl | Shadow Distance | How far away shadows are drawn.

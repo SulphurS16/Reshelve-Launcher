@@ -406,9 +406,12 @@ fn logs_button(app: &mut App, ui: &mut Ui, port: &Port, status: &Status) {
     }
     let (words, update) = (tr("open-logs"), tr("update"));
     let b = Button::new(&words, Kind::Glass).big();
-    // Where there is no room for its words beside what comes after it, they are said once it is pointed at.
+    // Where there is no room for its words beside what comes after it, they are said once it is pointed at. So they
+    // are while the port asks for a star, which it does only where nothing went wrong.
     let gap = ui.spacing().item_spacing.x;
-    let after = if waits(app, port, status) { Button::new(&update, Kind::Glass).icon(icons::UPDATE).big().size(ui).x + gap } else { 0.0 } + ICONS * (50.0 + gap);
+    let newer = if waits(app, port, status) { Button::new(&update, Kind::Glass).icon(icons::UPDATE).big().size(ui).x + gap } else { 0.0 };
+    let star = if asks_for_a_star(app, port, status) || ui.data(|d| d.get_temp(star_open(port))).unwrap_or(false) { asking(&tr("ask-for-a-star")).size(ui).x - 50.0 } else { 0.0 };
+    let after = newer + star + ICONS * (50.0 + gap);
     let b = if b.size(ui).x + gap + after <= ui.available_width() { b } else { b.only_icon(icons::LOGS) };
     if b.show(ui).clicked() {
         open_logs(app, ui.ctx(), port);
@@ -456,16 +459,29 @@ fn links(app: &App, ui: &mut Ui, port: &Port, status: &Status) {
     }
 }
 
+/// Whether the player is asked for a star now. Only beside Play, and not while something is wrong.
+fn asks_for_a_star(app: &App, port: &Port, status: &Status) -> bool {
+    let star = app.state.times.stars.get(&port.id).copied().unwrap_or_default();
+    star.asks && *status == Status::Ready && ready(app, port) && !app.state.troubles.contains_key(&port.id)
+}
+
+fn asking(words: &str) -> Button<'_> {
+    Button { tint: Some(ON_PICTURE.accent), ..Button::new(words, Kind::Glass).icon(icons::STAR).big() }
+}
+
+/// Where it is noted that the button for it is still open, which goes on for a moment.
+fn star_open(port: &Port) -> Id {
+    Id::unique(("star-open", &port.id))
+}
+
 /// The way to the port's page on GitHub, with so many icons `after` it. Once the player has had the time
 /// to like the port, it opens out and asks for a star there.
 fn github(app: &App, ui: &mut Ui, port: &Port, status: &Status, page: &str, after: usize) {
     let star = app.state.times.stars.get(&port.id).copied().unwrap_or_default();
     let words = tr("ask-for-a-star");
-    let asking = Button { tint: Some(ON_PICTURE.accent), ..Button::new(&words, Kind::Glass).icon(icons::STAR).big() };
+    let asking = asking(&words);
     let row = vec2(asking.size(ui).x + after as f32 * (50.0 + ui.spacing().item_spacing.x), 50.0);
-    // Only beside Play, and not while something is wrong.
-    let well = *status == Status::Ready && ready(app, port) && !app.state.troubles.contains_key(&port.id);
-    let wanted = star.asks && well && row.x <= ui.available_width();
+    let wanted = asks_for_a_star(app, port, status) && row.x <= ui.available_width();
 
     // Every session has a movement of its own, because the launcher may have been out of sight in the
     // middle of the last one. Seen before, it is open from the start.
@@ -481,6 +497,7 @@ fn github(app: &App, ui: &mut Ui, port: &Port, status: &Status, page: &str, afte
     let opens = if held { was } else { wanted };
     ui.data_mut(|d| d.insert_temp(id, (since, opens)));
     let open = ui.ctx().animate_bool_with_time_and_easing(id, opens, OPENS, egui::emath::easing::cubic_in_out);
+    ui.data_mut(|d| d.insert_temp(star_open(port), open > 0.0));
 
     let button = asking.out_of(ui, icons::GITHUB, "GitHub", open);
     if button.clicked() {

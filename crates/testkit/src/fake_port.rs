@@ -106,7 +106,7 @@ fn main() {
                 _ = std::fs::remove_file(folder.join("crash-at.txt"));
                 std::process::exit(3);
             }
-            std::thread::sleep(Duration::from_millis(50));
+            std::thread::sleep(Duration::from_millis(90));
         }
         _ = std::fs::remove_file(&left);
         println!("ready");

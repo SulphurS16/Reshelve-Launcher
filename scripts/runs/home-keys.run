@@ -26,7 +26,12 @@ sleep 500
 pad Down
 sleep 300
 chosen "Home"
-pad Right Down Down
+# Each by itself, as a busy PC may take two quick ones for one.
+pad Right
+sleep 300
+pad Down
+sleep 300
+pad Down
 sleep 300
 shot news
 pad South

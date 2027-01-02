@@ -61,7 +61,9 @@ pad Left
 marked "Open Logs"
 pad Left
 marked "Report a Bug"
-pad Right Right
+pad Right
+marked "Open Logs"
+pad Right
 marked "Remove Everything"
 pad South
 wait "Remove Everything the Launcher Put on This PC"

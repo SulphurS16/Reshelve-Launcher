@@ -36,9 +36,9 @@ turns "inFAMOUS Second Son, *"
 wait "ISS-Port *"
 shot coming
 click "Demon's Souls, Ready"
-size 760 520
+size 820 520
 wait "Achievements, 17 of 37"
-expect "Liked it? Star it on GitHub"
+wait "Liked it? Star it on GitHub"
 shot small
 scroll -320
 shot small-down

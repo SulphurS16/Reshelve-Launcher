@@ -51,7 +51,7 @@ fn plain(text: &str) -> String {
     out.replace("**", "").replace(['`', '*'], "")
 }
 
-/// The first sentence, without its full stop and without what stands in brackets at its end.
+/// The first sentence, without its full stop and without the numbers of reports at its end.
 fn sentence(text: &str) -> String {
     let mut end = text.len();
     for (i, _) in text.match_indices(". ") {
@@ -62,7 +62,7 @@ fn sentence(text: &str) -> String {
         }
     }
     let mut s = text[..end].trim().trim_end_matches('.').trim_end();
-    if let Some(i) = s.rfind(" (").filter(|_| s.ends_with(')')) {
+    if let Some(i) = s.rfind(" (").filter(|i| s.ends_with(')') && s[*i..].contains('#')) {
         s = s[..i].trim_end();
     }
     s.to_owned()
@@ -85,6 +85,7 @@ mod tests {
             ]
         );
         assert_eq!(lines("First release. More to come."), ["First release"]);
+        assert_eq!(lines("- Quality Preset has a new step, Original (PS4 Pro) (issue #4). The game was run."), ["Quality Preset has a new step, Original (PS4 Pro)"]);
         assert_eq!(lines("- Runs at v1.2 on DX. 12 cards [x"), ["Runs at v1.2 on DX. 12 cards [x"]);
         assert!(lines("").is_empty());
     }

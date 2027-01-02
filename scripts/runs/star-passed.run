@@ -7,7 +7,8 @@
 size 1200 780
 wait "Test Game, Ready" 20
 click "Test Game, Ready"
-size 760 520
+# In the very smallest window there is no room for the words beside Open Logs, and nobody is asked there.
+size 820 520
 wait "Play" 20
 # The library goes first in a narrow window, and the page moves over to its place.
 gone "Test Game, Ready"

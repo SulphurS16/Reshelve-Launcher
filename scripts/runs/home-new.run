@@ -18,7 +18,9 @@ click "Install"
 wait "Install Demon's Souls"
 click "Install"
 wait "Downloading*" 30
+never "Installed, 0"
 wait "Demon's Souls, Ready" 90
+expect "Installed, 1"
 wait "Not Played Yet"
 wait "Choose Game Folder"
 shot installed

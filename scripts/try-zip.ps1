@@ -194,6 +194,8 @@ try {
         Say "all of it worked"
         return
     }
+    Press "All Games" -First
+    Shot "all"
     Press "$Port, Not Installed" 30
     [void](Await "Install" 30)
     Shot "page"

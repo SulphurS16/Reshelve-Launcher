@@ -1,0 +1,41 @@
+# The real Demon's Souls with its saves in a folder of the player's choice, moved there by the launcher, and its log
+# marked afterwards. Silent and behind every other window. Wants local/samples and the player's own copy of the game.
+# Not while somebody plays or measures on this PC.
+#! packages
+#! package regaliant home/Games/Regaliant
+#! sample regaliant | roaming/Regaliant
+#! minutes 6
+#! write roaming/Regaliant/game.txt | {first regaliant-game.txt}
+#! write roaming/{id}/settings.toml | while-playing = "stay-open"
+#! write stick/holiday.txt | mine
+size 1200 780
+wait "Demon's Souls, Ready" 20
+click "Demon's Souls, Ready"
+wait "Prepare Shaders" 30
+click "Saves"
+wait "Save Folder"
+answer "stick"
+click "Change"
+wait "The saves are kept there now."
+file "stick/Demon's Souls/saves/1/PPSA01341/SAVEDATA0PlayerProfile0/USR-DATA"
+# The copies in the usual folder go, so the game can only find them there.
+remove "roaming/Regaliant/saves"
+click "Play"
+wait "Play Anyway"
+click "Play Anyway"
+wait "Running"
+# The game's own words about the saves it finds.
+file "local/Regaliant/logs/*/dsport.log" "sceSaveDataDirNameSearch '': 2 hit(s)" 90
+sleep 15000
+close-game
+gone "Running" 60
+never "Safe Mode"
+click "Overview"
+wait "Play Time, *, Last played today"
+file "roaming/Regaliant/save-folder.txt" "stick"
+file "roaming/Regaliant/pcsettings.txt" "Setting_PC_SaveFolder = 3"
+file "stick/Demon's Souls/saves/1/PPSA01341/SAVEDATA0PlayerProfile0/USR-DATA"
+file "stick/holiday.txt" "mine"
+shot played
+click "Open Logs"
+file "local/{id}/launcher.log" "dsport.log"

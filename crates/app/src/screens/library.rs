@@ -255,13 +255,18 @@ fn page_line(app: &mut App, ui: &Ui, at: Rect, picture: &str, name: &str, count:
     r.clicked() || came
 }
 
-/// The name over the games, and how many there are.
+/// The name over the games, and how many there are. While the very first one is still on its way it has no number yet.
 fn heading(ui: &Ui, at: Rect, name: &str, count: usize) {
     let c = p();
     let text = |x: f32, side: Align2, words: String, font| _ = ui.painter().text(pos2(x, at.center().y), side, words, font, c.dim);
     text(at.left() + 14.0, Align2::LEFT_CENTER, name.to_owned(), medium(13.5));
-    text(at.right() - 14.0, Align2::RIGHT_CENTER, count.to_string(), regular(13.5));
-    ui.interact(at, ui.scope_id().with("heading"), Sense::hover()).widget_info(|| WidgetInfo::labeled(Role::Label, true, format!("{name}, {count}")));
+    let says = if count > 0 {
+        text(at.right() - 14.0, Align2::RIGHT_CENTER, count.to_string(), regular(13.5));
+        format!("{name}, {count}")
+    } else {
+        name.to_owned()
+    };
+    ui.interact(at, ui.scope_id().with("heading"), Sense::hover()).widget_info(|| WidgetInfo::labeled(Role::Label, true, &says));
 }
 
 /// The list goes over into its ground where it goes on below.

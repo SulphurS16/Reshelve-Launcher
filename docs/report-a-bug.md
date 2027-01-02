@@ -2,7 +2,7 @@
 
 [Back to the main page](../README.md)
 
-Does a game itself crash or look wrong? Then report it on the page of its port. **Report a Bug** on the game's page in the launcher leads there.
+Does a game itself crash or look wrong? Then report it on the page of its port. In the launcher, click **Open Logs** beside **Play**. The folder opens with the log of your last session marked. **Report a Bug** on the same page leads to the port, and there you drag the marked file into the report.
 
 For the launcher itself it goes like this.
 

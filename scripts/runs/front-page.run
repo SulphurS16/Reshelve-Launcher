@@ -1,0 +1,27 @@
+# Draws the two pictures of the public front page (docs/release/launcher.jpg and settings.jpg), from its first and its second shot.
+#! packages
+#! package regaliant home/Games/Regaliant
+#! package sotc home/Games/SOTC-Port
+#! package tlg home/Games/TLG-Port
+#! package iss home/Games/ISS-Port
+#! package ifl home/Games/IFL-Port
+#! write roaming/Regaliant/game.txt | {first regaliant-game.txt}
+#! write roaming/ISS/settings.ini | [game]\nfolder = {first iss-game.txt}
+#! write roaming/IFL/settings.ini | [game]\nfolder = {first ifl-game.txt}
+#! write roaming/{id}/play-time.toml | games.regaliant = [{ start = {ago 400000}, seconds = 12600 }, { start = {ago 180000}, seconds = 21600 }, { start = {ago 20000}, seconds = 9300 }]\ngames.iss = [{ start = {ago 500000}, seconds = 8200 }]
+size 1600 1000
+wait "Demon's Souls, Ready" 20
+wait "What's New*" 20
+sleep 3500
+hover "Library"
+shot home
+click "inFAMOUS Second Son, Ready"
+wait "Prepare Shaders" 60
+click "Settings"
+wait "Game Folder"
+click "Graphics"
+wait "Quality Preset"
+sleep 2500
+hover "Render Scale"
+sleep 300
+shot settings

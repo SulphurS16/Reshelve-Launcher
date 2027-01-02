@@ -1,5 +1,5 @@
 #!/bin/sh
-# Makes a release as a player gets it, in local/release: the zip, its signature and the text for its page
+# Makes a release as a player gets it, in local/release: the zip, its signature and the notes for its page
 # (docs/building.md). Uploads nothing. TOOLS is the folder with the tools named there, each in a folder of its own.
 #   sh scripts/package.sh        the release
 #   sh scripts/package.sh try    the same program with the driver of the scripted runs in it, to try it with

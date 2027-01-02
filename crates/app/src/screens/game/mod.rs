@@ -300,11 +300,19 @@ fn header(app: &mut App, ui: &mut Ui, port: &Port, status: &Status, rect: Rect, 
     ui.scope_builder(UiBuilder::new().max_rect(about), |ui| words(ui, &said, regular(16.0), Color32::from_rgb(200, 205, 214)));
     if let Some(at) = buttons {
         ui.scope_builder(UiBuilder::new().max_rect(at).layout(Layout::left_to_right(Align::Center)), |ui| {
-            ui.spacing_mut().item_spacing.x = 10.0;
+            ui.spacing_mut().item_spacing.x = GAPS[0];
+            let start = ui.cursor().left();
             main_button(app, ui, port, status, true);
-            logs_button(app, ui, port, status);
+            let fit = fit(app, ui, port, status);
+            if ui.cursor().left() > start {
+                ui.add_space(fit.gap - GAPS[0]);
+            }
+            ui.spacing_mut().item_spacing.x = fit.gap;
+            logs_button(app, ui, port, fit.logs);
             update_button(app, ui, port, status);
-            prepare_button(app, ui, port, status);
+            if fit.prepare {
+                prepare_button(app, ui, port);
+            }
             links(app, ui, port, status);
             if app.state.installed(&port.id).is_some() {
                 more(app, ui, port, status);
@@ -399,27 +407,57 @@ pub fn choose_game(app: &mut App, port: &Port) {
     crate::dialogs::folder(app, &from, move |app, folder| app.engine.choose_game(&id, &folder));
 }
 
+/// How the buttons behind Play are laid out: how far apart, whether Open Logs has its words or only its icon, and
+/// whether Prepare Shaders is there.
+struct Fit {
+    gap: f32,
+    logs: bool,
+    prepare: bool,
+}
+
+/// How far apart the buttons are, and how far where that isn't enough room.
+const GAPS: [f32; 2] = [10.0, 6.0];
+
+/// What there is room for. The row moves closer together first. Then Open Logs says its words only once it is pointed
+/// at, and so it does while the port asks for a star, which it only does where nothing went wrong. Prepare Shaders is the
+/// last to go, as Play asks about them anyway. While a newer version waits it goes before those words, because that one
+/// mostly wants shaders of its own.
+fn fit(app: &App, ui: &Ui, port: &Port, status: &Status) -> Fit {
+    let wide = |words: &str, icon: Option<&str>| {
+        let b = Button::new(words, Kind::Glass).big();
+        icon.map_or(b.size(ui), |i| b.icon(i).size(ui)).x
+    };
+    let (logs, prepare) = (wide(&tr("open-logs"), None), wide(&tr("prepare"), None));
+    let update = waits(app, port, status).then(|| wide(&tr("update"), Some(icons::UPDATE)));
+    let due = *status == Status::Ready && ready(app, port) && app.engine.unprepared(&port.id);
+    let asks = asks_for_a_star(app, port, status) || ui.data(|d| d.get_temp(star_open(port))).unwrap_or(false);
+    let star = if asks && !due { asking(&tr("ask-for-a-star")).size(ui).x - 50.0 } else { 0.0 };
+    // GitHub, Discord, Support, Report a Bug and the small menu.
+    let icons = 5.0;
+    // Each brings a gap before it, and the one behind Play is there already.
+    let there = ui.available_width() + GAPS[0];
+    let fits = |f: &Fit| {
+        let mut row = vec![if f.logs { logs } else { 50.0 }];
+        row.extend(update);
+        row.extend(f.prepare.then_some(prepare));
+        row.iter().sum::<f32>() + icons * 50.0 + star + (row.len() as f32 + icons) * f.gap <= there
+    };
+    let ways = [(true, true), (false, true), (true, false), (false, false)].into_iter().filter(|&(logs, prepare)| !prepare || due && (logs || update.is_none()));
+    let mut all = ways.flat_map(|(logs, prepare)| GAPS.map(|gap| Fit { gap, logs, prepare }));
+    all.find(fits).unwrap_or(Fit { gap: GAPS[1], logs: false, prepare: false })
+}
+
 /// Right beside Play, as in the ports' own launchers, because every report needs the log.
-fn logs_button(app: &mut App, ui: &mut Ui, port: &Port, status: &Status) {
+fn logs_button(app: &mut App, ui: &mut Ui, port: &Port, in_words: bool) {
     if app.state.installed(&port.id).is_none() {
         return;
     }
-    let (words, update) = (tr("open-logs"), tr("update"));
+    let words = tr("open-logs");
     let b = Button::new(&words, Kind::Glass).big();
-    // Where there is no room for its words beside what comes after it, they are said once it is pointed at. So they
-    // are while the port asks for a star, which it does only where nothing went wrong.
-    let gap = ui.spacing().item_spacing.x;
-    let newer = if waits(app, port, status) { Button::new(&update, Kind::Glass).icon(icons::UPDATE).big().size(ui).x + gap } else { 0.0 };
-    let star = if asks_for_a_star(app, port, status) || ui.data(|d| d.get_temp(star_open(port))).unwrap_or(false) { asking(&tr("ask-for-a-star")).size(ui).x - 50.0 } else { 0.0 };
-    let after = newer + star + ICONS * (50.0 + gap);
-    let b = if b.size(ui).x + gap + after <= ui.available_width() { b } else { b.only_icon(icons::LOGS) };
-    if b.show(ui).clicked() {
+    if (if in_words { b } else { b.only_icon(icons::LOGS) }).show(ui).clicked() {
         open_logs(app, ui.ctx(), port);
     }
 }
-
-/// So many icons are behind the buttons with words.
-const ICONS: f32 = 5.0;
 
 /// Whether a newer version waits and can be put in place.
 fn waits(app: &App, port: &Port, status: &Status) -> bool {
@@ -433,12 +471,9 @@ pub fn update_button(app: &App, ui: &mut Ui, port: &Port, status: &Status) {
     }
 }
 
-/// Beside Play while the shaders aren't made and there is room. Play asks about them anyway.
-fn prepare_button(app: &App, ui: &mut Ui, port: &Port, status: &Status) {
-    let words = tr("prepare");
-    let b = Button::new(&words, Kind::Glass).big();
-    let after = ICONS * (50.0 + ui.spacing().item_spacing.x);
-    if *status == Status::Ready && ready(app, port) && app.engine.unprepared(&port.id) && b.size(ui).x + after <= ui.available_width() && b.show(ui).clicked() {
+/// Beside Play while the shaders aren't made and there is room.
+fn prepare_button(app: &App, ui: &mut Ui, port: &Port) {
+    if Button::new(&tr("prepare"), Kind::Glass).big().show(ui).clicked() {
         app.engine.prepare(&port.id);
     }
 }

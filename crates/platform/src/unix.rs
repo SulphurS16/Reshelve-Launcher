@@ -69,7 +69,7 @@ pub fn open_folder(path: &Path) -> std::io::Result<()> {
 }
 
 /// Opens the folder a file is in, with the file marked in it where the system has a way for that.
-pub fn show_file(file: &Path) -> std::io::Result<()> {
+pub fn show_file(file: &Path, _quietly: bool) -> std::io::Result<()> {
     if cfg!(target_os = "macos") { std::process::Command::new("open").arg("-R").arg(file).spawn().map(drop) } else { open_folder(file.parent().unwrap_or(file)) }
 }
 

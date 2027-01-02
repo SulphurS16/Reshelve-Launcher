@@ -4,7 +4,7 @@ labels: [bug]
 body:
   - type: markdown
     attributes:
-      value: This is for the launcher. Does a game itself crash or look wrong? Report it on the page of its port. **Report a Bug** on the game's page in the launcher leads there.
+      value: This is for the launcher. Does a game itself crash or look wrong? Report it on the page of its port. **Report a Bug** on the game's page in the launcher leads there, and **Open Logs** beside **Play** marks the log it needs.
   - type: textarea
     id: what
     attributes:
@@ -22,7 +22,7 @@ body:
     attributes:
       label: Version of the launcher
       description: It is in the launcher's settings.
-      placeholder: "0.1.0"
+      placeholder: "0.1.2"
     validations:
       required: true
   - type: input
@@ -30,7 +30,7 @@ body:
     attributes:
       label: Game
       description: Which game it was about, if it was about one, and the version of its port.
-      placeholder: "Demon's Souls 0.3.2"
+      placeholder: "Demon's Souls 0.3.4"
   - type: textarea
     id: pc
     attributes:

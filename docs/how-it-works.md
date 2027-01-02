@@ -12,4 +12,4 @@
 
 **What it talks to.** GitHub, to look for new versions and to get them. NVIDIA's file for DLSS comes from NVIDIA's own page there. The Discord app on your PC, while **Discord Status** is on, to show the game you play. That is all. There is no account, and nothing about you, your PC or your saves is sent. GitHub sees your internet address, as with every download.
 
-**Logs.** They stay on your PC and leave out your user name and your PC's name.
+**Logs.** They stay on your PC and leave out your user name and your PC's name. When a game closes by itself, the launcher adds to the game's own log how it ended and what Windows says about it.

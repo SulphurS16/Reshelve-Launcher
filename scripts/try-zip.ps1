@@ -188,10 +188,25 @@ try {
         $games = Get-Process | Where-Object { $_.Path -and $_.Path.StartsWith("$pc\", [StringComparison]::OrdinalIgnoreCase) }
         foreach ($g in $games) { [void][Win]::PostMessage([Win]::Of($g.Id), 0x10, [IntPtr]::Zero, [IntPtr]::Zero) }
         [void](Await "$Port, Ready" 60)
-        if (@(Named "Open Logs").Count) { throw "the game ended with an error" }
+        if (@(Named "Safe Mode").Count) { throw "the game ended with an error" }
         [void](Await "Play Time*")
         Shot "played"
         Say "played and closed"
+        # Windows' own folder window, minimized, with the log of that session marked in it.
+        Press "Open Logs"
+        $marked = $null
+        for ($i = 0; $i -lt 40 -and -not $marked; $i++) {
+            Start-Sleep -Milliseconds 250
+            foreach ($w in @((New-Object -ComObject Shell.Application).Windows())) {
+                try { $there = $w.Document.Folder.Self.Path } catch { continue }
+                if ($there -and $there.StartsWith("$pc\", [StringComparison]::OrdinalIgnoreCase)) {
+                    $marked = @($w.Document.SelectedItems() | ForEach-Object { $_.Path }) -join ", "
+                    if ($marked) { $w.Quit() }
+                }
+            }
+        }
+        if ($marked -notlike "*.log") { throw "Open Logs marked '$marked'" }
+        Say "Open Logs marked $($marked.Substring($pc.Length + 1)), $((Get-Item $marked).Length) bytes"
         Press "Settings" -First
         Press "Big Screen" -First
         Press "Back"

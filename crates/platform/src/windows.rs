@@ -140,9 +140,9 @@ pub fn same_drive(a: &Path, b: &Path) -> bool {
     volume(a).is_some() && volume(a) == volume(b)
 }
 
-fn shell_open(what: &OsStr) -> std::io::Result<()> {
-    let (verb, what) = (wide("open"), wide(what));
-    let answer = unsafe { ShellExecuteW(std::ptr::null_mut(), verb.as_ptr(), what.as_ptr(), std::ptr::null(), std::ptr::null(), SW_SHOWNORMAL) } as usize;
+fn shell_open(what: &OsStr, with: &OsStr, how: i32) -> std::io::Result<()> {
+    let (verb, what, with) = (wide("open"), wide(what), wide(with));
+    let answer = unsafe { ShellExecuteW(std::ptr::null_mut(), verb.as_ptr(), what.as_ptr(), with.as_ptr(), std::ptr::null(), how) } as usize;
     if answer > 32 { Ok(()) } else { Err(std::io::Error::other(format!("Windows could not open it ({answer})"))) }
 }
 
@@ -150,7 +150,7 @@ pub fn open_folder(path: &Path) -> std::io::Result<()> {
     if !path.is_dir() {
         return Err(std::io::Error::from(std::io::ErrorKind::NotFound));
     }
-    shell_open(path.as_os_str())
+    shell_open(path.as_os_str(), OsStr::new(""), SW_SHOWNORMAL)
 }
 
 /// What Explorer is told to open a file's folder with the file marked. It reads that its own way, so it is written out
@@ -163,14 +163,14 @@ fn marked(file: &Path) -> OsString {
     all
 }
 
-/// Opens the folder a file is in, with the file marked in it.
-pub fn show_file(file: &Path) -> std::io::Result<()> {
-    use std::os::windows::process::CommandExt as _;
+/// Opens the folder a file is in, with the file marked in it. Quietly the folder comes up minimized, for a try of the
+/// launcher that stays behind every other window.
+pub fn show_file(file: &Path, quietly: bool) -> std::io::Result<()> {
     if !file.is_file() {
         return Err(std::io::Error::from(std::io::ErrorKind::NotFound));
     }
     let explorer = known(&FOLDERID_Windows, || PathBuf::from(r"C:\Windows")).join("explorer.exe");
-    std::process::Command::new(explorer).raw_arg(marked(file)).spawn().map(drop)
+    shell_open(explorer.as_os_str(), &marked(file), if quietly { SW_SHOWMINNOACTIVE } else { SW_SHOWNORMAL })
 }
 
 /// Opens a web page in the player's browser. Anything that isn't `https://` is refused.
@@ -178,7 +178,7 @@ pub fn open_url(url: &str) -> std::io::Result<()> {
     if !url.starts_with("https://") {
         return Err(std::io::Error::from(std::io::ErrorKind::InvalidInput));
     }
-    shell_open(OsStr::new(url))
+    shell_open(OsStr::new(url), OsStr::new(""), SW_SHOWNORMAL)
 }
 
 /// Keeps a folder of the launcher's own out of the player's sight.
@@ -691,7 +691,7 @@ mod tests {
         assert!(processes().iter().any(|p| p.id == std::process::id() && crate::plain(&p.program) == crate::plain(&me)));
         assert!(crate::processes_in(me.parent().unwrap()).iter().any(|p| p.id == std::process::id()));
         assert!(open_url("file:///C:/Windows/System32/calc.exe").is_err());
-        assert!(show_file(Path::new(r"C:\no such folder\game.log")).is_err());
+        assert!(show_file(Path::new(r"C:\no such folder\game.log"), true).is_err());
         assert_eq!(marked(Path::new("C:/My Games, all/a b\\game.log")), OsString::from(r#"/select,"C:\My Games, all\a b\game.log""#));
         let m = monitors();
         assert!(m.is_empty() || (m[0].main && m.iter().filter(|m| m.main).count() == 1 && m.iter().all(|m| !m.modes.is_empty() && !m.name.is_empty())), "{m:?}");

@@ -1,5 +1,5 @@
 //! A release of the launcher as a player gets it (docs/building.md): the zip with the program, its texts and all
-//! licenses, the zip's signature and the text for the release's page. The key they are signed with is made once
+//! licenses, the zip's signature and the notes for the release's page. The key they are signed with is made once
 //! and stays in `local/keys`, which never goes into Git.
 
 use std::io::{Cursor, Write};
@@ -46,11 +46,15 @@ fn signer(at: &Path) -> Done<KeyPair> {
     Ok(KeyPair { pk: sk.public_key(), sk })
 }
 
+/// What only a program with the driver of the scripted runs says. A short word of it can be gone from the finished
+/// program, where comparing with it became comparing numbers.
+pub const DRIVER: &str = "there is no step called";
+
 /// What has no place in a release: names from its maker's PC, a line for each in a file that stays there, and what
 /// only development has.
 fn private(project: &Path) -> Vec<String> {
     let own = std::fs::read_to_string(project.join("scripts/private.txt")).unwrap_or_default();
-    own.lines().map(str::trim).filter(|l| !l.is_empty()).chain(["there is no step called"]).map(str::to_owned).collect()
+    own.lines().map(str::trim).filter(|l| !l.is_empty()).chain([DRIVER]).map(str::to_owned).collect()
 }
 
 /// Makes the release in a folder. The names of what it made.
@@ -123,10 +127,10 @@ pub fn pack(project: &Path, to: &Path) -> Done<Vec<PathBuf>> {
     let signature = keys.sk.sign(&zip, None);
     // What it has and what is known of it is said once, on the front page.
     let front = text(&docs.join("README.md"))?;
-    let page = text(&docs.join("page.md"))?.replace("@VERSION@", v).replace("@CHANGES@", &changes).replace("@ZIP@", &hash(&zip));
-    let page = page.replace("@FEATURES@", &points(&front, "Features")?).replace("@KNOWN@", &points(&front, "Known issues")?);
+    let notes = text(&docs.join("notes.md"))?.replace("@VERSION@", v).replace("@CHANGES@", &changes).replace("@ZIP@", &hash(&zip));
+    let notes = notes.replace("@FEATURES@", &points(&front, "Features")?).replace("@KNOWN@", &points(&front, "Known issues")?);
     let name = format!("{}-{v}", release_name());
-    let made = [(format!("{name}.zip"), zip), (format!("{name}.zip.sig"), signature.to_vec()), (format!("{name}-page.md"), page.into_bytes())];
+    let made = [(format!("{name}.zip"), zip), (format!("{name}.zip.sig"), signature.to_vec()), (format!("{name}-notes.md"), notes.into_bytes())];
     let mut out = Vec::new();
     for (name, bytes) in made {
         let at = to.join(name);

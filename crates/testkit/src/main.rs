@@ -143,7 +143,7 @@ fn main() -> ExitCode {
         return ExitCode::from(2);
     }
     // The finished program doesn't know a script, and says so in a message in front of everybody.
-    if release && !std::fs::read(&program).is_ok_and(|b| b.windows(10).any(|w| w == b"--patience")) {
+    if release && !std::fs::read(&program).is_ok_and(|b| b.windows(pack::DRIVER.len()).any(|w| w == pack::DRIVER.as_bytes())) {
         eprintln!("{} has no scripted runs in it. Build it with: sh scripts/package.sh try", program.display());
         return ExitCode::from(2);
     }

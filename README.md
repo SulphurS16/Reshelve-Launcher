@@ -40,7 +40,8 @@ Each port also has a launcher of its own, for those who play only that one. One 
 - Every PC setting and key binding of each port, the same ones as in the game. Point at a setting and it says what it does.
 - Checks your copy of the game and prepares its shaders.
 - Play time, trophies with the names and icons from your own copy, and your screenshots.
-- Backups of your saves, by hand and before every update, with a second copy in a cloud folder if you like. Saves from elsewhere can be imported.
+- Your saves in any folder you like, with backups by hand and before every update, and a second copy in a cloud folder. Saves from elsewhere can be imported.
+- Open Logs beside Play marks the newest log of a game, ready for a report.
 - Everything works with a controller too, with a big screen for a TV.
 - Shortcuts on the desktop, in the Start menu and in Steam, and the game you play in your Discord status.
 - 20 languages, dark and light.

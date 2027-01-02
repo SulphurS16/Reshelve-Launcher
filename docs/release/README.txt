@@ -40,7 +40,8 @@ GOOD TO KNOW
   all of it is in the folder data there.
 - To update by hand, unzip the new version over the old one.
 - Something is wrong with the launcher? Report a Bug and Open Logs are in its
-  settings. What goes wrong in a game belongs on the page of its port.
+  settings. What goes wrong in a game belongs on the page of its port, with the
+  log that Open Logs beside Play marks.
 - Remove Everything in the settings takes it off your PC, with all it put there.
 
 

@@ -43,7 +43,7 @@ says what else it can do).
 are left out there.
 
 ## A release
-`TOOLS=<folder with the tools> sh scripts/package.sh` makes the zip, its signature and the text for the release page in
+`TOOLS=<folder with the tools> sh scripts/package.sh` makes the zip, its signature and the notes for the release page in
 `local/release`. It wants the key from `local/keys`, which `launcher-test key` makes, with its public half in
 `branding.toml`. The program has Microsoft's C runtime inside, so it starts on a new Windows too. `sh scripts/package.sh
 try` builds the same program with the scripted runs in it, for `launcher-test run --release <script> ...`.

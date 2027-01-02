@@ -1,0 +1,36 @@
+# The buttons behind Play in windows that get narrower, in a language with long words too, with shaders to be made and
+# with a newer version waiting. Nothing of it is gone without need: closer together first, then Open Logs with its icon.
+#! github {that}
+#! unzipped 1.0.0 home/Games/Testport
+#! write home/Games/Testport/unprepared.txt | 0
+#! write roaming/{id}/settings.toml | language = "{third}"
+#! each English | 1.0.0 | en | Prepare Shaders
+#! each Russian | 1.0.0 | ru | Prepare Shaders
+#! each English with an update | 1.1.0 | en | Update
+#! each Russian with an update | 1.1.0 | ru | Update
+size 1200 780
+wait "Test Game, *" 20
+click "Test Game, *"
+wait "{fourth}" 20
+wait "Open Logs"
+sleep 1500
+shot 1200
+size 1100 780
+sleep 400
+expect "Open Logs"
+expect "{fourth}"
+shot 1100
+size 1000 780
+sleep 400
+# In Russian there is no room for Prepare Shaders any more, which Play asks about.
+expect "Open Logs"
+shot 1000
+size 900 780
+sleep 600
+expect "Open Logs"
+expect "{fourth}"
+shot 900
+size 760 560
+sleep 600
+expect "Open Logs"
+shot 760

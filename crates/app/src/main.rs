@@ -403,7 +403,7 @@ pub fn show_file(file: &std::path::Path) {
     if scripted() {
         return;
     }
-    if let Err(e) = platform::show_file(file) {
+    if let Err(e) = platform::show_file(file, std::env::args().any(|a| a == "--behind")) {
         log::warn!("it could not be shown: {e}");
         open_folder(file.parent().unwrap_or(file));
     }

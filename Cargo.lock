@@ -1941,7 +1941,7 @@ dependencies = [
 
 [[package]]
 name = "launcher"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "eframe",
  "egui",
@@ -1960,7 +1960,7 @@ dependencies = [
 
 [[package]]
 name = "launcher-core"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "aes",
  "ed25519-compact",
@@ -1979,14 +1979,14 @@ dependencies = [
 
 [[package]]
 name = "launcher-pad"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "sdl3-sys",
 ]
 
 [[package]]
 name = "launcher-platform"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "windows",
  "windows-sys 0.101.0",
@@ -1994,7 +1994,7 @@ dependencies = [
 
 [[package]]
 name = "launcher-testkit"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "ed25519-compact",
  "jiff",

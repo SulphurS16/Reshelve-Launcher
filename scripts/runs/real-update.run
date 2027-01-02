@@ -3,14 +3,16 @@
 # answer, so a run that asks comes first (real-install.run), and the older versions lie beside the finished
 # packages. Wants local/samples, and to be started with --one. Not while somebody plays or measures on this PC.
 #! minutes 12
-#! each Demon's Souls | regaliant | Regaliant-0.2.3.zip
-#! each Demon's Souls | regaliant | Regaliant-0.3.1.zip
+#! each Demon's Souls | regaliant | Regaliant-0.3.3.zip
+#! each Shadow of the Colossus | sotc | SOTC-Port-0.1.4.zip
 #! each The Last Guardian | tlg | TLG-Port-0.8.3.zip
 #! release {third} home/Games/Port
 #! write roaming/{id}/settings.toml | while-playing = "stay-open"
 #! write home/Games/Port/upscalers/nvngx_dlss.dll | the player's own
 #! write roaming/Regaliant/pcsettings.txt | Setting_PC_Bloom = 0\nSetting_PC_AntiAliasing = 2\n
 #! write roaming/Regaliant/saves/9/PPSA01341/SAVEDATA0PlayerProfile0/USR-DATA | a save
+#! write roaming/SOTC/settings.txt | bloom = off\n
+#! write roaming/SOTC/saves/1/CUSA08809/SAVEDATA0Shadow/USR-DATA | a save
 #! write roaming/TLG/settings.txt | bloom = off\n
 #! write roaming/TLG/saves/9/CUSA03627/sdmemory/memory.dat | a save
 size 1200 780

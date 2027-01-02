@@ -420,11 +420,11 @@ pub fn card(app: &mut App, ui: &Ui, port: &Port, at: Rect, as_: Use, before: &st
     r.widget_info(|| WidgetInfo::labeled(Role::Link, true, &name));
     if ui.is_rect_visible(r.rect) {
         let t = hover(ui, &r);
-        app.art.port(ui.painter(), port, port.art.picture.as_ref(), as_, at, 12, 1.0 + 0.04 * t);
-        if as_ == Use::Tile && app.state.installed(&port.id).is_none() {
-            ui.painter().rect_filled(at, 12, Color32::from_black_alpha(if c.dark { 70 } else { 30 }).gamma_multiply(1.0 - t));
+        let light = if as_ == Use::Tile && app.state.installed(&port.id).is_none() { egui::lerp(if c.dark { 0.72 } else { 0.88 }..=1.0, t) } else { 1.0 };
+        app.art.port(ui.painter(), port, port.art.picture.as_ref(), as_, at, 12, 1.0 + 0.04 * t, light);
+        if !app.art.by_processor {
+            ui.painter().rect_stroke(at, 12, Stroke::new(1.0, c.line.gamma_multiply(0.8)), StrokeKind::Inside);
         }
-        ui.painter().rect_stroke(at, 12, Stroke::new(1.0, c.line.gamma_multiply(0.8)), StrokeKind::Inside);
         line(ui.painter(), pos2(at.left(), at.bottom() + 19.0), at.width(), &port.game, medium(15.0), c.text);
         ui.painter().circle_filled(pos2(at.left() + 4.0, at.bottom() + 40.0), 3.5, colour);
         line(ui.painter(), pos2(at.left() + 15.0, at.bottom() + 40.0), at.width() - 15.0, &says, regular(14.0), c.dim);

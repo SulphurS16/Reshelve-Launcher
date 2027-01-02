@@ -262,7 +262,7 @@ fn header(app: &mut App, ui: &mut Ui, port: &Port, status: &Status, rect: Rect, 
     let c = p();
     let coming = *status == Status::Coming;
     let painter = ui.painter().clone();
-    app.art.port(&painter, port, port.art.picture.as_ref(), Use::Page, picture, 0, 1.0);
+    app.art.port(&painter, port, port.art.picture.as_ref(), Use::Page, picture, 0, 1.0, 1.0);
     // Darker where the words are, and into the page's own ground where the picture ends.
     let night = if c.dark { c.ground } else { Color32::from_rgb(9, 11, 15) };
     let (from, most) = if c.dark && !coming { (0.40, 1.0) } else { (0.45, 0.78) };

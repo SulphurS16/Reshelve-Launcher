@@ -272,7 +272,7 @@ impl App {
             engine,
             state,
             ask: None,
-            art: Art::new(&cc.egui_ctx),
+            art: Art::new(&cc.egui_ctx, chosen.card.as_ref().is_some_and(|c| c.software)),
             devices: Devices::default(),
             screen: Screen::Home,
             taken: None,

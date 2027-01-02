@@ -84,10 +84,13 @@ pub struct Art {
     frame: u64,
     /// The size the pages have had since when.
     rests: (Vec2, f64),
+    /// The window is drawn by the processor, without a graphics card. There a thin line around a picture costs as much as
+    /// the picture, so the small ones do without.
+    pub by_processor: bool,
 }
 
 impl Art {
-    pub fn new(ctx: &Context) -> Art {
+    pub fn new(ctx: &Context, by_processor: bool) -> Art {
         let (ask, jobs) = channel::<Job>();
         let (give, ready) = channel();
         let jobs = Arc::new(Mutex::new(jobs));
@@ -110,7 +113,7 @@ impl Art {
                 }
             });
         }
-        Art { kept: HashMap::new(), grounds: HashMap::new(), ask, ready, frame: 0, rests: (Vec2::ZERO, 0.0) }
+        Art { kept: HashMap::new(), grounds: HashMap::new(), ask, ready, frame: 0, rests: (Vec2::ZERO, 0.0), by_processor }
     }
 
     /// Lets go of every picture. What is shown again comes again.
@@ -171,10 +174,12 @@ impl Art {
         }
     }
 
-    /// A port's picture, or its ground where it has none.
+    /// A port's picture, or its ground where it has none. `light` below 1 is darker. Nothing has to be laid over it for that,
+    /// which would be one layer more.
     #[expect(clippy::too_many_arguments)]
-    pub fn port(&mut self, painter: &Painter, port: &Port, picture: Option<&Picture>, as_: Use, rect: Rect, corners: impl Into<CornerRadius>, zoom: f32) {
+    pub fn port(&mut self, painter: &Painter, port: &Port, picture: Option<&Picture>, as_: Use, rect: Rect, corners: impl Into<CornerRadius>, zoom: f32, light: f32) {
         let corners = corners.into();
+        let tint = Color32::from_gray((255.0 * light).round() as u8);
         match picture {
             Some(p) => {
                 let source = Source::Entry(port.id.clone(), p.file.clone());
@@ -184,7 +189,7 @@ impl Art {
                 match there.or_else(|| self.kept.get(&(source, Use::Small))?.texture.clone()) {
                     Some(t) => {
                         let uv = cover(t.resolution_vec2(), rect.size(), p.focus).scale_from_center(1.0 / zoom);
-                        painter.add(RectShape::filled(rect, corners, Color32::WHITE).with_texture(t.id(), uv));
+                        painter.add(RectShape::filled(rect, corners, tint).with_texture(t.id(), uv));
                     }
                     None => {
                         let [r, g, b] = port.art.ground[1].0;
@@ -195,14 +200,14 @@ impl Art {
             None => {
                 let ground = self.grounds.entry(port.id.clone()).or_insert_with(|| painter.ctx().load_texture(format!("{}/ground", port.id), draw_ground(port), TextureOptions::LINEAR)).clone();
                 let uv = cover(ground.resolution_vec2(), rect.size(), [0.5, 0.5]).scale_from_center(1.0 / zoom);
-                painter.add(RectShape::filled(rect, corners, Color32::WHITE).with_texture(ground.id(), uv));
+                painter.add(RectShape::filled(rect, corners, tint).with_texture(ground.id(), uv));
             }
         }
     }
 
     /// A port's picture very small. Only the part around its point, or nothing could be made out.
     pub fn thumb(&mut self, painter: &Painter, port: &Port, rect: Rect, corners: u8) {
-        let Some(p) = port.art.picture.as_ref() else { return self.port(painter, port, None, Use::Small, rect, corners, 1.0) };
+        let Some(p) = port.art.picture.as_ref() else { return self.port(painter, port, None, Use::Small, rect, corners, 1.0, 1.0) };
         match self.get(painter.ctx(), &Source::Entry(port.id.clone(), p.file.clone()), Some(port), rect.size() / PART, Use::Small) {
             Some(t) => {
                 let uv = small_part(t.resolution_vec2(), rect.size(), p);

@@ -203,7 +203,7 @@ fn latest(app: &mut App, ui: &mut Ui, port: &Port, status: &Status, picture: Rec
         app.choose(&port.id);
     }
     let painter = ui.painter().clone();
-    app.art.port(&painter, port, port.art.picture.as_ref(), Use::Large, picture, 0, 1.0);
+    app.art.port(&painter, port, port.art.picture.as_ref(), Use::Large, picture, 0, 1.0, 1.0);
     let night = if c.dark { c.ground } else { Color32::from_rgb(9, 11, 15) };
     let most = if c.dark { 1.0 } else { 0.8 };
     shade(&painter, picture, night, |u, v| {
@@ -252,18 +252,11 @@ fn about(app: &App, port: &Port) -> String {
 
 /// The ports with something new, those with an update waiting first and then the newest.
 fn whats_new(app: &App, most: usize) -> Vec<Port> {
-    let mut all: Vec<(bool, Reverse<Option<String>>, Port)> = app
-        .engine
-        .ports()
-        .iter()
-        .filter_map(|p| {
-            let r = app.state.remotes.get(&p.id)?;
-            let told = !news::lines(&r.changes).is_empty() && app.status(p) != Status::Coming;
-            told.then(|| (app.state.newer(&p.id).is_none(), Reverse(r.published.clone()), p.clone()))
-        })
-        .collect();
-    all.sort_by(|a, b| (a.0, &a.1).cmp(&(b.0, &b.1)));
-    all.into_iter().take(most).map(|(_, _, p)| p).collect()
+    let release = |p: &&Port| app.state.remotes.get(&p.id).filter(|_| app.status(p) != Status::Coming);
+    let mut all: Vec<&Port> = app.engine.ports().iter().filter(|p| release(p).is_some()).collect();
+    all.sort_by_cached_key(|p| (app.state.newer(&p.id).is_none(), Reverse(release(p).and_then(|r| r.published.clone()))));
+    // Of many games only those that are shown are read and copied.
+    all.into_iter().filter(|p| release(p).is_some_and(|r| !news::lines(&r.changes).is_empty())).take(most).cloned().collect()
 }
 
 /// What is new in one of them, in a line. All of it is a press away.

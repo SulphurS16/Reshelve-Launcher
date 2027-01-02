@@ -1,4 +1,4 @@
-# The launcher in every language it has, for words that don't fit or can't be read: a game's page, its settings,
+# The launcher in every language it has, for words that don't fit or can't be read: all games, a game's page, its settings,
 # its saves, a dialog and the launcher's own settings. The names here are the English ones.
 #! packages
 #! package regaliant home/Games/Regaliant
@@ -27,6 +27,13 @@
 #! each zh-CN | 简体中文
 size 1200 1000
 wait "Demon's Souls, Ready" 20
+click "All Games"
+wait "Search"
+shot all
+size 760 560
+sleep 500
+shot all-small
+size 1200 1000
 click "Demon's Souls, Ready"
 sleep 2500
 shot overview

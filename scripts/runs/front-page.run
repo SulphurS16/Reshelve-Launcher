@@ -8,7 +8,7 @@
 #! write roaming/Regaliant/game.txt | {first regaliant-game.txt}
 #! write roaming/ISS/settings.ini | [game]\nfolder = {first iss-game.txt}
 #! write roaming/IFL/settings.ini | [game]\nfolder = {first ifl-game.txt}
-#! write roaming/{id}/play-time.toml | games.regaliant = [{ start = {ago 400000}, seconds = 12600 }, { start = {ago 180000}, seconds = 21600 }, { start = {ago 20000}, seconds = 9300 }]\ngames.iss = [{ start = {ago 500000}, seconds = 8200 }]
+#! write roaming/{id}/play-time.toml | games.regaliant = [{ start = {ago 400000}, seconds = 12600 }, { start = {ago 180000}, seconds = 21600 }, { start = {ago 20000}, seconds = 9300 }]\ngames.sotc = [{ start = {ago 120000}, seconds = 9400 }]\ngames.iss = [{ start = {ago 300000}, seconds = 8200 }]\ngames.tlg = [{ start = {ago 400000}, seconds = 7100 }]\ngames.ifl = [{ start = {ago 500000}, seconds = 5200 }]
 size 1600 1000
 wait "Demon's Souls, Ready" 20
 wait "What's New*" 20

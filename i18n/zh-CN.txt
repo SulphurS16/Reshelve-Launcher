@@ -195,8 +195,12 @@ The brightness of white in HDR.	调整 HDR 画面中白色的亮度。
 Match Desktop	与桌面相同
 Only used with HDR.	仅在开启 HDR 时可用。
 Original (PS4)	原版（PS4）
+Original (PS4 Pro)	原版（PS4 Pro）
+LOD distance of objects. Higher reduces pop-in but costs FPS.	物体的 LOD 距离。数值越高，物体突然出现 (pop-in) 越少，但 FPS 会降低。
 Foliage Distance	植被距离
-How far away grass and plants are drawn.	草和植物的显示距离。
+LOD distance of grass and plants. Higher reduces pop-in but costs FPS.	草和植物的 LOD 距离。数值越高，突然出现 (pop-in) 越少，但 FPS 会降低。
+Foliage Shadows	植被阴影
+How far away plants cast shadows.	调整植物阴影的显示距离。
 Ray-Traced Shadows	Ray Tracing 阴影
 More realistic shadows from the sun. Needs a fast graphics card.	让阳光投下的阴影更真实。需要高性能显卡。
 This graphics card has no ray tracing.	这张显卡不支持 Ray Tracing。
@@ -211,6 +215,8 @@ How loud the game is.	调整游戏的音量。
 Centered	居中
 Cutscene Bars	过场动画黑边
 Black bars in cutscenes. Automatic hides them on an ultrawide screen.	过场动画的黑边。自动会在超宽屏上隐藏。
+Auto-Center Camera	镜头自动回正
+Turns the camera back behind you while you move.	移动时将镜头转回角色身后。
 Vibration	振动
 How strongly the controller vibrates.	控制器振动的强度。
 Stick Dead Zone	摇杆死区
@@ -286,6 +292,9 @@ Everywhere	全场景
 Lens Flares	镜头光晕
 Reflections of bright lights in the lens.	强光射入镜头时产生的光斑。
 Surround	环绕声
+Left Stick Dead Zone	左摇杆死区
+How far the stick has to move before the game reacts.	摇杆要推多远，游戏才会反应。
+Right Stick Dead Zone	右摇杆死区
 Main Attack	主要攻击
 Zoom	瞄准
 Heavy Attack	重攻击
@@ -486,7 +495,9 @@ The download is damaged. Nothing was changed.	下载的文件已损坏，未做�
 The files can't be written there.	无法将文件写入该位置。
 Close the game first.	请先关闭游戏。
 {} isn't in that folder.	该文件夹中没有 {}。
+{} is missing. Install it again.	缺少 {}。请重新安装。
 There are no saves.	没有存档。
+The folder {} isn't there. Connect its drive, or choose another one in the launcher.	找不到文件夹 {}。请连接其驱动器，或在启动器中选择其他文件夹。
 Close Steam first.	请先关闭 Steam。
 The backups' second copy can't be made.	无法创建第二份副本。
 That folder can't be used. Choose another one.	无法使用该文件夹，请选择其他文件夹。
@@ -505,8 +516,8 @@ Discord	Discord
 Report a Bug	报告问题
 Liked it? Star it on GitHub	喜欢吗？在 GitHub 上点个星吧
 Choose Game Folder	选择游戏文件夹
-Logs	日志
 Open Logs	查看日志
+There are no logs yet.	还没有日志。
 Steam Shortcut	Steam 快捷方式
 Prepared	已就绪
 Archive	压缩包
@@ -516,6 +527,11 @@ Make an archive of the game? It needs about {}, and the folder stays as it is.	�
 Start	开始
 Making the archive, {} %	正在制作压缩包，{}%
 The archive is ready, {} instead of {}. Play from it from now on?	压缩包已完成，从 {2} 减少到 {1}。以后从它启动游戏吗？
+The game's files in a folder again, for mods for example.	把遊戲檔案還原成資料夾，例如用於模組。
+Unpack...	解壓縮...
+Unpack the game? It needs about {}, and the .zar file stays as it is.	要解壓縮遊戲嗎？約需 {}，.zar 檔案保持不變。
+Unpacking the game, {} %	正在解壓縮遊戲，{} %
+The folder is ready. Play from it from now on?	資料夾已完成。今後改用它來遊玩嗎？
 Yes	是
 No	否
 Shaders and Logs	Shader 和日志

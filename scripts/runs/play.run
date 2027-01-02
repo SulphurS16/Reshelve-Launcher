@@ -35,13 +35,10 @@ gone "Running" 12
 gone "Close the game to change these."
 # An error, said in the player's words, with the way to the logs.
 append "home/Games/Testport/end.txt" "7"
-append "local/Testport/logs/20261219-100000/port.log" "x"
+append "local/Testport/logs/20261219-100000/port.log" "an older one"
 click "Play"
 wait "Your PC ran out of memory. Close other programs and try again." 12
 shot stopped
-click "Open Logs"
-file "local/{id}/launcher.log" "open "
-file "local/{id}/launcher.log" "20261219-100000"
 click "Close"
 gone "Your PC ran out of memory. Close other programs and try again."
 click "More"

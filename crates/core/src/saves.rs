@@ -14,12 +14,13 @@ use launcher_platform::{Places, plain};
 use zip::write::SimpleFileOptions;
 use zip::{ZipArchive, ZipWriter};
 
-use crate::catalog::{Import, OwnBackups, Port, Saves};
+use crate::catalog::{Import, OwnBackups, Port, Saves, SavesSetting};
 use crate::files::{below as files_in, beside};
 use crate::install::Where;
 use crate::package::belongs;
-use crate::sfo;
+use crate::{noted, sfo};
 use crate::swap::{remove_folder, rename};
+use crate::version::Version;
 
 /// What made a backup.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -177,7 +178,16 @@ pub fn list(port: &Port, places: &Places, at: &Where, chosen: Option<&Path>) -> 
     }
     if let Some(o) = &s.own_backups {
         let saves = folder(s, at);
-        all.extend(ports_own(s, o, &saves, if o.at_home { &at.player } else { saves.parent().unwrap_or(&at.player) }));
+        // Beside each folder they ever were in, as far as that is known.
+        let mut around = vec![at.player.clone()];
+        if !o.at_home {
+            let noted = port.keeps().and_then(|k| k.saves_setting.as_ref()).and_then(|w| w.noted.as_ref());
+            let before = noted.map(|n| noted::before(n, &at.player, &at.player.join(&s.folder))).unwrap_or_default();
+            around.extend(std::iter::once(&saves).chain(before.iter().map(|(_, f)| f)).filter_map(|f| f.parent().map(Path::to_path_buf)));
+            around.sort_by_key(|f| plain(f));
+            around.dedup_by_key(|f| plain(f));
+        }
+        all.extend(around.iter().flat_map(|root| ports_own(s, o, &saves, root)));
     }
     all.sort_by_key(|b| std::cmp::Reverse(b.at));
     all
@@ -587,14 +597,14 @@ pub fn remove(port: &Port, at: &Where) {
     // What is empty after it goes as well, where it isn't a folder of the player's.
     let mut folders = vec![saves.join("1")];
     if let (Some(o), Some(around)) = (s.own_backups.as_ref().filter(|o| !o.at_home), saves.parent()) {
-        let theirs = |p: &Path| s.import.as_ref().is_none_or(|i| i.saves.is_empty() || p.file_name().is_some_and(|n| belongs(&i.saves, &n.to_string_lossy())));
+        let named = |p: &Path, i: &Import| p.strip_prefix(around).is_ok_and(|p| p.components().any(|c| belongs(&i.saves, &c.as_os_str().to_string_lossy())));
+        let theirs = |p: &Path| s.import.as_ref().is_none_or(|i| i.saves.is_empty() || named(p, i));
         for (p, _) in ports_own(s, o, &saves, around).into_iter().filter_map(|b| if let Kept::Own(k) = b.kept { Some(k) } else { None }).flatten().filter(|(p, _)| theirs(p)) {
             folders.extend(p.ancestors().skip(1).take_while(|a| *a != around).map(Path::to_path_buf));
             all.push(p);
         }
     }
     let own = port.keeps().and_then(|k| k.saves_setting.as_ref()).map(|w| w.own.as_str());
-    let named = |f: &Path, n: &str| f.file_name().is_some_and(|f| f.eq_ignore_ascii_case(n));
     folders.extend(saves.ancestors().take(2).filter(|f| named(f, &s.folder) || own.is_some_and(|o| named(f, o))).map(Path::to_path_buf));
     for p in all {
         let gone = if p.is_dir() { remove_folder(&p) } else { crate::swap::remove_file(&p) };
@@ -608,52 +618,100 @@ pub fn remove(port: &Port, at: &Where) {
     }
 }
 
+fn named(f: &Path, n: &str) -> bool {
+    f.file_name().is_some_and(|f| f.eq_ignore_ascii_case(n))
+}
+
+/// The folder the saves get when the player chooses one, and what the port's setting says then. It is one of their own
+/// in there, so they never lie among other things, unless the folder is theirs already, by its name or by what is in
+/// it.
+fn place(s: &Saves, w: &SavesSetting, chosen: &Path) -> (PathBuf, String) {
+    let holds = |f: &Path| !ours(s, f).is_empty();
+    let inside = |f: &Path| w.within(&f.to_string_lossy());
+    let around = if named(chosen, &w.own) { chosen.to_path_buf() } else { chosen.join(&w.own) };
+    if let Some(n) = &w.noted {
+        // Any folder can be the saves' own there, and one in them means them.
+        let near = [chosen.to_path_buf(), inside(chosen), inside(&around), around.clone()];
+        let above = || chosen.ancestors().skip(1).take(3).find(|f| ours(s, f).iter().any(|o| plain(chosen).starts_with(plain(&f.join(o))) || plain(&f.join(o)).starts_with(plain(chosen))));
+        let found = near.into_iter().find(|f| holds(f)).or_else(|| above().map(Path::to_path_buf));
+        return (found.unwrap_or_else(|| inside(&around)), n.word.clone());
+    }
+    let theirs = if holds(&inside(chosen)) {
+        chosen.to_path_buf()
+    } else {
+        // The very folder with the saves, where that is one the port makes in the folder it is told.
+        chosen.parent().filter(|up| holds(chosen) && plain(&inside(up)) == plain(chosen)).map_or(around, Path::to_path_buf)
+    };
+    (inside(&theirs), theirs.to_string_lossy().into_owned())
+}
+
+/// The folder the saves are in, if that is one of the player's own which the port in this version doesn't know of.
+pub fn unknown_to(port: &Port, at: &Where, version: &Version) -> Option<PathBuf> {
+    let setting = |p: &Port| p.keeps().and_then(|k| k.saves_setting.clone());
+    let w = setting(port).filter(|_| setting(&port.as_of(version)).is_none())?;
+    let n = w.noted.as_ref()?;
+    at.saves.clone().filter(|_| crate::pc_settings::one(port, &at.player, &w.key).is_some_and(|v| v == n.word))
+}
+
+/// Whether a folder is no place for saves: the port's own ones, which come and go with it, and a game's, which nobody
+/// changes.
+fn no_place(at: &Where, port_folder: &Path, to: &Path) -> bool {
+    let to_plain = plain(to);
+    let ports = [&at.player, &at.cache, port_folder].into_iter().any(|f| to_plain.starts_with(plain(f)));
+    ports || to.ancestors().any(|f| f.join("eboot.bin").is_file() || f.join("sce_sys").is_dir())
+}
+
 /// Keeps the saves in another folder from now on, or in the usual one again. Those there are go along, and also
 /// stay where they were. Where that folder has some already, the ones played last count, and the others are in a
-/// backup.
+/// backup. Only once all of that is done the port is told, so whatever goes wrong before leaves everything as it was.
 pub fn move_to(port: &Port, places: &Places, at: &Where, port_folder: &Path, chosen: Option<&Path>) -> io::Result<()> {
     let (s, w) = port.saves.as_ref().zip(port.keeps().and_then(|k| k.saves_setting.as_ref())).ok_or(io::ErrorKind::NotFound)?;
     let usual = at.player.join(&s.folder);
-    let value = match chosen.filter(|p| plain(p) != plain(&usual)) {
-        None => w.usual.clone(),
-        // The port's own folders are no place for a folder in them.
-        Some(p) if plain(p).starts_with(plain(&at.player)) => return Err(io::ErrorKind::InvalidInput.into()),
-        Some(p) => {
-            // Into a folder of their own, unless this one is theirs already, by its name or by what is in it.
-            let theirs = p.file_name().is_some_and(|f| f.eq_ignore_ascii_case(&w.own)) || !ours(s, &w.within(&p.to_string_lossy())).is_empty();
-            (if theirs { p.to_path_buf() } else { p.join(&w.own) }).to_string_lossy().into_owned()
-        }
-    };
-    let from = folder(s, at);
+    let chosen = chosen.map(|p| place(s, w, p)).filter(|(p, _)| plain(p) != plain(&usual));
+    if chosen.as_ref().is_some_and(|(p, _)| no_place(at, port_folder, p)) {
+        return Err(io::ErrorKind::InvalidInput.into());
+    }
     let file = at.player.join(port.settings.as_ref().map(|p| &p.file).ok_or(io::ErrorKind::NotFound)?);
-    let before = crate::pc_settings::one(port, &at.player, &w.key).unwrap_or_else(|| w.usual.clone());
-    crate::pc_settings::put(port, &file, &[(w.key.as_str(), value.as_str())])?;
-    let now = crate::install::places_of(port, places, port_folder).ok_or(io::ErrorKind::NotFound)?;
-    let to = folder(s, &now);
-    let go = || {
-        std::fs::create_dir_all(&to)?;
-        let (have, there) = (listed(s, at, &from), listed(s, &now, &to));
-        if plain(&to) == plain(&from) || have.is_empty() || !there.is_empty() && newest(&there) >= newest(&have) {
-            return Ok(());
-        }
-        if !there.is_empty() {
-            back_up(port, places, &now, Why::BeforeImport)?;
-        }
-        let new = near(&to, NEW);
-        remove_folder(&new)?;
-        for (n, f) in have {
-            let to = new.join(n);
-            std::fs::create_dir_all(to.parent().unwrap_or(&new))?;
-            std::fs::copy(f, to)?;
-        }
-        put(s, &now, &new, &to, &near(&to, OLD))?;
-        done_with(&to);
-        Ok(())
+    let now = Where { saves: chosen.as_ref().map(|(p, _)| p.clone()), ..at.clone() };
+    let (from, to) = (folder(s, at), folder(s, &now));
+    let undo = match (&w.noted, &now.saves) {
+        (Some(n), Some(to)) => Some(noted::choose(n, &at.player, to)?),
+        _ => None,
     };
-    go().inspect_err(|_: &io::Error| {
+    let along = bring(port, places, s, at, &now).inspect_err(|_| {
         _ = remove_folder(&near(&to, NEW));
-        _ = crate::pc_settings::put(port, &file, &[(w.key.as_str(), before.as_str())]);
-    })
+        if let Some(undo) = undo {
+            undo();
+        }
+    })?;
+    if w.noted.is_some() {
+        noted::moved(port, at, &from, &to, along)?;
+    }
+    let value = chosen.map_or_else(|| w.usual.clone(), |(_, v)| v);
+    crate::pc_settings::put(port, &file, &[(w.key.as_str(), value.as_str())])
+}
+
+/// Has the saves in the folder of `now` too, unless it has some already that were played later. Whether they went there.
+fn bring(port: &Port, places: &Places, s: &Saves, at: &Where, now: &Where) -> io::Result<bool> {
+    let (from, to) = (folder(s, at), folder(s, now));
+    std::fs::create_dir_all(&to)?;
+    let (have, there) = (listed(s, at, &from), listed(s, now, &to));
+    if plain(&to) == plain(&from) || have.is_empty() || !there.is_empty() && newest(&there) >= newest(&have) {
+        return Ok(false);
+    }
+    if !there.is_empty() {
+        back_up(port, places, now, Why::BeforeImport)?;
+    }
+    let new = near(&to, NEW);
+    remove_folder(&new)?;
+    for (n, f) in have {
+        let to = new.join(n);
+        std::fs::create_dir_all(to.parent().unwrap_or(&new))?;
+        std::fs::copy(f, to)?;
+    }
+    put(s, now, &new, &to, &near(&to, OLD))?;
+    done_with(&to);
+    Ok(true)
 }
 
 #[cfg(test)]
@@ -873,6 +931,72 @@ mod tests {
         assert_eq!(move_to(&port, &places, &docs, &home, Some(&usual.player.join("logs"))).unwrap_err().kind(), io::ErrorKind::InvalidInput);
         assert_eq!(now().saves, docs.saves);
         assert_eq!(std::fs::read_to_string(root.join("docs/letter.txt")).unwrap(), "mine");
+        std::fs::remove_dir_all(&root).unwrap();
+    }
+
+    /// Regaliant's own way, whose files the port has to understand. What it says of them was seen with its program.
+    #[test]
+    fn a_noted_folder_is_known_to_the_port() {
+        let root = std::env::temp_dir().join(format!("launcher-noted-{}", std::process::id()));
+        _ = std::fs::remove_dir_all(&root);
+        let (places, now) = (Places::test("Name", &root), port("regaliant").as_of(&"0.3.4".parse().unwrap()));
+        let (home, s) = (places.home.join("port"), now.saves.clone().unwrap());
+        let at = || crate::install::places_of(&now, &places, &home).unwrap();
+        let player = at().player;
+        let read = |p: PathBuf| std::fs::read_to_string(p).unwrap_or_default();
+        let said = |n: &str| read(player.join(n));
+        let save = "1/PPSA01341/SAVEDATA0PlayerProfile0/USR-DATA";
+        let write = |folder: &Path, text: &str, hours: u64| {
+            put(folder, &[(save, text)]);
+            let when = std::time::UNIX_EPOCH + std::time::Duration::from_secs(1_790_000_000 + hours * 3600);
+            File::options().write(true).open(folder.join(save)).unwrap().set_modified(when).unwrap();
+        };
+        let usual = player.join("saves");
+        write(&usual, "one", 1);
+        put(&player, &[("save-backups/1/PPSA01341/SAVEDATA0PlayerProfile0/20261216-080132/USR-DATA", "kept")]);
+        // To another drive, where they get a folder of their own.
+        let drive = root.join("drive");
+        move_to(&now, &places, &at(), &home, Some(&drive)).unwrap();
+        let there = drive.join("Demon's Souls").join("saves");
+        assert_eq!((at().saves, read(there.join(save)).as_str(), read(usual.join(save)).as_str()), (Some(there.clone()), "one", "one"));
+        assert!(said("pcsettings.txt").contains("Setting_PC_SaveFolder = 3"));
+        assert_eq!((said("own-save-folder.txt"), said("save-folder.txt")), (format!("{}\n", there.display()), format!("{}\n", there.display())));
+        let left = said("save-folders.txt");
+        let (what, before) = left.trim_end().split_once('\t').unwrap();
+        assert_eq!((what.len(), before), (64, usual.to_string_lossy().as_ref()));
+        // The port's backups are found where they were made.
+        assert!(list(&now, &places, &at(), None).iter().any(|b| b.why == Why::ByGame));
+        // Played on there and back again. The port goes on with the newer ones, and knows the others for what it left.
+        write(&there, "two", 9);
+        move_to(&now, &places, &at(), &home, None).unwrap();
+        assert_eq!((at().saves, read(usual.join(save)).as_str()), (None, "two"));
+        assert!(said("pcsettings.txt").contains("Setting_PC_SaveFolder = 0") && said("save-folders.txt").lines().all(|l| l.split('\t').next().unwrap().len() == 64));
+        // Somebody points into a folder that holds such saves already, or at the very folder of a save.
+        write(&root.join("cloud/old saves"), "from the laptop", 30);
+        for chosen in ["cloud/old saves", "cloud/old saves/1/PPSA01341", "cloud/old saves/1/PPSA01341/SAVEDATA0PlayerProfile0"] {
+            move_to(&now, &places, &at(), &home, Some(&root.join(chosen))).unwrap();
+            assert_eq!((at().saves, read(root.join("cloud/old saves").join(save)).as_str()), (Some(root.join("cloud/old saves")), "from the laptop"), "{chosen}");
+        }
+        // Those weren't the ones of before, so nothing left behind is an older state of them.
+        assert!(said("save-folders.txt").lines().all(|l| l.starts_with('\t')), "{}", said("save-folders.txt"));
+        // A version that only knows the setting's own three folders can't have them there.
+        let old = |v: &str| unknown_to(&now, &at(), &v.parse().unwrap());
+        assert_eq!((old("0.3.2"), old("0.3.3")), (Some(root.join("cloud/old saves")), None));
+        // Not into a game, the port or its things.
+        put(&root.join("game"), &[("eboot.bin", "x")]);
+        for bad in [root.join("game/saves here"), home.join("x"), player.join("logs")] {
+            assert_eq!(move_to(&now, &places, &at(), &home, Some(&bad)).unwrap_err().kind(), io::ErrorKind::InvalidInput);
+            assert!(!root.join("game/saves here").exists());
+        }
+        // A portable copy that was moved has its saves with it, whatever its note says.
+        put(&home, &[("portable.txt", ""), ("user/save-folder.txt", r"D:\before\user\saves"), ("user/saves/x", "")]);
+        assert_eq!(at().saves, None);
+        // An uninstall takes the saves and nothing else.
+        put(&drive, &[("Demon's Souls/mine.txt", "mine"), ("Demon's Souls/saves/holiday.txt", "mine")]);
+        write(&there, "x", 1);
+        remove(&now, &Where { saves: Some(there.clone()), ..at() });
+        assert!(!there.join("1").exists() && there.join("holiday.txt").is_file() && drive.join("Demon's Souls/mine.txt").is_file());
+        assert_eq!(folder(&s, &at()), at().player.join("saves"));
         std::fs::remove_dir_all(&root).unwrap();
     }
 

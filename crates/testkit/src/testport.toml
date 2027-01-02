@@ -21,6 +21,7 @@ own = ["PROGRAM", "README.txt", "parts/a.bin", "parts/b.bin", "parts/old.bin", "
 player = "{roaming}/Testport"
 cache = "{local}/Testport"
 logs = "logs"
+log = "{stamp}/port.log"
 portable = { file = "portable.txt", folder = "{folder}/user" }
 settings = ["settings.txt", "keys.txt"]
 saves = ["saves"]

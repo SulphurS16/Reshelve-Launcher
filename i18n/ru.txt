@@ -195,8 +195,12 @@ The brightness of white in HDR.	Задаёт яркость белого в HDR.
 Match Desktop	Как на рабочем столе
 Only used with HDR.	Работает только с HDR.
 Original (PS4)	Как на PS4
+Original (PS4 Pro)	Как на PS4 Pro
+LOD distance of objects. Higher reduces pop-in but costs FPS.	Дальность LOD объектов. Чем она больше, тем меньше pop-in, но и FPS ниже.
 Foliage Distance	Дальность растительности
-How far away grass and plants are drawn.	На каком расстоянии видны трава и растения.
+LOD distance of grass and plants. Higher reduces pop-in but costs FPS.	Дальность LOD травы и растений. Чем она больше, тем меньше pop-in, но и FPS ниже.
+Foliage Shadows	Тени растительности
+How far away plants cast shadows.	Определяет, как далеко видны тени растений.
 Ray-Traced Shadows	Тени с Ray Tracing
 More realistic shadows from the sun. Needs a fast graphics card.	Более реалистичные тени от солнца. Нужна мощная видеокарта.
 This graphics card has no ray tracing.	Эта видеокарта не поддерживает Ray Tracing.
@@ -211,6 +215,8 @@ How loud the game is.	Общая громкость игры.
 Centered	По центру
 Cutscene Bars	Полосы в роликах
 Black bars in cutscenes. Automatic hides them on an ultrawide screen.	Чёрные полосы в роликах. Автоматически скрывает их на Ultrawide-мониторе.
+Auto-Center Camera	Автоцентрирование камеры
+Turns the camera back behind you while you move.	Возвращает камеру за спину героя во время движения.
 Vibration	Вибрация
 How strongly the controller vibrates.	Сила вибрации контроллера.
 Stick Dead Zone	Мёртвая зона джойстиков
@@ -286,6 +292,9 @@ Everywhere	Везде
 Lens Flares	Блики объектива
 Reflections of bright lights in the lens.	Отражения ярких огней в объективе камеры.
 Surround	Объёмный звук
+Left Stick Dead Zone	Мёртвая зона левого джойстика
+How far the stick has to move before the game reacts.	Насколько нужно отклонить джойстик, чтобы игра отреагировала.
+Right Stick Dead Zone	Мёртвая зона правого джойстика
 Main Attack	Основная атака
 Zoom	Масштаб
 Heavy Attack	Мощная атака
@@ -486,7 +495,9 @@ The download is damaged. Nothing was changed.	Скачанный файл пов
 The files can't be written there.	Не удаётся записать туда файлы.
 Close the game first.	Сначала закройте игру.
 {} isn't in that folder.	В этой папке нет {}.
+{} is missing. Install it again.	Нет файла {}. Установите заново.
 There are no saves.	Сохранений нет.
+The folder {} isn't there. Connect its drive, or choose another one in the launcher.	Папки {} нет. Подключите ее диск или выберите другую в лаунчере.
 Close Steam first.	Сначала закройте Steam.
 The backups' second copy can't be made.	Не удаётся создать вторую копию.
 That folder can't be used. Choose another one.	Эту папку нельзя использовать. Выберите другую.
@@ -505,8 +516,8 @@ Discord	Discord
 Report a Bug	Сообщить об ошибке
 Liked it? Star it on GitHub	Понравилось? Поставьте звезду на GitHub
 Choose Game Folder	Выбрать папку игры
-Logs	Логи
 Open Logs	Открыть логи
+There are no logs yet.	Логов пока нет.
 Steam Shortcut	Ярлык в Steam
 Prepared	Готовы
 Archive	Архив
@@ -516,6 +527,11 @@ Make an archive of the game? It needs about {}, and the folder stays as it is.	�
 Start	Начать
 Making the archive, {} %	Создание архива, {} %
 The archive is ready, {} instead of {}. Play from it from now on?	Архив готов, {} вместо {}. Играть теперь из него?
+The game's files in a folder again, for mods for example.	Файлы игры снова в папке, например для модов.
+Unpack...	Распаковать...
+Unpack the game? It needs about {}, and the .zar file stays as it is.	Распаковать игру? Нужно около {}, а файл .zar останется как есть.
+Unpacking the game, {} %	Распаковка игры, {} %
+The folder is ready. Play from it from now on?	Папка готова. Играть теперь из нее?
 Yes	Да
 No	Нет
 Shaders and Logs	Shaders и логи

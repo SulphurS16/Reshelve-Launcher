@@ -90,6 +90,13 @@ fn second_copy(app: &mut App, ui: &mut Ui, port: &Port) {
     });
 }
 
+/// Asks for another folder for the saves, which go along.
+pub fn choose(app: &mut App, port: &Port) {
+    let now = app.state.known.get(&port.id).and_then(|k| k.at.as_ref()).and_then(|a| a.saves.clone());
+    let (id, from) = (port.id.clone(), now.unwrap_or_else(|| app.places.documents.clone()));
+    crate::dialogs::folder(app, &from, move |app, to| app.engine.move_saves(&id, Some(to)));
+}
+
 /// Where the saves are kept, for ports that can keep them elsewhere.
 fn folder(app: &mut App, ui: &mut Ui, port: &Port, known: &Known, off: bool) {
     if port.keeps().is_none_or(|k| k.saves_setting.is_none()) {
@@ -100,8 +107,7 @@ fn folder(app: &mut App, ui: &mut Ui, port: &Port, known: &Known, off: bool) {
     row_of(ui, Said { name: &tr("save-folder"), below: &below, hint: &tr("save-folder-hint"), ..Said::default() }, 66.0, |ui| {
         ui.add_enabled_ui(!off, |ui| {
             if Button::new(&tr("change"), Kind::Plain).icon(icons::FOLDER_OPEN).show(ui).clicked() {
-                let (id, from) = (port.id.clone(), moved.unwrap_or(&app.places.documents).clone());
-                crate::dialogs::folder(app, &from, move |app, to| app.engine.move_saves(&id, Some(to)));
+                choose(app, port);
             }
             if moved.is_some() && Button::new(&tr("default"), Kind::Quiet).show(ui).clicked() {
                 app.engine.move_saves(&port.id, None);

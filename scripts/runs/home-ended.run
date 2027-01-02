@@ -16,7 +16,7 @@ chosen "Home"
 never "Overview"
 append "home/Games/Testport/end.txt" "3"
 click "Play"
-wait "Open Logs" 20
+wait "The game stopped because of an error*" 20
 expect "Overview"
 chosen "Test Game, The game stopped*"
 shot ended

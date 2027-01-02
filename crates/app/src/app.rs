@@ -8,6 +8,7 @@ use std::sync::mpsc::{Receiver, channel};
 use std::time::{Duration, Instant};
 
 use egui::{Context, Key, PointerButton, Ui, ViewportCommand};
+use launcher_core::archive;
 use launcher_core::catalog::Port;
 use launcher_core::discord::{self, Discord, Showing};
 use launcher_core::engine::{Engine, State, Test};
@@ -76,13 +77,14 @@ pub enum Ask {
     Number { id: String, row: String },
     /// Another key for a control. The frame it was asked in, whose key press isn't the answer.
     Key { id: String, control: usize, slot: Option<usize>, since: u64 },
-    /// An archive of the game, in this folder.
+    /// An archive of the game, in this folder, or a folder of its archive.
     Pack { id: String, into: PathBuf },
+    Unpack { id: String, into: PathBuf },
     /// Everything the launcher put on this PC.
     RemoveEverything { with_saves: bool },
     /// The launcher's own next version, with what is new in it.
     OwnUpdate,
-    /// The archive is made, with its size and the folder's.
+    /// The archive is made, or the folder, with its size and the other one's.
     PlayFrom { id: String, file: PathBuf, now: u64, before: u64 },
     TrophyKey { id: String },
 }
@@ -159,8 +161,8 @@ pub struct App {
     wanted: Option<String>,
     /// The game whose port was asked last what this PC can do.
     looked: Option<String>,
-    /// Short words that something went well, and since when the first one is there.
-    notices: VecDeque<String>,
+    /// Short words, most of them that something went well, and since when the first one is there.
+    notices: VecDeque<(String, bool)>,
     since: f64,
     said: u64,
     /// Whether a game runs that was started here, and whether the window was in front.
@@ -504,6 +506,14 @@ impl App {
         out
     }
 
+    /// Says a few words at the bottom of the window, which go by themselves. `well`: something went well.
+    pub fn say(&mut self, ctx: &Context, text: String, well: bool) {
+        if self.notices.is_empty() {
+            self.since = ctx.input(|i| i.time);
+        }
+        self.notices.push_back((text, well));
+    }
+
     pub fn save_settings(&self) {
         self.settings.save(&self.places);
     }
@@ -524,7 +534,11 @@ impl App {
 
     /// Asks where a port should go, with the usual place filled in.
     pub fn ask_install(&mut self, port: &Port) {
-        let folder = self.engine.folder_in(port, &self.settings.library(&self.places));
+        // Where it was, if only its program is gone.
+        let folder = match self.state.troubles.get(&port.id) {
+            Some(Trouble::ProgramGone(_, folder)) => folder.clone(),
+            _ => self.engine.folder_in(port, &self.settings.library(&self.places)),
+        };
         self.ask = Some(Ask::Install { id: port.id.clone(), folder });
     }
 
@@ -579,12 +593,15 @@ impl App {
         self.engine.look_into(id);
     }
 
-    /// How many bytes a game's folder has, once they are counted beside the window.
+    /// How many bytes a game's folder has, or would have out of its archive, once they are counted beside the window.
     pub fn game_size(&mut self, folder: &std::path::Path) -> Option<u64> {
         if self.counted.as_ref().is_none_or(|(f, _)| f != folder) {
             let (give, coming) = channel();
             let of = folder.to_path_buf();
-            std::thread::spawn(move || _ = give.send(launcher_core::files::size_of(&of)));
+            std::thread::spawn(move || {
+                let packed = || archive::Archive::open(&of).and_then(|a| a.whole()).unwrap_or_default();
+                _ = give.send(if archive::is_one(&of) { packed() } else { launcher_core::files::size_of(&of) });
+            });
             self.counted = Some((folder.to_path_buf(), Counted::Coming(coming)));
         }
         let (_, c) = self.counted.as_mut()?;
@@ -631,13 +648,10 @@ impl App {
 
     /// What has happened beside the window since the last frame.
     fn news(&mut self, ctx: &Context) {
-        for (n, done) in &self.state.done {
+        for (n, done) in &self.state.clone().done {
             if *n > self.said {
                 self.said = *n;
-                if self.notices.is_empty() {
-                    self.since = ctx.input(|i| i.time);
-                }
-                self.notices.push_back(say::done(done));
+                self.say(ctx, say::done(done), true);
             }
         }
         if let Some((id, safe)) = self.state.ask_first.clone() {
@@ -878,8 +892,8 @@ impl eframe::App for App {
                 launcher_core::platform::give_memory_back();
             });
         }
-        if let Some(text) = self.notices.front()
-            && !widgets::notice(&ctx, text, self.since)
+        if let Some((text, well)) = self.notices.front()
+            && !widgets::notice(&ctx, text, *well, self.since)
         {
             self.notices.pop_front();
             self.since = ctx.input(|i| i.time);
@@ -921,6 +935,7 @@ pub fn status_words(s: &Status) -> String {
         Status::Working(Stage::Preparing(f)) => return percent("preparing", f64::from(*f)),
         Status::Working(Stage::Moving(f)) => return percent("moving", f64::from(*f)),
         Status::Working(Stage::Packing(f)) => return percent("packing", f64::from(*f)),
+        Status::Working(Stage::Spreading(f)) => return percent("unpacking-game", f64::from(*f)),
         Status::Working(Stage::CheckingGame) => "checking-game",
         Status::Working(Stage::Starting) => "starting",
         Status::Working(Stage::Checking) => "checking",
@@ -934,7 +949,7 @@ pub fn status_words(s: &Status) -> String {
 pub fn part(stage: &Stage) -> Option<f32> {
     match stage {
         Stage::Downloading(done, all) | Stage::FetchingDlss(done, all) => Some((*done as f64 / (*all).max(1) as f64) as f32),
-        Stage::Preparing(f) | Stage::Moving(f) | Stage::Packing(f) => Some(*f),
+        Stage::Preparing(f) | Stage::Moving(f) | Stage::Packing(f) | Stage::Spreading(f) => Some(*f),
         _ => None,
     }
 }

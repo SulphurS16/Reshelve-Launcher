@@ -4,6 +4,7 @@
 use std::path::Path;
 
 use egui::Ui;
+use launcher_core::archive;
 use launcher_core::catalog::Port;
 use launcher_core::engine::{Known, Shaders};
 use launcher_core::game_files::Own;
@@ -85,21 +86,22 @@ pub fn more_of_the_game(app: &mut App, ui: &mut Ui, port: &Port, status: &Status
     }
     if let Own::Here(p) = &known.own
         && g.archive
-        && !p.extension().is_some_and(|e| e.eq_ignore_ascii_case("zar"))
     {
-        let packing = matches!(status, Status::Working(Stage::Packing(_)));
-        let below = if packing { status_words(status) } else { String::new() };
-        row_of(ui, Said { name: &tr("archive"), below: &below, hint: &tr("archive-hint"), ..Said::default() }, ROW, |ui| {
-            if packing {
+        let packed = archive::is_one(p);
+        let busy = matches!(status, Status::Working(Stage::Packing(_) | Stage::Spreading(_)));
+        let below = if busy { status_words(status) } else { String::new() };
+        let (hint, word, picture) = if packed { ("unpack-hint", "unpack", icons::FOLDER_OPEN) } else { ("archive-hint", "compress", icons::ARCHIVE) };
+        row_of(ui, Said { name: &tr("archive"), below: &below, hint: &tr(hint), ..Said::default() }, ROW, |ui| {
+            if busy {
                 if Button::new(&tr("stop"), Kind::Plain).show(ui).clicked() {
                     app.engine.cancel(&port.id);
                 }
                 return;
             }
             ui.add_enabled_ui(*status == Status::Ready, |ui| {
-                if Button::new(&tr("compress"), Kind::Plain).icon(icons::ARCHIVE).show(ui).clicked() {
+                if Button::new(&tr(word), Kind::Plain).icon(picture).show(ui).clicked() {
                     let id = port.id.clone();
-                    crate::dialogs::folder(app, p.parent().unwrap_or(p), move |app, into| app.ask = Some(Ask::Pack { id, into }));
+                    crate::dialogs::folder(app, p.parent().unwrap_or(p), move |app, into| app.ask = Some(if packed { Ask::Unpack { id, into } } else { Ask::Pack { id, into } }));
                 }
             });
         });

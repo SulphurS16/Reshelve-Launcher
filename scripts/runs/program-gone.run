@@ -1,0 +1,21 @@
+# An antivirus program took the port's program away, and the rest of it is there. That is said, and it can be got again
+# into the same folder.
+#! github 1.0.0
+#! unzipped 1.0.0 elsewhere/Testport
+#! write roaming/{id}/settings.toml | library-folder = "{places}/elsewhere"
+size 1200 780
+wait "Test Game, Ready" 20
+# It is asked about its shaders at the start, and a program that runs can't be taken away.
+sleep 2500
+remove "elsewhere/Testport/testport.exe"
+restart
+size 1200 780
+wait "Test Game, * is missing. Install it again." 20
+click "Test Game, * is missing. Install it again."
+shot gone
+click "Install"
+wait "Install Test Game"
+expect "*elsewhere/Testport"
+click "Install"
+wait "Test Game, Ready" 30
+gone "* is missing. Install it again."

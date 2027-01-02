@@ -68,6 +68,19 @@ pub fn open_folder(path: &Path) -> std::io::Result<()> {
     open(path.as_os_str())
 }
 
+/// Opens the folder a file is in, with the file marked in it where the system has a way for that.
+pub fn show_file(file: &Path) -> std::io::Result<()> {
+    if cfg!(target_os = "macos") { std::process::Command::new("open").arg("-R").arg(file).spawn().map(drop) } else { open_folder(file.parent().unwrap_or(file)) }
+}
+
+/// Nothing keeps a system other than Windows from noting a program that fails.
+pub fn errors_noted(_command: &mut std::process::Command) {}
+
+/// What the system has written down about a program that failed. Nobody is asked here yet.
+pub fn failed(_process: u32) -> Vec<String> {
+    Vec::new()
+}
+
 pub fn open_url(url: &str) -> std::io::Result<()> {
     open(url.as_ref())
 }

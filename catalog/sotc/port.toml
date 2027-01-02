@@ -32,12 +32,13 @@ leave = [".update"]
 player = "{roaming}/SOTC"
 cache = "{local}/SOTC"
 logs = "logs"
+log = "{stamp}/sotc.log"
 portable = { file = "portable.txt", folder = "{folder}/user" }
 saves-setting = { key = "save_dir", folder = "{path}/saves", own = "Shadow of the Colossus" }
 screenshots = "screenshots"
 settings = ["settings.txt*", "input.txt*", "trophy-key.txt", "no-update-check.txt", "reshelve.txt", "shortcuts.txt"]
 saves = ["saves", "save-backups", "screenshots"]
-caches = ["logs", "runtime", "preparing", "trophies", "upscalers", "nvcache", "native-*", "running.txt", "this-pc.txt", "*-cache.bin", "pipeline-manifest.*"]
+caches = ["logs", "runtime", "preparing", "trophies", "upscalers", "nvcache", "native-*", "running.txt", "card-lost.txt", "this-pc.txt", "*-cache.bin", "pipeline-manifest.*"]
 # Never removed, wherever it lies, and neither is a folder that holds one.
 never = ["eboot.bin", "*.psarc", "*.pkg", "game"]
 
@@ -97,6 +98,7 @@ import = { holds = "USR-DATA", saves = ["SAVEDATA0Shadow*", "CUSA*_SAVEDATA0Shad
 [settings]
 file = "settings.txt"
 first-counts = true
+older = "sotc"
 reset = ["settings.txt", "input.txt"]
 keeps = ["game_dir", "update_dir", "save_dir", "language"]
 
@@ -128,13 +130,14 @@ rows = [
     { label = "Upscaling", key = "upscaling", default = "off", choices = [["off", "Off"], ["dlss", "NVIDIA DLSS"], ["fsr", "AMD FSR"], ["xess", "Intel XeSS"]], needs = { dlss = "dlss", fsr = "fsr", xess = "xess" }, hint = "Raises the FPS by rendering fewer pixels and filling in the rest. Also smooths edges." },
     { label = "Upscaling Quality", key = "upscaling_quality", default = "quality", choices = [["native", "Native AA"], ["quality", "Quality"], ["balanced", "Balanced"], ["performance", "Performance"], ["ultra_performance", "Ultra Performance"]], idle = [{ key = "upscaling", is = ["off"], says = "Only used with Upscaling." }], hint = "Native AA renders at full resolution and looks best. Ultra Performance is fastest." },
     { label = "Render Scale", key = "render_scale", kind = "number", default = "100", offers = [200, 150, 125, 100, 90, 80, 70, 60, 50], unit = " %", named = { 100 = "100 % (Native)", 200 = "200 % (Supersampling)" }, idle = [{ key = "upscaling", not = ["off"], says = "Only used without Upscaling." }], hint = "Higher is sharper, lower is faster." },
-    { label = "Quality Preset", kind = "preset", choices = [["low", "Low"], ["ps4", "Original (PS4)"], ["high", "High"], ["ultra", "Max"]], sets = { low = { detail = "low", shadows = "low", shadow_maps = "1024", foliage = "low", texture_filtering = "2x" }, ps4 = { detail = "ps4", shadows = "ps4", shadow_maps = "1024", foliage = "ps4", texture_filtering = "game" }, high = { detail = "high", shadows = "high", shadow_maps = "2048", foliage = "high", texture_filtering = "8x" }, ultra = { detail = "ultra", shadows = "ultra", shadow_maps = "4096", foliage = "ultra", texture_filtering = "16x" } }, hint = "Sets textures, shadows and detail together." },
+    { label = "Quality Preset", kind = "preset", choices = [["low", "Low"], ["ps4", "Original (PS4)"], ["pro", "Original (PS4 Pro)"], ["high", "High"], ["ultra", "Max"]], later = { "0.1.5" = ["pro"] }, sets = { low = { detail = "low", shadows = "low", shadow_maps = "1024", foliage = "low", foliage_shadows = "ps4", texture_filtering = "2x" }, ps4 = { detail = "ps4", shadows = "ps4", shadow_maps = "1024", foliage = "ps4", foliage_shadows = "ps4", texture_filtering = "game" }, pro = { detail = "ps4", shadows = "ps4", shadow_maps = "1024", foliage = "ps4", foliage_shadows = "pro", texture_filtering = "4x" }, high = { detail = "high", shadows = "high", shadow_maps = "2048", foliage = "high", foliage_shadows = "pro", texture_filtering = "8x" }, ultra = { detail = "ultra", shadows = "ultra", shadow_maps = "4096", foliage = "ultra", foliage_shadows = "pro", texture_filtering = "16x" } }, hint = "Sets textures, shadows and detail together." },
     { label = "Texture Quality", key = "texture_memory", default = "auto", choices = [["auto", "Automatic"], ["1024", "Low"], ["5120", "Original (PS4)"]], hint = "Low uses less VRAM." },
     { label = "Texture Filtering", key = "texture_filtering", default = "game", choices = [["game", "Original (PS4)"], ["2x", "2x"], ["4x", "4x"], ["8x", "8x"], ["16x", "16x"]], hint = "Keeps textures sharp at an angle." },
     { label = "Shadow Quality", key = "shadow_maps", default = "1024", choices = [["1024", "Original (PS4)"], ["2048", "High"], ["4096", "Max"]], hint = "How sharp shadows are." },
     { label = "Shadow Distance", key = "shadows", default = "ps4", choices = [["low", "60 %"], ["ps4", "100 % (Original)"], ["high", "160 %"], ["ultra", "240 %"]], hint = "How far away shadows are drawn." },
-    { label = "Detail Distance", key = "detail", default = "ps4", choices = [["low", "67 %"], ["ps4", "100 % (Original)"], ["high", "133 %"], ["ultra", "200 %"]], hint = "How far away objects keep their detail." },
-    { label = "Foliage Distance", key = "foliage", default = "ps4", choices = [["low", "60 %"], ["ps4", "100 % (Original)"], ["high", "130 %"], ["ultra", "170 %"]], hint = "How far away grass and plants are drawn." },
+    { label = "Detail Distance", key = "detail", default = "ps4", choices = [["low", "67 %"], ["ps4", "100 % (Original)"], ["high", "133 %"], ["ultra", "200 %"], ["300", "300 %"], ["400", "400 %"], ["600", "600 %"], ["800", "800 %"]], later = { "0.1.2" = ["300", "400", "600", "800"] }, hint = "LOD distance of objects. Higher reduces pop-in but costs FPS." },
+    { label = "Foliage Distance", key = "foliage", default = "ps4", choices = [["low", "60 %"], ["ps4", "100 % (Original)"], ["high", "130 %"], ["ultra", "170 %"], ["230", "230 %"], ["300", "300 %"], ["400", "400 %"]], later = { "0.1.2" = ["230", "300", "400"] }, hint = "LOD distance of grass and plants. Higher reduces pop-in but costs FPS." },
+    { label = "Foliage Shadows", since = "0.1.5", key = "foliage_shadows", default = "ps4", choices = [["ps4", "Original (PS4)"], ["pro", "Original (PS4 Pro)"]], hint = "How far away plants cast shadows." },
     { label = "Ray-Traced Shadows", key = "ray_traced_shadows", kind = "switch", default = "off", idle = [{ lacks = "ray-tracing", says = "This graphics card has no ray tracing." }], hint = "More realistic shadows from the sun. Needs a fast graphics card." },
     { label = "Ray-Traced AO", key = "ray_traced_occlusion", kind = "switch", default = "off", idle = [{ lacks = "ray-tracing", says = "This graphics card has no ray tracing." }], hint = "More realistic shading in corners. Needs a fast graphics card." },
     { label = "Field of View", key = "field_of_view", kind = "number", default = "68", offers = [60, 65, 68, 70, 75, 80, 85, 90, 95, 100, 105, 110], named = { 68 = "68 (Original)" }, hint = "How much you see at once." },
@@ -181,6 +184,7 @@ rows = [
     { label = "Vertical Sensitivity", key = "mouse_sensitivity_y", kind = "number", file = "input.txt", default = "same", share = true, choices = [["same", "Same as Above"]], offers = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 175, 200, 250, 300, 400, 500], unit = " %", hint = "How fast the mouse looks up and down." },
     { label = "Invert Mouse X", key = "mouse_invert_x", kind = "switch", default = "off", file = "input.txt", hint = "Moving the mouse right looks left." },
     { label = "Invert Mouse Y", key = "mouse_invert_y", kind = "switch", default = "off", file = "input.txt", hint = "Moving the mouse forward looks down." },
+    { label = "Auto-Center Camera", since = "0.1.2", key = "auto_center_camera", kind = "switch", default = "on", hint = "Turns the camera back behind you while you move." },
     { label = "Button Prompts", key = "button_prompts", default = "auto", choices = [["auto", "Automatic"], ["keyboard", "Keyboard & Mouse"], ["xbox", "Xbox"], ["playstation", "PlayStation"]], hint = "The buttons the game shows. Automatic follows what you play with." },
     { label = "Vibration", key = "vibration", kind = "number", file = "input.txt", default = "100", offers = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100], unit = " %", named = { 0 = "Off" }, hint = "How strongly the controller vibrates." },
     { label = "Stick Dead Zone", key = "stick_dead_zone", kind = "number", file = "input.txt", default = "0", offers = [0, 5, 10, 15, 20, 25, 30, 40, 50], unit = " %", named = { 0 = "Off" }, hint = "How far a stick has to move before the game reacts." },

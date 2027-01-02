@@ -195,8 +195,12 @@ The brightness of white in HDR.	Define o brilho do branco em HDR.
 Match Desktop	Igual ao ambiente de trabalho
 Only used with HDR.	Só funciona com HDR.
 Original (PS4)	Original (PS4)
+Original (PS4 Pro)	Original (PS4 Pro)
+LOD distance of objects. Higher reduces pop-in but costs FPS.	Distância LOD dos objetos. Aumentá-la reduz o pop-in, mas custa FPS.
 Foliage Distance	Distância da vegetação
-How far away grass and plants are drawn.	Até que distância se veem a erva e as plantas.
+LOD distance of grass and plants. Higher reduces pop-in but costs FPS.	Distância LOD da erva e das plantas. Aumentá-la reduz o pop-in, mas custa FPS.
+Foliage Shadows	Sombras da vegetação
+How far away plants cast shadows.	Define até onde as plantas projetam sombras.
 Ray-Traced Shadows	Sombras com ray tracing
 More realistic shadows from the sun. Needs a fast graphics card.	Sombras do sol mais realistas. Exige uma placa gráfica potente.
 This graphics card has no ray tracing.	Esta placa gráfica não suporta ray tracing.
@@ -211,6 +215,8 @@ How loud the game is.	Volume geral do jogo.
 Centered	Centrado
 Cutscene Bars	Barras nas cutscenes
 Black bars in cutscenes. Automatic hides them on an ultrawide screen.	Barras pretas nas cutscenes. Automático esconde-as em ecrãs ultrawide.
+Auto-Center Camera	Centrar câmara automaticamente
+Turns the camera back behind you while you move.	Volta a pôr a câmara atrás da personagem quando ela se move.
 Vibration	Vibração
 How strongly the controller vibrates.	A força com que o comando vibra.
 Stick Dead Zone	Zona morta dos manípulos
@@ -286,6 +292,9 @@ Everywhere	Em todo o lado
 Lens Flares	Reflexos da lente
 Reflections of bright lights in the lens.	Reflexos das luzes fortes na lente da câmara.
 Surround	Surround
+Left Stick Dead Zone	Zona morta do manípulo esquerdo
+How far the stick has to move before the game reacts.	Quanto é preciso mover o manípulo para o jogo reagir.
+Right Stick Dead Zone	Zona morta do manípulo direito
 Main Attack	Ataque principal
 Zoom	Zoom
 Heavy Attack	Ataque poderoso
@@ -486,7 +495,9 @@ The download is damaged. Nothing was changed.	O ficheiro transferido está corro
 The files can't be written there.	Não é possível guardar os ficheiros aí.
 Close the game first.	Fecha primeiro o jogo.
 {} isn't in that folder.	{} não está nessa pasta.
+{} is missing. Install it again.	Falta {}. Instala de novo.
 There are no saves.	Nenhum save encontrado.
+The folder {} isn't there. Connect its drive, or choose another one in the launcher.	A pasta {} não existe. Ligar a unidade ou escolher outra no launcher.
 Close Steam first.	Fecha primeiro o Steam.
 The backups' second copy can't be made.	Não é possível fazer a segunda cópia.
 That folder can't be used. Choose another one.	Não é possível usar essa pasta. Escolhe outra.
@@ -505,8 +516,8 @@ Discord	Discord
 Report a Bug	Comunicar um erro
 Liked it? Star it on GitHub	Gostaste? Dá uma estrela no GitHub
 Choose Game Folder	Escolher a pasta do jogo
-Logs	Logs
 Open Logs	Abrir logs
+There are no logs yet.	Ainda não há logs.
 Steam Shortcut	Atalho no Steam
 Prepared	Prontos
 Archive	Ficheiro .zar
@@ -516,6 +527,11 @@ Make an archive of the game? It needs about {}, and the folder stays as it is.	C
 Start	Iniciar
 Making the archive, {} %	A criar o ficheiro, {} %
 The archive is ready, {} instead of {}. Play from it from now on?	O ficheiro está pronto, {} em vez de {}. Jogar a partir dele daqui em diante?
+The game's files in a folder again, for mods for example.	Os ficheiros do jogo de novo numa pasta, para mods por exemplo.
+Unpack...	Extrair...
+Unpack the game? It needs about {}, and the .zar file stays as it is.	Extrair o jogo? São necessários cerca de {}, e o ficheiro .zar fica como está.
+Unpacking the game, {} %	A extrair o jogo, {} %
+The folder is ready. Play from it from now on?	A pasta está pronta. Jogar a partir dela de agora em diante?
 Yes	Sim
 No	Não
 Shaders and Logs	Shaders e logs

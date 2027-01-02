@@ -1,0 +1,37 @@
+# What only the newest versions have: a PS4 Pro's preset, and dead zones for both sticks. Its frames between two go to 4x
+# on an RTX 50 card alone.
+#! packages
+#! package sotc home/Games/SOTC
+#! package iss home/Games/ISS
+#! package regaliant home/Games/Regaliant
+#! write roaming/Regaliant/pcsettings.txt | Setting_PC_Bloom = 1\n
+size 1400 900
+wait "Shadow of the Colossus, Ready" 20
+click "Shadow of the Colossus, Ready"
+click "Settings"
+click "Graphics"
+wait "Foliage Shadows"
+click "Quality Preset"
+click "Original (PS4 Pro)"
+file "roaming/SOTC/settings.txt" "foliage_shadows = pro"
+file "roaming/SOTC/settings.txt" "texture_filtering = 4x"
+wait "Original (PS4 Pro)"
+shot ps4-pro
+click "inFAMOUS Second Son, Ready"
+click "Settings"
+click "Controls"
+wait "Left Stick Dead Zone"
+wait "13 % (Original)"
+shot dead-zones
+click "Left Stick Dead Zone"
+click "20 %"
+# The first change has the program look at the graphics card, for what suits it.
+file "roaming/ISS/settings.ini" "dead_zone_left = 20" 40
+click "Demon's Souls, Ready"
+click "Settings"
+click "Display"
+wait "Frame Generation"
+click "Frame Generation"
+wait "2x"
+never "3x" 2
+shot generated

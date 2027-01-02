@@ -647,9 +647,9 @@ pub fn fact(ui: &mut Ui, name: &str, value: &str) {
     });
 }
 
-/// A short word at the bottom that goes by itself, for something that went well. It slides in from under
-/// the window's edge and out again. `since` is when it came. Says whether it is still there.
-pub fn notice(ctx: &egui::Context, text: &str, since: f64) -> bool {
+/// A short word at the bottom that goes by itself, for something that went `well` or is just so. It slides in from
+/// under the window's edge and out again. `since` is when it came. Says whether it is still there.
+pub fn notice(ctx: &egui::Context, text: &str, well: bool, since: f64) -> bool {
     const STAYS: f64 = 3.5;
     const SLIDES: f64 = 0.24;
     let t = ctx.input(|i| i.time) - since;
@@ -663,7 +663,9 @@ pub fn notice(ctx: &egui::Context, text: &str, since: f64) -> bool {
     egui::Area::new(Id::unique("notice")).order(egui::Order::Tooltip).interactable(false).constrain(false).anchor(Align2::CENTER_BOTTOM, place).show(ctx, |ui| {
         egui::Frame::new().fill(c.raised).stroke(Stroke::new(1.0, c.line)).corner_radius(22).inner_margin(egui::Margin::symmetric(20, 12)).show(ui, |ui| {
             ui.horizontal(|ui| {
-                words(ui, icons::CHECK, icon(17.0), c.good);
+                if well {
+                    words(ui, icons::CHECK, icon(17.0), c.good);
+                }
                 words(ui, text, medium(15.0), c.text);
             });
         });

@@ -195,8 +195,12 @@ The brightness of white in HDR.	Hoe helder wit is in HDR.
 Match Desktop	Gelijk aan bureaublad
 Only used with HDR.	Werkt alleen met HDR.
 Original (PS4)	Origineel (PS4)
+Original (PS4 Pro)	Origineel (PS4 Pro)
+LOD distance of objects. Higher reduces pop-in but costs FPS.	LOD-afstand van objecten. Hoger geeft minder pop-in, maar kost FPS.
 Foliage Distance	Begroeiingsafstand
-How far away grass and plants are drawn.	Tot welke afstand gras en planten te zien zijn.
+LOD distance of grass and plants. Higher reduces pop-in but costs FPS.	LOD-afstand van gras en planten. Hoger geeft minder pop-in, maar kost FPS.
+Foliage Shadows	Begroeiingsschaduwen
+How far away plants cast shadows.	Tot op welke afstand planten schaduwen werpen.
 Ray-Traced Shadows	Ray-traced schaduwen
 More realistic shadows from the sun. Needs a fast graphics card.	Realistischere schaduwen van de zon. Vraagt om een snelle videokaart.
 This graphics card has no ray tracing.	Je videokaart ondersteunt geen ray tracing.
@@ -211,6 +215,8 @@ How loud the game is.	Hoe hard het geluid staat.
 Centered	Gecentreerd
 Cutscene Bars	Balken in cutscenes
 Black bars in cutscenes. Automatic hides them on an ultrawide screen.	Zwarte balken in cutscenes. Automatisch verbergt ze op een ultrawide scherm.
+Auto-Center Camera	Camera automatisch centreren
+Turns the camera back behind you while you move.	Draait de camera weer achter je terwijl je beweegt.
 Vibration	Trilling
 How strongly the controller vibrates.	Hoe sterk de controller trilt.
 Stick Dead Zone	Dode zone van de sticks
@@ -286,6 +292,9 @@ Everywhere	Overal
 Lens Flares	Lens Flares
 Reflections of bright lights in the lens.	Reflecties van fel licht in de lens.
 Surround	Surround
+Left Stick Dead Zone	Dode zone linker joystick
+How far the stick has to move before the game reacts.	Hoe ver de joystick moet bewegen voordat het spel reageert.
+Right Stick Dead Zone	Dode zone rechter joystick
 Main Attack	Voornaamste aanval
 Zoom	Zoomen
 Heavy Attack	Zware aanval
@@ -486,7 +495,9 @@ The download is damaged. Nothing was changed.	De download is beschadigd. Er is n
 The files can't be written there.	De bestanden kunnen daar niet worden opgeslagen.
 Close the game first.	Sluit eerst de game af.
 {} isn't in that folder.	{} staat niet in die map.
+{} is missing. Install it again.	{} ontbreekt. Installeer het opnieuw.
 There are no saves.	Er zijn geen saves.
+The folder {} isn't there. Connect its drive, or choose another one in the launcher.	De map {} is er niet. Sluit het station aan of kies een andere in de launcher.
 Close Steam first.	Sluit eerst Steam af.
 The backups' second copy can't be made.	De tweede kopie van de back-ups kan niet worden gemaakt.
 That folder can't be used. Choose another one.	Die map kan niet worden gebruikt. Kies een andere.
@@ -505,8 +516,8 @@ Discord	Discord
 Report a Bug	Bug melden
 Liked it? Star it on GitHub	Bevalt het? Geef een ster op GitHub
 Choose Game Folder	Gamemap kiezen
-Logs	Logs
 Open Logs	Logs openen
+There are no logs yet.	Er zijn nog geen logs.
 Steam Shortcut	Snelkoppeling in Steam
 Prepared	Klaar
 Archive	Archief
@@ -516,6 +527,11 @@ Make an archive of the game? It needs about {}, and the folder stays as it is.	E
 Start	Starten
 Making the archive, {} %	Archief maken, {} %
 The archive is ready, {} instead of {}. Play from it from now on?	Het archief is klaar, {} in plaats van {}. Voortaan daaruit spelen?
+The game's files in a folder again, for mods for example.	De bestanden van de game weer in een map, bijvoorbeeld voor mods.
+Unpack...	Uitpakken...
+Unpack the game? It needs about {}, and the .zar file stays as it is.	De game uitpakken? Dat kost ongeveer {}, en het .zar-bestand blijft zoals het is.
+Unpacking the game, {} %	Game wordt uitgepakt, {} %
+The folder is ready. Play from it from now on?	De map is klaar. Vanaf nu daaruit spelen?
 Yes	Ja
 No	Nee
 Shaders and Logs	Shaders en logs

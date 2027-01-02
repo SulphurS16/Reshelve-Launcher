@@ -231,10 +231,30 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
             }
             close || go
         }
+        Ask::Unpack { id, into } => {
+            let mut go = false;
+            let game = app.state.known.get(&id).and_then(|k| k.own.path().map(std::path::Path::to_path_buf)).unwrap_or_default();
+            let size = app.game_size(&game).map_or_else(|| "\u{2026}".to_owned(), say::size);
+            let close = dialog(ctx, "unpack", &tr("archive"), |ui| {
+                text(ui, &tr_with("ask-unpack", &[("size", &size)]), regular(16.0), p().dim);
+                ui.add_space(24.0);
+                buttons(ui, |ui| {
+                    let b = Button::new(&tr("start"), Kind::Main).show(ui);
+                    start_here(ui, &b);
+                    go = b.clicked();
+                });
+            });
+            if go {
+                app.engine.unpack_game(&id, &into);
+            }
+            close || go
+        }
         Ask::PlayFrom { id, file, now, before } => {
             let mut answer = None;
             let close = dialog(ctx, "play-from", &tr("archive"), |ui| {
-                text(ui, &tr_with("ask-packed", &[("new", &say::size(now)), ("old", &say::size(before))]), regular(16.0), p().dim);
+                let packed = launcher_core::archive::is_one(&file);
+                let words = if packed { tr_with("ask-packed", &[("new", &say::size(now)), ("old", &say::size(before))]) } else { tr("ask-unpacked") };
+                text(ui, &words, regular(16.0), p().dim);
                 ui.add_space(24.0);
                 ui.allocate_ui_with_layout(vec2(ui.available_width(), 38.0), Layout::right_to_left(Align::Center), |ui| {
                     let b = Button::new(&tr("yes"), Kind::Main).show(ui);

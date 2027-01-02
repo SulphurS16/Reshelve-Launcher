@@ -195,8 +195,12 @@ The brightness of white in HDR.	Luminosité du blanc en HDR.
 Match Desktop	Comme le bureau
 Only used with HDR.	Disponible uniquement en HDR.
 Original (PS4)	D'origine (PS4)
+Original (PS4 Pro)	D'origine (PS4 Pro)
+LOD distance of objects. Higher reduces pop-in but costs FPS.	Distance LOD des objets. L'augmenter réduit le pop-in, mais coûte des FPS.
 Foliage Distance	Distance de la végétation
-How far away grass and plants are drawn.	Distance jusqu'à laquelle l'herbe et les plantes s'affichent.
+LOD distance of grass and plants. Higher reduces pop-in but costs FPS.	Distance LOD de l'herbe et des plantes. L'augmenter réduit le pop-in, mais coûte des FPS.
+Foliage Shadows	Ombres de la végétation
+How far away plants cast shadows.	Distance jusqu'à laquelle les plantes projettent des ombres.
 Ray-Traced Shadows	Ombres en ray tracing
 More realistic shadows from the sun. Needs a fast graphics card.	Ombres du soleil plus réalistes. Nécessite une carte graphique puissante.
 This graphics card has no ray tracing.	Votre carte graphique ne prend pas en charge le ray tracing.
@@ -211,6 +215,8 @@ How loud the game is.	Volume général du jeu.
 Centered	Centré
 Cutscene Bars	Bandes des cinématiques
 Black bars in cutscenes. Automatic hides them on an ultrawide screen.	Bandes noires dans les cinématiques. Automatique les masque sur un écran ultrawide.
+Auto-Center Camera	Recentrage auto de la caméra
+Turns the camera back behind you while you move.	Ramène la caméra derrière vous quand vous vous déplacez.
 Vibration	Vibrations
 How strongly the controller vibrates.	L'intensité des vibrations de la manette.
 Stick Dead Zone	Zone morte des joysticks
@@ -286,6 +292,9 @@ Everywhere	Partout
 Lens Flares	Lens flare
 Reflections of bright lights in the lens.	Reflets des lumières vives dans l'objectif.
 Surround	Surround
+Left Stick Dead Zone	Zone morte du joystick gauche
+How far the stick has to move before the game reacts.	De combien il faut bouger le joystick pour que le jeu réagisse.
+Right Stick Dead Zone	Zone morte du joystick droit
 Main Attack	Tirer
 Zoom	Zoom
 Heavy Attack	Attaque lourde
@@ -486,7 +495,9 @@ The download is damaged. Nothing was changed.	Le téléchargement est corrompu. 
 The files can't be written there.	Impossible d'y écrire les fichiers.
 Close the game first.	Fermez d'abord le jeu.
 {} isn't in that folder.	{} n'est pas dans ce dossier.
+{} is missing. Install it again.	{} est introuvable. Installez-le à nouveau.
 There are no saves.	Aucune sauvegarde.
+The folder {} isn't there. Connect its drive, or choose another one in the launcher.	Le dossier {} est introuvable. Brancher son disque ou en choisir un autre dans le lanceur.
 Close Steam first.	Fermez d'abord Steam.
 The backups' second copy can't be made.	La deuxième copie ne peut pas être faite.
 That folder can't be used. Choose another one.	Ce dossier ne peut pas être utilisé. Choisissez-en un autre.
@@ -505,8 +516,8 @@ Discord	Discord
 Report a Bug	Signaler un bug
 Liked it? Star it on GitHub	Ça vous a plu ? Mettez une étoile sur GitHub
 Choose Game Folder	Choisir le dossier du jeu
-Logs	Logs
 Open Logs	Ouvrir les logs
+There are no logs yet.	Aucun log pour l'instant.
 Steam Shortcut	Raccourci dans Steam
 Prepared	Prêts
 Archive	Archive
@@ -516,6 +527,11 @@ Make an archive of the game? It needs about {}, and the folder stays as it is.	C
 Start	Démarrer
 Making the archive, {} %	Création de l'archive, {} %
 The archive is ready, {} instead of {}. Play from it from now on?	L'archive est prête, {} au lieu de {}. Jouer à partir d'elle désormais ?
+The game's files in a folder again, for mods for example.	Les fichiers du jeu à nouveau dans un dossier, pour des mods par exemple.
+Unpack...	Extraire...
+Unpack the game? It needs about {}, and the .zar file stays as it is.	Extraire le jeu ? Il faut environ {}, et le fichier .zar reste tel quel.
+Unpacking the game, {} %	Extraction du jeu, {} %
+The folder is ready. Play from it from now on?	Le dossier est prêt. Jouer désormais avec lui ?
 Yes	Oui
 No	Non
 Shaders and Logs	Shaders et logs

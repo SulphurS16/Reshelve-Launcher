@@ -1,0 +1,26 @@
+# Going back to a version that knows no save folder of the player's own brings the saves home first. Wants local/samples.
+#! packages
+#! release Regaliant-0.3.2.zip home/Games/Regaliant
+#! sample regaliant | roaming/Regaliant
+size 1200 900
+wait "Demon's Souls, Update Available" 30
+click "Demon's Souls, Update Available"
+click "Saves"
+wait "Back Up Now"
+never "Save Folder"
+click "Update"
+wait "Version 0.3.* is installed." 90
+wait "Save Folder"
+answer "stick"
+click "Change"
+wait "The saves are kept there now."
+append "stick/Demon's Souls/saves/1/PPSA01341/SAVEDATA0PlayerProfile0/USR-DATA" "played on there"
+click "More"
+click "Go Back to 0.3.2"
+wait "Version 0.3.2 is installed." 60
+gone "Save Folder"
+file "roaming/Regaliant/saves/1/PPSA01341/SAVEDATA0PlayerProfile0/USR-DATA" "played on there"
+file "roaming/Regaliant/pcsettings.txt" "Setting_PC_SaveFolder = 0"
+file "roaming/Regaliant/save-folder.txt" "Regaliant"
+file "stick/Demon's Souls/saves/1/PPSA01341/SAVEDATA0PlayerProfile0/USR-DATA"
+shot back

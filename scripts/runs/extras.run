@@ -28,10 +28,33 @@ click "Start"
 wait "The archive is ready*" 20
 shot ready
 click "Yes"
-file "roaming/Regaliant/game.txt" "Demon's Souls.zar"
+file "roaming/Regaliant/game.txt" "Demon's Souls.zar" 30
 wait "Game found, version 1.07"
-gone "Archive"
 file "drive/Demon's Souls/eboot.bin"
+# And a folder out of it again.
+wait "Unpack..."
+hover "Archive"
+wait "The game's files in a folder again, for mods for example."
+shot packed
+answer "drive"
+click "Unpack..."
+wait "Unpack the game? It needs about*"
+click "Start"
+wait "That folder can't be used. Choose another one."
+click "Close"
+append "drive/back/notes.txt" "mine"
+answer "drive/back"
+click "Unpack..."
+wait "Unpack the game? It needs about*"
+shot ask-unpack
+click "Start"
+wait "The folder is ready. Play from it from now on?" 20
+click "Yes"
+file "roaming/Regaliant/game.txt" "back" 30
+file "drive/back/Demon's Souls/eboot.bin"
+file "drive/Demon's Souls.zar"
+no-file "drive/back/Demon's Souls.part"
+wait "Compress..."
 scroll -400
 hover "Shaders and Logs"
 wait "Where both are kept, on another drive if you like."

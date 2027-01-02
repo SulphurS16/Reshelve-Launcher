@@ -195,8 +195,12 @@ The brightness of white in HDR.	Hur starkt vitt lyser i HDR.
 Match Desktop	Som skrivbordet
 Only used with HDR.	Fungerar bara med HDR.
 Original (PS4)	Original (PS4)
+Original (PS4 Pro)	Original (PS4 Pro)
+LOD distance of objects. Higher reduces pop-in but costs FPS.	LOD-avstånd för föremål. Högre ger mindre pop-in men kostar FPS.
 Foliage Distance	Vegetationsavstånd
-How far away grass and plants are drawn.	Hur långt bort gräs och växter visas.
+LOD distance of grass and plants. Higher reduces pop-in but costs FPS.	LOD-avstånd för gräs och växter. Högre ger mindre pop-in men kostar FPS.
+Foliage Shadows	Vegetationsskuggor
+How far away plants cast shadows.	Hur långt bort växter kastar skuggor.
 Ray-Traced Shadows	Ray-traced skuggor
 More realistic shadows from the sun. Needs a fast graphics card.	Mer realistiska skuggor från solen. Kräver ett snabbt grafikkort.
 This graphics card has no ray tracing.	Ditt grafikkort saknar stöd för ray tracing.
@@ -211,6 +215,8 @@ How loud the game is.	Hur högt ljudet är.
 Centered	Centrerad
 Cutscene Bars	Svarta fält i filmsekvenser
 Black bars in cutscenes. Automatic hides them on an ultrawide screen.	Svarta fält i filmsekvenser. Automatisk döljer dem på en ultrawide-skärm.
+Auto-Center Camera	Centrera kameran automatiskt
+Turns the camera back behind you while you move.	Vrider tillbaka kameran bakom dig när du rör dig.
 Vibration	Vibration
 How strongly the controller vibrates.	Hur kraftigt handkontrollen vibrerar.
 Stick Dead Zone	Dödzon för spakar
@@ -286,6 +292,9 @@ Everywhere	Överallt
 Lens Flares	Lens Flares
 Reflections of bright lights in the lens.	Reflexer från starkt ljus i linsen.
 Surround	Surround
+Left Stick Dead Zone	Dödzon för vänster spak
+How far the stick has to move before the game reacts.	Hur långt spaken måste röras innan spelet reagerar.
+Right Stick Dead Zone	Dödzon för höger spak
 Main Attack	Normal attack
 Zoom	Zooma
 Heavy Attack	Kraftfull attack
@@ -486,7 +495,9 @@ The download is damaged. Nothing was changed.	Nedladdningen är skadad. Inget ha
 The files can't be written there.	Filerna kan inte sparas där.
 Close the game first.	Stäng spelet först.
 {} isn't in that folder.	{} finns inte i den mappen.
+{} is missing. Install it again.	{} saknas. Installera det igen.
 There are no saves.	Det finns inga sparfiler.
+The folder {} isn't there. Connect its drive, or choose another one in the launcher.	Mappen {} finns inte. Anslut dess enhet eller välj en annan i launchern.
 Close Steam first.	Stäng Steam först.
 The backups' second copy can't be made.	Den extra kopian kan inte skapas.
 That folder can't be used. Choose another one.	Den mappen kan inte användas. Välj en annan.
@@ -505,8 +516,8 @@ Discord	Discord
 Report a Bug	Rapportera ett fel
 Liked it? Star it on GitHub	Gillade du det? Ge en stjärna på GitHub
 Choose Game Folder	Välj spelmapp
-Logs	Loggar
 Open Logs	Öppna loggar
+There are no logs yet.	Det finns inga loggar än.
 Steam Shortcut	Genväg i Steam
 Prepared	Klara
 Archive	Arkiv
@@ -516,6 +527,11 @@ Make an archive of the game? It needs about {}, and the folder stays as it is.	S
 Start	Starta
 Making the archive, {} %	Skapar arkivet, {} %
 The archive is ready, {} instead of {}. Play from it from now on?	Arkivet är klart, {} i stället för {}. Spela från det från och med nu?
+The game's files in a folder again, for mods for example.	Spelets filer i en mapp igen, till exempel för moddar.
+Unpack...	Packa upp...
+Unpack the game? It needs about {}, and the .zar file stays as it is.	Packa upp spelet? Det behöver ungefär {}, och .zar-filen förblir som den är.
+Unpacking the game, {} %	Packar upp spelet, {} %
+The folder is ready. Play from it from now on?	Mappen är klar. Spela från den från och med nu?
 Yes	Ja
 No	Nej
 Shaders and Logs	Shaders och loggar

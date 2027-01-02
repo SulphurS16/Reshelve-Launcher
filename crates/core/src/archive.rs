@@ -22,6 +22,11 @@ const VERSION: u32 = 0x61bf_3a01;
 /// More than the index, the names and the tree of any game take.
 const MOST: u64 = 256 << 20;
 
+/// Whether a copy of a game is an archive, by its name.
+pub fn is_one(copy: &Path) -> bool {
+    copy.extension().is_some_and(|e| e.eq_ignore_ascii_case("zar"))
+}
+
 pub struct Archive {
     file: File,
     data: (u64, u64),
@@ -117,7 +122,8 @@ impl Archive {
         matches!(self.find(path), Some(Node::Folder { .. }))
     }
 
-    fn block(&mut self, i: u64) -> io::Result<Vec<u8>> {
+    /// Where a block is in the data, and how long it is there.
+    fn place(&self, i: u64) -> io::Result<(u64, usize)> {
         let entry = usize::try_from(i / BLOCKS).map_err(|_| bad("a block is out of place"))?.checked_mul(INDEX_ENTRY).ok_or_else(|| bad("a block is out of place"))?;
         let e = self.index.get(entry..entry + INDEX_ENTRY).ok_or_else(|| bad("a block isn't in its index"))?;
         let long = |k: usize| u64::from(u16::from_be_bytes([e[8 + 2 * k], e[9 + 2 * k]])) + 1;
@@ -126,7 +132,12 @@ impl Archive {
         if at.checked_add(long(k)).is_none_or(|end| end > self.data.1) {
             return Err(bad("a block is out of place"));
         }
-        let mut packed = vec![0; long(k) as usize];
+        Ok((at, long(k) as usize))
+    }
+
+    fn block(&mut self, i: u64) -> io::Result<Vec<u8>> {
+        let (at, long) = self.place(i)?;
+        let mut packed = vec![0; long];
         self.file.seek(SeekFrom::Start(self.data.0 + at))?;
         self.file.read_exact(&mut packed)?;
         if packed.len() as u64 == BLOCK {
@@ -155,6 +166,122 @@ impl Archive {
     pub fn size(&self, path: &str) -> Option<u64> {
         if let Some(Node::File { size, .. }) = self.find(path) { Some(size) } else { None }
     }
+
+    /// Everything in it, each with its way from the top, a folder before what is in it. A name that isn't one on a
+    /// disk, or leads out of the folder it is unpacked into, makes all of it unfit, as an archive may come from anywhere.
+    fn all(&self) -> io::Result<Vec<(String, Node)>> {
+        // No archive has more things in it than its tree has room for.
+        let most = self.tree.len() / TREE_ENTRY;
+        let mut all = vec![(String::new(), self.node(0).ok_or_else(|| bad("it has no first folder"))?.1)];
+        let mut i = 0;
+        while i < all.len() {
+            if let Node::Folder { first, count } = all[i].1 {
+                for n in first..first.saturating_add(count) {
+                    let (name, node) = self.node(n).ok_or_else(|| bad("a folder is out of place"))?;
+                    let name = std::str::from_utf8(name).ok().filter(|n| !n.contains(['/', '\\'])).ok_or_else(|| bad("a name can't be read"))?;
+                    let (_, name) = crate::package::safe_name(name).map_err(|why| bad(&why))?;
+                    let way = if all[i].0.is_empty() { name } else { format!("{}/{name}", all[i].0) };
+                    all.push((way, node));
+                    if all.len() > most {
+                        return Err(bad("a folder is in itself"));
+                    }
+                }
+            }
+            i += 1;
+        }
+        Ok(all)
+    }
+
+    /// The bytes its files take in a folder.
+    pub fn whole(&self) -> io::Result<u64> {
+        let all = self.all()?;
+        Ok(all.iter().fold(0, |n, (_, node)| if let Node::File { size, .. } = node { n.saturating_add(*size) } else { n }))
+    }
+
+    /// Blocks behind each other, unpacked several at once.
+    fn blocks(&mut self, from: u64, count: u64) -> io::Result<Vec<u8>> {
+        let places = (from..from + count).map(|i| self.place(i)).collect::<io::Result<Vec<_>>>()?;
+        // Each begins where the one before it ends, so all of them can be read at once.
+        if places.windows(2).any(|p| p[0].0 + p[0].1 as u64 != p[1].0) {
+            return Ok((from..from + count).map(|i| self.block(i)).collect::<io::Result<Vec<_>>>()?.concat());
+        }
+        let (start, long) = (places.first().map_or(0, |p| p.0), places.iter().map(|p| p.1).sum());
+        let mut packed = vec![0; long];
+        self.file.seek(SeekFrom::Start(self.data.0 + start))?;
+        self.file.read_exact(&mut packed)?;
+        let mut out = vec![0; places.len() * BLOCK as usize];
+        let each = places.len().div_ceil(cores()).max(1);
+        let one = |(at, long): (u64, usize), out: &mut [u8]| -> io::Result<()> {
+            let block = &packed[(at - start) as usize..][..long];
+            if long as u64 == BLOCK {
+                out.copy_from_slice(block);
+            } else if zstd::bulk::decompress_to_buffer(block, out)? as u64 != BLOCK {
+                return Err(bad("a block has the wrong size"));
+            }
+            Ok(())
+        };
+        std::thread::scope(|threads| {
+            let parts = places.chunks(each).zip(out.chunks_mut(each * BLOCK as usize));
+            let work: Vec<_> = parts.map(|(places, out)| threads.spawn(|| places.iter().zip(out.chunks_mut(BLOCK as usize)).try_for_each(|(p, out)| one(*p, out)))).collect();
+            work.into_iter().try_for_each(|w| w.join().unwrap_or_else(|_| Err(io::Error::other("unpacking broke off"))))
+        })?;
+        Ok(out)
+    }
+}
+
+/// So many of the processor's cores work on an archive. Some are left to whoever uses the PC meanwhile.
+fn cores() -> usize {
+    std::thread::available_parallelism().map_or(2, |n| n.get().saturating_sub(2).max(1))
+}
+
+/// Puts everything in an archive into a folder again, which isn't there yet and has its name only once all of it is
+/// in it. `far` hears how much is done, from 0 to 1. The archive stays as it is.
+pub fn unpack(from: &Path, to: &Path, cancel: &AtomicBool, far: &dyn Fn(f32)) -> io::Result<u64> {
+    if to.exists() {
+        return Err(io::ErrorKind::AlreadyExists.into());
+    }
+    let part = crate::files::beside(to, "part");
+    // What an unpacking has left that was cut off. Nothing else has such a name.
+    crate::swap::remove_folder(&part)?;
+    let done = unpack_part(from, &part, cancel, far).and_then(|n| crate::swap::rename(&part, to).map(|()| n));
+    done.inspect_err(|_| _ = crate::swap::remove_folder(&part))
+}
+
+fn unpack_part(from: &Path, to: &Path, cancel: &AtomicBool, far: &dyn Fn(f32)) -> io::Result<u64> {
+    let mut archive = Archive::open(from)?;
+    let (all, total) = (archive.all()?, archive.whole()?);
+    let way = |name: &str| name.split('/').filter(|p| !p.is_empty()).fold(to.to_path_buf(), |p, n| p.join(n));
+    let mut files = Vec::new();
+    for (name, node) in &all {
+        match node {
+            Node::Folder { .. } => std::fs::create_dir_all(way(name))?,
+            Node::File { at, size } => files.push((*at, *size, name)),
+        }
+    }
+    // One after the other as their bytes lie in the archive, so it is read from its beginning to its end.
+    files.sort_unstable();
+    let blocks = files.iter().map(|(at, size, _)| at.saturating_add(*size)).max().unwrap_or(0).div_ceil(BLOCK);
+    let (mut ready, mut first, mut done) = (Vec::new(), 0u64, 0u64);
+    for (at, size, name) in files {
+        let mut file = File::create(way(name))?;
+        let (mut now, end) = (at, at.checked_add(size).ok_or_else(|| bad("a file is out of place"))?);
+        while now < end {
+            if cancel.load(Ordering::Relaxed) {
+                return Err(io::ErrorKind::Interrupted.into());
+            }
+            let block = now / BLOCK;
+            if !(first..first + ready.len() as u64 / BLOCK).contains(&block) {
+                (ready, first) = (archive.blocks(block, (AT_ONCE as u64).min(blocks - block))?, block);
+                far(done as f32 / total.max(1) as f32);
+            }
+            let here = (now - first * BLOCK) as usize;
+            let n = (ready.len() - here).min((end - now) as usize);
+            file.write_all(&ready[here..here + n])?;
+            (now, done) = (now + n as u64, done + n as u64);
+        }
+    }
+    far(1.0);
+    Ok(total)
 }
 
 /// How hard the blocks are packed, as other programs for this format do.
@@ -218,9 +345,7 @@ impl Out {
 
 /// Packs whole blocks, several at once, and writes them. `sizes` gets how long each one is now.
 fn put_blocks(out: &mut Out, blocks: &[u8], sizes: &mut Vec<u64>) -> io::Result<()> {
-    // Some of the processor is left to whoever uses the PC meanwhile.
-    let cores = std::thread::available_parallelism().map_or(2, |n| n.get().saturating_sub(2).max(1));
-    let each = blocks.len().div_ceil(BLOCK as usize).div_ceil(cores).max(1) * BLOCK as usize;
+    let each = blocks.len().div_ceil(BLOCK as usize).div_ceil(cores()).max(1) * BLOCK as usize;
     let pack = |part: &[u8]| -> io::Result<Vec<Vec<u8>>> {
         let mut c = zstd::bulk::Compressor::new(LEVEL)?;
         part.chunks(BLOCK as usize).map(|b| c.compress(b).map(|p| if p.len() as u64 >= BLOCK { b.to_vec() } else { p })).collect()
@@ -443,6 +568,19 @@ pub mod tests {
         let said: Vec<u8> = bytes[at..at + 32].to_vec();
         bytes[at..at + 32].fill(0);
         assert_eq!(Sha256::digest(&bytes)[..], said[..]);
+        // A folder again, the same as it was.
+        let again = root.join("again");
+        assert_eq!(unpack(&to, &again, &AtomicBool::new(false), &|_| {}).unwrap(), files.iter().map(|(_, b)| b.len() as u64).sum::<u64>());
+        assert!(files.iter().all(|(n, b)| std::fs::read(again.join(n)).unwrap() == *b));
+        assert_eq!(unpack(&to, &again, &AtomicBool::new(false), &|_| {}).unwrap_err().kind(), io::ErrorKind::AlreadyExists);
+        assert_eq!(unpack(&to, &root.join("no"), &AtomicBool::new(true), &|_| {}).unwrap_err().kind(), io::ErrorKind::Interrupted);
+        std::fs::remove_dir_all(&again).unwrap();
+        // One that leads out of its folder isn't touched.
+        for name in ["../out.txt", "a/../../out.txt", "C:x", "nul"] {
+            std::fs::write(root.join("bad.zar"), pack(&[("fine.txt", b"x"), (name, b"y")])).unwrap();
+            assert_eq!(unpack(&root.join("bad.zar"), &root.join("no"), &AtomicBool::new(false), &|_| {}).unwrap_err().kind(), io::ErrorKind::InvalidData, "{name}");
+        }
+        std::fs::remove_file(root.join("bad.zar")).unwrap();
         // Stopped, nothing is left.
         let other = root.join("other.zar");
         assert_eq!(write(&from, &other, &AtomicBool::new(true), &|_| {}).unwrap_err().kind(), io::ErrorKind::Interrupted);

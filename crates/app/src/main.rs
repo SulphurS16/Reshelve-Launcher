@@ -397,6 +397,18 @@ pub fn open_folder(path: &std::path::Path) {
     }
 }
 
+/// Opens the folder a file is in, with the file marked in it. In a scripted run it is only written down.
+pub fn show_file(file: &std::path::Path) {
+    log::info!("show {}", file.display());
+    if scripted() {
+        return;
+    }
+    if let Err(e) = platform::show_file(file) {
+        log::warn!("it could not be shown: {e}");
+        open_folder(file.parent().unwrap_or(file));
+    }
+}
+
 /// Opens a page in the player's browser. In a scripted run it is only written down.
 pub fn open(url: &str) {
     log::info!("open {url}");

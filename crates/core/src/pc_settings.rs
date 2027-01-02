@@ -175,8 +175,8 @@ pub fn read(port: &Port, player: &Path) -> Values {
         let file = file_of(s, r);
         let lines = files.entry(file).or_insert_with(|| {
             let mut l = Lines::read(&player.join(file), Some(s)).inspect_err(|e| log::warn!("{file} can't be read: {e}")).unwrap_or_default();
-            if s.older == Some(Older::Regaliant) && file == s.file {
-                renew_regaliant(&mut l);
+            if file == s.file {
+                renew(port, s, &mut l);
             }
             l
         });
@@ -247,6 +247,10 @@ pub fn write(port: &Port, player: &Path, id: &str, value: &str) -> io::Result<()
         return write_whole(&path, format!("{value}\n").as_bytes());
     }
     let mut lines = open(port, &path)?;
+    if s.older == Some(Older::Sotc) && path.ends_with(&s.file) {
+        // What followed from the old value stays as it was.
+        renew(port, s, &mut lines);
+    }
     lines.set(id, value, whole(row.kind));
     for k in &row.clears {
         if let Some(o) = rows(s).find(|r| r.id() == k).filter(|_| lines.get(k).is_some()) {
@@ -304,6 +308,23 @@ pub fn reset(port: &Port, player: &Path) -> io::Result<bool> {
         put(port, &main, &kept.iter().map(|(k, v)| (*k, v.as_str())).collect::<Vec<_>>())?;
     }
     Ok(any)
+}
+
+/// What a file of an earlier version says, as the port reads it now.
+fn renew(port: &Port, s: &Settings, l: &mut Lines) {
+    match s.older {
+        Some(Older::Regaliant) => renew_regaliant(l),
+        Some(Older::Sotc) if port.row("foliage_shadows").is_some() => renew_sotc(l),
+        _ => {}
+    }
+}
+
+/// Up to 0.1.4 the plants' far shadows came with a Foliage Distance beyond the PS4's and had no line of their own.
+fn renew_sotc(l: &mut Lines) {
+    let far = l.get("foliage").map(bare).is_some_and(|v| ["high", "ultra"].contains(&v) || v.parse::<u32>().is_ok_and(|n| n > 100));
+    if far && l.get("foliage_shadows").is_none() {
+        l.set("foliage_shadows", "pro", true);
+    }
 }
 
 /// What Regaliant up to 0.2.3 kept otherwise, as 0.3.0 and later read it: the makers' upscalers stood in
@@ -414,6 +435,12 @@ impl Pc {
     }
 }
 
+/// Whether a card is one of NVIDIA's RTX 50 series, by its name. An RTX 5000 for workstations is none of them.
+fn rtx_50(card: &str) -> bool {
+    let number = card.split("RTX ").nth(1).map(|n| n.as_bytes()).unwrap_or_default();
+    matches!(number, [b'5', b'0', b'5'..=b'9', b'0', ..]) && !number.get(4).is_some_and(u8::is_ascii_digit)
+}
+
 /// Everything a list of settings goes by.
 pub struct Here<'a> {
     pub values: &'a Values,
@@ -449,6 +476,7 @@ impl Here<'_> {
             Need::AntiLag => self.pc.anti_lag,
             // Nothing is said of what isn't known yet.
             Need::RayTracing => self.pc.rays || !self.pc.known,
+            Need::Rtx50 => self.pc.cards.iter().any(|c| rtx_50(c)),
             Need::Screens => self.monitors.len() != 1,
             Need::Hdr => self.monitor(s).and_then(|m| m.hdr) != Some(false),
             Need::Wide => self.picture(s).is_none_or(|(w, h)| w as f32 / h.max(1) as f32 > 1.8),
@@ -748,6 +776,51 @@ mod tests {
         let v = read(&port, &dir);
         let of = |id: &str| v[&format!("Setting_PC_{id}")].clone();
         assert_eq!([of("Upscaling"), of("Scale"), of("Smoothing"), of("FrameLimit")], ["0", "100", "0", "1"].map(String::from));
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn a_version_has_its_own_settings_and_nothing_later() {
+        let (now, dir) = (port("sotc"), folder("versions"));
+        let of = |v: &str| now.as_of(&v.parse().unwrap());
+        let (first, second, last) = (of("0.1.1"), of("0.1.4"), of("0.1.5"));
+        let has = |p: &Port, k: &str| p.row(k).is_some();
+        assert_eq!([has(&first, "auto_center_camera"), has(&second, "auto_center_camera"), has(&second, "foliage_shadows"), has(&last, "foliage_shadows")], [false, true, false, true]);
+        let most = |p: &Port, k: &str| p.row(k).unwrap().choices.last().unwrap().1.clone();
+        assert_eq!([most(&first, "detail"), most(&second, "detail"), most(&first, "foliage"), most(&last, "foliage")], ["200 %", "800 %", "170 %", "400 %"]);
+        let presets = |p: &Port| p.row("Quality Preset").unwrap().choices.iter().map(|c| c.0.clone()).collect::<Vec<_>>();
+        assert_eq!((presets(&second).len(), presets(&last).len()), (4, 5));
+        // What one version writes the next one reads as what it was, and an old file has the line it lacks.
+        for (p, more) in [(&second, false), (&last, true)] {
+            write(p, &dir, "Quality Preset", "ultra").unwrap();
+            let text = std::fs::read_to_string(dir.join("settings.txt")).unwrap();
+            assert_eq!((text.contains("foliage_shadows"), read(p, &dir)["Quality Preset"].as_str()), (more, "ultra"));
+        }
+        std::fs::write(dir.join("settings.txt"), "detail = ultra\nshadows = ultra\nshadow_maps = 4096\nfoliage = ultra # as far as it goes\ntexture_filtering = 16x\n").unwrap();
+        let v = read(&last, &dir);
+        assert_eq!((v["Quality Preset"].as_str(), v["foliage_shadows"].as_str()), ("ultra", "pro"));
+        write(&last, &dir, "foliage", "ps4").unwrap();
+        assert_eq!(read(&last, &dir)["foliage_shadows"], "pro");
+        // Regaliant's own row with three folders is there until the port takes any.
+        let des = port("regaliant");
+        let (old, new) = (des.as_of(&"0.3.2".parse().unwrap()), des.as_of(&"0.3.3".parse().unwrap()));
+        let any = |p: &Port| p.keeps().unwrap().saves_setting.is_some();
+        assert_eq!([has(&old, "Setting_PC_SaveFolder"), any(&old), has(&new, "Setting_PC_SaveFolder"), any(&new)], [true, false, false, true]);
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn more_than_one_generated_frame_takes_an_rtx_50() {
+        assert!(["NVIDIA GeForce RTX 5090", "NVIDIA GeForce RTX 5060 Ti", "NVIDIA GeForce RTX 5070 Laptop GPU"].iter().all(|c| rtx_50(c)));
+        assert!(!["NVIDIA GeForce RTX 4090", "AMD Radeon RX 6600", "NVIDIA RTX 5000 Ada Generation", "NVIDIA GeForce GTX 1060 6GB", ""].iter().any(|c| rtx_50(c)));
+        let (des, dir) = (port("regaliant"), folder("generated"));
+        let v = read(&des, &dir);
+        let of = |card: &str| {
+            let pc = Pc::guess(&[card.to_owned()], |_| true);
+            let here = Here { values: &v, pc: &pc, monitors: &[], sounds: &[], files: &|_| true, there: &|_, _| None };
+            here.offers(des.settings.as_ref().unwrap(), des.row("Setting_PC_FrameGeneration").unwrap()).len()
+        };
+        assert_eq!((of("NVIDIA GeForce RTX 4090"), of("NVIDIA GeForce RTX 5080")), (2, 4));
         std::fs::remove_dir_all(&dir).unwrap();
     }
 

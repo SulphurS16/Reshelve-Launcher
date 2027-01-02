@@ -1,0 +1,31 @@
+# A port's settings are those its version has. The one before has neither a PS4 Pro's preset nor the plants' shadows by
+# themselves, and what it wrote is read as the newer one reads it.
+#! packages
+#! each old | SOTC-Port-0.1.4.zip
+#! each new | SOTC-Port-0.1.5.zip
+#! release {that} home/Games/SOTC
+#! write roaming/SOTC/settings.txt | detail = ultra\nshadows = ultra\nshadow_maps = 4096\nfoliage = ultra\ntexture_filtering = 16x\n
+size 1400 900
+wait "Shadow of the Colossus, *" 20
+click "Shadow of the Colossus, *"
+click "Settings"
+click "Graphics"
+wait "Detail Distance"
+wait "Max"
+shot {this}-graphics
+click "Detail Distance"
+wait "800 %"
+click "800 %"
+file "roaming/SOTC/settings.txt" "detail = 800"
+wait "Custom"
+click "Quality Preset"
+wait "Original (PS4)"
+shot {this}-presets
+click "High"
+file "roaming/SOTC/settings.txt" "foliage = high"
+wait "High"
+click "Controls"
+wait "Auto-Center Camera"
+click "Auto-Center Camera"
+file "roaming/SOTC/settings.txt" "auto_center_camera = off"
+shot {this}-controls

@@ -32,7 +32,7 @@ click "Overview"
 click "Play"
 file "roaming/Testport/started.txt" "with []" 10
 wait "Play Time, *, Last played today" 20
-never "Open Logs"
+never "Safe Mode"
 # After a reset they are picked anew, and what the player had set is gone.
 click "Settings"
 click "Graphics"
@@ -53,4 +53,4 @@ click "Play"
 file "roaming/Testport/started.txt" "with []" 10
 file "roaming/Testport/settings.txt" "upscaling = fsr"
 gone "Running" 10
-never "Open Logs"
+never "Safe Mode"

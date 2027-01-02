@@ -3,6 +3,9 @@
 //! `does.txt` says into its player folder, as a game writes its settings, a line `file | words // more words`
 //! for each, and how it was started into `started.txt` there.
 //!
+//! Each time it runs as a game it leaves a log in a folder named by the time, whose last line says that it ended. With
+//! `crash.txt` beside it, it breaks off without that, as a game does that its graphics driver ends.
+//!
 //! It answers what the real ones answer: `--this-pc` writes what this PC can do, `--prepared` says whether
 //! its shaders are made, which they are unless `unprepared.txt` is beside it, and `--prepare` makes them.
 //! That file holds how many are made already. With `crash-at.txt` it breaks off once at that number.
@@ -129,7 +132,14 @@ fn main() {
         std::process::exit(0xC000_0409_u32 as i32);
     }
     _ = std::fs::write(player.join("started.txt"), format!("with [{}] quiet {}", args.join(" "), std::env::var("TESTPORT_QUIET").unwrap_or_default()));
+    let log = cache.join("logs").join(jiff::Timestamp::now().strftime("%Y%m%d-%H%M%S").to_string()).join("port.log");
+    _ = log.parent().map(std::fs::create_dir_all);
+    _ = std::fs::write(&log, "it runs\nand does somethi");
     std::thread::sleep(Duration::from_secs_f64(number("stay.txt").clamp(0.0, 600.0)));
+    if folder.join("crash.txt").is_file() {
+        std::process::abort();
+    }
+    _ = std::fs::write(&log, "it runs\nit ended\n");
     for line in std::fs::read_to_string(folder.join("does.txt")).unwrap_or_default().lines() {
         if let Some((file, words)) = line.split_once(" | ") {
             let to = player.join(file);

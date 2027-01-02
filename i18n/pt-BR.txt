@@ -195,8 +195,12 @@ The brightness of white in HDR.	Define o brilho do branco em HDR.
 Match Desktop	Igual à área de trabalho
 Only used with HDR.	Só funciona com HDR.
 Original (PS4)	Original (PS4)
+Original (PS4 Pro)	Original (PS4 Pro)
+LOD distance of objects. Higher reduces pop-in but costs FPS.	Distância LOD dos objetos. Aumentar reduz o pop-in, mas custa FPS.
 Foliage Distance	Distância da vegetação
-How far away grass and plants are drawn.	Até que distância a grama e as plantas aparecem.
+LOD distance of grass and plants. Higher reduces pop-in but costs FPS.	Distância LOD da grama e das plantas. Aumentar reduz o pop-in, mas custa FPS.
+Foliage Shadows	Sombras da vegetação
+How far away plants cast shadows.	Define até onde as plantas projetam sombras.
 Ray-Traced Shadows	Sombras com ray tracing
 More realistic shadows from the sun. Needs a fast graphics card.	Sombras do sol mais realistas. Exige uma placa de vídeo potente.
 This graphics card has no ray tracing.	Esta placa de vídeo não tem suporte a ray tracing.
@@ -211,6 +215,8 @@ How loud the game is.	Volume geral do jogo.
 Centered	Centralizado
 Cutscene Bars	Barras nas cutscenes
 Black bars in cutscenes. Automatic hides them on an ultrawide screen.	Barras pretas nas cutscenes. Automático as esconde em telas ultrawide.
+Auto-Center Camera	Centralizar câmera automaticamente
+Turns the camera back behind you while you move.	Traz a câmera de volta para trás do personagem quando ele se move.
 Vibration	Vibração
 How strongly the controller vibrates.	A força com que o controle vibra.
 Stick Dead Zone	Zona morta dos analógicos
@@ -286,6 +292,9 @@ Everywhere	Em todo lugar
 Lens Flares	Reflexos de lente
 Reflections of bright lights in the lens.	Reflexos das luzes fortes na lente da câmera.
 Surround	Surround
+Left Stick Dead Zone	Zona morta do analógico esquerdo
+How far the stick has to move before the game reacts.	Quanto é preciso mover o analógico para o jogo reagir.
+Right Stick Dead Zone	Zona morta do analógico direito
 Main Attack	Ataque principal
 Zoom	Zoom
 Heavy Attack	Ataque forte
@@ -486,7 +495,9 @@ The download is damaged. Nothing was changed.	O arquivo baixado está corrompido
 The files can't be written there.	Não é possível salvar os arquivos aí.
 Close the game first.	Feche o jogo primeiro.
 {} isn't in that folder.	{} não está nessa pasta.
+{} is missing. Install it again.	Falta {}. Instale de novo.
 There are no saves.	Nenhum save encontrado.
+The folder {} isn't there. Connect its drive, or choose another one in the launcher.	A pasta {} não existe. Conecte a unidade ou escolha outra no launcher.
 Close Steam first.	Feche o Steam primeiro.
 The backups' second copy can't be made.	Não é possível fazer a segunda cópia.
 That folder can't be used. Choose another one.	Não é possível usar essa pasta. Escolha outra.
@@ -505,8 +516,8 @@ Discord	Discord
 Report a Bug	Relatar um bug
 Liked it? Star it on GitHub	Gostou? Dê uma estrela no GitHub
 Choose Game Folder	Escolher a pasta do jogo
-Logs	Logs
 Open Logs	Abrir logs
+There are no logs yet.	Ainda não há logs.
 Steam Shortcut	Atalho no Steam
 Prepared	Prontos
 Archive	Arquivo .zar
@@ -516,6 +527,11 @@ Make an archive of the game? It needs about {}, and the folder stays as it is.	C
 Start	Iniciar
 Making the archive, {} %	Criando o arquivo, {} %
 The archive is ready, {} instead of {}. Play from it from now on?	O arquivo está pronto, {} em vez de {}. Jogar a partir dele de agora em diante?
+The game's files in a folder again, for mods for example.	Os arquivos do jogo em uma pasta de novo, para mods por exemplo.
+Unpack...	Extrair...
+Unpack the game? It needs about {}, and the .zar file stays as it is.	Extrair o jogo? São necessários cerca de {}, e o arquivo .zar fica como está.
+Unpacking the game, {} %	Extraindo o jogo, {} %
+The folder is ready. Play from it from now on?	A pasta está pronta. Jogar a partir dela de agora em diante?
 Yes	Sim
 No	Não
 Shaders and Logs	Shaders e logs

@@ -195,8 +195,12 @@ The brightness of white in HDR.	Valkoisen kirkkaus HDR-tilassa.
 Match Desktop	Työpöydän mukaan
 Only used with HDR.	Käytössä vain, kun HDR on päällä.
 Original (PS4)	Alkuperäinen (PS4)
+Original (PS4 Pro)	Alkuperäinen (PS4 Pro)
+LOD distance of objects. Higher reduces pop-in but costs FPS.	Kohteiden LOD-etäisyys. Suurempi arvo vähentää pop-in-ilmiötä, mutta laskee FPS-lukemaa.
 Foliage Distance	Kasvillisuuden etäisyys
-How far away grass and plants are drawn.	Kuinka kaukana ruoho ja kasvit näkyvät.
+LOD distance of grass and plants. Higher reduces pop-in but costs FPS.	Ruohon ja kasvien LOD-etäisyys. Suurempi arvo vähentää pop-in-ilmiötä, mutta laskee FPS-lukemaa.
+Foliage Shadows	Kasvillisuuden varjot
+How far away plants cast shadows.	Kuinka kauas kasvien varjot piirretään.
 Ray-Traced Shadows	Ray Tracing -varjot
 More realistic shadows from the sun. Needs a fast graphics card.	Realistisemmat auringon varjot. Vaatii nopean näytönohjaimen.
 This graphics card has no ray tracing.	Tämä näytönohjain ei tue Ray Tracingia.
@@ -211,6 +215,8 @@ How loud the game is.	Pelin äänenvoimakkuus.
 Centered	Keskellä
 Cutscene Bars	Välivideoiden palkit
 Black bars in cutscenes. Automatic hides them on an ultrawide screen.	Mustat palkit välivideoissa. Automaattinen piilottaa ne ultrawide-näytöllä.
+Auto-Center Camera	Keskitä kamera automaattisesti
+Turns the camera back behind you while you move.	Kääntää kameran takaisin taaksesi, kun liikut.
 Vibration	Värinä
 How strongly the controller vibrates.	Kuinka voimakkaasti ohjain värisee.
 Stick Dead Zone	Sauvojen kuollut alue
@@ -286,6 +292,9 @@ Everywhere	Kaikkialla
 Lens Flares	Linssiheijastukset
 Reflections of bright lights in the lens.	Kirkkaiden valojen heijastukset linssissä.
 Surround	Tilaääni
+Left Stick Dead Zone	Vasemman sauvan kuollut alue
+How far the stick has to move before the game reacts.	Kuinka paljon sauvaa on liikutettava, ennen kuin peli reagoi.
+Right Stick Dead Zone	Oikean sauvan kuollut alue
 Main Attack	Perushyökkäys
 Zoom	Tarkenna
 Heavy Attack	Tehokas hyökkäys
@@ -486,7 +495,9 @@ The download is damaged. Nothing was changed.	Ladattu tiedosto on vioittunut. Mi
 The files can't be written there.	Tiedostoja ei voi tallentaa sinne.
 Close the game first.	Sulje peli ensin.
 {} isn't in that folder.	{} ei ole siinä kansiossa.
+{} is missing. Install it again.	{} puuttuu. Asenna se uudelleen.
 There are no saves.	Tallennuksia ei ole.
+The folder {} isn't there. Connect its drive, or choose another one in the launcher.	Kansiota {} ei ole. Kytke sen asema tai valitse toinen kansio käynnistimessä.
 Close Steam first.	Sulje Steam ensin.
 The backups' second copy can't be made.	Toista kopiota ei voi tehdä.
 That folder can't be used. Choose another one.	Kansiota ei voi käyttää. Valitse toinen.
@@ -505,8 +516,8 @@ Discord	Discord
 Report a Bug	Ilmoita virheestä
 Liked it? Star it on GitHub	Piditkö siitä? Anna tähti GitHubissa
 Choose Game Folder	Valitse pelikansio
-Logs	Lokit
 Open Logs	Avaa lokit
+There are no logs yet.	Lokeja ei ole vielä.
 Steam Shortcut	Luo pikakuvake Steamiin
 Prepared	Valmiina
 Archive	Arkisto
@@ -516,6 +527,11 @@ Make an archive of the game? It needs about {}, and the folder stays as it is.	T
 Start	Aloita
 Making the archive, {} %	Luodaan arkistoa, {} %
 The archive is ready, {} instead of {}. Play from it from now on?	Arkisto on valmis, {} entisen {} sijaan. Pelataanko siitä jatkossa?
+The game's files in a folder again, for mods for example.	Pelin tiedostot taas kansiossa, esimerkiksi modeja varten.
+Unpack...	Pura...
+Unpack the game? It needs about {}, and the .zar file stays as it is.	Puretaanko peli? Se vie noin {}, ja .zar-tiedosto säilyy ennallaan.
+Unpacking the game, {} %	Puretaan peliä, {} %
+The folder is ready. Play from it from now on?	Kansio on valmis. Pelataanko tästä lähtien siitä?
 Yes	Kyllä
 No	Ei
 Shaders and Logs	Shaderit ja lokit

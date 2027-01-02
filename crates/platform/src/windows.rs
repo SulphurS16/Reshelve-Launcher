@@ -31,7 +31,7 @@ use windows_sys::Win32::UI::HiDpi::{GetDpiForWindow, GetSystemMetricsForDpi};
 use windows_sys::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, MAPVK_VK_TO_CHAR, MAPVK_VSC_TO_VK, MapVirtualKeyW, VK_NUMPAD0};
 use windows_sys::Win32::UI::Shell::{
     FOLDERID_Desktop, FOLDERID_Documents, FOLDERID_Downloads, FOLDERID_LocalAppData, FOLDERID_Pictures, FOLDERID_Profile, FOLDERID_Programs, FOLDERID_RoamingAppData,
-    FOLDERID_SavedGames, FOLDERID_Videos, KF_FLAG_DONT_VERIFY, SHGetKnownFolderPath, ShellExecuteW,
+    FOLDERID_SavedGames, FOLDERID_Videos, FOLDERID_Windows, KF_FLAG_DONT_VERIFY, SHGetKnownFolderPath, ShellExecuteW,
 };
 use windows_sys::Win32::UI::WindowsAndMessaging::{
     ASFW_ANY, AllowSetForegroundWindow, CreateWindowExW, DestroyWindow, EnumWindows, GetWindowThreadProcessId, HWND_BOTTOM, ICON_BIG, ICON_SMALL, IDYES, IMAGE_ICON, IsWindowVisible, LoadImageW, MB_ICONERROR, MB_OK, MB_SETFOREGROUND,
@@ -44,7 +44,9 @@ use crate::{Monitor, Process};
 
 mod cards;
 mod crash;
+mod failed;
 pub use cards::{cards, take_from_system};
+pub use failed::failed;
 pub use crash::{end_now, this_thread, when_crashed, when_crashed_nothing, when_crashed_quietly, when_crashed_say, where_is};
 
 /// A removable or fixed drive, as `GetDriveTypeW` answers.
@@ -149,6 +151,26 @@ pub fn open_folder(path: &Path) -> std::io::Result<()> {
         return Err(std::io::Error::from(std::io::ErrorKind::NotFound));
     }
     shell_open(path.as_os_str())
+}
+
+/// What Explorer is told to open a file's folder with the file marked. It reads that its own way, so it is written out
+/// whole, and every stroke leans its way.
+fn marked(file: &Path) -> OsString {
+    let file: Vec<u16> = file.as_os_str().encode_wide().map(|c| if c == u16::from(b'/') { u16::from(b'\\') } else { c }).collect();
+    let mut all = OsString::from("/select,\"");
+    all.push(OsString::from_wide(&file));
+    all.push("\"");
+    all
+}
+
+/// Opens the folder a file is in, with the file marked in it.
+pub fn show_file(file: &Path) -> std::io::Result<()> {
+    use std::os::windows::process::CommandExt as _;
+    if !file.is_file() {
+        return Err(std::io::Error::from(std::io::ErrorKind::NotFound));
+    }
+    let explorer = known(&FOLDERID_Windows, || PathBuf::from(r"C:\Windows")).join("explorer.exe");
+    std::process::Command::new(explorer).raw_arg(marked(file)).spawn().map(drop)
 }
 
 /// Opens a web page in the player's browser. Anything that isn't `https://` is refused.
@@ -297,6 +319,14 @@ pub fn unseen(command: &mut std::process::Command, waited_for: bool) {
     const CREATE_NO_WINDOW: u32 = 0x0800_0000;
     const BELOW_NORMAL_PRIORITY_CLASS: u32 = 0x4000;
     command.creation_flags(CREATE_NO_WINDOW | if waited_for { 0 } else { BELOW_NORMAL_PRIORITY_CLASS });
+}
+
+/// Has Windows write down what it knows of a program that fails. One started by somebody who wants nothing said of
+/// errors would pass that on to every program it starts.
+pub fn errors_noted(command: &mut std::process::Command) {
+    use std::os::windows::process::CommandExt as _;
+    const CREATE_DEFAULT_ERROR_MODE: u32 = 0x0400_0000;
+    command.creation_flags(CREATE_DEFAULT_ERROR_MODE);
 }
 
 /// Lets a program that was just started come to the front, which only the one in front may allow.
@@ -661,6 +691,8 @@ mod tests {
         assert!(processes().iter().any(|p| p.id == std::process::id() && crate::plain(&p.program) == crate::plain(&me)));
         assert!(crate::processes_in(me.parent().unwrap()).iter().any(|p| p.id == std::process::id()));
         assert!(open_url("file:///C:/Windows/System32/calc.exe").is_err());
+        assert!(show_file(Path::new(r"C:\no such folder\game.log")).is_err());
+        assert_eq!(marked(Path::new("C:/My Games, all/a b\\game.log")), OsString::from(r#"/select,"C:\My Games, all\a b\game.log""#));
         let m = monitors();
         assert!(m.is_empty() || (m[0].main && m.iter().filter(|m| m.main).count() == 1 && m.iter().all(|m| !m.modes.is_empty() && !m.name.is_empty())), "{m:?}");
         assert!(sound_devices().iter().all(|(id, name)| id.starts_with("{0.0.0.00000000}.{") && !name.is_empty()));

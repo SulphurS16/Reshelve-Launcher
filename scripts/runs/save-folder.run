@@ -1,0 +1,53 @@
+# The saves of Demon's Souls in any folder, as in the other four ports. They go along, the port's own notes say where
+# they are, and without that folder the game isn't started. A version before 0.3.3 only knows three folders. Wants
+# local/samples.
+#! package regaliant home/Games/Regaliant
+#! sample regaliant | roaming/Regaliant
+#! made-up regaliant drive/Demon's Souls
+#! write roaming/Regaliant/game.txt | {places}/drive/Demon's Souls
+#! write stick/holiday.txt | mine
+#! write other/notes.txt | mine
+size 1200 900
+wait "Demon's Souls, Ready" 20
+click "Demon's Souls, Ready"
+click "Saves"
+wait "Save Folder"
+hover "Save Folder"
+wait "Where your saves are kept."
+shot usual
+answer "stick"
+click "Change"
+wait "The saves are kept there now."
+file "stick/Demon's Souls/saves/1/PPSA01341/SAVEDATA0PlayerProfile0/USR-DATA"
+file "roaming/Regaliant/saves/1/PPSA01341/SAVEDATA0PlayerProfile0/USR-DATA"
+file "roaming/Regaliant/pcsettings.txt" "Setting_PC_SaveFolder = 3"
+file "roaming/Regaliant/own-save-folder.txt" "stick"
+file "roaming/Regaliant/save-folder.txt" "stick"
+file "roaming/Regaliant/save-folders.txt" "Regaliant"
+wait "*stick/Demon's Souls/saves"
+expect "16 December *, While Playing"
+shot moved
+# Not into the game.
+answer "drive/Demon's Souls"
+click "Change"
+wait "That folder can't be used. Choose another one."
+no-file "drive/Demon's Souls/Demon's Souls"
+click "Close"
+# Its drive is unplugged.
+remove "stick"
+click "Play"
+wait "The folder * isn't there. Connect its drive*" 20
+shot gone
+answer "other"
+click "Choose..."
+wait "The saves are kept there now."
+gone "The folder * isn't there. Connect its drive*"
+file "roaming/Regaliant/save-folder.txt" "other"
+# Back to the usual one, where they still are.
+click "Saves"
+click "Default"
+wait "The saves are kept there now."
+file "roaming/Regaliant/pcsettings.txt" "Setting_PC_SaveFolder = 0"
+file "roaming/Regaliant/saves/1/PPSA01341/SAVEDATA0PlayerProfile0/USR-DATA"
+file "other/notes.txt" "mine"
+shot back

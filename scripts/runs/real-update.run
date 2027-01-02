@@ -41,7 +41,7 @@ sleep 40000
 shot running
 close-game
 gone "Running" 60
-never "Open Logs"
+never "Safe Mode"
 wait "Play Time, *, Last played today"
 click "More"
 wait "Go Back to 0.*"

@@ -195,8 +195,12 @@ The brightness of white in HDR.	HDRでの白の明るさを調整します。
 Match Desktop	デスクトップに合わせる
 Only used with HDR.	HDRがONのときのみ有効です。
 Original (PS4)	標準 (PS4)
+Original (PS4 Pro)	標準 (PS4 Pro)
+LOD distance of objects. Higher reduces pop-in but costs FPS.	物体のLOD距離です。上げるとポップインが減りますが、FPSは下がります。
 Foliage Distance	草木の描画距離
-How far away grass and plants are drawn.	草や植物を表示する距離です。
+LOD distance of grass and plants. Higher reduces pop-in but costs FPS.	草や植物のLOD距離です。上げるとポップインが減りますが、FPSは下がります。
+Foliage Shadows	草木のシャドウ
+How far away plants cast shadows.	草木の影を描画する距離を設定します。
 Ray-Traced Shadows	Ray Tracing シャドウ
 More realistic shadows from the sun. Needs a fast graphics card.	太陽の影がよりリアルになります。高性能なGPUが必要です。
 This graphics card has no ray tracing.	このGPUはRay Tracingに対応していません。
@@ -211,6 +215,8 @@ How loud the game is.	ゲーム全体の音量を調整します。
 Centered	中央寄せ
 Cutscene Bars	ムービーの黒帯
 Black bars in cutscenes. Automatic hides them on an ultrawide screen.	ムービーの上下の黒帯です。自動はウルトラワイドモニターで非表示にします。
+Auto-Center Camera	カメラの自動センタリング
+Turns the camera back behind you while you move.	移動中、カメラを自動でキャラクターの背後に戻します。
 Vibration	振動
 How strongly the controller vibrates.	コントローラーの振動の強さ。
 Stick Dead Zone	スティックのデッドゾーン
@@ -286,6 +292,9 @@ Everywhere	全体
 Lens Flares	レンズフレア
 Reflections of bright lights in the lens.	強い光がレンズに反射する効果です。
 Surround	サラウンド
+Left Stick Dead Zone	左スティックのデッドゾーン
+How far the stick has to move before the game reacts.	スティックをどこまで倒すとゲームが反応するかです。
+Right Stick Dead Zone	右スティックのデッドゾーン
 Main Attack	メインアタック
 Zoom	ズーム
 Heavy Attack	ヘビーアタック
@@ -486,7 +495,9 @@ The download is damaged. Nothing was changed.	ダウンロードしたファイ�
 The files can't be written there.	その場所にファイルを書き込めません。
 Close the game first.	先にゲームを終了してください。
 {} isn't in that folder.	そのフォルダーに{}がありません。
+{} is missing. Install it again.	{}がありません。もう一度インストールしてください。
 There are no saves.	セーブデータがありません。
+The folder {} isn't there. Connect its drive, or choose another one in the launcher.	フォルダ{}がありません。ドライブを接続するか、ランチャーで別の場所を選んでください。
 Close Steam first.	先にSteamを終了してください。
 The backups' second copy can't be made.	もう1つのコピーを作成できません。
 That folder can't be used. Choose another one.	そのフォルダーは使えません。別のフォルダーを選んでください。
@@ -505,8 +516,8 @@ Discord	Discord
 Report a Bug	バグを報告
 Liked it? Star it on GitHub	気に入りましたか？GitHubでスターをお願いします
 Choose Game Folder	ゲームフォルダーを選択
-Logs	ログ
 Open Logs	ログを開く
+There are no logs yet.	ログはまだありません。
 Steam Shortcut	Steamに追加
 Prepared	準備完了
 Archive	アーカイブ
@@ -516,6 +527,11 @@ Make an archive of the game? It needs about {}, and the folder stays as it is.	�
 Start	開始
 Making the archive, {} %	アーカイブを作成中 ({} %)
 The archive is ready, {} instead of {}. Play from it from now on?	アーカイブができました。{2}から{1}になりました。今後はこれでプレイしますか？
+The game's files in a folder again, for mods for example.	ゲームのファイルをフォルダに戻します。MODを使うときなどに。
+Unpack...	展開...
+Unpack the game? It needs about {}, and the .zar file stays as it is.	ゲームを展開しますか？約{}必要で、.zarファイルはそのまま残ります。
+Unpacking the game, {} %	ゲームを展開中、{} %
+The folder is ready. Play from it from now on?	フォルダができました。今後はこれで遊びますか？
 Yes	はい
 No	いいえ
 Shaders and Logs	Shaderとログ

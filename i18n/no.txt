@@ -195,8 +195,12 @@ The brightness of white in HDR.	Hvor sterkt hvitt lyser i HDR.
 Match Desktop	Som skrivebordet
 Only used with HDR.	Virker bare med HDR.
 Original (PS4)	Original (PS4)
+Original (PS4 Pro)	Original (PS4 Pro)
+LOD distance of objects. Higher reduces pop-in but costs FPS.	LOD-avstand for ting. Høyere gir mindre pop-in, men koster FPS.
 Foliage Distance	Vegetasjonsavstand
-How far away grass and plants are drawn.	Hvor langt unna gress og planter vises.
+LOD distance of grass and plants. Higher reduces pop-in but costs FPS.	LOD-avstand for gress og planter. Høyere gir mindre pop-in, men koster FPS.
+Foliage Shadows	Vegetasjonsskygger
+How far away plants cast shadows.	Hvor langt unna planter kaster skygger.
 Ray-Traced Shadows	Ray-traced skygger
 More realistic shadows from the sun. Needs a fast graphics card.	Mer realistiske skygger fra solen. Krever et raskt skjermkort.
 This graphics card has no ray tracing.	Skjermkortet ditt støtter ikke ray tracing.
@@ -211,6 +215,8 @@ How loud the game is.	Hvor høy lyden er.
 Centered	Sentrert
 Cutscene Bars	Svarte felt i videosekvenser
 Black bars in cutscenes. Automatic hides them on an ultrawide screen.	Svarte felt i videosekvenser. Automatisk skjuler dem på en ultrawide-skjerm.
+Auto-Center Camera	Sentrer kameraet automatisk
+Turns the camera back behind you while you move.	Dreier kameraet tilbake bak deg mens du beveger deg.
 Vibration	Vibrasjon
 How strongly the controller vibrates.	Hvor kraftig kontrolleren vibrerer.
 Stick Dead Zone	Dødsone for spaker
@@ -286,6 +292,9 @@ Everywhere	Overalt
 Lens Flares	Lens Flares
 Reflections of bright lights in the lens.	Reflekser fra sterkt lys i linsen.
 Surround	Surround
+Left Stick Dead Zone	Dødsone for venstre spak
+How far the stick has to move before the game reacts.	Hvor langt spaken må beveges før spillet reagerer.
+Right Stick Dead Zone	Dødsone for høyre spak
 Main Attack	Hovedangrep
 Zoom	Zoom
 Heavy Attack	Kraftig angrep
@@ -486,7 +495,9 @@ The download is damaged. Nothing was changed.	Nedlastingen er skadet. Ingenting 
 The files can't be written there.	Filene kan ikke lagres der.
 Close the game first.	Lukk spillet først.
 {} isn't in that folder.	{} er ikke i den mappen.
+{} is missing. Install it again.	{} mangler. Installer det på nytt.
 There are no saves.	Det finnes ingen lagringer.
+The folder {} isn't there. Connect its drive, or choose another one in the launcher.	Mappen {} finnes ikke. Koble til disken, eller velg en annen i launcheren.
 Close Steam first.	Lukk Steam først.
 The backups' second copy can't be made.	Den ekstra kopien kan ikke lages.
 That folder can't be used. Choose another one.	Den mappen kan ikke brukes. Velg en annen.
@@ -505,8 +516,8 @@ Discord	Discord
 Report a Bug	Rapporter en feil
 Liked it? Star it on GitHub	Likte du det? Gi en stjerne på GitHub
 Choose Game Folder	Velg spillmappe
-Logs	Loggfiler
 Open Logs	Åpne loggfiler
+There are no logs yet.	Det finnes ingen loggfiler ennå.
 Steam Shortcut	Snarvei i Steam
 Prepared	Klare
 Archive	Arkiv
@@ -516,6 +527,11 @@ Make an archive of the game? It needs about {}, and the folder stays as it is.	V
 Start	Start
 Making the archive, {} %	Lager arkivet, {} %
 The archive is ready, {} instead of {}. Play from it from now on?	Arkivet er klart, {} i stedet for {}. Vil du spille fra det fra nå av?
+The game's files in a folder again, for mods for example.	Spillets filer i en mappe igjen, for eksempel for modder.
+Unpack...	Pakk ut...
+Unpack the game? It needs about {}, and the .zar file stays as it is.	Vil du pakke ut spillet? Det trenger omtrent {}, og .zar-filen blir som den er.
+Unpacking the game, {} %	Pakker ut spillet, {} %
+The folder is ready. Play from it from now on?	Mappen er klar. Vil du spille fra den fra nå av?
 Yes	Ja
 No	Nei
 Shaders and Logs	Shadere og loggfiler

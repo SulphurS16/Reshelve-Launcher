@@ -195,8 +195,12 @@ The brightness of white in HDR.	調整 HDR 畫面中白色的亮度。
 Match Desktop	與桌面相同
 Only used with HDR.	僅在開啟 HDR 時可用。
 Original (PS4)	原版（PS4）
+Original (PS4 Pro)	原版（PS4 Pro）
+LOD distance of objects. Higher reduces pop-in but costs FPS.	物體的 LOD 距離。數值越高，物體突然出現 (pop-in) 越少，但 FPS 會降低。
 Foliage Distance	植被距離
-How far away grass and plants are drawn.	草與植物的顯示距離。
+LOD distance of grass and plants. Higher reduces pop-in but costs FPS.	草與植物的 LOD 距離。數值越高，突然出現 (pop-in) 越少，但 FPS 會降低。
+Foliage Shadows	植被陰影
+How far away plants cast shadows.	調整植物陰影的顯示距離。
 Ray-Traced Shadows	Ray Tracing 陰影
 More realistic shadows from the sun. Needs a fast graphics card.	讓陽光投下的陰影更真實。需要高效能顯示卡。
 This graphics card has no ray tracing.	這張顯示卡不支援 Ray Tracing。
@@ -211,6 +215,8 @@ How loud the game is.	調整遊戲的音量。
 Centered	置中
 Cutscene Bars	過場動畫黑邊
 Black bars in cutscenes. Automatic hides them on an ultrawide screen.	過場動畫的黑邊。自動會在超寬螢幕上隱藏。
+Auto-Center Camera	鏡頭自動回正
+Turns the camera back behind you while you move.	移動時將鏡頭轉回角色身後。
 Vibration	震動
 How strongly the controller vibrates.	控制器震動的強度。
 Stick Dead Zone	搖桿死區
@@ -286,6 +292,9 @@ Everywhere	全場景
 Lens Flares	鏡頭光暈
 Reflections of bright lights in the lens.	強光射入鏡頭時產生的光斑。
 Surround	環繞聲
+Left Stick Dead Zone	左搖桿死區
+How far the stick has to move before the game reacts.	搖桿要推多遠，遊戲才會反應。
+Right Stick Dead Zone	右搖桿死區
 Main Attack	主要攻擊
 Zoom	瞄準
 Heavy Attack	重攻擊
@@ -486,7 +495,9 @@ The download is damaged. Nothing was changed.	下載的檔案已損毀，未做�
 The files can't be written there.	無法將檔案寫入該位置。
 Close the game first.	請先關閉遊戲。
 {} isn't in that folder.	該資料夾中沒有 {}。
+{} is missing. Install it again.	缺少 {}。請重新安裝。
 There are no saves.	沒有存檔。
+The folder {} isn't there. Connect its drive, or choose another one in the launcher.	找不到資料夾 {}。請連接其磁碟機，或在啟動器中選取其他資料夾。
 Close Steam first.	請先關閉 Steam。
 The backups' second copy can't be made.	無法建立第二份複本。
 That folder can't be used. Choose another one.	無法使用該資料夾，請選擇其他資料夾。
@@ -505,8 +516,8 @@ Discord	Discord
 Report a Bug	回報問題
 Liked it? Star it on GitHub	喜歡嗎？在 GitHub 上給顆星吧
 Choose Game Folder	選擇遊戲資料夾
-Logs	記錄檔
 Open Logs	查看記錄檔
+There are no logs yet.	還沒有記錄檔。
 Steam Shortcut	Steam 捷徑
 Prepared	已就緒
 Archive	封存檔
@@ -516,6 +527,11 @@ Make an archive of the game? It needs about {}, and the folder stays as it is.	�
 Start	開始
 Making the archive, {} %	正在製作封存檔，{}%
 The archive is ready, {} instead of {}. Play from it from now on?	封存檔已完成，從 {2} 減少到 {1}。以後從它啟動遊戲嗎？
+The game's files in a folder again, for mods for example.	把游戏文件还原成文件夹，例如用于模组。
+Unpack...	解压...
+Unpack the game? It needs about {}, and the .zar file stays as it is.	要解压游戏吗？约需 {}，.zar 文件保持不变。
+Unpacking the game, {} %	正在解压游戏，{} %
+The folder is ready. Play from it from now on?	文件夹已完成。今后改用它来游玩吗？
 Yes	是
 No	否
 Shaders and Logs	Shader 與記錄檔

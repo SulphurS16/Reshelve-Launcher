@@ -16,6 +16,7 @@ click "Choose Game Folder"
 wait "Play" 10
 wait "Achievements, 17 of 37"
 expect "Play Time, 12 h, Last played *"
+expect "Open Logs"
 shot overview
 # With the library closed the page has the whole window, as wide as a page alone.
 click "Close the Library"
@@ -45,7 +46,7 @@ key Escape
 gone "Previous"
 click "More"
 wait "Uninstall"
-expect "Logs"
+expect "Open Folder"
 shot more
 key Escape
 turns "Settings"

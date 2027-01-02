@@ -54,12 +54,15 @@ own = [
 player = "{roaming}/Regaliant"
 cache = "{local}/Regaliant"
 logs = "logs"
+log = "{stamp}/dsport.log"
 portable = { file = "portable.txt", folder = "{folder}/user" }
 cache-moved = { file = "cache-folder.txt", key = "folder", folder = "{path}/Regaliant" }
 # What an uninstall removes of the player folder: the settings, and the saves only when asked.
 settings = ["pcsettings.txt*", "display.txt*", "controls.txt*", "audio-device.txt*", "diagnostics.txt", "launch.txt", "game.txt", "cache-folder.txt", "shortcuts.txt", "launcher.log*", "upscalers"]
-saves = ["saves", "save-backups", "PS5 Saves*", "achievements.txt", "save-folder.txt"]
+saves = ["saves", "save-backups", "PS5 Saves*", "achievements.txt", "save-folder.txt", "save-folders.txt", "own-save-folder.txt"]
 saves-file = "save-folder.txt"
+# Any folder since 0.3.3. Before that only the three the setting names, which have a row of their own below.
+saves-setting = { key = "Setting_PC_SaveFolder", usual = "0", folder = "{path}/saves", own = "Demon's Souls", since = "0.3.3", noted = { word = "3", file = "own-save-folder.txt", before = "save-folders.txt" } }
 # What it removes of the cache folder.
 caches = ["logs", "runs", "shaders*", "translations", "pipelines", "prepare", "runtime", "update", "native-prep", "native-store", "native-translations", "native-pipelines.bin", "shader-specs.txt", "shader-progress.*", "prepared.txt", "running.txt", "safe-mode-display.txt", "streamline-*.txt"]
 # Never removed, wherever it lies, and neither is a folder that holds one. The player's game and add-ons.
@@ -149,7 +152,7 @@ rows = [
     { label = "Frame Rate Limit", key = "Setting_PC_FrameLimit", choices = [["0", "30"], ["1", "60"], ["2", "90"], ["3", "120"], ["4", "144"], ["5", "165"], ["6", "240"], ["7", "Match Screen"], ["8", "Unlimited"], ["9", "Custom"]], default = "7", own = { range = [30, 500], choice = "9", key = "Setting_PC_FrameLimitNumber", default = "100" }, hint = "The highest FPS the game may reach, frames in between included." },
     { label = "V-Sync", key = "Setting_PC_VSync", choices = [["0", "On"], ["1", "Fast"], ["2", "Off"]], default = "2", hint = "Stops screen tearing. Off reacts fastest." },
     { label = "Frames In Between", key = "Setting_PC_InBetweenFrames", choices = [["0", "Off"], ["1", "Automatic"], ["2", "2x"], ["3", "3x"], ["4", "4x"]], default = "1", hint = "Extra real frames drawn by the graphics card. Automatic adds them when it has power to spare." },
-    { label = "Frame Generation", key = "Setting_PC_FrameGeneration", choices = [["0", "Off"], ["1", "2x"], ["2", "3x"], ["3", "4x"]], default = "0", only = { files = ["upscalers/nvngx_dlssg.dll", "upscalers/amd_fidelityfx_framegeneration_vk.dll"] }, hint = "Adds generated frames for a higher FPS. 3x and 4x need an RTX 50 card." },
+    { label = "Frame Generation", key = "Setting_PC_FrameGeneration", choices = [["0", "Off"], ["1", "2x"], ["2", "3x"], ["3", "4x"]], default = "0", only = { files = ["upscalers/nvngx_dlssg.dll", "upscalers/amd_fidelityfx_framegeneration_vk.dll"] }, needs = { 2 = "rtx50", 3 = "rtx50" }, hint = "Adds generated frames for a higher FPS. 3x and 4x need an RTX 50 card." },
     { label = "Low Latency", key = "Setting_PC_LowLatency", choices = [["0", "Off"], ["1", "On"], ["2", "NVIDIA Reflex"], ["3", "Reflex + Boost"]], default = "1", needs = { 2 = "reflex", 3 = "reflex" }, hint = "Makes the game react faster to what you press." },
 ]
 
@@ -214,7 +217,7 @@ rows = [
 [[settings.pages]]
 name = "Saves"
 rows = [
-    { label = "Save Folder", key = "Setting_PC_SaveFolder", choices = [["0", "Default"], ["1", "Documents"], ["2", "Saved Games Folder"]], default = "0", outside = true, hint = "Where your saves are kept.", restart = true },
+    { label = "Save Folder", until = "0.3.3", key = "Setting_PC_SaveFolder", choices = [["0", "Default"], ["1", "Documents"], ["2", "Saved Games Folder"]], default = "0", outside = true, hint = "Where your saves are kept.", restart = true },
     { label = "Backups to Keep", key = "Setting_PC_SaveBackups", kind = "number", default = "20", offers = [5, 10, 20, 50, 100], hint = "How many backups to keep." },
 ]
 

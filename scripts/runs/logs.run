@@ -1,0 +1,46 @@
+# Open Logs is right beside Play. It marks the log of the last session, which a report needs, and the launcher writes
+# into that how the game ended when the game had no last word itself.
+#! github 1.0.0
+#! unzipped 1.0.0 home/Games/Testport
+#! write roaming/{id}/settings.toml | while-playing = "stay-open"
+size 1200 780
+wait "Test Game, Ready" 20
+click "Test Game, Ready"
+wait "Open Logs"
+shot beside-play
+click "Open Logs"
+wait "There are no logs yet."
+shot none
+click "More"
+wait "Uninstall"
+never "Logs"
+key Escape
+# One that ended well says so itself. An older one of another day doesn't count.
+append "local/Testport/logs/20261219-100000/port.log" "an older one"
+click "Play"
+wait "Play Time, *, Last played today" 20
+file "local/Testport/logs/*/port.log" "it ended" 10
+click "Open Logs"
+file "local/{id}/launcher.log" "show "
+file "local/{id}/launcher.log" "port.log"
+# One whose driver ends it doesn't.
+append "home/Games/Testport/crash.txt" "x"
+append "home/Games/Testport/stay.txt" "1"
+click "Play"
+wait "The game stopped because of an error. The logs show what happened." 20
+shot stopped
+click "Open Logs" 2
+click "Close"
+file "local/Testport/logs/*/port.log" "the game gave back 0xc0000409" 20
+file "local/Testport/logs/*/port.log" "Windows says it failed in "
+# In a window without room for its words they are still its name.
+size 640 560
+wait "Open Logs"
+shot narrow
+size 1200 780
+# The launcher's own.
+click "Settings" 2
+wait "Open Logs"
+click "Open Logs"
+file "local/{id}/launcher.log" "show "
+file "local/{id}/launcher.log" "launcher.log"

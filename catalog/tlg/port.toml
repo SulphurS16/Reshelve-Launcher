@@ -35,6 +35,7 @@ own = ["tlg.exe", "tlg-launcher.exe", "tlg-prep.exe", "README.txt", "LICENSE.txt
 player = "{roaming}/TLG"
 cache = "{local}/TLG"
 logs = "logs"
+log = "{stamp}/tlg.log"
 portable = { file = "portable.txt", folder = "{folder}/user" }
 saves-setting = { key = "save_folder", usual = "default", folder = "{path}", own = "The Last Guardian" }
 settings = ["settings.txt*", "input.txt*", "settings-backups", "trophy-key.txt", "shortcuts.txt"]

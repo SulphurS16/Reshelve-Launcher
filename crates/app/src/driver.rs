@@ -28,7 +28,7 @@
 //! idle 3000                as long without touching anything, and nothing may be drawn meanwhile
 //! answer "home/Games"      what the folder window answers the next time, in the test folder
 //! file "home/a.txt" "x"    the file is there (and holds x), in the test folder. A folder called *
-//!                          is the last one by name, such as a game's newest log. 2 seconds, or more
+//!                          is the one changed last, such as a game's newest log. 2 seconds, or more
 //! no-file "home/a.txt"     nothing is there
 //! append "home/a.txt" "x"  adds a line to a file
 //! remove "home/a"          takes a file or a folder away, in the test folder

@@ -9,6 +9,7 @@ use std::sync::Arc;
 use serde::Deserialize;
 
 use crate::branding::PORTS;
+use crate::version::Version;
 use crate::words::say;
 
 #[derive(Clone, Debug, Deserialize)]
@@ -122,8 +123,11 @@ pub struct Keeps {
     pub player: String,
     /// What can be made again: caches, logs.
     pub cache: String,
-    /// Its logs, in the cache folder. Each session has a folder there named by its time.
+    /// Its logs, in the cache folder.
     pub logs: Option<String>,
+    /// What a session leaves there, with `{stamp}` for its time at the front, such as `{stamp}/game.log` in a folder
+    /// of its own or `{stamp}.log`. That file is what a report needs.
+    pub log: Option<String>,
     pub portable: Option<Portable>,
     pub cache_moved: Option<CacheMoved>,
     /// What an uninstall removes of the player folder, by name.
@@ -143,7 +147,7 @@ pub struct Keeps {
 }
 
 /// The setting that names another folder for the saves. In it they are in `folder`, where `{path}` is
-/// what the setting says.
+/// what the setting says, or the folder the player chose where the port notes that in files (`noted`).
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct SavesSetting {
@@ -154,6 +158,21 @@ pub struct SavesSetting {
     pub folder: String,
     /// The folder made for them in the one the player chooses, so they never lie among other things.
     pub own: String,
+    /// The port's versions before this one don't know it.
+    pub since: Option<Version>,
+    pub noted: Option<Noted>,
+}
+
+/// The setting is one of a few numbers, and `word` among them stands for a folder of the player's own. Which one that
+/// is the port has in files in the player folder (`noted`).
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Noted {
+    pub word: String,
+    /// The file whose one line is the folder the saves themselves are in.
+    pub file: String,
+    /// The one with a line for each folder they were in before.
+    pub before: String,
 }
 
 impl SavesSetting {
@@ -465,6 +484,8 @@ pub struct Settings {
 pub enum Older {
     /// Regaliant up to 0.2.3 had the upscalers in its anti-aliasing and other sizes.
     Regaliant,
+    /// Shadow of the Colossus up to 0.1.4 had the plants' far shadows with a far Foliage Distance only.
+    Sotc,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -479,6 +500,12 @@ pub struct Page {
 #[serde(deny_unknown_fields, rename_all = "kebab-case")]
 pub struct Row {
     pub label: String,
+    /// The port has it from this version on, or had it before that one (`Port::as_of`).
+    pub since: Option<Version>,
+    pub until: Option<Version>,
+    /// Of its choices those that came with a later version than the setting itself.
+    #[serde(default)]
+    pub later: BTreeMap<Version, Vec<String>>,
     /// What it does, as the port's own launcher explains it. Said while the line is pointed at.
     pub hint: String,
     /// The game reads it at its start, so a change waits for the next one. Said behind the hint.
@@ -582,6 +609,8 @@ pub enum Need {
     Reflex,
     AntiLag,
     RayTracing,
+    /// A card of NVIDIA's RTX 50 series, which alone makes more than one frame between two.
+    Rtx50,
     /// More than one screen, one that shows HDR, a picture wider than most.
     Screens,
     Hdr,
@@ -729,6 +758,36 @@ impl<'de> Deserialize<'de> for Colour {
 }
 
 impl Port {
+    /// The entry as it is for one version of the port: without the settings and choices that came later and those that
+    /// are gone by then. A version that doesn't know a value takes its own default for it, so none is offered there.
+    pub fn as_of(&self, version: &Version) -> Port {
+        let mut port = self.clone();
+        for k in port.places.values_mut() {
+            k.saves_setting = k.saves_setting.take().filter(|s| s.since.as_ref().is_none_or(|since| version >= since));
+        }
+        let mut gone = Vec::new();
+        let pages = port.settings.as_mut().map(|s| &mut s.pages);
+        for page in pages.into_iter().flatten() {
+            page.rows.retain(|r| {
+                let has = r.since.as_ref().is_none_or(|v| version >= v) && r.until.as_ref().is_none_or(|v| version < v);
+                if !has {
+                    gone.push(r.id().to_owned());
+                }
+                has
+            });
+            for r in &mut page.rows {
+                let later: Vec<&String> = r.later.iter().filter(|(v, _)| version < *v).flat_map(|(_, c)| c).collect();
+                r.choices.retain(|c| !later.contains(&&c.0));
+            }
+        }
+        // A preset sets only what is there.
+        for r in port.settings.iter_mut().flat_map(|s| &mut s.pages).flat_map(|p| &mut p.rows).filter(|r| r.kind == Kind::Preset) {
+            r.sets.retain(|c, _| r.choices.iter().any(|(v, _)| v == c));
+            r.sets.values_mut().for_each(|s| s.retain(|k, _| !gone.contains(k)));
+        }
+        port
+    }
+
     /// The console the game was made for.
     pub fn console(&self) -> GameKind {
         let rules = self.game_files.as_ref().and_then(|g| g.rules.as_ref()).map(|r| r.kind);
@@ -875,6 +934,7 @@ mod tests {
                     assert!(r.needs.keys().all(|c| r.choices.iter().any(|(v, _)| v == c)), "{at} needs something for what it hasn't got");
                     assert!(r.idle.iter().filter_map(|i| i.key.as_ref()).chain(&r.clears).all(|k| has(k)), "{at} goes by a setting there isn't");
                     assert!(r.there.iter().flat_map(|t| t.names.keys()).all(|v| r.choices.iter().any(|c| c.0 == *v)), "{at}");
+                    assert!(r.later.values().flatten().all(|v| *v != r.default && r.choices.iter().any(|c| c.0 == *v)), "{at} has no such later choice");
                     if r.kind == Kind::Layout {
                         assert!(r.choices.iter().all(|c| r.sets.contains_key(&c.0)), "{at} gives nothing for a choice");
                         let k = p.keys.as_ref().unwrap();
@@ -901,6 +961,9 @@ mod tests {
             for t in texts(&p) {
                 assert!(words::known(&t), "{id}: {t:?} isn't in i18n/en.txt");
                 assert!(!t.contains([':', ';']) || t.len() <= 5, "{id}: {t:?} has a colon or a semicolon");
+            }
+            for k in p.places.values() {
+                assert!(k.log.as_ref().is_none_or(|l| k.logs.is_some() && l.starts_with("{stamp}") && !l.contains(['\\', '*'])), "{id}: {:?}", k.log);
             }
             for n in p.notes.iter().flat_map(|n| n.dlss_failed.iter().chain(&n.dlss_tried).chain(n.at_work.keys())) {
                 assert!((n.starts_with("{cache}/") || n.starts_with("{player}/")) && !n.contains("..") && !n.contains('\\'), "{id}: {n}");

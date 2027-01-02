@@ -29,7 +29,7 @@ use crate::swap::{Set, Swap};
 use crate::times::Times;
 use crate::trouble::{Trouble, disk};
 use crate::version::Version;
-use crate::{archive, branding, dlss, download, find, moving, notes, own_update, package, shortcuts, steam, text, trophies, whole};
+use crate::{archive, branding, dlss, download, ended, find, moving, notes, own_update, package, shortcuts, steam, text, trophies, whole};
 
 /// How long Play waits for the word whether the shaders are made.
 const PATIENCE: Duration = Duration::from_secs(6);
@@ -179,8 +179,8 @@ pub struct State {
     pub starting: BTreeSet<String>,
     /// The launcher asks whether to prepare the shaders first, for one start in safe mode or not.
     pub ask_first: Option<(String, bool)>,
-    /// A game's folder is one file now. The launcher asks whether to play from it: the port, the file, how large
-    /// it is and how large the folder.
+    /// A copy of the game is one file now, or a folder again. The launcher asks whether to play from that: the port,
+    /// where it is, how large it is and how large the other one.
     pub packed: Option<(String, PathBuf, u64, u64)>,
     /// What came for these ports wasn't what GitHub had said, so it is asked again before the next try.
     pub doubted: BTreeSet<String>,
@@ -344,6 +344,7 @@ impl Engine {
     pub fn refresh(&self) {
         let state = self.state();
         let mut library = state.library.clone();
+        let mut taken = Vec::new();
         for p in &self.0.ports {
             let (Some(i), Some(release)) = (library.ports.get_mut(&p.id), p.here()) else { continue };
             if state.jobs.contains_key(&p.id) {
@@ -351,6 +352,10 @@ impl Engine {
             }
             if !i.folder.join(&release.program).is_file() {
                 log::info!("{} isn't in its folder any more", p.port);
+                if package::version_in(&i.folder, release).is_some() {
+                    log::warn!("all but its program is there");
+                    taken.push((p.id.clone(), Trouble::ProgramGone(release.program.clone(), i.folder.clone())));
+                }
                 library.ports.remove(&p.id);
                 continue;
             }
@@ -366,6 +371,7 @@ impl Engine {
         let changed = library != state.library;
         self.change(|s| {
             s.known.retain(|id, _| library.ports.contains_key(id));
+            s.troubles.extend(taken);
             s.library = library;
             s.sizes = sizes;
             s.parts = parts;
@@ -589,10 +595,18 @@ impl Engine {
 
     /// Goes back to the version before this one.
     pub fn go_back(&self, id: &str) {
-        self.long_work(id, Stage::Unpacking, |e, port, i, _, cancel| {
+        self.long_work(id, Stage::Unpacking, |e, port, i, at, cancel| {
             install::wait_until_closed(&i.folder, &i.files, cancel, &|s| e.stage(&port.id, s))?;
             e.stage(&port.id, Stage::Unpacking);
             e.back_up_first(port, &i.folder)?;
+            let before = Swap::in_folder(&i.folder).before().map(|s| s.version);
+            if let Some(saves) = before.and_then(|v| saves::unknown_to(port, at, &v)) {
+                // That version would go on with what was left in the usual folder, so the saves come home first.
+                if !saves.is_dir() {
+                    return Err(Trouble::SavesGone(saves));
+                }
+                saves::move_to(port, &e.0.places, at, &i.folder, None).map_err(|x| disk("the saves can't come home", &x))?;
+            }
             let set = Swap::in_folder(&i.folder).of(port.here().map_or("", |r| &r.program)).back()?;
             log::info!("{} is back at {}", port.port, set.version);
             let left = i.version.clone();
@@ -850,9 +864,16 @@ impl Engine {
         Program { port, folder: &i.folder, at, places: &self.0.places, quiet: self.0.test.quiet }
     }
 
+    /// The port as its version here is, or as the newest one is before it is installed.
+    pub fn as_installed(&self, id: &str) -> Option<Port> {
+        let port = self.port(id)?;
+        Some(self.state().installed(id).map_or_else(|| port.clone(), |i| port.as_of(&i.version)))
+    }
+
     /// The port, where it is, and where it keeps its things.
     fn there(&self, id: &str) -> Option<(Port, Installed, Where)> {
-        let (port, i) = (self.port(id)?.clone(), self.state().installed(id)?.clone());
+        let i = self.state().installed(id)?.clone();
+        let port = self.port(id)?.as_of(&i.version);
         let at = self.at(&port, &i)?;
         Some((port, i, at))
     }
@@ -1041,6 +1062,43 @@ impl Engine {
             let size = size.map_err(|x| if x.kind() == std::io::ErrorKind::Interrupted { Trouble::Cancelled } else { disk("the archive can't be made", &x) })?;
             log::info!("{} MB of the game are {} MB in its archive", whole >> 20, size >> 20);
             e.change(|s| s.packed = Some((port.id.clone(), to, size, whole)));
+            Ok(())
+        });
+    }
+
+    /// Makes a folder of the player's archive of the game again, in this one. The archive stays as it is.
+    pub fn unpack_game(&self, id: &str, into: &Path) {
+        let into = into.to_path_buf();
+        self.long_work(id, Stage::Spreading(0.0), move |e, port, _, at, cancel| {
+            let Own::Here(from) = game_files::now(port, &at.player) else { return Err(Trouble::NotThere) };
+            let to = into.join(from.file_stem().unwrap_or_default());
+            if to.exists() {
+                return Err(Trouble::BadPlace);
+            }
+            let broken = |x: &std::io::Error| {
+                log::error!("the archive can't be unpacked: {x}");
+                Trouble::Copy(vec!["The game's files are incomplete or damaged.".to_owned()])
+            };
+            let whole = archive::Archive::open(&from).and_then(|a| a.whole()).map_err(|x| broken(&x))?;
+            let free = launcher_platform::free_space(&into).map_err(|x| disk("the free space isn't known", &x))?;
+            if free < whole {
+                return Err(Trouble::NoSpace(whole - free));
+            }
+            let last = Mutex::new(Instant::now());
+            let done = archive::unpack(&from, &to, cancel, &|f| {
+                let mut last = last.lock().unwrap();
+                if last.elapsed() > Duration::from_millis(150) {
+                    *last = Instant::now();
+                    e.stage(&port.id, Stage::Spreading(f));
+                }
+            });
+            done.map_err(|x| match x.kind() {
+                std::io::ErrorKind::Interrupted => Trouble::Cancelled,
+                std::io::ErrorKind::InvalidData => broken(&x),
+                _ => disk("the archive can't be unpacked", &x),
+            })?;
+            log::info!("the game is a folder again, {} MB", whole >> 20);
+            e.change(|s| s.packed = Some((port.id.clone(), to, whole, size_of(&from))));
             Ok(())
         });
     }
@@ -1324,7 +1382,7 @@ impl Engine {
                 None => Shaders::Nearly,
             });
             if let Some(safe) = e.change(|s| s.pressed.remove(&id)) {
-                e.play(&id, safe);
+                e.play_on(&id, safe);
             }
         });
     }
@@ -1639,9 +1697,26 @@ impl Engine {
         });
     }
 
-    /// Play was pressed. Where the shaders aren't made yet, the launcher asks first. `safe` is one start
-    /// without the player's settings.
+    /// Play was pressed. `safe` is one start without the player's settings. Without the folder its saves are in the
+    /// game isn't started, as it would begin anew.
     pub fn play(&self, id: &str, safe: bool) {
+        let Some((port, _, Where { saves: Some(saves), .. })) = self.there(id) else { return self.play_on(id, safe) };
+        // A port that is only told a place makes the folder there itself.
+        let made = port.keeps().is_some_and(|k| k.saves_file.is_none());
+        let (e, id) = (self.clone(), id.to_owned());
+        // A drive in the network takes its time to say that it isn't there.
+        std::thread::spawn(move || {
+            if saves.is_dir() || made && saves.ancestors().last().is_some_and(Path::exists) {
+                e.play_on(&id, safe);
+            } else {
+                log::warn!("the folder with the saves isn't there");
+                e.fail(&id, Trouble::SavesGone(saves));
+            }
+        });
+    }
+
+    /// Where the shaders aren't made yet, the launcher asks first.
+    fn play_on(&self, id: &str, safe: bool) {
         let state = self.state();
         if state.running.contains_key(id) || !state.known.get(id).is_some_and(|k| k.own.ready()) {
             return;
@@ -1704,6 +1779,7 @@ impl Engine {
         let mut c = Command::new(i.folder.join(&release.program));
         c.current_dir(&i.folder).args(&start.args).args(start.safe_mode.iter().filter(|_| safe)).args(start.unprepared.iter().filter(|_| at_once)).args(&self.0.test.args);
         c.stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
+        launcher_platform::errors_noted(&mut c);
         // In a test folder its own folders are there too.
         c.envs(self.0.places.for_started_programs());
         if self.0.test.quiet {
@@ -1751,6 +1827,9 @@ impl Engine {
             std::thread::sleep(Duration::from_millis(200));
         };
         log::info!("the game ended with {ended:?}");
+        if let Some(code) = ended.filter(|c| *c != 0 && Some(*c) != self.port(id).and_then(Port::starts).and_then(|s| s.again)) {
+            self.note_end(id, child.id(), code, began);
+        }
         if ended.is_some() && ended == self.port(id).and_then(Port::starts).and_then(|s| s.again) {
             // It starts itself again in another process, which is waited for like one started elsewhere.
             let since = Instant::now();
@@ -1760,6 +1839,21 @@ impl Engine {
             return self.wait_for(id);
         }
         self.over(id, began, crate::now(), ended);
+    }
+
+    /// Writes into the game's own log how it ended, for a report. What needs no more words the game has said itself.
+    fn note_end(&self, id: &str, process: u32, code: u32, began: i64) {
+        let Some((port, _, at)) = self.there(id) else { return };
+        let words = port.starts().and_then(|s| s.ends.get(&code.to_string()));
+        let told = notes::from_outside(code) || words.is_some_and(|w| !w.contains("logs"));
+        std::thread::spawn(move || {
+            let since = std::time::UNIX_EPOCH + Duration::from_secs(began.max(0) as u64);
+            let of_it = |log: &PathBuf| log.metadata().and_then(|m| m.modified()).is_ok_and(|m| m >= since);
+            let Some(log) = install::newest_log(&port, &at).filter(of_it) else { return };
+            if let Err(x) = ended::note(&log, process, code, told) {
+                log::warn!("how the game ended can't be written into its log: {x}");
+            }
+        });
     }
 
     /// `ended` is the game's code, which isn't known of one that wasn't the launcher's own child.

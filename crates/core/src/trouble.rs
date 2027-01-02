@@ -22,6 +22,8 @@ pub enum Trouble {
     NotThere,
     /// The folder doesn't hold a copy of the game the port can use. What is wrong, in the ports' words.
     Copy(crate::game_files::Said),
+    /// The port's program is gone from its folder, while the rest is there. An antivirus program may have taken it.
+    ProgramGone(String, std::path::PathBuf),
     /// The game's program didn't start at all.
     CannotStart,
     /// The game stopped by itself with this code.
@@ -33,6 +35,8 @@ pub enum Trouble {
     SavesLocked,
     /// Every place for saves is taken.
     SavesFull,
+    /// The folder the saves are in isn't there, as when its drive is unplugged.
+    SavesGone(std::path::PathBuf),
     /// Steam writes its list from its own memory, so it has to be closed first.
     SteamOpen,
     /// The backups are there, but their second copy can't be made.

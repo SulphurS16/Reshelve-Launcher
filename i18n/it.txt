@@ -195,8 +195,12 @@ The brightness of white in HDR.	Luminosità del bianco in HDR.
 Match Desktop	Come il desktop
 Only used with HDR.	Disponibile solo con l'HDR attivo.
 Original (PS4)	Originale (PS4)
+Original (PS4 Pro)	Originale (PS4 Pro)
+LOD distance of objects. Higher reduces pop-in but costs FPS.	Distanza LOD degli oggetti. Aumentarla riduce il pop-in, ma costa FPS.
 Foliage Distance	Distanza della vegetazione
-How far away grass and plants are drawn.	Fino a che distanza si vedono erba e piante.
+LOD distance of grass and plants. Higher reduces pop-in but costs FPS.	Distanza LOD di erba e piante. Aumentarla riduce il pop-in, ma costa FPS.
+Foliage Shadows	Ombre della vegetazione
+How far away plants cast shadows.	Distanza fino a cui le piante proiettano ombre.
 Ray-Traced Shadows	Ombre in ray tracing
 More realistic shadows from the sun. Needs a fast graphics card.	Ombre del sole più realistiche. Richiede una scheda video potente.
 This graphics card has no ray tracing.	La tua scheda video non supporta il ray tracing.
@@ -211,6 +215,8 @@ How loud the game is.	Volume generale del gioco.
 Centered	Al centro
 Cutscene Bars	Bande nei filmati
 Black bars in cutscenes. Automatic hides them on an ultrawide screen.	Bande nere nei filmati. Automatico le nasconde sugli schermi ultrawide.
+Auto-Center Camera	Centra visuale automaticamente
+Turns the camera back behind you while you move.	Riporta la visuale dietro di te mentre ti muovi.
 Vibration	Vibrazione
 How strongly the controller vibrates.	Quanto forte vibra il controller.
 Stick Dead Zone	Zona morta delle levette
@@ -286,6 +292,9 @@ Everywhere	Ovunque
 Lens Flares	Lens flare
 Reflections of bright lights in the lens.	Riflessi delle luci intense sull'obiettivo.
 Surround	Surround
+Left Stick Dead Zone	Zona morta levetta sinistra
+How far the stick has to move before the game reacts.	Di quanto va mossa la levetta prima che il gioco risponda.
+Right Stick Dead Zone	Zona morta levetta destra
 Main Attack	Attacco primario
 Zoom	Zoom
 Heavy Attack	Attacco potente
@@ -486,7 +495,9 @@ The download is damaged. Nothing was changed.	Il download è danneggiato. Nulla 
 The files can't be written there.	Impossibile scrivere i file lì.
 Close the game first.	Chiudi prima il gioco.
 {} isn't in that folder.	{} non è in quella cartella.
+{} is missing. Install it again.	Manca {}. Installalo di nuovo.
 There are no saves.	Nessun salvataggio.
+The folder {} isn't there. Connect its drive, or choose another one in the launcher.	La cartella {} non c'è. Collega la sua unità o scegline un'altra nel launcher.
 Close Steam first.	Chiudi prima Steam.
 The backups' second copy can't be made.	Impossibile creare la seconda copia dei backup.
 That folder can't be used. Choose another one.	Quella cartella non può essere usata. Scegline un'altra.
@@ -505,8 +516,8 @@ Discord	Discord
 Report a Bug	Segnala un bug
 Liked it? Star it on GitHub	Ti è piaciuto? Metti una stella su GitHub
 Choose Game Folder	Scegli la cartella del gioco
-Logs	Log
 Open Logs	Apri i log
+There are no logs yet.	Non ci sono ancora log.
 Steam Shortcut	Collegamento in Steam
 Prepared	Pronti
 Archive	Archivio
@@ -516,6 +527,11 @@ Make an archive of the game? It needs about {}, and the folder stays as it is.	C
 Start	Avvia
 Making the archive, {} %	Creazione dell'archivio, {} %
 The archive is ready, {} instead of {}. Play from it from now on?	L'archivio è pronto, {} invece di {}. Giocare da lì d'ora in poi?
+The game's files in a folder again, for mods for example.	I file del gioco di nuovo in una cartella, ad esempio per le mod.
+Unpack...	Estrai...
+Unpack the game? It needs about {}, and the .zar file stays as it is.	Estrarre il gioco? Servono circa {}, e il file .zar resta com'è.
+Unpacking the game, {} %	Estrazione del gioco, {} %
+The folder is ready. Play from it from now on?	La cartella è pronta. Giocare da lì d'ora in poi?
 Yes	Sì
 No	No
 Shaders and Logs	Shader e log

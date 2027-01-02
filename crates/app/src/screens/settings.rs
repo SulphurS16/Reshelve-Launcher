@@ -104,7 +104,7 @@ fn rows(app: &mut App, ui: &mut Ui) {
             crate::open(&branding::new_issue_page());
         }
         if Button::new(&tr("open-logs"), Kind::Plain).icon(icons::LOGS).show(ui).clicked() {
-            crate::open_folder(&app.places.own_cache);
+            crate::show_file(&launcher_core::log::path(&app.places));
         }
         if Button::new(&tr("remove-everything"), Kind::Plain).icon(icons::TRASH).enabled(free).show(ui).clicked() {
             app.ask = Some(Ask::RemoveEverything { with_saves: false });

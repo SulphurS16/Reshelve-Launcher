@@ -65,12 +65,14 @@ Backups to Keep
 Hidden Trophies
 HDR Brightness
 Foliage Distance
+Foliage Shadows
 Ray-Traced Shadows
 Ray-Traced AO
 Motion Blur
 Film Grain
 Volume
 Cutscene Bars
+Auto-Center Camera
 Vibration
 Stick Dead Zone
 Allow Overlays (Discord, Steam)
@@ -87,6 +89,8 @@ Cut Narration
 E3 Slow Motion
 Trico Plays
 Lens Flares
+Left Stick Dead Zone
+Right Stick Dead Zone
 Controller Sounds
 
 # Hints
@@ -141,13 +145,16 @@ How many backups to keep.
 Shows the names of hidden trophies.
 Brighter lights and richer colors on an HDR screen.
 The brightness of white in HDR.
-How far away grass and plants are drawn.
+LOD distance of objects. Higher reduces pop-in but costs FPS.
+LOD distance of grass and plants. Higher reduces pop-in but costs FPS.
+How far away plants cast shadows.
 More realistic shadows from the sun. Needs a fast graphics card.
 More realistic shading in corners. Needs a fast graphics card.
 Blurs fast movement.
 Fine noise over the picture.
 How loud the game is.
 Black bars in cutscenes. Automatic hides them on an ultrawide screen.
+Turns the camera back behind you while you move.
 How strongly the controller vibrates.
 How far a stick has to move before the game reacts.
 The language of voices, subtitles and menus.
@@ -166,6 +173,7 @@ The jump at the collapsing bridge slows down as in the E3 demo.
 Trico now and then sniffs and paws the boy. Cut before release.
 Keeps textures sharp at an angle, such as roads.
 Reflections of bright lights in the lens.
+How far the stick has to move before the game reacts.
 Plays the sounds meant for the PS4 controller's speaker.
 Needs a game restart.
 
@@ -208,6 +216,7 @@ Documents
 Saved Games Folder
 Match Desktop
 Original (PS4)
+Original (PS4 Pro)
 Centered
 {} nits (Original)
 Half Resolution
@@ -509,7 +518,9 @@ The download is damaged. Nothing was changed.
 The files can't be written there.
 Close the game first.
 {} isn't in that folder.
+{} is missing. Install it again.
 There are no saves.
+The folder {} isn't there. Connect its drive, or choose another one in the launcher.
 Close Steam first.
 The backups' second copy can't be made.
 That folder can't be used. Choose another one.
@@ -528,8 +539,8 @@ Discord
 Report a Bug
 Liked it? Star it on GitHub
 Choose Game Folder
-Logs
 Open Logs
+There are no logs yet.
 Steam Shortcut
 Prepared
 Archive
@@ -539,6 +550,11 @@ Make an archive of the game? It needs about {}, and the folder stays as it is.
 Start
 Making the archive, {} %
 The archive is ready, {} instead of {}. Play from it from now on?
+The game's files in a folder again, for mods for example.
+Unpack...
+Unpack the game? It needs about {}, and the .zar file stays as it is.
+Unpacking the game, {} %
+The folder is ready. Play from it from now on?
 Yes
 No
 Shaders and Logs

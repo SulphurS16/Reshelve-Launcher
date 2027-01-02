@@ -14,7 +14,7 @@ use std::time::Duration;
 use egui::{Align, Color32, Id, Layout, Rect, Sense, Stroke, Ui, UiBuilder, pos2, vec2};
 use launcher_core::catalog::{GameKind, Port};
 use launcher_core::game_files::Own;
-use launcher_core::install::{Stage, last_log};
+use launcher_core::install::{Stage, newest_log};
 use launcher_core::star::Star;
 use launcher_core::text::{tr, tr_with};
 use launcher_core::trouble::Trouble;
@@ -106,7 +106,7 @@ pub fn picture(window: egui::Vec2, port: &Port, status: &Status, there: bool) ->
 }
 
 pub fn show(app: &mut App, ui: &mut Ui, id: &str) {
-    let Some(port) = app.engine.port(id).cloned() else { return };
+    let Some(port) = app.engine.as_installed(id) else { return };
     let status = app.status(&port);
     let there = app.state.installed(id).is_some();
     ask_ahead(app, &port, &status);
@@ -302,6 +302,7 @@ fn header(app: &mut App, ui: &mut Ui, port: &Port, status: &Status, rect: Rect, 
         ui.scope_builder(UiBuilder::new().max_rect(at).layout(Layout::left_to_right(Align::Center)), |ui| {
             ui.spacing_mut().item_spacing.x = 10.0;
             main_button(app, ui, port, status, true);
+            logs_button(app, ui, port, status);
             update_button(app, ui, port, status);
             prepare_button(app, ui, port, status);
             links(app, ui, port, status);
@@ -374,7 +375,7 @@ pub fn main_button(app: &mut App, ui: &mut Ui, port: &Port, status: &Status, big
             }
             install
         }
-        Status::Working(Stage::Downloading(..) | Stage::Starting | Stage::Checking | Stage::CheckingGame | Stage::Preparing(_) | Stage::FetchingDlss(..) | Stage::Moving(_) | Stage::Packing(_) | Stage::Waiting) => {
+        Status::Working(Stage::Downloading(..) | Stage::Starting | Stage::Checking | Stage::CheckingGame | Stage::Preparing(_) | Stage::FetchingDlss(..) | Stage::Moving(_) | Stage::Packing(_) | Stage::Spreading(_) | Stage::Waiting) => {
             let stop = button(&tr("stop"), Kind::Glass, "", ui);
             if stop.clicked() {
                 app.engine.cancel(&port.id);
@@ -398,9 +399,33 @@ pub fn choose_game(app: &mut App, port: &Port) {
     crate::dialogs::folder(app, &from, move |app, folder| app.engine.choose_game(&id, &folder));
 }
 
+/// Right beside Play, as in the ports' own launchers, because every report needs the log.
+fn logs_button(app: &mut App, ui: &mut Ui, port: &Port, status: &Status) {
+    if app.state.installed(&port.id).is_none() {
+        return;
+    }
+    let (words, update) = (tr("open-logs"), tr("update"));
+    let b = Button::new(&words, Kind::Glass).big();
+    // Where there is no room for its words beside what comes after it, they are said once it is pointed at.
+    let gap = ui.spacing().item_spacing.x;
+    let after = if waits(app, port, status) { Button::new(&update, Kind::Glass).icon(icons::UPDATE).big().size(ui).x + gap } else { 0.0 } + ICONS * (50.0 + gap);
+    let b = if b.size(ui).x + gap + after <= ui.available_width() { b } else { b.only_icon(icons::LOGS) };
+    if b.show(ui).clicked() {
+        open_logs(app, ui.ctx(), port);
+    }
+}
+
+/// So many icons are behind the buttons with words.
+const ICONS: f32 = 5.0;
+
+/// Whether a newer version waits and can be put in place.
+fn waits(app: &App, port: &Port, status: &Status) -> bool {
+    *status == Status::Ready && app.state.newer(&port.id).is_some()
+}
+
 /// Beside Play while a newer version waits. What is new in it stands on the page.
 pub fn update_button(app: &App, ui: &mut Ui, port: &Port, status: &Status) {
-    if *status == Status::Ready && app.state.newer(&port.id).is_some() && Button::new(&tr("update"), Kind::Glass).icon(icons::UPDATE).big().show(ui).clicked() {
+    if waits(app, port, status) && Button::new(&tr("update"), Kind::Glass).icon(icons::UPDATE).big().show(ui).clicked() {
         app.engine.update(&port.id);
     }
 }
@@ -409,7 +434,7 @@ pub fn update_button(app: &App, ui: &mut Ui, port: &Port, status: &Status) {
 fn prepare_button(app: &App, ui: &mut Ui, port: &Port, status: &Status) {
     let words = tr("prepare");
     let b = Button::new(&words, Kind::Glass).big();
-    let after = 5.0 * (50.0 + ui.spacing().item_spacing.x);
+    let after = ICONS * (50.0 + ui.spacing().item_spacing.x);
     if *status == Status::Ready && ready(app, port) && app.engine.unprepared(&port.id) && b.size(ui).x + after <= ui.available_width() && b.show(ui).clicked() {
         app.engine.prepare(&port.id);
     }
@@ -480,11 +505,6 @@ fn more(app: &mut App, ui: &mut Ui, port: &Port, status: &Status) {
         if menu_item(ui, icons::FOLDER_OPEN, &tr("open-folder"), &size, c.text, start) {
             crate::open_folder(&i.folder);
         }
-        if let Some(logs) = known.at.as_ref().and_then(|a| a.logs.as_ref())
-            && menu_item(ui, icons::LOGS, &tr("logs"), "", c.text, false)
-        {
-            open_logs(logs);
-        }
         if *status == Status::Ready && known.own.ready() && port.starts().is_some_and(|s| s.safe_mode.is_some()) && menu_item(ui, icons::SHIELD, &tr("safe-mode"), "", c.text, false) {
             app.engine.play(&port.id, true);
         }
@@ -502,10 +522,16 @@ fn more(app: &mut App, ui: &mut Ui, port: &Port, status: &Status) {
     });
 }
 
-/// The logs, or the nearest folder there is when the game never wrote any.
-pub fn open_logs(logs: &std::path::Path) {
-    if let Some(f) = logs.ancestors().find(|f| f.is_dir()) {
-        crate::open_folder(f);
+/// The log of the game's last session.
+fn last_log(app: &App, port: &Port) -> Option<std::path::PathBuf> {
+    newest_log(port, app.state.known.get(&port.id)?.at.as_ref()?)
+}
+
+/// Opens the folder with the log of the game's last session and marks it there, so it can go into a report as it is.
+fn open_logs(app: &mut App, ctx: &egui::Context, port: &Port) {
+    match last_log(app, port) {
+        Some(log) => crate::show_file(&log),
+        None => app.say(ctx, tr("no-logs"), false),
     }
 }
 
@@ -534,15 +560,16 @@ fn trouble(app: &mut App, ui: &mut Ui, port: &Port, t: &Trouble, status: &Status
     let c = p();
     // The buttons come right behind the words, which go on below where they are many.
     let says = say::trouble(t, port);
-    let logs = matches!(t, Trouble::Ended(_) | Trouble::CannotStart).then(|| app.state.known.get(&port.id)?.at.as_ref()?.logs.clone()).flatten();
+    let logs = matches!(t, Trouble::Ended(_)) && last_log(app, port).is_some();
     // After an error one start without the player's settings may help. An update that lies apart can be named.
     let safe = matches!(t, Trouble::Ended(_)) && port.starts().is_some_and(|s| s.safe_mode.is_some()) && *status == Status::Ready;
     let apart = matches!(t, Trouble::Copy(_)) && app.state.known.get(&port.id).is_some_and(|k| k.apart.is_some());
-    let more = if safe { tr("safe-mode") } else { tr("update-folder") };
+    let gone = matches!(t, Trouble::SavesGone(_)) && port.keeps().is_some_and(|k| k.saves_setting.is_some());
+    let more = if safe { tr("safe-mode") } else if gone { tr("choose") } else { tr("update-folder") };
     let (open, close) = (tr("open-logs"), tr("close"));
     let (open, more, close) = (Button::new(&open, Kind::Plain).icon(icons::LOGS), Button::new(&more, Kind::Plain).icon(if safe { icons::SHIELD } else { icons::FOLDER_OPEN }), Button::new(&close, Kind::Quiet));
     let gap = ui.spacing().item_spacing.x;
-    let after = close.size(ui).x + gap + if logs.is_some() { open.size(ui).x + gap } else { 0.0 } + if safe || apart { more.size(ui).x + gap } else { 0.0 };
+    let after = close.size(ui).x + gap + if logs { open.size(ui).x + gap } else { 0.0 } + if safe || apart || gone { more.size(ui).x + gap } else { 0.0 };
     ui.horizontal(|ui| {
         ui.set_min_height(38.0);
         words(ui, icons::WARNING, icon_full(20.0), c.bad);
@@ -552,13 +579,18 @@ fn trouble(app: &mut App, ui: &mut Ui, port: &Port, t: &Trouble, status: &Status
             ui.set_max_width(room.min(wide + 1.0));
             text(ui, &says, medium(16.0), c.text);
         });
-        if let Some(logs) = logs
-            && open.show(ui).clicked()
-        {
-            open_logs(&last_log(&logs));
+        if logs && open.show(ui).clicked() {
+            open_logs(app, ui.ctx(), port);
         }
-        if (safe || apart) && more.show(ui).clicked() {
-            if safe { app.engine.play(&port.id, true) } else { own::choose_update(app, port) }
+        if (safe || apart || gone) && more.show(ui).clicked() {
+            match t {
+                _ if safe => app.engine.play(&port.id, true),
+                Trouble::SavesGone(_) => {
+                    app.engine.dismiss(&port.id);
+                    saves::choose(app, port);
+                }
+                _ => own::choose_update(app, port),
+            }
         }
         if close.show(ui).clicked() {
             app.engine.dismiss(&port.id);

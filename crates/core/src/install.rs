@@ -34,9 +34,11 @@ pub enum Stage {
     Preparing(f32),
     /// NVIDIA's files for DLSS come. Bytes there, bytes in all.
     FetchingDlss(u64, u64),
-    /// Shaders and logs go to another folder, and a game's folder into one file, from 0 to 1.
+    /// Shaders and logs go to another folder, and a copy of the game into one file, from 0 to 1.
     Moving(f32),
     Packing(f32),
+    /// The other way round, one file into a folder again.
+    Spreading(f32),
 }
 
 impl Stage {
@@ -262,13 +264,19 @@ pub fn places_of(port: &Port, places: &Places, folder: &Path) -> Option<Where> {
     {
         cache = native(&m.folder.replace("{path}", path));
     }
+    let noted = keeps.saves_setting.as_ref().and_then(|s| s.noted.as_ref());
     let by_file = keeps.saves_file.as_ref().and_then(|f| first_line(&player.join(f))).map(PathBuf::from);
-    let by_setting = keeps.saves_setting.as_ref().and_then(|s| {
+    let by_setting = || {
+        let s = keeps.saves_setting.as_ref()?;
         let v = crate::pc_settings::one(port, &player, &s.key).filter(|v| *v != s.usual)?;
-        Path::new(&v).is_absolute().then(|| s.within(&v))
-    });
-    let usual = port.saves.as_ref().map(|s| launcher_platform::plain(&player.join(&s.folder)));
-    let saves = by_file.or(by_setting).filter(|s| s.is_absolute() && Some(launcher_platform::plain(s)) != usual);
+        match noted {
+            Some(n) => crate::noted::own(n, &player).filter(|_| v == n.word),
+            None => Path::new(&v).is_absolute().then(|| s.within(&v)),
+        }
+    };
+    let usual = port.saves.as_ref().map(|s| player.join(&s.folder));
+    let is_usual = |s: &Path| usual.as_ref().is_some_and(|u| launcher_platform::plain(s) == launcher_platform::plain(u) || keeps.saves_file.is_some() && crate::noted::at_home(noted, &player, u, s));
+    let saves = by_file.or_else(by_setting).filter(|s| s.is_absolute() && !is_usual(s));
     let logs = keeps.logs.as_ref().map(|l| cache.join(l));
     Some(Where { player, cache, logs, saves })
 }
@@ -279,9 +287,19 @@ pub fn sessions(logs: &Path) -> BTreeSet<PathBuf> {
     all.filter(|e| e.file_name().to_string_lossy().starts_with(|c: char| c.is_ascii_digit())).map(|e| e.path()).collect()
 }
 
-/// The folder of a port's last session in its logs, or all of them when there is none.
-pub fn last_log(logs: &Path) -> PathBuf {
-    sessions(logs).pop_last().unwrap_or_else(|| logs.to_path_buf())
+/// The log of a port's last session, which is what a report needs. None before the game was ever played. What else the
+/// port writes there, such as of its shaders, is no session.
+pub fn newest_log(port: &Port, at: &Where) -> Option<PathBuf> {
+    let after = port.keeps()?.log.as_ref()?.strip_prefix("{stamp}")?;
+    let all = std::fs::read_dir(at.logs.as_ref()?).ok()?.flatten().filter_map(|e| {
+        let name = e.file_name().into_string().ok()?;
+        let log = match after.strip_prefix('/') {
+            Some(file) => e.path().join(file),
+            None => Some(e.path()).filter(|_| name.ends_with(after))?,
+        };
+        (name.starts_with(|c: char| c.is_ascii_digit()) && log.is_file()).then_some((name, log))
+    });
+    all.max().map(|(_, log)| log)
 }
 
 /// Removes a port. Its settings go with it, its saves only when the player said so. The player's own
@@ -301,15 +319,9 @@ pub fn uninstall(port: &Port, places: &Places, installed: &Installed, with_saves
         clear(&at.cache, &keeps.caches, &keeps.never, places);
         clear(&at.player, &keeps.settings, &keeps.never, places);
         if with_saves {
-            if let Some(s) = &at.saves {
-                let name = s.file_name().and_then(|n| n.to_str()).unwrap_or_default();
-                if keeps.saves_file.is_some() && keeps.saves.iter().any(|k| k.eq_ignore_ascii_case(name)) {
-                    // The folder the port itself made, and the port's backups beside it.
-                    clear(s.parent().unwrap_or(s), &keeps.saves, &keeps.never, places);
-                } else {
-                    // One the player chose, which may hold other things. Only what is known as a save goes.
-                    crate::saves::remove(port, &at);
-                }
+            if at.saves.is_some() {
+                // It may hold other things of the player's. Only what is known as a save goes, and the port's backups of it.
+                crate::saves::remove(port, &at);
             }
             clear(&at.player, &keeps.saves, &keeps.never, places);
             _ = remove_folder(&crate::saves::own_folder(places, &port.id));
@@ -377,6 +389,27 @@ mod tests {
         }
     }
 
+    #[test]
+    fn the_newest_log_is_the_one_of_the_last_session() {
+        let root = std::env::temp_dir().join(format!("launcher-logs-{}", std::process::id()));
+        _ = std::fs::remove_dir_all(&root);
+        for (id, old, newest, other) in [
+            ("regaliant", "20261230-193639/dsport.log", "20270101-080000/dsport.log", "checks/20270102-090000/dsport.log"),
+            ("sotc", "20261230-193639/sotc.log", "20270101-080000/sotc.log", "20270102-090000/crash.txt"),
+            ("tlg", "20261230-193639/tlg.log", "20270101-080000/tlg.log", "notes.txt"),
+            ("iss", "20261230-193639.log", "20270101-080000.log", "prepare.log"),
+            ("ifl", "20261230-193639.log", "20270101-080000.log", "20270102-090000.txt"),
+        ] {
+            let port = crate::catalog::load().into_iter().find(|p| p.id == id).unwrap();
+            let logs = root.join(id);
+            let at = Where { player: root.clone(), cache: root.clone(), logs: Some(logs.clone()), saves: None };
+            assert_eq!(newest_log(&port, &at), None, "{id}");
+            put(&logs, &[old, newest, other]);
+            assert_eq!(newest_log(&port, &at), Some(newest.split('/').fold(logs, |p, n| p.join(n))), "{id}");
+        }
+        std::fs::remove_dir_all(&root).unwrap();
+    }
+
     /// Regaliant's own entry, against folders like a player's.
     #[test]
     #[cfg(windows)]
@@ -397,7 +430,9 @@ mod tests {
                 put(&player, &["pcsettings.txt", "pcsettings.txt.bak", "controls.txt", "saves/1/x", "save-backups/y", "PS5 Saves (imported 1)/z", "achievements.txt", "mine.txt", "game.zar"]);
                 put(&cache, &["logs/1/dsport.log", "shaders/a", "shaders-old/a", "Add-ons/pack", "runtime/game/eboot.bin"]);
                 let docs = places.documents.join("My Games/Demon's Souls");
-                put(&docs, &["saves/1/x", "save-backups/y", "other.txt"]);
+                let (save, backup) = (docs.join("saves/1/PPSA01341/SAVEDATA0PlayerProfile0/USR-DATA"), docs.join("save-backups/1/PPSA01341/SAVEDATA0PlayerProfile0/20261216-080132/USR-DATA"));
+                put(&docs, &["saves/holiday.txt", "other.txt"]);
+                [&save, &backup].iter().for_each(|f| put(f.parent().unwrap(), &["USR-DATA"]));
                 std::fs::write(player.join("save-folder.txt"), docs.join("saves").to_string_lossy().as_bytes()).unwrap();
                 if portable {
                     std::fs::write(folder.join("portable.txt"), "").unwrap();
@@ -413,10 +448,10 @@ mod tests {
                 for gone in [folder.join("regaliant.exe"), folder.join("upscalers/libxess.dll"), player.join("pcsettings.txt"), player.join("pcsettings.txt.bak"), cache.join("logs"), cache.join("shaders-old")] {
                     assert!(!there(gone.clone()), "{} is left", gone.display());
                 }
-                for stays in [folder.join("upscalers/nvngx_dlss.dll"), folder.join("notes.txt"), player.join("mine.txt"), player.join("game.zar"), cache.join("Add-ons/pack"), cache.join("runtime/game/eboot.bin"), docs.join("other.txt")] {
+                for stays in [folder.join("upscalers/nvngx_dlss.dll"), folder.join("notes.txt"), player.join("mine.txt"), player.join("game.zar"), cache.join("Add-ons/pack"), cache.join("runtime/game/eboot.bin"), docs.join("other.txt"), docs.join("saves/holiday.txt")] {
                     assert!(there(stays.clone()), "{} is gone", stays.display());
                 }
-                for saves in [player.join("saves/1/x"), player.join("save-backups/y"), player.join("PS5 Saves (imported 1)/z"), player.join("achievements.txt"), docs.join("saves/1/x"), docs.join("save-backups/y")] {
+                for saves in [player.join("saves/1/x"), player.join("save-backups/y"), player.join("PS5 Saves (imported 1)/z"), player.join("achievements.txt"), save, backup] {
                     assert_eq!(there(saves.clone()), !with_saves, "{}", saves.display());
                 }
             }

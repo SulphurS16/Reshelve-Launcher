@@ -195,8 +195,12 @@ The brightness of white in HDR.	HDR'de beyazın ne kadar parlak görüneceği.
 Match Desktop	Masaüstüyle Aynı
 Only used with HDR.	Sadece HDR açıkken kullanılır.
 Original (PS4)	Orijinal (PS4)
+Original (PS4 Pro)	Orijinal (PS4 Pro)
+LOD distance of objects. Higher reduces pop-in but costs FPS.	Nesnelerin LOD mesafesi. Yükseltmek pop-in'i azaltır ama FPS düşer.
 Foliage Distance	Bitki Örtüsü Uzaklığı
-How far away grass and plants are drawn.	Çimlerin ve bitkilerin ne kadar uzaktan görüneceği.
+LOD distance of grass and plants. Higher reduces pop-in but costs FPS.	Çimlerin ve bitkilerin LOD mesafesi. Yükseltmek pop-in'i azaltır ama FPS düşer.
+Foliage Shadows	Bitki Örtüsü Gölgeleri
+How far away plants cast shadows.	Bitki gölgelerinin ne kadar uzaktan görüneceği.
 Ray-Traced Shadows	Ray Tracing Gölgeleri
 More realistic shadows from the sun. Needs a fast graphics card.	Daha gerçekçi güneş gölgeleri. Güçlü bir ekran kartı gerektirir.
 This graphics card has no ray tracing.	Bu ekran kartı ray tracing desteklemiyor.
@@ -211,6 +215,8 @@ How loud the game is.	Oyunun genel ses seviyesi.
 Centered	Ortada
 Cutscene Bars	Sinematik Şeritleri
 Black bars in cutscenes. Automatic hides them on an ultrawide screen.	Sinematiklerdeki siyah şeritler. Otomatik, ultra geniş ekranda gizler.
+Auto-Center Camera	Kamerayı Otomatik Ortala
+Turns the camera back behind you while you move.	Hareket ederken kamerayı yeniden arkana çevirir.
 Vibration	Titreşim
 How strongly the controller vibrates.	Kumandanın titreşim gücü.
 Stick Dead Zone	Çubuk Ölü Bölgesi
@@ -286,6 +292,9 @@ Everywhere	Her Yerde
 Lens Flares	Mercek Parlaması
 Reflections of bright lights in the lens.	Parlak ışıkların mercekteki yansımaları.
 Surround	Surround
+Left Stick Dead Zone	Sol Çubuk Ölü Bölgesi
+How far the stick has to move before the game reacts.	Oyunun tepki vermesi için çubuğun ne kadar oynaması gerektiği.
+Right Stick Dead Zone	Sağ Çubuk Ölü Bölgesi
 Main Attack	Ana Saldırı
 Zoom	Yaklaştır
 Heavy Attack	Ağır Saldırı
@@ -486,7 +495,9 @@ The download is damaged. Nothing was changed.	İndirilen dosya bozuk. Hiçbir ş
 The files can't be written there.	Dosyalar oraya yazılamıyor.
 Close the game first.	Önce oyunu kapat.
 {} isn't in that folder.	{} bu klasörde değil.
+{} is missing. Install it again.	{} eksik. Yeniden yükle.
 There are no saves.	Kayıt yok.
+The folder {} isn't there. Connect its drive, or choose another one in the launcher.	{} klasörü yok. Sürücüsünü bağla veya başlatıcıda başka bir klasör seç.
 Close Steam first.	Önce Steam'i kapat.
 The backups' second copy can't be made.	İkinci kopya oluşturulamıyor.
 That folder can't be used. Choose another one.	Bu klasör kullanılamaz. Başka bir tane seç.
@@ -505,8 +516,8 @@ Discord	Discord
 Report a Bug	Hata Bildir
 Liked it? Star it on GitHub	Beğendin mi? GitHub'da yıldız ver
 Choose Game Folder	Oyun Klasörünü Seç
-Logs	Loglar
 Open Logs	Logları Aç
+There are no logs yet.	Henüz log yok.
 Steam Shortcut	Steam Kısayolu
 Prepared	Hazır
 Archive	Arşiv
@@ -516,6 +527,11 @@ Make an archive of the game? It needs about {}, and the folder stays as it is.	O
 Start	Başlat
 Making the archive, {} %	Arşiv oluşturuluyor, %{}
 The archive is ready, {} instead of {}. Play from it from now on?	Arşiv hazır, {2} yerine {1}. Bundan sonra arşivden oynansın mı?
+The game's files in a folder again, for mods for example.	Oyunun dosyaları yeniden bir klasörde, örneğin modlar için.
+Unpack...	Çıkart...
+Unpack the game? It needs about {}, and the .zar file stays as it is.	Oyun çıkartılsın mı? Yaklaşık {} gerekir ve .zar dosyası olduğu gibi kalır.
+Unpacking the game, {} %	Oyun çıkartılıyor, %{}
+The folder is ready. Play from it from now on?	Klasör hazır. Bundan sonra ondan oynansın mı?
 Yes	Evet
 No	Hayır
 Shaders and Logs	Shader'lar ve Loglar

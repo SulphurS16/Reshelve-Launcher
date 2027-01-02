@@ -195,8 +195,12 @@ The brightness of white in HDR.	Wie hell Weiß in HDR leuchtet.
 Match Desktop	Wie Desktop
 Only used with HDR.	Nur mit HDR verfügbar.
 Original (PS4)	Original (PS4)
+Original (PS4 Pro)	Original (PS4 Pro)
+LOD distance of objects. Higher reduces pop-in but costs FPS.	LOD-Distanz von Objekten. Höhere Werte mindern Pop-in, kosten aber FPS.
 Foliage Distance	Vegetationsdistanz
-How far away grass and plants are drawn.	Bis zu welcher Entfernung Gras und Pflanzen gezeigt werden.
+LOD distance of grass and plants. Higher reduces pop-in but costs FPS.	LOD-Distanz von Gras und Pflanzen. Höhere Werte mindern Pop-in, kosten aber FPS.
+Foliage Shadows	Vegetationsschatten
+How far away plants cast shadows.	Bis zu welcher Entfernung Pflanzen Schatten werfen.
 Ray-Traced Shadows	Ray-Tracing-Schatten
 More realistic shadows from the sun. Needs a fast graphics card.	Realistischere Sonnenschatten. Braucht eine schnelle Grafikkarte.
 This graphics card has no ray tracing.	Deine Grafikkarte unterstützt kein Ray Tracing.
@@ -211,6 +215,8 @@ How loud the game is.	Wie laut das Spiel ist.
 Centered	Zentriert
 Cutscene Bars	Balken in Zwischensequenzen
 Black bars in cutscenes. Automatic hides them on an ultrawide screen.	Schwarze Balken in Zwischensequenzen. Automatisch blendet sie auf Ultrawide-Monitoren aus.
+Auto-Center Camera	Kamera automatisch zentrieren
+Turns the camera back behind you while you move.	Dreht die Kamera wieder hinter dich, während du dich bewegst.
 Vibration	Vibration
 How strongly the controller vibrates.	Wie stark der Controller vibriert.
 Stick Dead Zone	Stick-Totzone
@@ -286,6 +292,9 @@ Everywhere	Überall
 Lens Flares	Lens Flares
 Reflections of bright lights in the lens.	Lichtreflexe auf der Kameralinse.
 Surround	Surround
+Left Stick Dead Zone	Totzone linker Stick
+How far the stick has to move before the game reacts.	Wie weit der Stick bewegt werden muss, bis das Spiel reagiert.
+Right Stick Dead Zone	Totzone rechter Stick
 Main Attack	Hauptangriff
 Zoom	Zoomen
 Heavy Attack	Schwerer Angriff
@@ -486,7 +495,9 @@ The download is damaged. Nothing was changed.	Der Download ist beschädigt. Es w
 The files can't be written there.	Die Dateien können dort nicht gespeichert werden.
 Close the game first.	Beende zuerst das Spiel.
 {} isn't in that folder.	{} ist nicht in diesem Ordner.
+{} is missing. Install it again.	{} fehlt. Installiere es noch einmal.
 There are no saves.	Keine Spielstände vorhanden.
+The folder {} isn't there. Connect its drive, or choose another one in the launcher.	Der Ordner {} ist nicht da. Schließe sein Laufwerk an oder wähle im Launcher einen anderen.
 Close Steam first.	Beende zuerst Steam.
 The backups' second copy can't be made.	Die zweite Kopie der Backups kann nicht erstellt werden.
 That folder can't be used. Choose another one.	Dieser Ordner kann nicht verwendet werden. Wähle einen anderen.
@@ -505,8 +516,8 @@ Discord	Discord
 Report a Bug	Fehler melden
 Liked it? Star it on GitHub	Gefällt es dir? Gib einen Stern auf GitHub
 Choose Game Folder	Spielordner wählen
-Logs	Logs
 Open Logs	Logs öffnen
+There are no logs yet.	Noch keine Logs vorhanden.
 Steam Shortcut	Steam-Verknüpfung
 Prepared	Bereit
 Archive	Archiv
@@ -516,6 +527,11 @@ Make an archive of the game? It needs about {}, and the folder stays as it is.	E
 Start	Starten
 Making the archive, {} %	Archiv wird erstellt, {} %
 The archive is ready, {} instead of {}. Play from it from now on?	Das Archiv ist fertig, {} statt {}. Ab jetzt daraus spielen?
+The game's files in a folder again, for mods for example.	Die Spieldateien wieder als Ordner, zum Beispiel für Mods.
+Unpack...	Entpacken...
+Unpack the game? It needs about {}, and the .zar file stays as it is.	Das Spiel entpacken? Es braucht etwa {}, und die .zar-Datei bleibt, wie sie ist.
+Unpacking the game, {} %	Spiel wird entpackt, {} %
+The folder is ready. Play from it from now on?	Der Ordner ist fertig. Ab jetzt daraus spielen?
 Yes	Ja
 No	Nein
 Shaders and Logs	Shader und Logs

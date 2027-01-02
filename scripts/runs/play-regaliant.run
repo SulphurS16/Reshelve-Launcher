@@ -41,7 +41,7 @@ close-game
 gone "Running" 60
 file "roaming/Regaliant/controls.txt" "I = ls_up"
 wait "Play"
-never "Open Logs"
+never "Safe Mode"
 wait "Play Time, *, Last played today"
 shot played
 click "Settings"
